@@ -27,10 +27,10 @@ Catatan lain:
 
 | Peran | Jumlah | Tugas | Boleh | Tidak boleh |
 |---|---|---|---|---|
-| **Krani** | 2 (shift) | Periksa kontainer **sebelum diturunkan**; isi data fisik; foto; catat damage atau nyatakan lulus | Buat catatan penerimaan, unggah foto, isi damage | Melihat/mengubah dokumen impor (verify), tarif, estimasi tagihan; terbitkan karcis; koreksi setelah dikunci |
-| **Admin** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
+| **Krani** | 2 (shift) | Periksa kontainer **sebelum diturunkan**; isi data fisik; foto; catat damage atau nyatakan lulus; **proses gate-out** (scan kode, foto KTP/nopol/trailer) | Buat catatan penerimaan, unggah foto, isi damage | Melihat/mengubah dokumen impor (verify), tarif, estimasi tagihan; terbitkan karcis; koreksi setelah dikunci |
+| **Admin** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis; **buat permintaan keluar atas nama customer** (masa transisi WhatsApp) | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
 | **Head/Master depo** | 1 | Satu-satunya yang boleh **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun, relasi forwarder, **tarif dan TOP per customer** | Semua akses Admin; koreksi; kelola master | Menghapus riwayat atau stempel |
-| **Customer** | per akun | Lihat dan unduh data miliknya, termasuk **estimasi tagihan miliknya** | Baca saja | Mengubah apa pun; melihat data customer lain |
+| **Customer** | per akun | Lihat dan unduh data miliknya, termasuk **estimasi tagihan miliknya**; **minta pengambilan kontainer** (§6.1); beri tanggapan tagihan (§8.1) | Baca; buat permintaan keluar dan tanggapan | Mengubah data kontainer atau dokumen; melihat data customer lain |
 
 - **Akses dokumen impor/verifikasi: Admin dan Head, tidak untuk Krani** (keputusan Ega).
 - Jenis customer: **importir**, **eksportir**, atau **forwarder**. Satu akun forwarder melihat data beberapa customer yang dia naungi (§5).
@@ -101,9 +101,48 @@ Kontainer tiba di atas sasis (belum diturunkan)
 Koreksi setelah terbit: hanya Head, dengan alasan dan riwayat
 ```
 
-Status kontainer: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → ttd_driver_diterima → dokumen_terdata → karcis_terbit → dibongkar` (lalu keluar dan estimasi tagihan, §8). Mendata dokumen (admin) boleh berjalan paralel dengan penandatanganan, tetapi `karcis_terbit` mensyaratkan `ttd_driver_diterima` atau izin darurat Head.
+Status kontainer sebelum keluar: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → ttd_driver_diterima → dokumen_terdata → karcis_terbit → dibongkar` (lalu keluar lewat §6.1 dan estimasi tagihan, §8). Mendata dokumen (admin) boleh berjalan paralel dengan penandatanganan, tetapi `karcis_terbit` mensyaratkan `ttd_driver_diterima` atau izin darurat Head.
 
 **Krani hanya mengisi data fisik** (nopol trailer, nomor kontainer, customer) dan foto/damage; **tidak** mengisi atau melihat data dokumen impor.
+
+### 6.1 Pengambilan kontainer / gate-out (disetujui Ega)
+
+Tujuan: ringan bagi customer, aman lewat **kode dari akun customer + foto di gerbang**, bukan formulir panjang.
+
+```
+CUSTOMER / FORWARDER (portal)
+ 1. Lihat daftar kontainernya (yang masih di depo), centang 1..n kontainer, klik "Keluarkan"
+    Nopol dan nama sopir boleh diisi, boleh kosong (tidak memblokir)
+ 2. Sistem menerbitkan SATU permintaan: 1 QR + 1 kode pendek (mis. 6 huruf) untuk semua kontainer yang dipilih
+ 3. Customer membagikan kode (mis. ke grup WhatsApp vendor); siapa pun sopirnya
+GERBANG (krani)
+ 4. Krani scan QR / ketik kode -> melihat customer + daftar kontainer permintaan itu
+ 5. Per kontainer yang keluar: bila data sopir kosong, krani foto KTP sopir, nopol, dan trailer
+    Semua dicap akun, jam, shift. Estimasi Tagihan terbit saat kontainer keluar (§8)
+ 6. Kode berlaku sampai SEMUA kontainer di dalamnya keluar, atau customer membatalkan
+```
+
+- **Permintaan** `permintaanKeluar/{id}`: satu permintaan = banyak kontainer; tiap kontainer berstatus `menunggu | keluar | batal`; permintaan `aktif | selesai | dibatalkan`. Keluar sebagian diperbolehkan; kode tetap berlaku untuk sisanya.
+- **Kode**: 6 huruf besar tanpa karakter yang mudah tertukar (tanpa I dan O), unik di antara permintaan aktif (dijaga transaksi lewat `kodeIndeks/{kode}`). Kode **hanya dapat diselesaikan oleh staf yang login** (krani/admin/head), tidak lewat halaman publik. Pencarian kode dibatasi laju. Kode yang bocor tidak berguna tanpa krani di gerbang, dan customer dapat membatalkannya kapan saja.
+- **Forwarder** dapat membuat permintaan untuk kontainer yang `viewerIds`-nya memuat dia. Sistem memvalidasi di server bahwa tiap kontainer: ada di depo, milik/terlihat oleh pembuat, dan belum termasuk permintaan aktif lain.
+- **Masa transisi lewat WhatsApp**: customer belum perlu mengubah kebiasaan. **Admin membuat permintaan atas nama customer** dari pesan grup WhatsApp, **hanya bila dikirim dari nomor PIC yang terdaftar** (admin mencocokkan nomor pengirim dengan daftar PIC customer). Tercatat siapa pembuatnya (`dibuatOleh`, `sumber: whatsapp_admin`, `picId`) dan tangkapan layar pesan bila diunggah (opsional). Admin lalu **membalas kode ke grup**. Nomor telepon PIC adalah data pribadi: disimpan di Firestore pada `customers/{id}/pic/{picId}` dan hanya terbaca Admin/Head, **tidak masuk repo**.
+- **Foto gerbang** disimpan bersama foto kontainer: `containers/<id>/out/…`. **Foto KTP sopir adalah data pribadi sensitif**: hanya terbaca Admin dan Head (tidak oleh customer, forwarder, atau krani setelah unggah), tidak ikut zip/QR foto, dan diberi masa simpan terbatas (pertanyaan #24).
+- **Customer cash dengan estimasi belum lunas**: **hanya peringatan ke krani, tidak memblokir; Head yang memutuskan** (keputusan Ega). Peringatan ditampilkan saat krani membuka permintaan; krani tetap dapat meneruskan keluar, atau Head dapat menahannya dengan alasan. Detail kapan peringatan muncul: pertanyaan #26.
+- **Bon muat sistem lama** (dibuat saat keluar, berisi tujuan, petugas, sopir, nopol keluar) tetap dihasilkan dari data gate-out ini, dengan stempel akun, jam, dan shift.
+
+```
+permintaanKeluar/{id}
+  customerId (pemilik; atau dipilih dari customer yang dinaungi forwarder)
+  dibuatOleh { uid, peran, namaOleh }, sumber: portal | whatsapp_admin, picId|null, lampiranWa|null
+  kode, status: aktif | selesai | dibatalkan
+  items: [ { containerId, status: menunggu | keluar | batal } ]
+  nopol?, sopir?                      // opsional dari customer
+  dibatalkanOleh?, alasan?, waktu...
+containers/{id}.keluar
+  { permintaanId, nopol, nopolTrailer, sopir, fotoKtpId, fotoNopolId, fotoTrailerId, stempel }
+kodeIndeks/{kode}                     // keunikan kode aktif
+customers/{id}/pic/{picId}            // nama, telepon (sensitif), aktif
+```
 
 ## 7. Dokumen (isi; tata letak menyusul di prototipe)
 
@@ -284,6 +323,7 @@ containers/{id}/photos/{fotoId}      { path, sisi, sha256, diambilPada, stempel,
 containers/{id}/revisions/{revId}    { dokumen, field, sebelum, sesudah, alasan, stempel }
 containers/{id}/tokenFoto/{token}    { kedaluwarsa, dibuatOleh }
 estimasiTagihan/{id}, /tanggapan/{tid}   (§8)
+permintaanKeluar/{id}, kodeIndeks/{kode}, customers/{id}/pic/{picId}   (§6.1)
 damageCodes/{kode}  customers/{id}  tariffs/{id}  counters/{nama}  shifts/{tanggal}/{shiftId}   (shifts: hanya opsi cadangan)
 ```
 
@@ -325,3 +365,10 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 | 20 | **Kontainer ekspor** memakai karcis dan checklist yang sama? | **Ya**, satu bentuk dengan kolom arah (import/export) |
 | 21 | **Lokasi penumpukan** (blok/baris/tier) dicatat? | **Opsional di karcis**; master blok belakangan |
 | 22 | **Koreksi Head**: apa yang boleh? | Semua field data dengan alasan wajib dan riwayat. **Foto tidak dihapus** (dibatalkan dengan alasan); **stempel tidak bisa diubah**; dokumen lama bertanda "DIGANTI" |
+| 23 | **Kode pengambilan**: panjang dan masa berlaku | **6 huruf (tanpa I/O)**; berlaku sampai semua kontainer keluar atau dibatalkan, **kedaluwarsa otomatis 14 hari** bila tak digunakan (diperpanjang customer) |
+| 24 | **Foto KTP sopir**: siapa membaca dan berapa lama disimpan? | **Hanya Admin dan Head**, disimpan **90 hari** lalu dihapus otomatis (metadata keluar tetap); perlu dikonfirmasi terhadap ketentuan perlindungan data pribadi |
+| 25 | Bila **nopol/sopir diisi customer tidak cocok** dengan kenyataan di gerbang | **Tidak memblokir**; krani menandai "tidak cocok" dengan foto, Head diberi tahu. Yang menjadi catatan resmi adalah data hasil foto gerbang |
+| 26 | **Peringatan customer cash**: kapan muncul? Estimasi yang dianggap belum lunas | **Hanya untuk estimasi cash yang sudah lewat jatuh tempo** (`keluar + 3 hari`) **dan belum ada status dari finance**. Selama integrasi ISL HUB belum ada (semua belum berstatus bayar), tampilkan sebagai **informasi ringan** ("belum ada data pembayaran"), bukan peringatan merah, agar krani tidak terbiasa mengabaikannya |
+| 27 | **Kontainer yang belum boleh keluar** (dokumen belum lengkap, ditahan Head) | **Tidak dapat dicentang customer** dan ditolak server; krani melihat alasannya. Head dapat menahan/melepas dengan alasan |
+| 28 | **Pembatalan sebagian** (satu kontainer dari permintaan) | **Diizinkan sebelum kontainer itu keluar**, oleh pembuat permintaan atau Admin/Head; tercatat |
+| 29 | **Verifikasi nomor PIC** (masa transisi): daftar nomor dikelola siapa? | **Head mengelola** daftar PIC per customer; admin hanya mencocokkan dan tidak dapat menambah |
