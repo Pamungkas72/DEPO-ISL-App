@@ -213,7 +213,7 @@ Nama field memakai camelCase. Tanggal disimpan sebagai `Timestamp`, angka uang s
 |---|---|---|---|
 | `containers` | `ct_<ct_id>` | `container` + `bonmuat` + `containerout_images` | Satu dokumen per kunjungan. Lihat §4.2 |
 | `damageReports` | slug dari `ba_nomor_berita` | `beritaacara` | Berita acara kerusakan. Field `containerId` (ref, hasil resolusi lewat `bm_id`), `ctNo`, `status` (`in`/`out`) |
-| `invoices` | `invoice_id` dengan `/` → `_` | `invoice` | **`invoice_id` berisi `/`, tidak boleh jadi ID dokumen**. Simpan aslinya di field `invoiceNo`. Subkoleksi `items` |
+| `invoices` | `invoice_id` dengan `/` → `_` | `invoice` | **`invoice_id` berisi `/`, tidak boleh jadi ID dokumen**. Simpan aslinya di field `invoiceNo`. Subkoleksi `items`. **Arsip hanya baca**: invoice baru digantikan *Estimasi Tagihan* (`estimasiTagihan`, proforma per kontainer; lihat `docs/rancangan-peran-dan-dokumen-penerimaan.md` §8) |
 | `invoices/{id}/items` | `item_<id>` | `invoice_item` | Snapshot biaya persis seperti di sumber |
 | `tariffs` | `h_<h_id>` | `harga` | Field `customerId`, `type`, `size`, `isDangerousGoods`, biaya-biaya. Buang `h_status` |
 | `customers` | `cust_<id>` | `customer_biaya` | Konfigurasi biaya + status premium, PPN, materai. Field `kode` diisi dari `container.c_client` (dipasangkan lewat `customer_nama`) |
