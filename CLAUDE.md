@@ -21,13 +21,21 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 3. **Skrip pemindai/uji/migrasi: mulai dari satu sampel**, pastikan logikanya benar, baru diperluas. Ini cara menyusun skrip, bukan pembatas cakupan audit.
 
 ## Upload foto dan dokumen
-- **Foto dikecilkan otomatis di klien sebelum diunggah** (supaya Storage dan biaya tidak membengkak), dan batas ukuran **dipaksa lagi di Storage Rules**. Angka, jenis file, dan penamaan path: `docs/aturan-upload-berkas.md`. Jangan membuat jalur unggah sendiri; pakai satu fungsi unggah bersama.
+- **Foto dikecilkan otomatis di klien sebelum diunggah** (supaya Storage dan biaya tidak membengkak), **≤ 1 MB per foto, tetapi tetap tajam saat di-zoom** karena foto kontainer dipakai sebagai alat bukti: jumlah piksel dipertahankan, kualitas diturunkan bertahap. Batas ukuran **dipaksa lagi di Storage Rules**.
+- **Foto per kontainer: standar 6 (4 sisi + atas + bawah), maksimal 10 per arah (masuk/keluar).**
+- Rincian, jenis file, dan penamaan path: `docs/aturan-upload-berkas.md`. Jangan membuat jalur unggah sendiri; pakai satu fungsi unggah bersama.
 
 ## Konsistensi tampilan
 - Setiap perubahan tampilan berlaku dan diperiksa di **HP dan desktop**. Warna komponen memakai variabel tema (tema gelap dan terang bila ada); jangan menulis warna latar langsung.
 - Usulan desain tampilan disajikan **dua versi: HP dan desktop**. Pilihan UX/isi tampilan disertai gambar. Pertanyaan ke pemilik lewat pop-up pilihan dengan jawaban yang direkomendasikan di urutan pertama.
 - Kartu dalam satu daftar sama tinggi dan lebar (teks satu baris dipotong "…"). Kartu angka (KPI) seragam.
-- Teks UI untuk customer ramah dan tanpa istilah internal. Bahasa tampilan ID (dan EN bila diputuskan; belum diputuskan, lihat daftar pertanyaan di `docs/aturan-dari-isl-hub.md`).
+- Teks UI untuk customer ramah dan tanpa istilah internal.
+
+## Bahasa tampilan ID/EN (keputusan pemilik, 15 Des 2026)
+- **Seluruh UI wajib bisa dipakai dalam Indonesia dan English**, dipilih per akun (Pengaturan; pegawai dan customer). Satu modul i18n + kamus; jangan menulis teks UI langsung di komponen.
+- **Setiap halaman, fitur, dialog, toast, dan teks baru wajib langsung punya terjemahan English** di kamus. Isian pengguna dan data (nama customer, nomor kontainer) tidak diterjemahkan.
+- Dokumen cetak mengikuti bahasa yang dipilih saat cetak; bila English, seluruh teks statis English.
+- Uji otomatis: mode English gagal bila masih ada teks Indonesia tersisa (dibuat bersama halaman pertama).
 
 ## Sepakati dulu, baru bangun
 Berlaku untuk **fitur, konsep, menu, atau logika baru** (bukan bug kecil yang jelas). Kode tidak ditulis sebelum tahap 4.
@@ -61,6 +69,7 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 - Semua dokumen cetak **A4**, dipecah per blok/baris (tidak ada baris, kotak TTD, atau foto yang terpotong), kaki "PT Indo Sukses Logistik · <judul> No. <nomor> · Hal x/n".
 - Bedakan sifat dokumen: **formal** (invoice, berita acara, surat resmi ke customer) memakai kop penuh + bingkai; **operasional** (bon muat, acc bongkar, rekap, laporan) tanpa kop, hanya aksen. Dokumen baru: tentukan sifatnya dulu, bila ragu tanya pemilik.
 - **TTD dan cap tepat di tengah kotak**, saling menumpuk: TTD opasitas 100% di bawah, cap opasitas 30% di atas.
+- **Semua dokumen selalu terbit atas nama ISL (PT Indo Sukses Logistik)**; tidak ada pilihan entitas lain (keputusan pemilik, 15 Des 2026).
 - Pakai ulang satu modul kop/bingkai; jangan membuat sendiri per dokumen. Bila dokumen English, seluruh teks statis English.
 - Nominal invoice lama adalah **snapshot**: jangan dihitung ulang (lihat catatan migrasi).
 
@@ -70,9 +79,10 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 3. Tebal hanya untuk kata kunci atau jawaban utama.
 4. Semua penjelasan ke pemilik Bahasa Indonesia, termasuk status singkat dan pop-up.
 
-## PR dan push (disesuaikan: DEPO dipakai customer)
-- Kerja di branch `claude/...`; **PR dibuat hanya bila pemilik memintanya**, dan PR terpisah per topik.
-- Commit dan push boleh sering di branch kerja. **Merge tidak otomatis**: CI harus hijau dan pemilik meninjau, karena perubahan langsung tampil ke customer. (Di ISL Hub merge otomatis; itu tidak dibawa ke sini.)
+## PR dan push
+- Kerja di branch `claude/...`; **PR dibuat bila pemilik memintanya**, terpisah per topik.
+- Commit dan push boleh sering di branch kerja.
+- **Merge otomatis** (keputusan pemilik, 15 Des 2026): begitu PR siap, semua CI **hijau**, dan tinjauan agent `peninjau` (termasuk review keamanan) tidak menemukan masalah pasti, PR digabung tanpa menunggu persetujuan pemilik. Bila CI merah atau ada temuan: **jangan digabung**, perbaiki dulu. Selama CI belum ada, gunakan tinjauan `peninjau` saja dan jangan menggabung PR yang menyentuh aturan akses (Firestore/Storage Rules) tanpa uji aturan lulus.
 - Jangan pernah melewatkan, mematikan, atau mengarantina tes agar CI hijau.
 - Bila batas pemakaian hampir tercapai: commit + push kerja yang selesai, dan catat progres (selesai, belum, langkah berikut, keputusan baru) di `docs/kesepakatan/progres-<fitur>.md`. Sesi berikutnya membacanya lebih dulu.
 

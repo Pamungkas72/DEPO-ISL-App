@@ -8,13 +8,14 @@ Sumber: repo `Pamungkas72/ISL-HUB-App` (publik), dibaca pada 15 Des 2026. ISL Hu
 |---|---|---|
 | `CLAUDE.md`: bahasa respon Indonesia | `CLAUDE.md` | Sama |
 | Efisiensi token (data tiruan, kode ringkas, mulai dari satu sampel) | `CLAUDE.md` | Sama; tambah larangan memakai data database lama asli |
-| Upload foto dikecilkan otomatis (`gambar.js`, `kompresFoto`, batas Storage Rules) | `docs/aturan-upload-berkas.md` | Foto ≤ 1 MB (sama dengan sistem lama), sisi 1600 px, path tidak menimpa, hak akses customer |
+| Upload foto dikecilkan otomatis (`gambar.js`, `kompresFoto`, batas Storage Rules) | `docs/aturan-upload-berkas.md` | Foto ≤ 1 MB tetapi tajam saat di-zoom (bukti): 2560 px, kualitas 0,90→0,65, 6 foto standar, maks 10 per arah, SHA-256, path tidak menimpa, hak akses customer |
+| Bahasa tampilan ID/EN | `CLAUDE.md` | **Wajib ID dan EN**, per akun (pegawai dan customer) |
 | Konsistensi tampilan HP + desktop, variabel tema, kartu/KPI seragam | `CLAUDE.md` | Tema gelap/terang "bila ada" |
 | Sepakati dulu, baru bangun (5 tahap) | `CLAUDE.md` | Ditambah beda hak akses pegawai vs customer; dokumen di `docs/kesepakatan/` |
 | Bertanya bila ragu (pop-up, rekomendasi di urutan pertama) | `CLAUDE.md` | Sama |
 | Tautan berbagi pendek dan tersamar | `CLAUDE.md` (Hak akses) | Ditambah token + kedaluwarsa, karena menyangkut customer |
 | Review keamanan 4 lapis, temuan terbuka, tugas pemilik | `CLAUDE.md`, `docs/keamanan/` | Daftar tugas keamanan pemilik terpisah di `docs/keamanan/tugas-pemilik.md`; ditambah uji "customer lain" |
-| Desain PDF seragam: A4, kop formal vs operasional, TTD 100% + cap 30% | `CLAUDE.md` | Dipersingkat; kop/bingkai ISL Hub **tidak** disalin (belum ada modulnya); tidak ada entitas LPCL (lihat pertanyaan) |
+| Desain PDF seragam: A4, kop formal vs operasional, TTD 100% + cap 30% | `CLAUDE.md` | Dipersingkat; kop/bingkai ISL Hub **tidak** disalin (belum ada modulnya); **selalu atas nama ISL**, tanpa entitas LPCL |
 | Gaya respon, simpan titik lanjut, sub-agent bertingkat | `CLAUDE.md`, `.claude/agents/*` | Tidak mengunci versi model; peran sama (`pencari`, `penulis-tes`, `peninjau`) dengan larangan mengutip data nyata |
 | `SECURITY.md`, `KEAMANAN-REPO-PUBLIK.md` | `SECURITY.md` | Digabung. Aplikasi kini dipakai customer; ditambah rotasi kredensial legacy. **Tanpa email pemilik** |
 
@@ -23,7 +24,7 @@ Sumber: repo `Pamungkas72/ISL-HUB-App` (publik), dibaca pada 15 Des 2026. ISL Hu
 | ISL Hub | DEPO ISL | Alasan |
 |---|---|---|
 | PR dibuat otomatis tanpa bertanya | PR hanya bila diminta | Aturan sesi dan repo publik |
-| Merge otomatis setelah CI hijau | **Tidak otomatis**; pemilik meninjau | Perubahan langsung terlihat customer |
+| Merge otomatis setelah CI hijau | **Merge otomatis** setelah CI hijau **dan** tinjauan `peninjau` bersih; tidak menggabung PR aturan akses tanpa uji aturan lulus | Keputusan pemilik; pengaman tambahan karena dipakai customer |
 | Peran: master, admin, sales, dst. | Peran pegawai + customer (`customerId`) | Domain depo |
 | Semua pengguna internal | Akun customer lewat undangan | Privasi data customer |
 
@@ -50,10 +51,15 @@ Sumber: repo `Pamungkas72/ISL-HUB-App` (publik), dibaca pada 15 Des 2026. ISL Hu
 
 Putuskan satu per satu bersama pemilik saat halaman pertama dibangun; jangan menulis aturan bila modulnya belum ada.
 
-## Pertanyaan terbuka untuk pemilik
+## Keputusan pemilik (15 Des 2026)
 
-1. Apakah DEPO ISL perlu bahasa tampilan **English** (customer asing) atau cukup Indonesia?
-2. Dokumen DEPO terbit atas nama **ISL saja**, atau juga PT Liani Prima Cahaya Logistik (LPCL) seperti di ISL Hub?
-3. Apakah angka foto di `docs/aturan-upload-berkas.md` (1600 px, ≤ 1 MB, maks 20 foto) sudah sesuai?
-4. Merge PR tetap manual oleh pemilik, atau ingin otomatis seperti ISL Hub setelah CI ada?
-5. Apakah modul kop/bingkai PDF ISL Hub boleh dipakai ulang di DEPO ISL (bagaimana berbagi kodenya)?
+1. Tampilan **wajib ID dan English**.
+2. Dokumen **selalu terbit atas nama ISL**; tidak ada LPCL.
+3. Foto: ≤ 1 MB tetapi **tidak pecah saat di-zoom** (alat bukti); standar 6 foto (4 sisi + atas + bawah), **maksimal 10** per arah.
+4. **Merge PR otomatis.**
+
+## Pertanyaan terbuka
+
+1. Hasil uji 30 foto nyata (`docs/aturan-upload-berkas.md` §5) menentukan angka akhir. Jika banyak foto jatuh ke 1600 px, pilih: encoder MozJPEG, WebP, atau batas 1,5–2 MB khusus foto bertanda "rusak".
+2. Bagaimana modul kop/bingkai PDF ISL Hub dipakai ulang di DEPO ISL (salin kode atau paket bersama)?
+3. Bila foto kurang dari 6, apakah alasan wajib diisi (usulan) atau cukup peringatan?
