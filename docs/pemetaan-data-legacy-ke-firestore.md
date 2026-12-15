@@ -221,7 +221,7 @@ Nama field memakai camelCase. Tanggal disimpan sebagai `Timestamp`, angka uang s
 | `depos` | `depo_<id>` | `depo` | |
 | `truckings` | `trk_<id>` | `trucking` | |
 | `cargoTypes` | slug nama ter-normalisasi | `barang` ∪ `deskripsibarang` | Gabungan dua daftar yang tumpang tindih, deduplikasi |
-| `users` | **UID Firebase Auth** | `administrator` | Profil + `role`, `active`, `customerId` (untuk role customer). Password **tidak** dimigrasikan (§6.7) |
+| `users` | **UID Firebase Auth** | `administrator` | Profil + `role`, `active`, `entitasId` (customer/forwarder untuk role customer). Password **tidak** dimigrasikan (§6.7). Peran dan akses: `docs/rancangan-peran-dan-dokumen-penerimaan.md` |
 | `counters` | nama counter | baru | Pengganti nomor urut (BA, invoice) yang dulu dibangkitkan di kode |
 | `legacyMap` | tabel + ID lama | baru | Opsional: petakan ID lama → ID baru untuk rekonsiliasi dan rollback |
 
@@ -449,6 +449,7 @@ Path relatif terhadap folder aplikasi di hosting (API Python di `service/`, Lara
 | Dokumen / scan verifikasi | `storage/app/public/ct_docs/<username>/<ddmmyyyy-nnn>/<nama>.<ext>` (disk `public` Laravel, di web: `storage/ct_docs/...`) | `container.ct_document` (path dipisah `;`) | **Ya** |
 | Dokumen nama-saja (±100 baris) | Diduga `docs/container/<ct_id>/<nama>` (endpoint `/container/doc-uploads`) | `container.ct_document` (tanpa folder) | Ya, setelah lokasi dikonfirmasi |
 | Invoice Excel hasil cetak | `docs/inv/<invoice_id dengan / → _>.xlsx` | `invoice` + `invoice_item` (nama file diturunkan dari `invoice_id`). Tidak ada kolom path | **Ya, arsip** (bukti keuangan; berisi snapshot saat dicetak) |
+| Karcis/dokumen turunan Laravel | `public/files/accbongkar/<ct_no>.pdf`, `files/bonmuat/`, `files/berita/`, `files/photo/`, `files/document/` (disimpan Laravel setelah memanggil API) | Tidak dicatat di tabel mana pun | **Tidak.** Turunan; `accbongkar/` bahkan tertimpa tiap kunjungan dengan nomor kontainer sama. Rancangan dokumen baru: `docs/rancangan-peran-dan-dokumen-penerimaan.md` |
 | `file_generated/` | PDF Bon Muat `BonMuat-<bm_id>-<id>.pdf`; PDF Acc Bongkar `AccBongkar-<bm_id>-<ct_id>.pdf`; Excel BA `<ba_nomor_berita>.xlsx`; laporan `Report_Container_out_<mulai>_<akhir>.xlsx`; zip unduhan foto `img_<ct_no>_<waktu>_<user>.zip` | **Tidak dicatat di tabel mana pun**; dibuat ulang dari data tiap kali dicetak | **Tidak.** Turunan. Jangan dimigrasikan; aplikasi baru membuatnya lagi. Zip unduhan foto bisa besar dan boleh dihapus |
 | `tmpimg/` (di `public/` Laravel) | Salinan sementara foto sebelum diteruskan ke API | Tidak ada | Tidak. `ContainerController` menghapusnya setelah unggah, tetapi `KraniController` (foto masuk) **tidak**, jadi folder ini kemungkinan berisi sisa foto masuk terkompres. Pakai hanya sebagai cadangan jika ada foto hilang dari `images/` |
 | Log | `storage/logslogrequest.log` (Laravel; ada bug penggabungan path tanpa `/`), `appfastapilog.log` (API) | Tidak ada | Tidak. Mungkin memuat ID pengguna; simpan offline lalu hapus |
