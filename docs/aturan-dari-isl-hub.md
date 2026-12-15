@@ -13,7 +13,7 @@ Sumber: repo `Pamungkas72/ISL-HUB-App` (publik), dibaca pada 15 Des 2026. ISL Hu
 | Sepakati dulu, baru bangun (5 tahap) | `CLAUDE.md` | Ditambah beda hak akses pegawai vs customer; dokumen di `docs/kesepakatan/` |
 | Bertanya bila ragu (pop-up, rekomendasi di urutan pertama) | `CLAUDE.md` | Sama |
 | Tautan berbagi pendek dan tersamar | `CLAUDE.md` (Hak akses) | Ditambah token + kedaluwarsa, karena menyangkut customer |
-| Review keamanan 4 lapis, temuan terbuka, tugas pemilik | `CLAUDE.md`, `docs/keamanan/` | Tugas pemilik tidak dirinci di laporan hanya bila pemilik memilih begitu (di ISL Hub ya); ditambah uji "customer lain" |
+| Review keamanan 4 lapis, temuan terbuka, tugas pemilik | `CLAUDE.md`, `docs/keamanan/` | Daftar tugas keamanan pemilik terpisah di `docs/keamanan/tugas-pemilik.md`; ditambah uji "customer lain" |
 | Desain PDF seragam: A4, kop formal vs operasional, TTD 100% + cap 30% | `CLAUDE.md` | Dipersingkat; kop/bingkai ISL Hub **tidak** disalin (belum ada modulnya); tidak ada entitas LPCL (lihat pertanyaan) |
 | Gaya respon, simpan titik lanjut, sub-agent bertingkat | `CLAUDE.md`, `.claude/agents/*` | Tidak mengunci versi model; peran sama (`pencari`, `penulis-tes`, `peninjau`) dengan larangan mengutip data nyata |
 | `SECURITY.md`, `KEAMANAN-REPO-PUBLIK.md` | `SECURITY.md` | Digabung. Aplikasi kini dipakai customer; ditambah rotasi kredensial legacy. **Tanpa email pemilik** |
