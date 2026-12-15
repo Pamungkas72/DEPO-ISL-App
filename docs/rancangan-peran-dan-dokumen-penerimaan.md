@@ -4,7 +4,7 @@ Fokus dokumen ini **pemetaan**: peran, data, alur, dan relasi ke sistem lama. **
 
 Repo ini publik: tanpa data customer atau baris data asli, hanya struktur, label, dan nama kolom. Istilah depo dipakai apa adanya (**krani**, bukan *checker*). Semua teks tampilan dan dokumen tersedia Indonesia dan English. Dokumen selalu terbit atas nama ISL.
 
-**Keputusan Ega (15 Des 2026)** sudah dimasukkan: urutan krani sebelum kontainer turun; form checklist dicetak admin dan ditandatangani driver; karcis bongkar 2 rangkap; shift 09.00–21.00 dan 21.00–09.00 WIB; `verify` digabung ke Admin; invoice diganti **Estimasi Tagihan**. Absensi lintas ISL HUB masih **usulan** (§9).
+**Keputusan Ega (15 Des 2026)** sudah dimasukkan: urutan krani sebelum kontainer turun; form checklist dicetak admin dan ditandatangani driver; karcis bongkar 2 rangkap; shift 09.00–21.00 dan 21.00–09.00 WIB; `verify` digabung ke Admin; invoice diganti **Estimasi Tagihan**; form checklist = bukti penerimaan; karcis tidak terbit sebelum driver tanda tangan; aturan outstanding dan tanggapan customer (§8). Absensi lintas ISL HUB masih **usulan** (§9); integrasi finance ISL HUB berupa **rencana** (§8.2).
 
 ## 1. Yang sudah ada di sistem lama
 
@@ -91,14 +91,17 @@ Kontainer tiba di atas sasis (belum diturunkan)
  3. Sistem menerbitkan FORM CHECKLIST: 
       - lulus, atau
       - daftar damage: lokasi kerusakan + foto + keterangan
- 4. ADMIN mencetak form checklist; driver memegang dan menandatangani
+ 4. ADMIN mencetak form checklist; driver memegang dan MENANDATANGANI
+    (admin menandai "TTD driver diterima")
  5. ADMIN mendata dokumen impor (IR, BL, dll) + unggah dokumen
  6. ADMIN menerbitkan dan mencetak KARCIS BONGKAR (2 rangkap)
+      -> TIDAK BOLEH terbit sebelum langkah 4 selesai.
+         Pengecualian darurat: hanya dengan izin Head (alasan wajib, tercatat)
  7. Manpower alat berat menurunkan kontainer ke penumpukan/open yard (dengan karcis)
 Koreksi setelah terbit: hanya Head, dengan alasan dan riwayat
 ```
 
-Status kontainer: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → dokumen_terdata → karcis_terbit → dibongkar` (lalu keluar dan estimasi tagihan, §8).
+Status kontainer: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → ttd_driver_diterima → dokumen_terdata → karcis_terbit → dibongkar` (lalu keluar dan estimasi tagihan, §8). Mendata dokumen (admin) boleh berjalan paralel dengan penandatanganan, tetapi `karcis_terbit` mensyaratkan `ttd_driver_diterima` atau izin darurat Head.
 
 **Krani hanya mengisi data fisik** (nopol trailer, nomor kontainer, customer) dan foto/damage; **tidak** mengisi atau melihat data dokumen impor.
 
@@ -110,6 +113,7 @@ Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, c
 
 - **Dicetak admin, 2 rangkap**, berbasis contoh Acc Bongkar legacy. Nomor sama; label rangkap membedakan (usulan: untuk manpower alat berat; untuk tanda terima).
 - Terbit saat admin mendata dokumen impor. **Syarat menurunkan** kontainer dari sasis ke penumpukan/open yard.
+- **Tidak dapat terbit sebelum driver menandatangani form checklist** (keputusan Ega). **Pengecualian darurat hanya dengan izin Head**: Head mengaktifkan penerbitan dengan alasan wajib; tercatat di `karcis.darurat { izinOleh, alasan, waktu, shift }` dan tampil di karcis dan riwayat.
 - Nomor `KB-<YYMMDD>-<urut 4 digit>` dari `counters/` (tanpa `/` pada ID dokumen). Setiap cetak dicatat (siapa, kapan, shift, rangkap ke-n); cetak ulang diberi tanda; pembatalan hanya Head.
 
 | Bagian | Field | Asal |
@@ -129,7 +133,8 @@ Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, c
 - **Dicetak admin, dipegang driver, ditandatangani driver.**
 - **Hanya sebagian foto yang tampil di form** (maksimal 6; usulan: semua foto damage + foto nomor kontainer). **Foto lengkap lewat QR** di form ke halaman **lihat dan unduh foto** untuk kunjungan itu.
 - Setelah krani menyelesaikan, form **dikunci**; koreksi hanya Head (revisi bernomor, versi lama bertanda "DIGANTI").
-- Form ini memuat catatan damage/anomali dari krani, sehingga **berfungsi sebagai bukti penerimaan** (usulan; pertanyaan #1).
+- **Form checklist yang ditandatangani driver adalah bukti penerimaan: satu dokumen, satu nomor** (keputusan Ega). Tidak ada dokumen bukti penerimaan terpisah, dan Berita Acara lama tidak dibuat lagi (arsip saja). Nomor: `CK-<YYMMDD>-<urut 4 digit>` dari `counters/`.
+- Penandatanganan driver dicatat: admin menandai **"TTD driver diterima"** (waktu, admin, shift; scan/foto form bertanda tangan opsional) sebelum karcis dapat terbit.
 
 Entri damage: `{ kode, lokasi (sisi/bagian), keterangan, fotoIds[], stempel }`. Anomali bebas (mis. seal rusak, nomor tidak terbaca) dicatat sebagai entri bertipe `anomali` dengan keterangan.
 
@@ -161,27 +166,84 @@ Keputusan Ega: invoice tidak lagi untuk finance. Diganti nama **Estimasi Tagihan
 
 - **Dihitung otomatis saat kontainer keluar**, dari **tarif** dan **TOP per customer**. Tarif dan TOP **dikelola Head**.
 - **TOP** (termin pembayaran) per customer berbeda-beda: **cash, 14 hari, 30 hari**. Kolom TOP **belum ada di sistem lama** → field baru di `customers`.
-- **Customer melihat status miliknya**: **belum jatuh tempo** atau **outstanding**.
+- **Customer melihat status miliknya**: **belum jatuh tempo** atau **outstanding**, dan dapat memberi **tanggapan** (§8.1).
+- **Sumber tarif**: tarif/master rate per customer. Di DEPO tarif dimigrasikan dari `harga` (dikelola Head); hubungan dengan Master Rate ISL HUB menjadi pertanyaan #12.
 - Rumus biaya mengikuti sistem lama (`invoiceController.py`): `storage = lama_hari × h_storage_per_day`; `plugging = lama_hari × h_plugging`; ditambah lolo, shifting, admin, dan CTT/CTC bila stripping. Lama hari = selisih tanggal keluar dan masuk + 1.
 
 ```
 customers/{id}
   tarifBerlaku: ref(tariffs)...      // tarif per (tipe, ukuran, DG), dikelola Head
   top: { jenis: cash | tempo, hari: 0 | 14 | 30 }   // Head; berlaku sejak tanggal tertentu, dengan riwayat
+  slaKirimDokumenHari: 3             // bawaan global; dapat diubah Head per customer
 estimasiTagihan/{id}                 // satu per kontainer yang keluar
   containerId, customerId, tanggalKeluar
   items snapshot: storage, lolo, shifting, plugging, admin, ctt, ctc, total   // snapshot tarif saat itu
-  top: { jenis, hari }, jatuhTempo
-  status: belum_jatuh_tempo | outstanding | lunas        // turunan tanggal + penanda lunas
+  top: { jenis, hari }, slaKirimDokumenHari
+  mulaiTop      = tanggalKeluar + slaKirimDokumenHari      // dokumen dianggap diterima customer
+  jatuhTempo    = mulaiTop + top.hari
+  statusFinance: null | dibayar | acc | dihapus | ...      // HANYA dari finance (ISL HUB, §8.2)
+  status: belum_jatuh_tempo | outstanding | selesai        // diturunkan, lihat aturan di bawah
   proforma: true
-  revisi, oleh/stempel
+  revisi, stempel
   invoiceResmi: { nomor, url } | null  // diisi setelah terhubung ke ISL HUB
+estimasiTagihan/{id}/tanggapan/{tid}   // §8.1
 ```
+
+**Aturan jatuh tempo dan outstanding** (keputusan Ega, 15 Des 2026):
+- **TOP mulai berjalan sejak dokumen invoice diterima customer.** Waktu penerimaan dihitung dari **tanggal kontainer keluar + SLA kirim dokumen 3 hari**; baru setelah itu **+ TOP** (mis. 30 hari). `jatuhTempo = tanggalKeluar + 3 hari + TOP`. Contoh: keluar tanggal 1, TOP 30 hari → jatuh tempo tanggal 34 (hitung hari kalender, tanggal WIB). **Cash** (TOP 0) jatuh tempo pada `tanggalKeluar + 3 hari`.
+- Sampai `jatuhTempo`: **belum jatuh tempo**.
+- Lewat `jatuhTempo` **selama belum ada status bayar/ACC/penghapusan dari finance**: **outstanding**.
+- Status bayar/ACC/penghapusan **hanya berasal dari finance** (nanti dari ISL HUB). **Tanggapan customer tidak mengubah status**; hanya menambah penanda "ada tanggapan" sampai finance memverifikasi. Sebelum integrasi tersedia, tidak ada sumber status bayar, jadi estimasi yang lewat jatuh tempo tetap outstanding.
+- Hari dihitung kalender WIB. SLA 3 hari adalah asumsi waktu pengiriman, **bukan tanggal penerimaan yang sebenarnya**.
 
 - **Snapshot**: perubahan tarif/TOP tidak mengubah estimasi yang sudah terbit; berlaku untuk kontainer yang keluar sesudah tanggal efektif. Koreksi data kontainer oleh Head setelah keluar menghasilkan **revisi estimasi**, bukan menimpa.
 - Customer dan forwarder hanya membaca estimasi miliknya (forwarder hanya bila `forwarderBolehLihatTagihan`).
 - Data lama: `invoice` (24) dan `invoice_item` (88) dimigrasikan sebagai **arsip invoice resmi sistem lama** (`invoices` hanya baca), terpisah dari estimasi baru. Status kontainer `invoiced` (88) dipetakan ke "ada arsip invoice", bukan estimasi.
 - PPN, materai, dan biaya admin per invoice di sistem lama dihitung pada tingkat invoice (gabungan banyak kontainer); pada estimasi per kontainer hal itu **indikatif atau ditunda ke invoice resmi** (pertanyaan #8).
+
+### 8.1 Tanggapan customer
+
+Pada tiap estimasi, customer (atau forwarder yang berhak) dapat memberi tanggapan:
+
+| Jenis | Isi |
+|---|---|
+| `bukti_bayar` | Unggah bukti pembayaran (gambar/PDF, aturan unggah di `docs/aturan-upload-berkas.md`), tanggal bayar, nominal, catatan |
+| `banding` | Ajukan banding atas tagihan: alasan wajib, lampiran opsional |
+| `sudah_dibayar` | Tandai "sudah dibayar" (tanpa bukti), catatan |
+
+```
+estimasiTagihan/{id}/tanggapan/{tid}
+  jenis, catatan, nominal?, tanggalBayar?, lampiran[ {path, sha256} ]
+  oleh (uid customer), waktu (server)
+  statusVerifikasi: menunggu | diterima | ditolak         // diisi finance (ISL HUB)
+  diverifikasiOleh, diverifikasiPada, catatanFinance
+  terkirimKeHub: { waktu, ref } | null                     // §8.2
+```
+
+- Customer **hanya dapat membuat** tanggapan (`create`) pada estimasi miliknya; tidak ada ubah atau hapus. Koreksi = tanggapan baru.
+- Tanggapan **diteruskan ke finance ISL HUB untuk diverifikasi** (§8.2). Hasil verifikasi kembali ke DEPO dan tampil ke customer.
+- Tanggapan tidak menghapus status outstanding; hanya finance yang mengubahnya.
+- Admin dan Head dapat membaca tanggapan; Krani tidak.
+
+### 8.2 Rencana integrasi finance ISL HUB (rencana; repo ISL HUB tidak diubah)
+
+Tujuan: status pembayaran dan invoice resmi berasal dari finance di ISL HUB; DEPO hanya menampilkan.
+
+| Arah | Data | Keterangan |
+|---|---|---|
+| DEPO → ISL HUB | Estimasi tagihan yang terbit (id, customer `kode`, kontainer, items snapshot, TOP, jatuh tempo) | Agar finance menyiapkan invoice resmi |
+| DEPO → ISL HUB | Tanggapan customer (bukti bayar, banding, sudah dibayar) | Untuk verifikasi finance |
+| ISL HUB → DEPO | Status pembayaran: dibayar, ACC, penghapusan | Mengisi `statusFinance`; menjadi `selesai` |
+| ISL HUB → DEPO | Hasil verifikasi tanggapan, catatan finance | Mengisi `statusVerifikasi` |
+| ISL HUB → DEPO | Invoice resmi (nomor, tautan unduh) | Mengisi `invoiceResmi`; customer dapat mengunduh |
+
+Cara kerja yang diusulkan:
+- **Antarmuka berbasis HTTPS** yang disediakan ISL HUB (fungsi dengan autentikasi antar-layanan), dan **webhook** dari ISL HUB ke fungsi DEPO untuk perubahan status. Pesan bertanda tangan, dengan id idempoten, dan rekonsiliasi harian (DEPO membandingkan daftar estimasi dan status).
+- **Rahasia antar-layanan hanya di Secret Manager**, tidak di repo.
+- **File bukti bayar tidak disalin mentah**: DEPO memberi tautan bertanda tangan berumur pendek agar finance mengambilnya, dan hash SHA-256 untuk integritas.
+- Kunci hubungan data: **`customers.kode`** (kode customer) harus dipetakan ke customer di ISL HUB; perlu tabel pemetaan yang disepakati.
+- Pekerjaan di sisi ISL HUB (modul finance, antarmuka, verifikasi, Master Rate bila dipakai bersama) dicatat sebagai kebutuhan, **dikerjakan di repo ISL HUB nanti, bukan dalam pekerjaan ini**.
+- Sebelum integrasi jadi: estimasi tetap terbit dan tanggapan tersimpan di DEPO (antrean `terkirimKeHub: null`), lalu dikirim setelah integrasi aktif.
 
 ## 9. Usulan (belum diputuskan): absensi dan akun staf lewat ISL HUB
 
@@ -221,7 +283,7 @@ containers/{id}
 containers/{id}/photos/{fotoId}      { path, sisi, sha256, diambilPada, stempel, dibatalkan? }
 containers/{id}/revisions/{revId}    { dokumen, field, sebelum, sesudah, alasan, stempel }
 containers/{id}/tokenFoto/{token}    { kedaluwarsa, dibuatOleh }
-estimasiTagihan/{id}                 (§8)
+estimasiTagihan/{id}, /tanggapan/{tid}   (§8)
 damageCodes/{kode}  customers/{id}  tariffs/{id}  counters/{nama}  shifts/{tanggal}/{shiftId}   (shifts: hanya opsi cadangan)
 ```
 
@@ -237,25 +299,29 @@ Rules (garis besar): krani hanya menulis `fisik`, `damages`, foto sebelum dikunc
 
 ## 12. Pertanyaan terbuka (dengan rekomendasi)
 
-Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21–09 WIB; `verify` digabung ke Admin dengan akses Admin dan Head; karcis dicetak admin 2 rangkap; invoice menjadi Estimasi Tagihan dengan TOP per customer; tarif dan TOP oleh Head.
+Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21–09 WIB; `verify` digabung ke Admin (akses Admin dan Head); karcis dicetak admin 2 rangkap; **form checklist = bukti penerimaan (satu dokumen)**; **karcis tidak terbit sebelum driver tanda tangan (darurat dengan izin Head)**; invoice menjadi Estimasi Tagihan dengan TOP per customer; tarif dan TOP oleh Head; **aturan outstanding (keluar + SLA 3 hari + TOP) dan tanggapan customer**.
 
 | # | Pertanyaan | Rekomendasi |
 |---|---|---|
-| 1 | Apakah **form checklist yang ditandatangani driver = bukti penerimaan** (dokumen terpisah dihapus), dan BA lama diarsipkan? | **Ya, satu dokumen** (satu nomor, mis. `CK-…`). Judul menyebut "Checklist / Bukti Penerimaan" bila perlu |
-| 2 | Bisakah **karcis terbit sebelum form checklist ditandatangani driver**? | **Tidak.** Admin menandai "TTD driver diterima" (foto/scan opsional) dulu, karena kerusakan harus diakui sebelum kontainer diturunkan. Head dapat menerbitkan lebih awal dengan alasan (darurat) |
-| 3 | **Foto di form**: berapa, dan siapa memilih? | **Maksimal 6**, krani menandai; bawaan = semua foto damage + foto nomor kontainer. Sisanya lewat QR |
-| 4 | **QR/halaman foto**: masa berlaku dan siapa yang boleh membuka tanpa login? | **Token acak 128-bit, kedaluwarsa 30 hari, tanpa nama customer**, hanya foto kunjungan itu; admin dapat mencabut |
-| 5 | **Nama customer yang diisi krani**: bebas atau pilih dari daftar? | **Pilih dari daftar dengan pencarian**; bila tidak ada, teks bebas yang ditandai untuk admin menautkan saat mendata dokumen |
-| 6 | **Nopol**: hanya trailer, atau juga kepala truk? | **Trailer wajib, kepala truk opsional** (sistem lama hanya satu kolom nopol, `ct_nopol_masuk`) |
-| 7 | **Jumlah rangkap form checklist** (karcis sudah 2) | **2 rangkap**: driver dan arsip depo |
-| 8 | **Estimasi Tagihan per kontainer** atau digabung per customer/periode? PPN, materai, admin-per-invoice (premium)? | **Per kontainer**; ditambah ringkasan outstanding per customer. PPN indikatif ditampilkan; **materai dan admin-per-invoice ditunda ke invoice resmi** di ISL HUB (karena bergantung gabungan kontainer) |
-| 9 | **Status "outstanding"** diketahui dari mana sebelum pembayaran tersedia di ISL HUB? | **Turunan tanggal**: sampai jatuh tempo = belum jatuh tempo; lewat jatuh tempo tanpa penanda lunas = outstanding. **Head dapat menandai lunas** manual dengan riwayat, sampai ISL HUB menyediakan data pembayaran |
-| 10 | **TOP dihitung dari kapan?** Dan arti **cash** | **Dari tanggal kontainer keluar.** Cash = jatuh tempo di hari yang sama |
-| 11 | **Forwarder** melihat estimasi tagihan customer yang dia naungi? | **Tidak, kecuali customer mengizinkan** (`forwarderBolehLihatTagihan`, default mati). Kontainer, foto, dan dokumen: ya |
-| 12 | **Absensi/akun staf lewat ISL HUB** (§9): disetujui? | **Ya untuk identitas staf dan absensi**, dengan akun darurat lokal untuk Head. Bila tidak: jadwal shift mandiri di DEPO (§4 cadangan) |
-| 13 | Wajibkah **absen masuk (di ISL HUB) sebelum bisa mencatat** di DEPO? | **Ya untuk krani dan admin** (stempel shift bergantung padanya); Head dikecualikan. Pencatatan di luar jadwal ditandai `luarJadwal` |
-| 14 | **Rotasi shift**: ISL HUB hanya 1 template per akun | **Awalnya penugasan manual oleh HRD** saat rotasi (staf sedikit). Tambah jadwal per tanggal di ISL HUB bila rotasi sering |
-| 15 | **Siapa mengelola zona dan penugasan shift depo** di ISL HUB | **HRD ISL HUB** (sudah ada); Head depo hanya membaca |
-| 16 | **Kontainer ekspor** memakai karcis dan checklist yang sama? | **Ya**, satu bentuk dengan kolom arah (import/export) |
-| 17 | **Lokasi penumpukan** (blok/baris/tier) dicatat? | **Opsional di karcis**; master blok dibuat belakangan |
-| 18 | **Koreksi Head**: apa yang boleh? | Semua field data dengan alasan wajib dan riwayat. **Foto tidak dihapus** (dibatalkan dengan alasan); **stempel tidak bisa diubah**; dokumen lama bertanda "DIGANTI" |
+| 1 | **Foto di form**: berapa, dan siapa memilih? | **Maksimal 6**, krani menandai; bawaan = semua foto damage + foto nomor kontainer. Sisanya lewat QR |
+| 2 | **QR/halaman foto**: masa berlaku dan akses tanpa login? | **Token acak 128-bit, kedaluwarsa 30 hari, tanpa nama customer**, hanya foto kunjungan itu; admin dapat mencabut |
+| 3 | **Nama customer yang diisi krani**: bebas atau pilih dari daftar? | **Pilih dari daftar dengan pencarian**; bila tidak ada, teks bebas yang ditandai untuk admin menautkan |
+| 4 | **Nopol**: hanya trailer, atau juga kepala truk? | **Trailer wajib, kepala truk opsional** |
+| 5 | **Jumlah rangkap form checklist** (karcis sudah 2) | **2 rangkap**: driver dan arsip depo |
+| 6 | **Bentuk bukti "TTD driver diterima"**: cukup penanda admin, atau wajib unggah foto/scan form bertanda tangan? | **Penanda admin wajib; scan opsional** (karena alur lapangan cepat). Wajibkan scan untuk kasus damage |
+| 7 | **Estimasi per kontainer** atau digabung per customer/periode? PPN, materai, admin-per-invoice (premium) | **Per kontainer** + ringkasan outstanding per customer. PPN indikatif ditampilkan; **materai dan admin-per-invoice ditunda ke invoice resmi** di ISL HUB |
+| 8 | **SLA kirim dokumen 3 hari**: berlaku sama untuk semua customer atau bisa per customer? Hari kalender atau hari kerja? | **Bawaan 3 hari kalender; dapat diubah Head per customer** (field `slaKirimDokumenHari`) |
+| 9 | **Cash** = jatuh tempo `keluar + 3 hari` (konsekuensi aturan Ega). Sesuai? | **Ya**, kecuali Ega menetapkan lain |
+| 10 | **Sebelum integrasi ISL HUB jadi**, apakah Head boleh menandai lunas manual? | **Tidak**, supaya pemisahan finance terjaga. Estimasi yang lewat jatuh tempo tetap outstanding dan tanggapan customer tersimpan menunggu |
+| 11 | **Banding**: apa akibatnya pada status? Siapa yang menjawab dan lewat mana? | **Status tetap outstanding sampai finance memutuskan**; jawaban finance tampil di tanggapan. Penghapusan tagihan = status `dihapus` dari finance |
+| 12 | **Tarif/Master Rate**: DEPO memakai tabel tarif sendiri (migrasi dari `harga`), atau membaca **Master Rate ISL HUB**? | **Tabel tarif DEPO sendiri dulu** (data lama jelas, Head yang mengelola); selaraskan dengan Master Rate saat integrasi finance dirancang |
+| 13 | **Pemetaan `customers.kode` ↔ customer ISL HUB**: siapa dan kapan? | **Disiapkan sebelum integrasi** oleh Head/finance, sebagai tabel pemetaan satu kali |
+| 14 | **Mekanisme integrasi** (§8.2): antarmuka HTTPS + webhook dengan pesan bertanda tangan | **Disetujui sebagai arah**; detail dirancang bersama sesi ISL HUB |
+| 15 | **Forwarder** melihat estimasi tagihan customer yang dia naungi? | **Tidak, kecuali customer mengizinkan** (`forwarderBolehLihatTagihan`, default mati). Kontainer, foto, dokumen: ya |
+| 16 | **Absensi/akun staf lewat ISL HUB** (§9): disetujui? | **Ya untuk identitas staf dan absensi**, dengan akun darurat lokal untuk Head. Bila tidak: jadwal shift mandiri di DEPO |
+| 17 | Wajibkah **absen masuk (di ISL HUB) sebelum bisa mencatat** di DEPO? | **Ya untuk krani dan admin**; Head dikecualikan. Pencatatan di luar jadwal ditandai `luarJadwal` |
+| 18 | **Rotasi shift**: ISL HUB hanya 1 template per akun | **Awalnya penugasan manual oleh HRD** saat rotasi; tambah jadwal per tanggal di ISL HUB bila rotasi sering |
+| 19 | **Siapa mengelola zona dan penugasan shift depo** di ISL HUB | **HRD ISL HUB**; Head depo hanya membaca |
+| 20 | **Kontainer ekspor** memakai karcis dan checklist yang sama? | **Ya**, satu bentuk dengan kolom arah (import/export) |
+| 21 | **Lokasi penumpukan** (blok/baris/tier) dicatat? | **Opsional di karcis**; master blok belakangan |
+| 22 | **Koreksi Head**: apa yang boleh? | Semua field data dengan alasan wajib dan riwayat. **Foto tidak dihapus** (dibatalkan dengan alasan); **stempel tidak bisa diubah**; dokumen lama bertanda "DIGANTI" |
