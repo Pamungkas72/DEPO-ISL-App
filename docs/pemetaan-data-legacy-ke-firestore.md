@@ -60,7 +60,7 @@ PK `ct_id` (auto-increment). Tidak ada index lain.
 | `tr_id` | varchar(70) | ID transaksi. Tabel `transaksi` kosong, praktis tidak berguna |
 | `ct_no` | varchar(50) | **Nomor kontainer** (4 huruf + 7 angka). Tidak unik: kontainer yang sama bisa datang berkali-kali |
 | `ct_do` | varchar(20) | Nomor delivery order |
-| `c_client` | varchar(20) | Nama klien/pelayaran, teks bebas → `client` |
+| `c_client` | varchar(20) | **Kode customer pemilik kontainer** (dikonfirmasi pemilik, 15 Des 2026). Di data, 1:1 dengan `customer_nama` (89 pasangan). **Bukan** relasi ke tabel `client` |
 | `ct_nomor_bl` | varchar(50) | Nomor B/L |
 | `ct_importir` | varchar(100) | Nama importir, teks bebas |
 | `ct_type` | varchar(10) | Jenis: `DRY`, `TNK`, `RF`, `MTY`, `FLT`, `HQ` |
@@ -160,7 +160,7 @@ PK `id`. Kolom: `customer_nama`, `customer`, `alamat`, `pic_customer`, `status_p
 
 ### 3.8 `client` (klien/pelayaran/prinsipal)
 
-PK `c_id`. Kolom: `c_prinsp`, `c_name`, `c_alamat` (semua text), `c_last_update`. Hanya dipakai sebagai daftar pilihan. `container.c_client` mengacu lewat nama, bukan ID.
+PK `c_id`. Kolom: `c_prinsp`, `c_name`, `c_alamat` (semua text), `c_last_update`. Hanya dipakai sebagai daftar pilihan (prinsipal/pelayaran). **Tidak dirujuk oleh `container`**: `container.c_client` adalah kode customer, bukan `client.c_id`/`c_name`.
 
 ### 3.9 Master sederhana
 
@@ -186,7 +186,8 @@ Kolom: `tr_id`, `adm_id`, `ct_id` (text), `c_id`, `h_id`, `bm_id`, `tr_kode_pemb
 ### 3.12 Diagram relasi (implisit)
 
 ```
-client ........(nama)....... container.c_client
+(tanpa relasi)  client  — daftar prinsipal, tidak dirujuk container
+customer_biaya ..(kode)..... container.c_client  (kode customer; 1:1 dengan customer_nama)
 customer_biaya.customer_nama ..(nama).. container.customer_nama
                               \.(nama).. harga.h_customer
 depo.depo_nama .....(nama)..... container.ct_tps_asal
@@ -215,8 +216,8 @@ Nama field memakai camelCase. Tanggal disimpan sebagai `Timestamp`, angka uang s
 | `invoices` | `invoice_id` dengan `/` → `_` | `invoice` | **`invoice_id` berisi `/`, tidak boleh jadi ID dokumen**. Simpan aslinya di field `invoiceNo`. Subkoleksi `items` |
 | `invoices/{id}/items` | `item_<id>` | `invoice_item` | Snapshot biaya persis seperti di sumber |
 | `tariffs` | `h_<h_id>` | `harga` | Field `customerId`, `type`, `size`, `isDangerousGoods`, biaya-biaya. Buang `h_status` |
-| `customers` | `cust_<id>` | `customer_biaya` | Konfigurasi biaya + status premium, PPN, materai |
-| `clients` | `cl_<c_id>` | `client` | Pelayaran/prinsipal |
+| `customers` | `cust_<id>` | `customer_biaya` | Konfigurasi biaya + status premium, PPN, materai. Field `kode` diisi dari `container.c_client` (dipasangkan lewat `customer_nama`) |
+| `clients` | `cl_<c_id>` | `client` | Prinsipal/pelayaran. Daftar mandiri, tidak terhubung ke `containers` |
 | `depos` | `depo_<id>` | `depo` | |
 | `truckings` | `trk_<id>` | `trucking` | |
 | `cargoTypes` | slug nama ter-normalisasi | `barang` ∪ `deskripsibarang` | Gabungan dua daftar yang tumpang tindih, deduplikasi |
@@ -236,8 +237,8 @@ containers/ct_<ct_id>
   bmId                string     ← bm_id
   doNumber            string     ← ct_do
   blNumber            string     ← ct_nomor_bl
-  clientId            ref|null   ← c_client (dipetakan ke clients), clientRaw: string
-  customerId          ref|null   ← customer_nama (dipetakan ke customers), customerRaw: string
+  customerCode        string     ← c_client (kode customer, apa adanya)
+  customerId          ref|null   ← customer_nama / c_client (dipetakan ke customers), customerRaw: string
   importir            string     ← ct_importir
   type                string     ← ct_type (DRY|TNK|RF|MTY|FLT|HQ), trim
   cargoState          string     ← ct_type_2 (FCL|MTY)
@@ -366,7 +367,7 @@ Persentase kecocokan nilai dengan tabel master di produksi:
 | Kolom | Cocok master | Catatan |
 |---|---|---|
 | `container.customer_nama` | ±88% | 89 nilai berbeda vs 78 baris `customer_biaya`; sisanya perlu pemetaan manual |
-| `container.c_client` | ±32% | Hanya 89 nilai berbeda; tampaknya sering berisi nama customer, bukan klien. Cek apakah kolom ini sebenarnya duplikat `customer_nama` |
+| `container.c_client` | (kode customer) | 89 nilai berbeda, **1:1 dengan `customer_nama`** (tidak ada kode yang memetakan ke dua nama, atau sebaliknya). Hanya ±27% cocok dengan `customer_biaya.customer` (52 nilai berbeda), jadi kode customer belum tercatat lengkap di master; bangun tabel kode → customer dari pasangan ini |
 | `container.ct_trucking` | ±99,5% | 16 nilai berbeda vs 11 trucking |
 | `container.ct_tps_asal` | ±97% | 6 nilai berbeda vs 5 depo |
 | `container.ct_deskripsi` | ±99,6% di `barang`, ±93,6% di `deskripsibarang` | 320 nilai berbeda; dua master saling tumpang tindih |
@@ -395,7 +396,7 @@ Untuk tiap yatim: simpan dokumennya, isi `migration.issues`, jangan dibuang. Khu
 
 - Nilai pada panjang maksimal kolom (indikasi terpotong): `ct_do` varchar(20) 324 baris, `ct_nopol_masuk` / `ct_nopol_keluar` varchar(10) 57 / 51 baris, `ct_nomor_bl` 2 baris; `invoice_item.ct_nomor_bl` varchar(10) 56 baris (kolom ini lebih pendek dari `container.ct_nomor_bl` varchar(50), jadi nomor B/L di invoice bisa terpotong). Di Firestore tidak ada batas panjang, tetapi nilai ini perlu dicek manual.
 - Uang disimpan `int`. `invoice.biaya_ppn` dihitung sebagai pecahan lalu dipotong ke int, jadi total lama bisa berbeda beberapa rupiah dari perhitungan ulang. **Gunakan nilai tersimpan**, jangan hitung ulang.
-- Zona waktu: dump berlabel `+00:00`, tetapi jam masuk tersebar 24 jam (depo beroperasi 24 jam) sehingga tidak bisa disimpulkan dari data. **Konfirmasi** apakah nilainya waktu lokal WIB (UTC+7) atau UTC sebelum mengonversi ke `Timestamp`.
+- Zona waktu: dump berlabel `+00:00`, tetapi **nilai datetime adalah waktu lokal WIB (UTC+7)** (dikonfirmasi pemilik, 15 Des 2026). Saat dikonversi ke `Timestamp`, tafsirkan sebagai `Asia/Jakarta` (kurangi 7 jam untuk mendapat UTC); jangan memakai label `+00:00` dump. Berlaku untuk semua kolom datetime. Nilai `year`/`month` di dokumen dihitung dari waktu WIB.
 - Karakter non-ASCII hanya muncul di 4 sel alamat; tidak ditemukan tanda mojibake. Tabel `latin1` aman, tetapi baca dump sebagai UTF-8 saat memproses.
 
 ### 6.7 Akun pengguna dan rahasia
@@ -426,8 +427,8 @@ Rencana rinci untuk file di hosting (arsip zip bulanan, migrasi bertahap ke Stor
 
 ## 8. Pertanyaan terbuka
 
-- Zona waktu data lama (WIB atau UTC)?
-- Apakah `c_client` memang berisi nama customer, bukan pelayaran? Menentukan apakah `clients` dibutuhkan.
+Sudah dijawab pemilik (15 Des 2026): zona waktu data lama = WIB (UTC+7); `c_client` = kode customer pemilik kontainer. Sisanya:
+
 - Apakah item invoice yatim (55) perlu dimigrasikan?
 - Berapa ukuran total `images/` dan apakah ada file di luar `images/<ct_no>/`?
 - Apakah 207 kontainer `get_in` benar-benar masih ada di depo?
