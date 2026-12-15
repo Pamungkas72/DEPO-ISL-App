@@ -422,6 +422,8 @@ Untuk tiap yatim: simpan dokumennya, isi `migration.issues`, jangan dibuang. Khu
 8. Rekonsiliasi: jumlah dokumen per koleksi vs jumlah baris; sampel acak 100 container per tahun; total invoice sama dengan sumber; semua `storagePath` di `photos` benar-benar ada.
 9. Rotasi kredensial lama (§6.7), lalu matikan sistem lama setelah masa paralel.
 
+Rencana rinci untuk file di hosting (arsip zip bulanan, migrasi bertahap ke Storage, dan biaya Blaze) ada di §9. Untuk nomor kontainer berulang, §9.3 menggantikan penyalinan mentah di §5.3 Tahap 1.
+
 ## 8. Pertanyaan terbuka
 
 - Zona waktu data lama (WIB atau UTC)?
@@ -430,3 +432,107 @@ Untuk tiap yatim: simpan dokumennya, isi `migration.issues`, jangan dibuang. Khu
 - Berapa ukuran total `images/` dan apakah ada file di luar `images/<ct_no>/`?
 - Apakah 207 kontainer `get_in` benar-benar masih ada di depo?
 - Nilai `A` pada `ct_ei` (15 baris) artinya apa?
+
+## 9. Rencana file lama di hosting DomaiNesia
+
+> Ini **rencana saja**. Belum ada file yang disalin, di-zip, atau diunggah. Daftar CSV dan zip yang dibahas di bawah berisi data customer, jadi **tidak boleh masuk repo ini**. Simpan hanya di Storage privat atau penyimpanan internal.
+
+### 9.1 Inventaris file lama: lokasi dan tabel yang mencatatnya
+
+Path relatif terhadap folder aplikasi di hosting (API Python di `service/`, Laravel di `public_html`). Lokasi pastinya di server harus dikonfirmasi saat akses SSH/cPanel tersedia.
+
+| Jenis file | Lokasi di hosting | Dicatat di | Migrasi? |
+|---|---|---|---|
+| Foto kontainer masuk | `images/<ct_no>/<nama_file>` | `container.ct_gambar` (daftar nama, `;`) | **Ya** |
+| Foto kontainer keluar | folder yang sama `images/<ct_no>/` | `containerout_images.images` (via `ct_id`) | **Ya** |
+| Dokumen / scan verifikasi | `storage/app/public/ct_docs/<username>/<ddmmyyyy-nnn>/<nama>.<ext>` (disk `public` Laravel, di web: `storage/ct_docs/...`) | `container.ct_document` (path dipisah `;`) | **Ya** |
+| Dokumen nama-saja (±100 baris) | Diduga `docs/container/<ct_id>/<nama>` (endpoint `/container/doc-uploads`) | `container.ct_document` (tanpa folder) | Ya, setelah lokasi dikonfirmasi |
+| Invoice Excel hasil cetak | `docs/inv/<invoice_id dengan / → _>.xlsx` | `invoice` + `invoice_item` (nama file diturunkan dari `invoice_id`). Tidak ada kolom path | **Ya, arsip** (bukti keuangan; berisi snapshot saat dicetak) |
+| `file_generated/` | PDF Bon Muat `BonMuat-<bm_id>-<id>.pdf`; PDF Acc Bongkar `AccBongkar-<bm_id>-<ct_id>.pdf`; Excel BA `<ba_nomor_berita>.xlsx`; laporan `Report_Container_out_<mulai>_<akhir>.xlsx`; zip unduhan foto `img_<ct_no>_<waktu>_<user>.zip` | **Tidak dicatat di tabel mana pun**; dibuat ulang dari data tiap kali dicetak | **Tidak.** Turunan. Jangan dimigrasikan; aplikasi baru membuatnya lagi. Zip unduhan foto bisa besar dan boleh dihapus |
+| `tmpimg/` (di `public/` Laravel) | Salinan sementara foto sebelum diteruskan ke API | Tidak ada | Tidak. `ContainerController` menghapusnya setelah unggah, tetapi `KraniController` (foto masuk) **tidak**, jadi folder ini kemungkinan berisi sisa foto masuk terkompres. Pakai hanya sebagai cadangan jika ada foto hilang dari `images/` |
+| Log | `storage/logslogrequest.log` (Laravel; ada bug penggabungan path tanpa `/`), `appfastapilog.log` (API) | Tidak ada | Tidak. Mungkin memuat ID pengguna; simpan offline lalu hapus |
+| Template & aset | `tools/*.xlsx` (template invoice, BA, bon muat, container), `static/*.png`, `sample*.xlsx` | Tidak ada | Bukan data. Masuk repo aplikasi baru jika template masih dipakai |
+
+Catatan: repo legacy hanya memuat `docs/inv` dan `file_generated` contoh (±41 dan 23 file) serta `images/` kosong. Berkas asli harus diambil dari hosting.
+
+### 9.2 Arsip zip per bulan (cadangan sebelum migrasi)
+
+Tujuan: satu salinan utuh yang tetap bisa dipahami setelah diekstrak, tanpa bergantung pada database lama.
+
+1. **Penentuan bulan dari database, bukan dari tanggal file.** Tanggal modifikasi file di hosting tidak dipercaya (hasil salin/restore bisa mengubahnya).
+   - foto masuk dan dokumen: bulan `container.ct_tanggal_masuk`
+   - foto keluar: bulan `container.ct_tanggal_keluar` (fallback `containerout_images.created_at`)
+   - invoice Excel: bulan `invoice.tanggal_hitung`
+2. **Satu zip per bulan per jenis**, contoh `2025-03_foto-masuk.zip`, `2025-03_foto-keluar.zip`, `2025-03_dokumen.zip`, `2025-03_invoice.zip`. Di dalamnya isi file diberi struktur `<nomor kontainer>/ct_<ct_id>/<nama_file>` sehingga dua kunjungan kontainer yang sama tidak bercampur setelah diekstrak.
+3. **Setiap zip disertai `daftar.csv`** (di dalam zip dan salinan terpisah), satu baris per file:
+
+   | Kolom CSV | Sumber |
+   |---|---|
+   | `nama_file` | nama file asli |
+   | `path_asal_hosting` | path file di server lama |
+   | `path_dalam_zip` | path di dalam zip |
+   | `path_storage_tujuan` | path rencana di Storage (§9.3) |
+   | `ukuran_byte`, `sha256` | dihitung saat membaca file |
+   | `jenis` | `foto_masuk` / `foto_keluar` / `dokumen` / `invoice` |
+   | `nomor_kontainer`, `ct_id`, `bm_id` | tabel `container` |
+   | `customer` | `container.customer_nama` (teks mentah dari DB) |
+   | `tanggal_masuk`, `tanggal_keluar` | `container.ct_tanggal_masuk` / `ct_tanggal_keluar` |
+   | `catatan` | `ok`, `nama_ganda_antar_kunjungan`, `tanpa_referensi`, `referensi_tanpa_file` |
+
+   File yang ada di disk tetapi **tidak dirujuk database** dimasukkan ke zip khusus `tanpa-referensi` dengan `catatan=tanpa_referensi`. Untuk file ini saja, tanggal modifikasi file dipakai sebagai petunjuk tambahan dan ditandai demikian, bukan sebagai identitas.
+4. Zip dan CSV mengandung nama customer, jadi disimpan di bucket/penyimpanan **privat**. Verifikasi tiap zip dengan `sha256` dan jumlah file di CSV sebelum dianggap selesai. Hash disimpan di manifest terpisah (`manifest.sha256`).
+5. Salinan zip ke tempat kedua di luar hosting (mis. bucket arsip, §9.5). Jangan menghapus apa pun di hosting sampai migrasi diverifikasi (§9.6).
+
+### 9.3 Migrasi bertahap ke Firebase Storage
+
+Skrip migrasi membaca **database dump/produksi yang sama** dengan skrip Firestore (satu sumber kebenaran), sehingga path Storage dan field `photos`/`documents` selalu konsisten.
+
+- **Urutan:** dari bulan terbaru ke terlama, dalam batch per bulan. Bulan terbaru dipakai sehari-hari sehingga paling dulu terlihat di aplikasi baru; sisanya bisa menyusul. Satu bulan dianggap selesai hanya setelah verifikasi (§9.6). Skrip idempoten dan bisa dilanjutkan (cek keberadaan objek + `sha256` sebelum mengunggah ulang).
+- **Path tujuan** (menyesuaikan usulan `legacy-images/` di §5.3):
+
+  | Kasus | Path Storage |
+  |---|---|
+  | Nomor kontainer hanya satu kunjungan | `legacy-images/<ct_no persis>/<nama_file>` |
+  | Nomor kontainer **berulang** (banyak kunjungan) | `legacy-images/<ct_no persis>/ct_<ct_id>/<nama_file>` |
+  | Dokumen | `legacy-docs/ct_<ct_id>/<nama_file>` |
+  | Invoice Excel | `legacy-invoices/<invoice_id dengan / → _>.xlsx` |
+
+  Folder foto lama tetap berawalan `legacy-images/<ct_no>/` seperti usulan awal. Untuk nomor yang berulang, skrip mengunggah langsung ke subfolder per kunjungan, jadi tidak perlu tahap salin mentah lalu pisah.
+- **Memisahkan kunjungan yang berulang:** foto dikaitkan ke kunjungan lewat **daftar nama file di database** (`ct_gambar` untuk masuk, `containerout_images.images` untuk keluar), bukan lewat folder. Jika file dengan nama sama dirujuk oleh beberapa kunjungan (11 nomor kontainer), file fisik yang ada adalah hasil unggahan terakhir. Skrip mengaitkannya ke **kunjungan terbaru** yang merujuk nama itu dan menandai referensi di kunjungan sebelumnya sebagai `tertimpa` di `migration.issues`. Foto lama yang tertimpa tidak dapat dipulihkan dari data ini.
+- **Metadata objek:** setiap objek diberi custom metadata `ctId`, `nomorKontainer`, `jenis`, `sumber=legacy`, `sha256`, agar identitas file tetap ada di Storage walau Firestore hilang. Metadata tidak berisi nama customer.
+- **Firestore:** `photos.in[]`, `photos.out[]`, `documents[]` (§4.2) diisi hanya untuk objek yang terverifikasi ada. Referensi yang file-nya tidak ada masuk `migration.issues`.
+- **Kecepatan:** unggah paralel terbatas (mis. 8 koneksi) supaya tidak membebani hosting; baca dari hosting lewat SSH/rsync ke mesin perantara, bukan lewat HTTP publik. Perhatikan kuota bandwidth hosting.
+- **Foto baru** dari aplikasi baru tetap memakai path §5.3 (`containers/<id>/in|out/...`). Foto lama dan baru berdampingan sampai migrasi selesai.
+
+### 9.4 Aturan akses
+
+Bucket tidak publik. Security Rules Storage mengikuti rule Firestore: pegawai sesuai peran; role `customer` hanya boleh membaca file kontainer yang `customerId`-nya sama (diteruskan lewat custom claim, atau akses lewat URL bertanda tangan jangka pendek). Bucket arsip (§9.5) hanya dapat dibaca lewat Admin SDK / akun layanan.
+
+### 9.5 Rencana biaya (paket Blaze)
+
+Cloud Storage untuk Firebase di paket Blaze adalah bucket Google Cloud Storage biasa, jadi **kelas penyimpanan** dapat dipilih. Angka tarif berubah dan bergantung region: **verifikasi di halaman harga resmi Google Cloud Storage dan Firebase sebelum memutuskan.** Yang tetap berlaku: kelas dingin murah per GB tetapi mengenakan biaya baca dan masa simpan minimum.
+
+| Data | Kelas | Alasan |
+|---|---|---|
+| Foto/dokumen **aktif** (bulan-bulan terakhir, sering dibuka) | **Standard** | Tanpa biaya pengambilan dan tanpa masa minimum |
+| Arsip lama (mis. > 12 bulan, jarang dibuka) | **Archive** | Termurah per GB; **masa simpan minimum 365 hari** (menghapus atau mengganti kelas sebelum itu tetap ditagih sisa harinya) dan ada biaya pengambilan per GB |
+
+Rencana:
+1. **Dua bucket.** Bucket Firebase default (Standard) untuk foto aktif. Bucket terpisah, mis. `<project>-arsip`, dengan kelas default Archive untuk arsip lama. Bucket kedua tidak otomatis dikelola Firebase Rules, jadi akses lewat Admin SDK/URL bertanda tangan. Aplikasi menampilkan "arsip, perlu diminta" saat membuka foto di sana.
+2. **Aturan lifecycle** di bucket aktif: pindahkan objek `legacy-*` dan foto lama ke kelas Archive setelah umur tertentu (mis. 365 hari dari waktu unggah). Karena migrasi mengunggah ulang file lama, "umur" objek dihitung dari saat unggah, bukan tanggal kunjungan. Untuk bulan lama yang jelas sudah arsip, **unggah langsung ke kelas Archive** (set kelas saat unggah) agar tidak membayar Standard dulu.
+3. **Jangan hapus objek Archive sebelum 365 hari**, dan jangan memindahkan bolak-balik antar kelas.
+4. **Zip bulanan (§9.2)** disimpan di bucket arsip (Archive) sebagai cadangan; cukup satu salinan, tidak digandakan ke Standard.
+5. **Perkiraan biaya**: setelah ukuran total `images/`, `docs/`, dan `docs/inv` diketahui, hitung `GB_aktif × tarif_Standard + GB_arsip × tarif_Archive + biaya_operasi (unggah/baca)`. Dari struktur data (±144 ribu foto terkompres ≤ 1 MB) totalnya diperkirakan puluhan GB, sehingga biaya bulanan kemungkinan kecil, tetapi **angka pastinya menunggu ukuran nyata**. Unduhan (egress) ke pengguna dan biaya baca Archive adalah komponen yang paling mudah membengkak.
+6. **Anggaran dan peringatan.** Aktifkan penagihan Blaze dengan **budget Cloud Billing** (mis. batas bulanan sedikit di atas perkiraan) dan alert di 50%, 90%, dan 100% ke email pemilik dan pengelola. Budget **hanya memperingatkan, tidak menghentikan** layanan. Jika dibutuhkan batas keras, pasang fungsi pemutus (Pub/Sub dari budget) hanya setelah dipahami risikonya, karena memutus penagihan bisa mematikan aplikasi. Tambahkan juga alert penggunaan Storage dan egress di Cloud Monitoring. Selama migrasi masif, pantau harian.
+7. **Hindari biaya tak terduga:** batasi ukuran unggahan di Security Rules, jangan beri akses baca publik, dan cache gambar di klien.
+
+### 9.6 Verifikasi dan penutupan
+
+Per bulan: jumlah file di CSV = jumlah objek di Storage = jumlah entri `photos`/`documents` yang terisi; `sha256` objek cocok; sampel acak 20 foto per bulan dibuka dari aplikasi. Bulan baru dianggap selesai setelah ketiganya cocok. File di hosting baru dihapus setelah seluruh bulan lolos dan zip arsip terverifikasi di tempat kedua, dengan masa tunggu yang disepakati (mis. 90 hari paralel).
+
+### 9.7 Pertanyaan tambahan
+
+- Lokasi pasti folder `images/`, `storage/app/public/ct_docs/`, `docs/`, dan `file_generated/` di hosting, serta ukuran dan jumlah file masing-masing.
+- Apakah ada file di luar struktur di atas (mis. unggahan manual lewat cPanel/FTP)?
+- Batas usia foto "aktif" (12 bulan?) dan batas anggaran bulanan yang diinginkan.
+- Apakah invoice Excel lama perlu dibuka lagi oleh pengguna, atau cukup arsip?
