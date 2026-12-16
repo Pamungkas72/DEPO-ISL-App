@@ -587,7 +587,7 @@ Berkas: satu buku kerja di repo privat dengan **11 lembar**.
 | `TPS ASAL` | terminal/pelabuhan asal | `terminalAsal` |
 | `NO POLISI` + `TRUCKING` (masuk), `NOPOL` (keluar) | angkutan masuk dan keluar; **`TRUCKING` berupa kode vendor** | `angkutan.masuk/keluar` → `truckingVendors`, `kendaraan` |
 | `DEPO`/`LAPANGAN` | **lokasi/lapangan** (nilai: beberapa nama lapangan; bukan jenis layanan) | `lapangan` |
-| `STS` | **status jenis** (nilai I, E, K, D; arti perlu dikonfirmasi: dugaan impor, ekspor, kosong, domestik) | `jenis` |
+| `STS` | **jenis kontainer** (dikonfirmasi Ega: **I = Import, E = Export, K = Kosong, D = Domestik**) | `jenis` |
 | `STATUS REVO` | repo/pemindahan (mis. repoan masuk) dari terminal tertentu | `repo` |
 | `AJU` | nomor pengajuan/ aju bea cukai | `aju` |
 | `NO INVOICE` (2026) | nomor invoice resmi | `arsipInvoiceNo` (hanya penanda) |
@@ -605,7 +605,7 @@ Catatan pemetaan: **kolom yang tidak ada di sistem lama dan kini terisi di Excel
 - **`DATABASE (2)` tumpang tindih dengan `REKAP DATA 2022`** (periode Jan–Mei 2022) dan tidak berisi tahun 2021 selain 3 baris Des 2021; catatan 2021 tetap tidak ada.
 - Lembar bon memuat **nama petugas** dan nama customer contoh: tidak dimigrasikan.
 - Perbandingan dengan basis data lama (`islogist_isl`): **belum dilakukan**; akan dihitung sebagai irisan `nomor + tanggal masuk` (jumlah saja).
-- **Bon bongkar mobil**: templat memuat VIN, nomor mesin, dan warna kendaraan, jadi depo juga menangani **kendaraan bermotor (mobil)**, bukan hanya kontainer. Perlu ditanyakan apakah ini kegiatan aktif (§rancangan peran 6.4).
+- **Bon bongkar mobil**: templat memuat VIN, nomor mesin, dan warna kendaraan, jadi depo juga menangani **kendaraan bermotor (mobil)**, bukan hanya kontainer. **Dikonfirmasi Ega: pernah, sekarang tidak aktif.** Sistem baru tidak membangun fitur kendaraan; templat bon mobil hanya arsip.
 
 ### 10.2 Penyaringan data ganda sebelum diarsipkan (permintaan Ega 16 Des 2026)
 
@@ -630,4 +630,4 @@ Catatan pemetaan: **kolom yang tidak ada di sistem lama dan kini terisi di Excel
 - **Setelah penyaringan Excel**, irisan dengan basis data lama (`islogist_isl`) dihitung dengan kunci yang sama (hanya jumlah), lalu ditandai `adaDiSistemLama`; satu kontainer satu catatan arsip.
 - **Aturan yang sama dipakai pada pemuatan sebenarnya** dan skrip disimpan di repo privat (bukan di sini), dengan laporan jumlah masuk, digabung, dan perlu tinjau.
 
-**Menunggu:** keputusan Ega tentang kegiatan mobil dan arti `STS`, lalu penyusunan tabel pemetaan kode forwarder/trucking (langkah 3 dan 6 di atas).
+**Menunggu:** penyusunan tabel pemetaan kode forwarder/trucking bersama depo (langkah 3 dan 6 di atas) dan penyaringan data ganda (§10.2).
