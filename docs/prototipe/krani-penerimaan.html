@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Penerimaan oleh Krani</title>
+<style>
+/* VOICE alat kerja lapangan: tegas, hangat, tidak ramai
+   IDEA krani memeriksa kontainer di atas sasis lalu mengisi data fisik, foto, dan kondisi, lalu mengunci checklist
+   PICTURE aplikasi di bingkai HP atau desktop; data fiktif seluruhnya
+   COLOUR tema ISL Hub: navy, oranye aksen, hijau lulus, merah perhatian
+   TYPE Inter / sistem
+   LAYOUT HP = satu kolom + bilah aksi bawah; desktop = langkah di kiri, isian di tengah, ringkasan di kanan */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F7FB,#0e1622);--sf:light-dark(#fff,#162131);--sf2:light-dark(#EEF3F9,#1b2839);--bd:light-dark(#DCE5EF,#263449);
+--ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#0A3D66,#6FB1E8);--navy-bg:light-dark(#E8F4FD,#16324b);
+--ac:#F7941D;--ac-ink:#1b1200;--ok:light-dark(#2E9E6D,#4CC38F);--ok-bg:light-dark(#E6F5EE,#12302a);--bad:light-dark(#C73A3A,#FF7B7B);--bad-bg:light-dark(#FCEAEA,#3a1c1f);
+--r:10px;--rl:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px max(16px,3vw);border-bottom:1px solid var(--bd);background:var(--sf)}
+.ctl h1{font-size:18px;margin:0 auto 0 0;letter-spacing:-.01em}.ctl h1 small{display:block;color:var(--mu);font-weight:400;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:#0e1622}
+.stage{padding:18px max(10px,3vw) 40px;display:flex;justify-content:center}
+.frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,70,.10);position:relative}
+.frame.hp{max-width:390px;height:780px;display:flex;flex-direction:column}
+.frame.dk{max-width:1180px}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+:root[data-theme=dark] .topbar{background:#0f2a44}
+.topbar b{font-size:15px}.topbar .sp{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.ac{background:#FFF1DC;color:#8a4b00}
+.body{flex:1;overflow:auto;padding:14px}
+.dk .body{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:16px;padding:18px;align-items:start}
+.prog{display:flex;gap:6px;margin:2px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.prog i.on{background:var(--ac)}.prog i.done{background:var(--ok)}
+.dk .prog{display:none}
+.side{display:none}.dk .side{display:block}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.side li button{width:100%;text-align:left;border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:44px;display:flex;gap:10px;align-items:center}
+.side li button[aria-current=step]{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.num.done{background:var(--ok);color:#fff}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 4px}.card p.hint{margin:0 0 10px;color:var(--mu);font-size:13.5px}
+h3{font-size:14px;margin:14px 0 6px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:600;font-size:13.5px}.f small{color:var(--mu);font-size:12.5px}
+.f input,.f select,.f textarea{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:46px;width:100%}
+.f input.up{text-transform:uppercase;letter-spacing:.04em}
+.f .err{color:var(--bad);font-size:12.5px}.f .okk{color:var(--ok);font-size:12.5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:48px;padding:0 16px;font-weight:600}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}
+.btn.nav{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .btn.nav{color:#0e1622}
+.btn.ghost{background:none}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.bar{display:flex;gap:10px;padding:10px 14px;background:var(--sf);border-top:1px solid var(--bd)}
+.bar .btn{flex:1}.bar .btn.ghost{flex:0 0 auto}
+.dk .bar{border:0;background:none;padding:0;margin-top:6px;justify-content:flex-end}.dk .bar .btn{flex:0 0 auto;min-width:150px}
+.big{width:100%;min-height:64px;font-size:17px;border-radius:var(--rl)}
+.q{display:grid;gap:8px}
+.qi{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:11px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qi b{font-variant-numeric:tabular-nums}.qi small{color:var(--mu);display:block}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{border:1.5px dashed var(--bd);background:var(--sf);border-radius:var(--r);aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:12.5px;position:relative;overflow:hidden;padding:0}
+.ph.has{border-style:solid;border-color:var(--ok)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(10,30,50,.72);color:#fff;font-size:11.5px;padding:2px 4px}
+.ph .plus{font-size:22px;line-height:1;display:block;color:var(--navy)}
+.meter{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.cd{border:1px solid var(--bd);background:var(--sf);border-radius:999px;min-height:40px;padding:0 12px;font-weight:600}
+.cd[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .cd[aria-pressed=true]{color:#0e1622}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{min-height:84px;border-radius:var(--rl);border:2px solid var(--bd);background:var(--sf);font-weight:700;display:grid;place-items:center;gap:2px;padding:8px}
+.pick button small{font-weight:400;color:var(--mu)}
+.pick button[aria-pressed=true].l{border-color:var(--ok);background:var(--ok-bg)}.pick button[aria-pressed=true].d{border-color:var(--bad);background:var(--bad-bg)}
+dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}dl.sum dt{color:var(--mu)}dl.sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.stamp{border:1px solid var(--bd);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13px}
+.ok-box{text-align:center;padding:10px 0}.ok-box .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:34px}
+.tl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.tl li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mu)}.tl li.on{color:var(--ink);font-weight:600}.tl li i{width:12px;height:12px;border-radius:50%;background:var(--bd);flex:none}.tl li.on i{background:var(--ok)}.tl li.now i{background:var(--ac);box-shadow:0 0 0 4px #F7941D33}
+.tour{position:absolute;inset:0;background:rgba(8,20,34,.55);display:grid;align-items:end;z-index:5;padding:14px}
+.tour .tc{background:var(--sf);border-radius:var(--rl);padding:16px;border:1px solid var(--bd)}
+.tour h2{margin:0 0 4px;font-size:16px}.tour p{margin:0 0 12px;color:var(--mu)}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+.tour .acts{display:flex;gap:8px;justify-content:space-between}
+.note{font-size:12.5px;color:var(--mu);padding:8px 16px;text-align:center}
+.draf{font-size:12px;color:#fff;opacity:.85}
+.dmg{border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:8px;background:var(--sf2)}
+.dmg b{display:inline-block;min-width:28px}
+@media (prefers-reduced-motion:no-preference){.card,.qi{transition:border-color .15s}}
+@media (max-width:640px){.stage{padding:0}.frame.hp,.frame.dk{border-radius:0;border-left:0;border-right:0;max-width:none;height:auto;min-height:calc(100vh - 110px)}}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1><span data-t="judul"></span><small data-t="sub"></small></h1>
+  <div class="seg" role="group" aria-label="Layar"><button data-dev="hp">HP</button><button data-dev="dk">Desktop</button></div>
+  <div class="seg" role="group" aria-label="Bahasa"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
+  <div class="seg" role="group" aria-label="Tema"><button data-th="light" data-t="terang"></button><button data-th="dark" data-t="gelap"></button></div>
+  <button class="btn" id="tourAgain" data-t="tourLagi"></button>
+</div>
+<div class="stage"><div class="frame hp" id="frame"></div></div>
+<p class="note" data-t="catatan"></p>
+
+<script>
+const T={id:{
+judul:'Prototipe DEPO ISL: Penerimaan oleh Krani',sub:'Data fiktif. Hanya untuk menyepakati alur dan tampilan.',terang:'Terang',gelap:'Gelap',tourLagi:'Lihat tur lagi',
+catatan:'Semua nama, nomor kontainer, dan nomor polisi di halaman ini fiktif. Foto diwakili gambar contoh.',
+app:'DEPO ISL',shift:'Shift',absen:'Sudah absen',draf:'Draf tersimpan otomatis',
+berandaH:'Selamat bekerja',berandaP:'Periksa kontainer sebelum diturunkan dari sasis.',mulai:'Mulai penerimaan',antrean:'Penerimaan hari ini',kosong:'Belum ada penerimaan di shift ini.',
+menunggu:'Menunggu cetak admin',diKunci:'Terkunci',
+s1:'Data fisik',s2:'Foto',s3:'Kondisi',s4:'Tinjau',
+s1h:'Data fisik kontainer',s1p:'Isi apa yang terlihat di lapangan. Dokumen impor diisi admin.',
+nopolT:'Nomor polisi trailer',nopolTh:'Wajib. Contoh: B 1234 XYZ',nopolK:'Nomor polisi kepala truk',opsi:'Opsional',
+noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
+ukuran:'Ukuran',jenis:'Jenis',pembawa:'Forwarder pembawa',pemilik:'Importir / eksportir',pilih:'Pilih dari daftar',tdkAda:'Tidak ada di daftar',tdkAdaH:'Ketik nama; admin akan menautkannya.',
+sopir:'Sopir',sopirH:'Nama dan WhatsApp dicatat admin saat checklist.',
+s2h:'Foto kontainer',s2p:'Minimal 6 sisi. Tambahan sampai 4 foto untuk detail kerusakan.',ambil:'Ambil foto',ulang:'Ulangi',
+sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],tambah:'Tambahan',fotoCnt:'foto',minimal:'Minimal 6 foto',maks:'Maksimal 10 foto',
+kompres:'Foto dikecilkan otomatis hingga di bawah 1 MB dan tetap tajam saat diperbesar. Aslinya bisa diunduh.',
+s3h:'Kondisi kontainer',s3p:'Pilih hasil pemeriksaan.',lulus:'Lulus',lulusH:'Tidak ada kerusakan',rusak:'Ada kerusakan',rusakH:'Catat lokasi dan kode',
+tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Lokasi',ket:'Keterangan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',
+lok:['Depan','Belakang','Kiri','Kanan','Atap','Lantai','Pintu'],
+kd:{B:'Bengkok',M:'Hilang',Br:'Pecah',S:'Tergores',H:'Berlobang',T:'Robek',C:'Terpotong',L:'Bocor',D:'Penyok',F:'Ringsek',O:'Menggelembung'},
+s4h:'Tinjau dan kunci',s4p:'Setelah dikunci, hanya Head yang bisa mengoreksi (dengan alasan dan riwayat).',
+ringkas:'Ringkasan',stempel:'Cap otomatis',oleh:'Oleh',waktu:'Waktu (WIB)',kunci:'Kunci dan terbitkan checklist',lanjut:'Lanjut',kembali:'Kembali',
+selesaiH:'Checklist terbit',selesaiP:'Serahkan ke admin untuk dicetak dan ditandatangani driver.',nomor:'Nomor checklist',baru:'Penerimaan baru',
+tl:['Foto diunggah','Checklist terbit','Cetak dan TTD driver (admin)','Data dokumen (admin)','Karcis bongkar (admin)','Diturunkan'],
+syarat:'Lengkapi dulu',kurang1:'nomor polisi trailer',kurang2:'nomor kontainer yang valid',kurang3:'pembawa dan pemilik',kurang4:'6 foto',
+tour:[['Selamat datang','Alur baru: periksa dulu, lalu isi data fisik, foto, kondisi, dan kunci. Admin mendata dokumen sesudahnya.'],['Empat langkah','Data fisik, Foto, Kondisi, Tinjau. Kemajuan terlihat di atas, draf tersimpan otomatis.'],['Cap otomatis','Nama, jam server, dan shift Anda dicatat tiap catatan dan tidak bisa diubah.'],['Siap','Tekan Mulai penerimaan saat kontainer tiba di atas sasis.']],
+lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti'},
+en:{
+judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
+catatan:'All names, container numbers and plates on this page are fictitious. Photos are sample images.',
+app:'DEPO ISL',shift:'Shift',absen:'Checked in',draf:'Draft saved automatically',
+berandaH:'Have a good shift',berandaP:'Inspect the container before it is lowered from the chassis.',mulai:'Start receiving',antrean:'Received today',kosong:'No receipts in this shift yet.',
+menunggu:'Waiting for admin print',diKunci:'Locked',
+s1:'Physical data',s2:'Photos',s3:'Condition',s4:'Review',
+s1h:'Container physical data',s1p:'Enter what you see on site. Import documents are entered by admin.',
+nopolT:'Trailer plate number',nopolTh:'Required. Example: B 1234 XYZ',nopolK:'Truck head plate number',opsi:'Optional',
+noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
+ukuran:'Size',jenis:'Type',pembawa:'Carrying forwarder',pemilik:'Importer / exporter',pilih:'Choose from list',tdkAda:'Not in list',tdkAdaH:'Type the name; admin will link it.',
+sopir:'Driver',sopirH:'Name and WhatsApp are recorded by admin at checklist.',
+s2h:'Container photos',s2p:'At least 6 sides. Up to 4 extra photos for damage detail.',ambil:'Take photo',ulang:'Retake',
+sisi:['Front','Rear','Left','Right','Top','Bottom'],tambah:'Extra',fotoCnt:'photos',minimal:'At least 6 photos',maks:'Maximum 10 photos',
+kompres:'Photos are shrunk automatically to under 1 MB and stay sharp when zoomed. The original can be downloaded.',
+s3h:'Container condition',s3p:'Choose the inspection result.',lulus:'Pass',lulusH:'No damage',rusak:'Damaged',rusakH:'Record location and code',
+tambahRusak:'Add damage',kode:'Damage code',lokasi:'Location',ket:'Notes',simpanRusak:'Save damage',hapus:'Remove',
+lok:['Front','Rear','Left','Right','Roof','Floor','Door'],
+kd:{B:'Bent',M:'Missing',Br:'Broken',S:'Scraped',H:'Hole',T:'Torn',C:'Cut',L:'Leaking',D:'Dented',F:'Flat',O:'Bruised'},
+s4h:'Review and lock',s4p:'Once locked, only the Head can correct it (with a reason and history).',
+ringkas:'Summary',stempel:'Automatic stamp',oleh:'By',waktu:'Time (WIB)',kunci:'Lock and issue checklist',lanjut:'Continue',kembali:'Back',
+selesaiH:'Checklist issued',selesaiP:'Hand over to admin to print and have the driver sign.',nomor:'Checklist number',baru:'New receipt',
+tl:['Photos uploaded','Checklist issued','Print and driver signature (admin)','Document data (admin)','Unloading ticket (admin)','Lowered'],
+syarat:'Complete first',kurang1:'trailer plate number',kurang2:'a valid container number',kurang3:'carrier and owner',kurang4:'6 photos',
+tour:[['Welcome','New flow: inspect first, then enter physical data, photos, condition, and lock. Admin enters documents afterwards.'],['Four steps','Physical data, Photos, Condition, Review. Progress shows at the top; drafts save automatically.'],['Automatic stamp','Your name, server time and shift are recorded on every entry and cannot be changed.'],['Ready','Tap Start receiving when the container arrives on the chassis.']],
+lewati:'Skip',berikut:'Next',selesaiTur:'Got it'}};
+const FWD=['Forwarder Contoh A','Forwarder Contoh B','Forwarder Contoh C'],IMP=['PT Contoh Importir 1','PT Contoh Importir 2','PT Contoh Eksportir 3'];
+const SMPL={nopolT:'B 1234 XYZ',noCt:'DEMU1234560',ukuran:'20',jenis:'DRY',pembawa:FWD[0],pemilik:IMP[0]};
+const S={lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
+ fisik:{nopolT:'',nopolK:'',noCt:'',ukuran:'20',jenis:'DRY',pembawa:'',pemilik:'',teks:''},
+ photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
+const t=k=>(T[S.lang][k]);
+const VAL={};let n=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(n%11==0)n++;VAL[c]=n++}
+function cd(s){let x=0;for(let i=0;i<10;i++){const c=s[i];x+=(VAL[c]??+c)*2**i}return x%11%10}
+function ctState(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z]{4}\d{7}$/.test(v))return v.length?'format':'empty';return cd(v)==+v[10]?'valid':'invalid'}
+function fmtCt(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return (v.slice(0,4)+' '+v.slice(4,10)+' '+v.slice(10)).trim()}
+const wib=()=>new Intl.DateTimeFormat(S.lang=='id'?'id-ID':'en-GB',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(new Date());
+const wibH=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}).format(new Date());
+const shiftLb=()=>wibH()>=9&&wibH()<21?'1 · 09.00–21.00':'2 · 21.00–09.00';
+const svg=(l,h)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},35%,38%)"/><stop offset="1" stop-color="hsl(${h},30%,22%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><rect x="18" y="34" width="84" height="52" rx="3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M30 34v52M44 34v52M58 34v52M72 34v52M86 34v52" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function missing(){const f=S.fisik,m=[];if(!f.nopolT.trim())m.push(t('kurang1'));if(ctState(f.noCt)!='valid')m.push(t('kurang2'));if(!((f.pembawa||f.teks)&&f.pemilik))m.push(t('kurang3'));if(S.photos.filter(Boolean).length<6)m.push(t('kurang4'));return m}
+function stepDone(i){const f=S.fisik;if(i==1)return f.nopolT.trim()&&ctState(f.noCt)=='valid'&&(f.pembawa||f.teks)&&f.pemilik;if(i==2)return S.photos.filter(Boolean).length>=6;if(i==3)return true;return false}
+
+function render(){
+ document.documentElement.lang=S.lang;document.documentElement.dataset.theme=S.theme;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev==S.dev));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==S.lang));
+ document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==S.theme));
+ const fr=document.getElementById('frame');fr.className='frame '+S.dev;
+ const top=`<div class="topbar"><b>${t('app')}</b><span class="chip">${t('shift')} ${shiftLb()}</span><span class="chip">✓ ${t('absen')}</span><span class="sp draf">${S.view=='form'?'● '+t('draf'):''}</span></div>`;
+ let main='',bar='';
+ if(S.view=='home'){main=home()}
+ else if(S.view=='form'){const [m,b]=formView();main=m;bar=b}
+ else if(S.view=='done'){main=doneView()}
+ const wrap=S.dev=='dk'&&S.view=='form'?main:`<div class="body">${main}</div>`;
+ fr.innerHTML=top+wrap+bar+(S.showTour?tourView():'');
+ bind();
+}
+function home(){
+ const q=S.list.map(x=>`<div class="qi"><div><b>${fmtCt(x.no)}</b><small>${x.t} WIB</small></div><span class="chip ${x.st=='menunggu'?'ac':'ok'}">${x.st=='menunggu'?t('menunggu'):t('diKunci')}</span></div>`).join('');
+ return `<div class="card"><h2>${t('berandaH')}, Krani 1</h2><p class="hint">${t('berandaP')}</p><button class="btn pri big" id="start">＋ ${t('mulai')}</button></div>
+ <h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div>`}
+function stepper(){return [1,2,3,4].map(i=>`<i class="${i<S.step||stepDone(i)&&i<S.step?'done':i==S.step?'on':''}"></i>`).join('')}
+function formView(){
+ const s=S.step,f=S.fisik;let c='';
+ if(s==1)c=step1();else if(s==2)c=step2();else if(s==3)c=step3();else c=step4();
+ const miss=missing();
+ const next=s<4?`<button class="btn nav" id="next" ${!stepDone(s)&&s<3?'disabled':''}>${t('lanjut')} →</button>`:`<button class="btn pri" id="lock" ${miss.length?'disabled':''}>🔒 ${t('kunci')}</button>`;
+ const bar=`<div class="bar">${s>1?`<button class="btn ghost" id="back">← ${t('kembali')}</button>`:`<button class="btn ghost" id="cancel">✕</button>`}${next}</div>`;
+ const side=`<nav class="side" aria-label="Langkah"><ol>${[1,2,3,4].map(i=>`<li><button data-go="${i}" ${i==S.step?'aria-current="step"':''}><span class="num ${stepDone(i)&&i<4?'done':''}">${stepDone(i)&&i<4?'✓':i}</span>${t('s'+i)}</button></li>`).join('')}</ol></nav>`;
+ const summary=`<aside class="card" style="margin:0"><h2>${t('ringkas')}</h2>${sumHtml()}${stampHtml()}</aside>`;
+ if(S.dev=='dk')return [`<div class="body">${side}<div>${c}${bar.replace('class="bar"','class="bar"')}</div>${summary}</div>`,''];
+ return [`<div class="prog">${stepper()}</div>${c}`,bar];
+}
+function sel(id,arr,val,ph){return `<select id="${id}"><option value="">${ph}</option>${arr.map(a=>`<option ${a===val?'selected':''}>${esc(a)}</option>`).join('')}</select>`}
+function step1(){const f=S.fisik,cs=ctState(f.noCt);
+ const msg=cs=='valid'?`<span class="okk">✓ ${t('valid')}</span>`:cs=='invalid'?`<span class="err">${t('invalid')}</span>`:cs=='format'?`<span class="err">${t('format')}</span>`:'';
+ return `<div class="card"><h2>${t('s1h')}</h2><p class="hint">${t('s1p')}</p>
+ <div class="f"><label for="nopolT">${t('nopolT')} *</label><input class="up" id="nopolT" value="${esc(f.nopolT)}" placeholder="B 1234 XYZ" autocomplete="off"><small>${t('nopolTh')}</small></div>
+ <div class="f"><label for="nopolK">${t('nopolK')} <small>(${t('opsi')})</small></label><input class="up" id="nopolK" value="${esc(f.nopolK)}" autocomplete="off"></div>
+ <div class="f"><label for="noCt">${t('noCt')} *</label><input class="up" id="noCt" inputmode="text" value="${esc(fmtCt(f.noCt))}" placeholder="DEMU 123456 0" autocomplete="off"><small>${t('noCtH')} · <a href="#" id="sample">${t('contoh')}</a></small>${msg}</div>
+ <div class="row"><div class="f"><label for="ukuran">${t('ukuran')}</label><select id="ukuran">${['20','40','45'].map(x=>`<option ${f.ukuran==x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="f"><label for="jenis">${t('jenis')}</label><select id="jenis">${['DRY','TNK','MTY','RF','FLT'].map(x=>`<option ${f.jenis==x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <div class="f"><label for="pembawa">${t('pembawa')} *</label>${sel('pembawa',FWD,f.pembawa,t('pilih'))}<small><a href="#" id="tdk">${t('tdkAda')}</a></small></div>
+ ${S.tdk?`<div class="f"><label for="teks">${t('tdkAda')}</label><input id="teks" value="${esc(f.teks)}"><small>${t('tdkAdaH')}</small></div>`:''}
+ <div class="f"><label for="pemilik">${t('pemilik')} *</label>${sel('pemilik',IMP,f.pemilik,t('pilih'))}</div>
+ <p class="hint">${t('sopirH')}</p></div>`}
+const SIDES=()=>t('sisi');
+function step2(){const ph=S.photos,cnt=ph.filter(Boolean).length;
+ const slots=[];for(let i=0;i<10;i++){const std=i<6;const lab=std?SIDES()[i]:`${t('tambah')} ${i-5}`;const p=ph[i];
+  if(i>6&&!ph[i-1]&&!p){continue}
+  slots.push(`<button class="ph ${p?'has':''}" data-ph="${i}" aria-label="${lab}">${p?`<img alt="${lab}" src="${p}"><span class="lb">${lab} ✓</span>`:`<span><span class="plus">📷</span>${lab}</span>`}</button>`)}
+ return `<div class="card"><h2>${t('s2h')}</h2><p class="hint">${t('s2p')}</p>
+ <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,cnt/6*100)}%"></i></div>
+ <p class="hint" style="margin-top:6px"><b>${cnt}</b> / 10 ${t('fotoCnt')} · ${cnt<6?t('minimal'):t('maks')}</p>
+ <div class="photos">${slots.join('')}</div><p class="hint" style="margin-top:10px">ⓘ ${t('kompres')}</p></div>`}
+function step3(){
+ const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${esc(d.l)}${d.n?' · '+esc(d.n):''} <button class="btn ghost" style="min-height:36px;float:right" data-del="${i}">${t('hapus')}</button></div>`).join('');
+ const fm=S.form?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" aria-pressed="${S.form.k==k}">${k}</button>`).join('')}</div>${S.form.k?`<small>${t('kd')[S.form.k]}</small>`:''}</div>
+ <div class="f"><label for="dl">${t('lokasi')}</label>${sel('dl',t('lok'),S.form.l,t('pilih'))}</div><div class="f"><label for="dn">${t('ket')}</label><textarea id="dn" rows="2">${esc(S.form.n||'')}</textarea></div>
+ <button class="btn nav" id="saveDmg" ${S.form.k&&S.form.l?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
+ return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>
+ <div class="pick"><button class="l" data-h="lulus" aria-pressed="${S.hasil=='lulus'}">✓ ${t('lulus')}<small>${t('lulusH')}</small></button><button class="d" data-h="rusak" aria-pressed="${S.hasil=='rusak'}">⚠ ${t('rusak')}<small>${t('rusakH')}</small></button></div></div>
+ ${S.hasil=='rusak'?`<div class="card">${dm}${fm}${S.form?'':`<button class="btn" id="addDmg">＋ ${t('tambahRusak')}</button>`}</div>`:''}`}
+function sumHtml(){const f=S.fisik;return `<dl class="sum"><dt>${t('nopolT')}</dt><dd>${esc(f.nopolT)||'—'}</dd><dt>${t('noCt')}</dt><dd>${esc(fmtCt(f.noCt))||'—'}</dd><dt>${t('ukuran')}/${t('jenis')}</dt><dd>${f.ukuran} ${f.jenis}</dd><dt>${t('pembawa')}</dt><dd>${esc(f.pembawa||f.teks)||'—'}</dd><dt>${t('pemilik')}</dt><dd>${esc(f.pemilik)||'—'}</dd><dt>${t('s2')}</dt><dd>${S.photos.filter(Boolean).length} ${t('fotoCnt')}</dd><dt>${t('s3')}</dt><dd>${S.hasil=='lulus'?'✓ '+t('lulus'):'⚠ '+S.dmg.length+' '+t('rusak').toLowerCase()}</dd></dl>`}
+function stampHtml(){return `<div class="stamp" style="margin-top:10px"><b>${t('stempel')}</b><br>${t('oleh')}: Krani 1 (contoh)<br>${t('waktu')}: ${wib()}<br>${t('shift')}: ${shiftLb()}</div>`}
+function step4(){const m=missing();return `<div class="card"><h2>${t('s4h')}</h2><p class="hint">${t('s4p')}</p>${sumHtml()}${stampHtml()}${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
+function doneView(){return `<div class="card ok-box"><div class="tick">✓</div><h2>${t('selesaiH')}</h2><p class="hint">${t('selesaiP')}</p>
+ <p style="margin:0"><small style="color:var(--mu)">${t('nomor')}</small><br><b style="font-size:20px;letter-spacing:.04em">${S.done}</b></p></div>
+ <div class="card"><dl class="sum"><dt>${t('noCt')}</dt><dd>${esc(fmtCt(S.fisik.noCt))}</dd><dt>${t('pembawa')}</dt><dd>${esc(S.fisik.pembawa||S.fisik.teks)}</dd></dl>
+ <ul class="tl">${t('tl').map((x,i)=>`<li class="${i<2?'on':i==2?'now':''}"><i></i>${x}</li>`).join('')}</ul></div>
+ <button class="btn pri big" id="again">＋ ${t('baru')}</button>`}
+function tourView(){const [h,p]=t('tour')[S.tour],last=S.tour==3;return `<div class="tour" role="dialog" aria-modal="true" aria-label="${h}"><div class="tc"><div class="dots">${[0,1,2,3].map(i=>`<i class="${i==S.tour?'on':''}"></i>`).join('')}</div><h2>${h}</h2><p>${p}</p><div class="acts"><button class="btn ghost" id="skipTour">${t('lewati')}</button><button class="btn nav" id="nextTour">${last?t('selesaiTur'):t('berikut')+' →'}</button></div></div></div>`}
+
+function bind(){
+ const $=id=>document.getElementById(id),on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ on('start',()=>{S.view='form';S.step=1;render()});
+ on('cancel',()=>{S.view='home';render()});
+ on('back',()=>{S.step--;render()});on('next',()=>{S.step++;render()});
+ on('sample',e=>{e.preventDefault&&e.preventDefault();Object.assign(S.fisik,{nopolT:SMPL.nopolT,noCt:SMPL.noCt,pembawa:SMPL.pembawa,pemilik:SMPL.pemilik});render()});
+ document.querySelectorAll('#sample').forEach(a=>a.onclick=e=>{e.preventDefault();Object.assign(S.fisik,{nopolT:SMPL.nopolT,noCt:SMPL.noCt,pembawa:SMPL.pembawa,pemilik:SMPL.pemilik});render()});
+ document.querySelectorAll('#tdk').forEach(a=>a.onclick=e=>{e.preventDefault();S.tdk=!S.tdk;render()});
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
+ const txt=(id,key,fmt)=>{const e=$(id);if(!e)return;e.oninput=()=>{const pos=e.selectionStart;S.fisik[key]=fmt?e.value.toUpperCase():e.value;if(id=='noCt'||id=='nopolT'){const v=e.value;render();const n=$(id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}};
+ txt('nopolT','nopolT',1);txt('nopolK','nopolK',1);txt('noCt','noCt',1);txt('teks','teks');
+ ['ukuran','jenis','pembawa','pemilik'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>{S.fisik[k]=e.value;render()}});
+ document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg('x',(i*47+190)%360);render()});
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;render()});
+ on('addDmg',()=>{S.form={k:'',l:'',n:''};render()});
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.form.k=b.dataset.k;render()});
+ const dl=$('dl');if(dl)dl.onchange=()=>{S.form.l=dl.value;render()};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
+ on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
+ on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
+ on('again',()=>{S.fisik={nopolT:'',nopolK:'',noCt:'',ukuran:'20',jenis:'DRY',pembawa:'',pemilik:'',teks:''};S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.tdk=false;S.view='home';render()});
+ on('skipTour',()=>{S.showTour=false;render()});
+ on('nextTour',()=>{if(S.tour==3){S.showTour=false}else S.tour++;render()});
+}
+document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{S.dev=b.dataset.dev;render()});
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;render()});
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;render()});
+document.getElementById('tourAgain').onclick=()=>{S.tour=0;S.showTour=true;render()};
+window.S=S;window.render=render;
+render();
+</script>
+</body>
+</html>
