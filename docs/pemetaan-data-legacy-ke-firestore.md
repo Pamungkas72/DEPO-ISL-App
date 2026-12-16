@@ -607,4 +607,27 @@ Catatan pemetaan: **kolom yang tidak ada di sistem lama dan kini terisi di Excel
 - Perbandingan dengan basis data lama (`islogist_isl`): **belum dilakukan**; akan dihitung sebagai irisan `nomor + tanggal masuk` (jumlah saja).
 - **Bon bongkar mobil**: templat memuat VIN, nomor mesin, dan warna kendaraan, jadi depo juga menangani **kendaraan bermotor (mobil)**, bukan hanya kontainer. Perlu ditanyakan apakah ini kegiatan aktif (§rancangan peran 6.4).
 
+### 10.2 Penyaringan data ganda sebelum diarsipkan (permintaan Ega 16 Des 2026)
+
+**Aturan:** baris dianggap **ganda** bila **nomor kontainer** (dinormalkan: huruf besar, tanpa spasi), **tanggal masuk**, **jam masuk**, dan **importir/consignee** (dinormalkan) **sama**. Satu catatan arsip dibuat per kunci itu.
+
+- **Penggabungan:** bila baris ganda berbeda isinya (mis. baris awal belum berisi tanggal keluar, baris di lembar tahun berikutnya sudah), arsip memakai **nilai terisi** dan, untuk bentrok, **lembar tahun paling baru**; semua sumber disimpan di `sumber: [{lembar, baris}]` dan bentrok dicatat di `catatanPenggabungan`. Tidak ada baris yang dihapus tanpa jejak.
+- **Dugaan ganda sebagian** (nomor dan tanggal masuk sama, jam atau importir berbeda) **tidak dibuang otomatis**: ditandai `perluTinjau` karena dapat berupa kunjungan berbeda atau salah ketik. Jumlahnya kecil (lihat di bawah).
+- **Hasil hitung percobaan (hanya jumlah, tanpa menyimpan data):**
+
+| Lembar | Baris | Ganda dalam lembar (4 kunci) | Dugaan ganda sebagian |
+|---|---|---|---|
+| `REKAP DATA 2022` | 6.947 | 0 | 4 |
+| `DATABASE (2)` | 2.403 | 0 | 2 |
+| `REKAP DATA 2023` | 5.692 | 0 | 1 |
+| `DATABASE 2024` | 5.428 | 0 | 0 |
+| `DATA BASE 2025` | 5.622 | 0 | 2 |
+| `DATA BASE 2026` | 10.132 | 7 (3 baris identik seluruhnya) | 2 |
+| **Jumlah baris** | **36.224** | | |
+| **Catatan unik setelah penyaringan lintas lembar** | **33.909** | **±2.315 baris ganda dibuang/digabung** | |
+
+- **Ganda lintas lembar** (kunci yang sama di lebih dari satu lembar): **2.308 kunci**, terbesar antara `DATABASE (2)` dan `REKAP DATA 2022` (2.069; lembar bulanan awal 2022 ternyata salinan), antara `DATA BASE 2025` dan `2026` (176), `2024` dan `2025` (69), `2023` dan `2024` (4). Ini kontainer yang tercatat ulang saat pindah tahun atau pada rekap bulanan.
+- **Setelah penyaringan Excel**, irisan dengan basis data lama (`islogist_isl`) dihitung dengan kunci yang sama (hanya jumlah), lalu ditandai `adaDiSistemLama`; satu kontainer satu catatan arsip.
+- **Aturan yang sama dipakai pada pemuatan sebenarnya** dan skrip disimpan di repo privat (bukan di sini), dengan laporan jumlah masuk, digabung, dan perlu tinjau.
+
 **Menunggu:** keputusan Ega tentang kegiatan mobil dan arti `STS`, lalu penyusunan tabel pemetaan kode forwarder/trucking (langkah 3 dan 6 di atas).
