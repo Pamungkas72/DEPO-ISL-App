@@ -553,4 +553,10 @@ Per bulan: jumlah file di CSV = jumlah objek di Storage = jumlah entri `photos`/
 5. **Pembersihan**: nomor kontainer tidak valid, nama PT bervariasi (digabung lewat tabel pemetaan nama), tanggal bertipe teks, duplikat antar-lembar, dan baris yang sama dengan sistem lama (satu kontainer satu catatan, sumber ditandai).
 6. Nama PT/vendor trucking dan nama sopir dari Excel memperkaya master vendor (§6.3 dokumen rancangan peran), dengan pencocokan nama dinormalkan.
 
-**Pertanyaan untuk Ega saat berkas dikirim:** kolom mana yang menjadi acuan resmi bila Excel dan sistem lama berbeda; apakah ada lembar tahun lain selain 2022; apakah Excel memuat biaya/harga (menentukan siapa boleh melihat arsip).
+**Jawaban Ega (16 Des 2026) atas pertanyaan di atas:**
+- **Acuan bila berbeda:** tidak ada konflik. Excel **lebih lengkap** karena formulir sistem lama kurang kolom, mis. **vendor/perusahaan trucking pembawa dan kepemilikan angkutannya** (milik forwarder, milik importir, atau pihak ketiga) yang tidak disediakan sistem lama. Excel menjadi sumber untuk penelusuran angkutan; sistem lama tetap sumber untuk data yang hanya ada di sana.
+- **Rentang:** Excel dicatat **mulai 2022** (pencatatan pertama; catatan 2021 seharusnya ada tetapi lokasi arsipnya belum diketahui). Diarsipkan dari 2022.
+- **Tarif/harga:** seharusnya **tidak ada**. Excel memuat **kegiatan depo** (stripping, bon karcis, bon muat, bon bongkar, bon stripping) yang menjadi acuan rancangan Bon Kegiatan (dokumen rancangan peran §6.4). Bila ternyata ada angka biaya, arsip diperlakukan seperti tagihan (tidak terlihat importir non-penanggung).
+- **Dampak ke rencana:** pemetaan kolom Excel harus mencakup `angkutan.kepemilikan`, vendor trucking, dan jenis kegiatan; koleksi arsip menyimpan `sumber: excel` dan tetap hanya baca.
+
+**Menunggu:** berkas Excel di repo privat; lalu langkah 1–6 di atas.

@@ -201,6 +201,31 @@ containers/{id}.fisik/.keluar   -> sopirId, kendaraanId, vendorId, vendorTeks (t
 - **Perlindungan data pribadi**: akses terbatas, jejak akses, dan perlu dikonfirmasi terhadap ketentuan perlindungan data pribadi sebelum rilis.
 - **Kualitas**: nama vendor ganda dan salah ketik wajib digabung oleh Head (alat gabung dengan riwayat); nomor tidak valid ditolak saat input.
 
+### 6.4 Kegiatan depo dan Bon Kegiatan (keputusan Ega 16 Des; rancangan)
+
+Selain penerimaan dan pengeluaran, depo melakukan **kegiatan** yang menimbulkan tagihan. Acuannya lini bisnis Depo di ISL HUB (nama dan satuan saja; angka tarif tidak disalin ke sini) dan catatan Excel depo (bon karcis, bon muat, bon bongkar, bon stripping).
+
+| Kelompok | Kegiatan (dari lini Depo ISL HUB) | Satuan tagih |
+|---|---|---|
+| Storage | Storage dry, DG, reefer, empty | per hari |
+| Handling | LOLO full, LOLO empty, **depo shifting**, plugging dan monitoring reefer, PTI, timbangan, sewa forklift/reach stacker, fee administrasi | per kontainer / per hari / per jam / per dokumen |
+| Stripping / stuffing | Container to truck, container to container, **rework/behandle**, extra moving (area fumigasi), over dimension, royalty | per kontainer |
+| Trucking | REPO | per trip |
+
+**Perilaku sistem (usulan):**
+1. **Deteksi kegiatan**: staf mencatat kegiatan pada kontainer (atau sistem menurunkannya: plugging dari reefer yang dicolok, shifting dari pindah lokasi). Pencatatan kegiatan **menerbitkan Bon Kegiatan** otomatis, dan hasil kegiatan menambah **baris pada Estimasi Tagihan** penanggung (§8) memakai tarif kontraknya. Importir yang bukan penanggung tidak melihat angka (§5).
+2. **Bon Kegiatan** (EN: *Activity Slip*) mirip karcis bongkar: nomor sendiri (`BK-<YYMMDD>-<urut>`), kontainer, kegiatan, jam mulai/selesai, alat dan operator, kondisi, foto sebelum/sesudah, dan **tiga tanda tangan**:
+   - **ISL** (petugas depo yang mengetahui),
+   - **pelaksana lapangan** (operator/buruh/kepala regu),
+   - **pemilik barang atau forwarder** (penanggung tagihan atau wakilnya).
+   Setiap tanda tangan dicap nama, jam, dan shift (§3). Kegiatan **belum masuk estimasi** sebelum tiga tanda tangan lengkap (atau pengecualian Head dengan alasan).
+3. **Bon yang sudah ada di sistem lama** (bon muat saat keluar, bon bongkar/karcis) tetap menjadi bagian alur §6 dan §6.1; Bon Kegiatan menambah jenis untuk **stripping, stuffing, shifting, behandle, dan kegiatan lain** di atas.
+4. Daftar kegiatan menjadi master `kegiatanDepo/{kode}` (nama ID/EN, satuan, perlu bon atau tidak, perlu tanda tangan siapa), dikelola Head. Tarif tetap di `tariffs` (§8).
+
+**Penelusuran angkutan (dari Excel depo):** sistem lama tidak mencatat siapa pemilik angkutan. Excel mencatat bahwa truk pembawa kontainer bisa **milik forwarder, milik importir, atau pihak ketiga**, sehingga kontainer dapat ditelusuri "diangkut/dikeluarkan oleh mobil milik siapa". Di sistem baru, pada **masuk dan keluar** ada `angkutan { kepemilikan: forwarder | importir | pihak_ketiga | depo, pemilikId?, vendorId?, sopirId, kendaraanId }` (terhubung ke master §6.3, diisi dari riwayat). Ini juga melengkapi master vendor trucking.
+
+**Pencarian dan tampilan yang lebih kuat (arah desain):** satu kolom pencarian global (nomor kontainer, PT, nopol, sopir, vendor); **linimasa per kontainer** (masuk, foto, checklist, karcis, kegiatan, keluar, estimasi); papan stok depo (umur tumpukan, free time, reefer yang sedang dicolok); notifikasi kejadian; semua mengikuti aturan antarmuka repo (HP dan desktop, ID/EN, tanpa angka biaya untuk yang bukan penanggung). Tata letak dirancang di prototipe, bukan di dokumen ini.
+
 ## 7. Dokumen (isi; tata letak menyusul di prototipe)
 
 Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, cap shift pada penerbitan dan cetak.
