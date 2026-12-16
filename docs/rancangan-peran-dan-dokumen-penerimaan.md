@@ -87,7 +87,8 @@ containers/{id}
 ```
 
 - Server mengisi `penanggungId` dan `viewerIds` saat admin menautkan kontainer. **Forwarder B tidak melihat kontainer yang dibawa forwarder A**, walau importirnya sama.
-- **Importir/eksportir** melihat kontainer miliknya (semua pembawa). **Forwarder** melihat kontainer dan **tagihan** yang dia bawa (keputusan Ega: selalu). Apakah importir melihat tagihan kontainer yang ditanggung forwarder: pertanyaan #32.
+- **Importir/eksportir** melihat kontainer miliknya (semua pembawa). **Forwarder** melihat kontainer dan **tagihan** yang dia bawa (keputusan Ega: selalu). **Importir tidak melihat tagihan kontainer yang ditanggung forwarder** (keputusan Ega 16 Des): akun dibuat atas nama forwarder karena forwarder adalah customer ISL. Bila importir/eksportir meminta akses sendiri, akun dibuatkan, tetapi **hanya melihat data atas nama PT importir itu sendiri** (`penanggungId`/`pemilikId` = entitasnya); cakupan pastinya: pertanyaan #41.
+- **Gate-out kontainer yang dibawa forwarder:** hanya forwarder pembawa (penanggung tagihan). Permintaan dari importir **ditolak, kecuali forwarder memberi izin pengeluaran** (§6.1, pertanyaan #42).
 - Customer/forwarder membaca dengan `viewerIds array-contains <entitasId>`; Rules mencocokkan `entitasId` akun dengan `viewerIds` dokumen. Alasan denormalisasi: Rules tidak bisa memfilter daftar lewat baca dokumen lain per baris; klaim token dibatasi 1000 byte; kueri `in` dibatasi 30.
 - Pembawa dan pemilik diisi **krani** (pilih dari daftar dengan pencarian; teks sementara bila belum ada) dan **ditautkan admin** saat mendata dokumen. Bila pemilik tidak ada di `importirIds` forwarder pembawa, sistem **memperingatkan** dan Head memutuskan (pertanyaan #31).
 - Perubahan pembawa/pemilik setelah kunci hanya oleh Head dengan riwayat; `viewerIds` dan estimasi ikut direvisi (bukan ditimpa).
@@ -136,9 +137,10 @@ GERBANG (krani)
 
 - **Permintaan** `permintaanKeluar/{id}`: satu permintaan = banyak kontainer; tiap kontainer berstatus `menunggu | keluar | batal`; permintaan `aktif | selesai | dibatalkan`. Keluar sebagian diperbolehkan; kode tetap berlaku untuk sisanya.
 - **Kode**: 6 huruf besar tanpa karakter yang mudah tertukar (tanpa I dan O), unik di antara permintaan aktif (dijaga transaksi lewat `kodeIndeks/{kode}`). Kode **hanya dapat diselesaikan oleh staf yang login** (krani/admin/head), tidak lewat halaman publik. Pencarian kode dibatasi laju. Kode yang bocor tidak berguna tanpa krani di gerbang, dan customer dapat membatalkannya kapan saja.
-- **Forwarder** dapat membuat permintaan untuk kontainer yang `viewerIds`-nya memuat dia. Sistem memvalidasi di server bahwa tiap kontainer: ada di depo, milik/terlihat oleh pembuat, dan belum termasuk permintaan aktif lain.
+- **Siapa boleh meminta (keputusan Ega 16 Des):** pembuat permintaan adalah **penanggung tagihan** kontainer (`penanggungId`). Permintaan dari importir untuk kontainer yang dibawa forwarder **ditolak server, kecuali forwarder memberi izin pengeluaran** (`izinPengeluaran`, pertanyaan #42). Kontainer yang dibawa importir sendiri: importir yang meminta.
+- **Forwarder** dapat membuat permintaan untuk kontainer yang `penanggungId`-nya dia. Sistem memvalidasi di server bahwa tiap kontainer: ada di depo, milik/terlihat oleh pembuat, dan belum termasuk permintaan aktif lain.
 - **Masa transisi lewat WhatsApp**: customer belum perlu mengubah kebiasaan. **Admin membuat permintaan atas nama customer** dari pesan grup WhatsApp, **hanya bila dikirim dari nomor PIC yang terdaftar** (admin mencocokkan nomor pengirim dengan daftar PIC customer). Tercatat siapa pembuatnya (`dibuatOleh`, `sumber: whatsapp_admin`, `picId`) dan tangkapan layar pesan bila diunggah (opsional). Admin lalu **membalas kode ke grup**. Nomor telepon PIC adalah data pribadi: disimpan di Firestore pada `customers/{id}/pic/{picId}` dan hanya terbaca Admin/Head, **tidak masuk repo**.
-- **Foto gerbang** disimpan bersama foto kontainer: `containers/<id>/out/…`. **Tidak ada foto KTP sopir** (keputusan Ega). Yang dicatat: nama dan **nomor WhatsApp sopir**. Nomor telepon adalah data pribadi: hanya terbaca Admin dan Head, tidak tampil ke customer lain, tidak ikut zip/QR foto; masa simpan dan persetujuan: pertanyaan #37.
+- **Foto gerbang** disimpan bersama foto kontainer: `containers/<id>/out/…`. **Tidak ada foto KTP sopir** (keputusan Ega). Yang dicatat: nama dan **nomor WhatsApp sopir**. Nomor telepon adalah data pribadi: hanya terbaca Admin dan Head, tidak tampil ke customer lain, tidak ikut zip/QR foto. **Data sopir dan trucking dikumpulkan sebagai master referensi (§6.3), tidak dihapus otomatis** (keputusan Ega 16 Des).
 - **Customer cash dengan estimasi belum lunas**: **hanya peringatan ke krani, tidak memblokir; Head yang memutuskan** (keputusan Ega). Peringatan ditampilkan saat krani membuka permintaan; krani tetap dapat meneruskan keluar, atau Head dapat menahannya dengan alasan. Detail kapan peringatan muncul: pertanyaan #26.
 - **Bon muat sistem lama** (dibuat saat keluar, berisi tujuan, petugas, sopir, nopol keluar) tetap dihasilkan dari data gate-out ini, dengan stempel akun, jam, dan shift.
 
@@ -158,7 +160,7 @@ customers/{id}/pic/{picId}            // nama, telepon (sensitif), aktif
 
 ### 6.2 Notifikasi
 
-**Ke sopir (WhatsApp) ditunda.** Keputusan Ega: mulai dari tautan/QR di karcis (§7.3). Nomor WhatsApp sopir dicatat saat penerimaan dan gate-out, dengan pernyataan persetujuan di karcis (pertanyaan #37). Tahap berikutnya: pesan otomatis berisi ucapan terima kasih, tautan foto, unduhan bukti penerimaan, cara pengambilan, lokasi depo, kontak admin, dan ajakan rekomendasi; promosi hanya bila sopir setuju.
+**Ke sopir (WhatsApp) ditunda.** Keputusan Ega: mulai dari tautan/QR di karcis (§7.3). Nomor WhatsApp sopir dicatat saat penerimaan dan gate-out, dengan pernyataan persetujuan di karcis (§6.3). Tahap berikutnya: pesan otomatis berisi ucapan terima kasih, tautan foto, unduhan bukti penerimaan, cara pengambilan, lokasi depo, kontak admin, dan ajakan rekomendasi; promosi hanya bila sopir setuju.
 
 **Ke customer/forwarder (email), rekap terjadwal:**
 - Dikirim **2 kali sehari pada 09.00 dan 21.00 WIB** (batas shift), **hanya bila ada kejadian**: kontainer masuk atau keluar sejak rekap sebelumnya.
@@ -167,6 +169,30 @@ customers/{id}/pic/{picId}            // nama, telepon (sensitif), aktif
 - Daftar penerima email per customer; tersedia tautan berhenti berlangganan. Penyedia email dan pengelolaan penerima: pertanyaan #38.
 - Pelaksanaan: Cloud Function terjadwal 2x sehari; log `notifikasi/{id}` (penerima, jendela waktu, jumlah kejadian) tanpa isi email. Bila gagal kirim, dicoba lagi pada jadwal berikutnya tanpa menggandakan.
 
+
+### 6.3 Master sopir dan vendor trucking (aset data; keputusan Ega 16 Des)
+
+Tujuan Ega: setiap truk yang masuk depo menambah **kekayaan data**: nomor sopir, **nama PT/vendor trucking** yang dipakai importir atau forwarder, dan **nama pengurusnya**. Data ini menjadi **referensi vendor untuk Master Rate ISL HUB**, supaya divisi trucking ISL dapat mencari vendor saat ada shipment. (Pemanfaatan di ISL HUB berupa rencana; repo ISL HUB tidak diubah.)
+
+```
+truckingVendors/{id}
+  nama, namaNormal (huruf kecil, tanpa tanda baca/PT/CV, untuk pencocokan)
+  pengurus: [ { nama, telepon } ]        // PIC vendor; telepon = data pribadi
+  aktif, sumber: legacy | depo           // legacy = dari tabel trucking lama
+  pertamaTercatat, terakhirTercatat, jumlahKunjungan
+  dipakaiOleh: [ { customerId, jumlah } ] // forwarder/importir yang memakainya (dihitung server)
+sopir/{id}
+  nama, waNormal (E.164), vendorId, nopolSeringDipakai: [..]
+  persetujuanPesan: { diberikan, waktu, versiTeks }
+  pertamaTercatat, terakhirTercatat, jumlahKunjungan
+containers/{id}.fisik/.keluar   -> sopirId, vendorId, vendorTeks (teks bebas bila belum ada)
+```
+
+- **Dicatat per kunjungan**: admin saat penerimaan (nama sopir, WhatsApp, vendor trucking, nama pengurus), krani melengkapi saat gate-out. Vendor dipilih dari daftar (dengan pencarian dan pencocokan nama normal); bila belum ada, dibuat baru dan ditandai untuk ditinjau. Sopir dicocokkan lewat nomor WhatsApp yang dinormalkan (satu nomor = satu sopir).
+- **Data lama**: tabel `trucking` (11 baris) dan `ct_sopir`/`ct_trucking` menjadi **benih** master (nama vendor dan nama sopir saja; sopir lama tanpa nomor). Isi dari DomaiNesia (tahap data tambahan) memperkaya master ini.
+- **Akses**: Admin dan Head membaca/menulis; **customer dan forwarder tidak melihat master**. Perluasan ke ISL HUB (divisi trucking mencari vendor): lewat antarmuka baca yang dirancang bersama sesi ISL HUB; hanya data vendor (nama, pengurus, riwayat pemakaian), nomor sopir hanya bila diputuskan (pertanyaan #44).
+- **Perlindungan data pribadi**: tidak dihapus otomatis, tetapi ada **persetujuan pemakaian data** di karcis (§7.1), pembatasan akses, jejak akses, dan prosedur hapus/anonimkan atas permintaan sopir (pertanyaan #45). Ini perlu dikonfirmasi terhadap ketentuan perlindungan data pribadi sebelum rilis.
+- **Kualitas**: nama vendor ganda dan salah ketik wajib digabung oleh Head (alat gabung dengan riwayat); nomor tidak valid ditolak saat input.
 
 ## 7. Dokumen (isi; tata letak menyusul di prototipe)
 
@@ -265,7 +291,7 @@ estimasiTagihan/{id}/tanggapan/{tid}   // §8.1
 - Hari dihitung kalender WIB. SLA 3 hari adalah asumsi waktu pengiriman, **bukan tanggal penerimaan yang sebenarnya**.
 
 - **Snapshot**: perubahan tarif/TOP tidak mengubah estimasi yang sudah terbit; berlaku untuk kontainer yang keluar sesudah tanggal efektif. Koreksi data kontainer oleh Head setelah keluar menghasilkan **revisi estimasi**, bukan menimpa.
-- **Penanggung tagihan = `penanggungId` kontainer** (§5): forwarder pembawa, atau pemilik bila membawa sendiri. Satu importir dengan 3 forwarder menghasilkan estimasi terpisah per kontainer atas nama forwarder masing-masing. **Tarif dan TOP diambil dari kontrak penanggung.** Penanggung membaca estimasinya; tampil ke importir: pertanyaan #32.
+- **Penanggung tagihan = `penanggungId` kontainer** (§5): forwarder pembawa, atau pemilik bila membawa sendiri. Satu importir dengan 3 forwarder menghasilkan estimasi terpisah per kontainer atas nama forwarder masing-masing. **Tarif dan TOP diambil dari kontrak penanggung.** Penanggung membaca estimasinya; importir tidak melihat estimasi yang ditanggung forwarder (§5).
 - Data lama: `invoice` (24) dan `invoice_item` (88) dimigrasikan sebagai **arsip invoice resmi sistem lama** (`invoices` hanya baca), terpisah dari estimasi baru. Status kontainer `invoiced` (88) dipetakan ke "ada arsip invoice", bukan estimasi.
 - PPN, materai, dan biaya admin per invoice di sistem lama dihitung pada tingkat invoice (gabungan banyak kontainer); pada estimasi per kontainer hal itu **indikatif atau ditunda ke invoice resmi** (pertanyaan #7).
 
@@ -322,13 +348,13 @@ Cara kerja yang diusulkan:
 
 **Rancangan yang diusulkan:**
 1. **Akun staf dan customer sepenuhnya di Auth DEPO.** Tidak ada penukaran token ke ISL HUB; tidak ada dua project yang saling mempercayai untuk login. (Usulan lama dengan `tukarToken` dibatalkan.)
-2. **Halaman login** memiliki chip pintu: *Staf Depo*, *Customer / Forwarder*, dan *Absen*. Pintu Absen tidak membuka sesi kerja; ia hanya mencatat kehadiran (identitas absen: pertanyaan #34).
-3. **Catatan absensi disimpan di DEPO** (`absensi/{uid}_{tanggalShift}`: waktu server WIB, shift, selfie ≤ 1 MB, lokasi/zona, status tepat/terlambat), ditulis hanya lewat Cloud Function. Dari sinilah **shift untuk stempel** (§3, §4) ditentukan, jadi gangguan ISL HUB tidak menghentikan penerimaan kontainer.
-4. **Rekap ke ISL HUB:** setiap catatan diteruskan ke ISL HUB lewat antarmuka penerima di ISL HUB, dirancang bersama sesi ISL HUB (repo ISL HUB tidak diubah di sini). Pemetaan staf DEPO ke karyawan ISL HUB: pertanyaan #35. Antrian ulang bila ISL HUB tidak terjangkau.
+2. **Halaman login** memiliki chip pintu: *Staf Depo*, *Customer / Forwarder*, dan *Absen*. Pintu Absen tidak membuka sesi kerja; ia hanya mencatat kehadiran (identitas absen: nama akun, PIN khusus absen, selfie, dan **titik koordinat GPS**; keputusan Ega 16 Des).
+3. **Catatan absensi disimpan di DEPO** (`absensi/{uid}_{tanggalShift}`: waktu server WIB, shift, selfie ≤ 1 MB, **titik GPS + akurasi**, validasi zona depo, status tepat/terlambat), ditulis hanya lewat Cloud Function. Dari sinilah **shift untuk stempel** (§3, §4) ditentukan, jadi gangguan ISL HUB tidak menghentikan penerimaan kontainer.
+4. **Rekap ke ISL HUB:** setiap catatan diteruskan ke ISL HUB lewat antarmuka penerima di ISL HUB, dirancang bersama sesi ISL HUB (repo ISL HUB tidak diubah di sini). Pemetaan staf DEPO ke karyawan ISL HUB dan rekapnya **berada di bawah naungan akun HRD ISL HUB** (keputusan Ega 16 Des): HRD memegang tabel pemetaan; rekap absen depo muncul di ISL HUB di bawah HRD. Antrian ulang bila ISL HUB tidak terjangkau.
 5. **Wajib absen:** krani dan admin tidak dapat mencatat tanpa absen masuk pada shift yang berlaku; Head diperingatkan dan dicap `luarJadwal` bila belum absen, dengan alasan (pertanyaan #36). Pencatatan di luar jadwal tetap tersimpan bertanda `luarJadwal`.
 6. **Kebijakan serupa ISL HUB** yang dapat dipakai ulang sebagai acuan: absen masuk/pulang lewat fungsi server, waktu server Asia/Jakarta, selfie ≤ 1 MB, zona lingkaran koordinat, shift melewati tengah malam (di ISL HUB hari bawaan 1–5; depo perlu 1–7).
 
-**Risiko:** foto selfie dan lokasi adalah data pribadi karyawan (akses terbatas: yang bersangkutan, Head, dan rekap HRD); absen dari rumah bila zona tidak ditegakkan (zona depo harus dipasang); akun bersama dilarang (semua akun perorangan).
+**Risiko:** foto selfie dan lokasi adalah data pribadi karyawan (akses terbatas: yang bersangkutan, Head, dan rekap HRD); **Alasan GPS (Ega): mencegah absen dari luar depo.** Zona depo (titik tengah dan radius) dipasang dan dicek **di server**; absen di luar zona ditolak (atau ditandai bila akurasi buruk). GPS HP dapat dipalsukan: perlu pengaman tambahan (selfie langsung dari kamera, penanda akurasi/mock-location bila tersedia, dan peninjauan Head); detail pada pertanyaan #43; akun bersama dilarang (semua akun perorangan).
 
 ## 10. Model data (usulan ringkas)
 
@@ -346,7 +372,7 @@ containers/{id}/revisions/{revId}    { dokumen, field, sebelum, sesudah, alasan,
 containers/{id}/tokenFoto/{token}    { kedaluwarsa, dibuatOleh }
 estimasiTagihan/{id}, /tanggapan/{tid}   (§8)
 permintaanKeluar/{id}, kodeIndeks/{kode}, customers/{id}/pic/{picId}   (§6.1)
-absensi/{uid}_{tanggalShift}   (§9)     notifikasi/{id}   (§6.2)     kontenSopir/{kunci}   (§7.3)
+absensi/{uid}_{tanggalShift}   (§9)     truckingVendors/{id}, sopir/{id}   (§6.3)     notifikasi/{id}   (§6.2)     kontenSopir/{kunci}   (§7.3)
 damageCodes/{kode}  customers/{id}  tariffs/{id}  counters/{nama}  shifts/{tanggal}/{shiftId}   (shifts: hanya opsi cadangan)
 ```
 
@@ -362,7 +388,7 @@ Rules (garis besar): krani hanya menulis `fisik`, `damages`, foto sebelum dikunc
 
 ## 12. Pertanyaan terbuka (dengan rekomendasi)
 
-Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21–09 WIB; `verify` digabung ke Admin (akses Admin dan Head); karcis dicetak admin 2 rangkap; **form checklist = bukti penerimaan (satu dokumen)**; **karcis tidak terbit sebelum driver tanda tangan (darurat dengan izin Head)**; invoice menjadi Estimasi Tagihan dengan TOP per customer; tarif dan TOP oleh Head; **aturan outstanding (keluar + SLA 3 hari + TOP) dan tanggapan customer**. **Keputusan 16 Des:** dua dokumen TTD driver di meja admin (checklist dulu, lalu karcis; bukti TTD berupa penanda admin); forwarder selalu melihat tagihan miliknya dan menjadi penanggung per kontainer; absen wajib untuk semua akun staf dengan rekap ke ISL HUB tanpa akun ISL HUB wajib; tanpa foto KTP; WhatsApp sopir ditunda; rekap email 09.00 dan 21.00 WIB hanya bila ada kejadian. Nomor pertanyaan yang sudah terjawab tidak dipakai ulang.
+Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21–09 WIB; `verify` digabung ke Admin (akses Admin dan Head); karcis dicetak admin 2 rangkap; **form checklist = bukti penerimaan (satu dokumen)**; **karcis tidak terbit sebelum driver tanda tangan (darurat dengan izin Head)**; invoice menjadi Estimasi Tagihan dengan TOP per customer; tarif dan TOP oleh Head; **aturan outstanding (keluar + SLA 3 hari + TOP) dan tanggapan customer**. **Keputusan 16 Des:** dua dokumen TTD driver di meja admin (checklist dulu, lalu karcis; bukti TTD berupa penanda admin); forwarder selalu melihat tagihan miliknya dan menjadi penanggung per kontainer; absen wajib untuk semua akun staf dengan rekap ke ISL HUB tanpa akun ISL HUB wajib; tanpa foto KTP; WhatsApp sopir ditunda; rekap email 09.00 dan 21.00 WIB hanya bila ada kejadian. Nomor pertanyaan yang sudah terjawab tidak dipakai ulang. **Keputusan 16 Des (lanjutan):** importir tidak melihat tagihan yang ditanggung forwarder; gate-out hanya oleh penanggung tagihan (importir ditolak kecuali ada izin forwarder); absen memakai nama akun, PIN, selfie, dan titik GPS; pemetaan dan rekap absen di bawah HRD ISL HUB; data sopir dan vendor trucking dikumpulkan sebagai master referensi tanpa penghapusan otomatis (§6.3).
 
 | # | Pertanyaan | Rekomendasi |
 |---|---|---|
@@ -392,12 +418,12 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 | 29 | **Verifikasi nomor PIC** (masa transisi): daftar nomor dikelola siapa? | **Head mengelola** daftar PIC per customer; admin hanya mencocokkan dan tidak dapat menambah |
 | 30 | **Tarif dan TOP forwarder**: satu kontrak berlaku untuk semua importir yang dia bawa, atau bisa berbeda per importir? | **Satu kontrak per forwarder**; Head dapat menambah penyimpangan per importir bila ada, dengan tanggal berlaku dan riwayat |
 | 31 | **Pemilik tidak ada di daftar `importirIds`** forwarder pembawa | **Tidak memblokir**: peringatan ke admin; Head memutuskan menambah ke daftar atau menolak |
-| 32 | **Importir melihat tagihan** kontainer yang ditanggung forwarder? | **Tidak** (hanya penanggung); importir tetap melihat kontainer, foto, dan dokumen |
-| 33 | **Siapa boleh membuat permintaan keluar** untuk kontainer yang dibawa forwarder | **Forwarder pembawa**; importir hanya melihat status. Importir dapat membuat bila `pembawaId` kosong |
-| 34 | **Identitas absen** di halaman login (sebelum login) | **Pilih nama akun + PIN 6 digit khusus absen + selfie**; PIN tidak membuka sesi kerja dan dibatasi laju |
-| 35 | **Pemetaan staf DEPO ke karyawan ISL HUB** untuk rekap | **Tabel pemetaan satu kali oleh HRD ISL HUB** (uid DEPO ↔ uid/NIK ISL HUB); rekap ditolak bila belum terpetakan dan diantre |
-| 36 | **Wajib absen**: memblokir pencatatan? | **Memblokir krani dan admin**; Head tidak diblokir tetapi dicap `luarJadwal` dengan alasan (darurat depo 24 jam) |
-| 37 | **Nomor WhatsApp sopir**: siapa mencatat, wajib, persetujuan, masa simpan | **Admin mencatat saat penerimaan (wajib)**, krani melengkapi saat gate-out; pernyataan persetujuan pesan di karcis; hanya Admin/Head membaca; **dihapus/dianonimkan 12 bulan setelah kontainer keluar**; promosi hanya bila setuju |
 | 38 | **Email rekap**: penyedia, penerima, berhenti berlangganan | **Penyedia email transaksional dengan domain depo** (pilih bersama ISL); daftar penerima per customer dikelola Head/customer; tautan berhenti berlangganan; rekap tanpa lampiran |
 | 39 | **Redaksi pernyataan di karcis** (serah terima dokumen, setuju titip, persetujuan pesan) | **Draf ID/EN disusun, ditinjau pihak ISL** sebelum dicetak |
 | 40 | **Isi halaman sopir** (lokasi, kontak, cara pengambilan, ajakan rekomendasi) | **Head mengelola teks** (`kontenSopir`, ID/EN); tanpa data customer |
+| 36 | **Wajib absen**: memblokir pencatatan? | **Memblokir krani dan admin**; Head tidak diblokir tetapi dicap `luarJadwal` dengan alasan (darurat depo 24 jam) |
+| 41 | **Akun importir/eksportir atas permintaan**: apa yang terlihat? | **Kontainer atas nama PT-nya sendiri** (termasuk yang dibawa forwarder: nomor, status, foto, dokumen) dan **tagihan hanya bila dia penanggungnya**. Tidak melihat tagihan forwarder |
+| 42 | **Izin pengeluaran dari forwarder** untuk permintaan importir: bentuk dan cakupan | Forwarder memberi izin **per kontainer atau per permintaan**, dapat dicabut, tercatat (siapa, kapan). Tanpa izin: server menolak. **Izin tetap per importir** (berlaku sampai dicabut) hanya bila forwarder memilihnya |
+| 43 | **Zona absen**: radius, akurasi minimum, dan pengaman GPS palsu | Radius mengikuti denah depo (mis. 100–150 m, diukur di lokasi); tolak bila akurasi lebih buruk dari ±50 m; selfie harus dari kamera langsung; absen mencurigakan ditandai untuk Head |
+| 44 | **Nomor sopir ke ISL HUB** (referensi vendor): ikut dibagikan atau hanya vendor dan pengurus? | **Hanya vendor, pengurus, dan riwayat pemakaian**; nomor pribadi sopir tetap di DEPO (diberikan per kasus bila diperlukan) |
+| 45 | **Hapus/anonimkan data sopir** dan persetujuan pemakaian | Sopir dapat meminta lewat admin depo; data kunjungan tetap, identitas pribadi dikosongkan; teks persetujuan di karcis (pertanyaan #39) |
