@@ -559,4 +559,52 @@ Per bulan: jumlah file di CSV = jumlah objek di Storage = jumlah entri `photos`/
 - **Tarif/harga:** seharusnya **tidak ada**. Excel memuat **kegiatan depo** (stripping, bon karcis, bon muat, bon bongkar, bon stripping) yang menjadi acuan rancangan Bon Kegiatan (dokumen rancangan peran §6.4). Bila ternyata ada angka biaya, arsip diperlakukan seperti tagihan (tidak terlihat importir non-penanggung).
 - **Dampak ke rencana:** pemetaan kolom Excel harus mencakup `angkutan.kepemilikan`, vendor trucking, dan jenis kegiatan; koleksi arsip menyimpan `sumber: excel` dan tetap hanya baca.
 
-**Menunggu:** berkas Excel di repo privat; lalu langkah 1–6 di atas.
+### 10.1 Hasil pembacaan struktur berkas (diterima 16 Des 2026; hanya struktur dan jumlah, tanpa isi baris)
+
+Berkas: satu buku kerja di repo privat dengan **11 lembar**.
+
+| Lembar | Isi | Baris data | Rentang tanggal masuk |
+|---|---|---|---|
+| `REKAP DATA 2022` | database keluar-masuk | ±6.950 (±6.480 nomor berbeda) | 1 Jan – 31 Des 2022 (keluar sampai Mar 2023) |
+| `DATABASE (2)` | database bulanan lama (format lebih awal) | ±2.400 | Des 2021 – Mei 2022 (hampir seluruhnya 2022; **tumpang tindih dengan lembar 2022**, perlu dicek) |
+| `REKAP DATA 2023` | idem | ±5.690 (±5.510) | 2023 |
+| `DATABASE 2024` (judul di dalam lembar tertulis 2023) | idem | ±5.430 (±5.300) | Mar 2023 – Jan 2025 (kontainer yang masuk 2023 dan keluar 2024 ada di sini) |
+| `DATA BASE 2025` | idem | ±5.620 (±5.540) | Nov 2024 – Jan 2026 |
+| `DATA BASE 2026` | idem, **masih berjalan** | ±10.130 (±9.320) | Jul 2025 – Des 2026 |
+| `ADDRESING` | penempatan kontainer di lapangan 1 (blok, slot, row, tier) | ±300 baris | tidak bertanggal |
+| `BON MUAT`, `BON STRIPPING`, `ACC BONGKAR`, `BON BONGKAR MOBIL` | **templat cetak** bon (bukan data); memuat kepala perusahaan, nomor, tanggal, petugas, kontainer, dan baris tanda tangan; berisi nama petugas, **tidak dimigrasikan** | - | - |
+
+**Kolom lembar database** (nama bervariasi antar tahun: `FWDR`/`PWDR`/`TRC`, `PARTY`/`PRTY`, `NO. CONTAINER`, `NO. B/L`, `CONSIGNE`/`IMPORTIR`, `TYPE`, `SIZE`/`UKURAN`, `BB`/`DG`, `TPS ASAL`/`PORT`, `TGL. IN`, `NO POLISI`, `TRUCKING`/`TRCK`, `JAM IN`, `TGL OUT`, `NOPOL`, `JAM OUT`, `Final Duration Days` (rumus `tgl keluar − tgl masuk + 1`), `Deskripsi Barang`/`CARGO`, `STS`, `AJU`, `DEPO`/`LAPANGAN`, `STATUS REVO`, `CATATAN`; hanya 2026: `NO INVOICE`; hanya `DATABASE (2)`: `NO. SEAL`, `STATUS LAYANAN`).
+
+**Pemetaan awal ke Firestore (usulan):**
+
+| Kolom Excel | Arti (terbaca dari nilai/aturan) | Tujuan |
+|---|---|---|
+| `FWDR` | **kode forwarder** | `pembawaId` (via tabel pemetaan kode → `customers`) |
+| `CONSIGNE`/`IMPORTIR` | pemilik barang | `pemilikId` |
+| `PARTY` | urutan kontainer dalam satu B/L/pengiriman | `party` |
+| `BB`/`DG` | barang berbahaya (Y/N) | `dg` |
+| `TPS ASAL` | terminal/pelabuhan asal | `terminalAsal` |
+| `NO POLISI` + `TRUCKING` (masuk), `NOPOL` (keluar) | angkutan masuk dan keluar; **`TRUCKING` berupa kode vendor** | `angkutan.masuk/keluar` → `truckingVendors`, `kendaraan` |
+| `DEPO`/`LAPANGAN` | **lokasi/lapangan** (nilai: beberapa nama lapangan; bukan jenis layanan) | `lapangan` |
+| `STS` | **status jenis** (nilai I, E, K, D; arti perlu dikonfirmasi: dugaan impor, ekspor, kosong, domestik) | `jenis` |
+| `STATUS REVO` | repo/pemindahan (mis. repoan masuk) dari terminal tertentu | `repo` |
+| `AJU` | nomor pengajuan/ aju bea cukai | `aju` |
+| `NO INVOICE` (2026) | nomor invoice resmi | `arsipInvoiceNo` (hanya penanda) |
+| `ADDRESING` | blok, slot, row, tier | `lokasiPenumpukan` (§rancangan peran #21) |
+
+Catatan pemetaan: **kolom yang tidak ada di sistem lama dan kini terisi di Excel** adalah vendor/kode trucking, kode forwarder terhadap importir, `PARTY`, terminal asal, lapangan, status repo, dan lokasi penumpukan; inilah yang membuat Excel dipakai berdampingan.
+
+**Pembersihan yang terlihat (hitungan, tanpa nilai):**
+- Nama kolom dan urutan berbeda tiap tahun; `DATABASE 2024` kehilangan judul kolom `TGL OUT` (kolom ada, judul kosong); judul lembar 2024 tertulis "2023".
+- **Satu nomor kontainer muncul lebih dari sekali** per tahun (kunjungan berulang): kunci arsip `nomor + tanggal masuk`; 2022: ±470 baris dengan nomor berulang. Kontainer yang melintasi tahun muncul di dua lembar (mis. masuk 2023, keluar 2024).
+- Tanggal kosong atau berisi spasi tak terputus: 2022 ±680 baris `TGL IN` tidak berupa tanggal; ±640 `TGL OUT` kosong/ tak valid (sebagian kontainer belum keluar saat dicatat).
+- Variasi nilai: `STS` (`I`, `i`, ` I`, `1`), `DEPO` (huruf besar/kecil, spasi akhir, nilai "FIKTIF (DONE)" 7 baris pada 2023, nilai satu huruf), `TYPE` dengan spasi akhir, `BB` huruf kecil, ukuran `45` (6 baris pada 2026).
+- **Kode forwarder dan kode trucking berubah-ubah**: forwarder 33 (2022) → 42 (2023) → 48 (2024) → 56 (2025) → 138 (2026) nilai berbeda; trucking 10–37 nilai. Dugaan penyebab: kode, singkatan, dan ejaan berbeda untuk entitas yang sama; wajib tabel pemetaan kode → entitas yang disusun bersama depo.
+- Nomor kontainer valid (4 huruf + 7 angka) 2022: 6.945 dari 6.947 baris; nomor seri ISO belum divalidasi digit pemeriksa.
+- **`DATABASE (2)` tumpang tindih dengan `REKAP DATA 2022`** (periode Jan–Mei 2022) dan tidak berisi tahun 2021 selain 3 baris Des 2021; catatan 2021 tetap tidak ada.
+- Lembar bon memuat **nama petugas** dan nama customer contoh: tidak dimigrasikan.
+- Perbandingan dengan basis data lama (`islogist_isl`): **belum dilakukan**; akan dihitung sebagai irisan `nomor + tanggal masuk` (jumlah saja).
+- **Bon bongkar mobil**: templat memuat VIN, nomor mesin, dan warna kendaraan, jadi depo juga menangani **kendaraan bermotor (mobil)**, bukan hanya kontainer. Perlu ditanyakan apakah ini kegiatan aktif (§rancangan peran 6.4).
+
+**Menunggu:** keputusan Ega tentang kegiatan mobil dan arti `STS`, lalu penyusunan tabel pemetaan kode forwarder/trucking (langkah 3 dan 6 di atas).
