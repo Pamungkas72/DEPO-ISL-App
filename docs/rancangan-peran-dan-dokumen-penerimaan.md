@@ -361,7 +361,7 @@ Cara kerja yang diusulkan:
 **Risiko:** foto selfie dan lokasi adalah data pribadi karyawan (akses terbatas: yang bersangkutan, Head, dan rekap HRD); akun bersama dilarang (semua akun perorangan).
 
 **Mencegah absen curang (GPS HP bisa dipalsukan).** GPS dari browser/HP tidak dapat dipercaya sendirian, jadi dipakai **berlapis** (usulan, pertanyaan #43):
-1. **Kode QR yang berganti di depo**: layar/tablet di pos depo menampilkan QR yang **berubah tiap 30–60 detik** (token ditandatangani server). Absen mensyaratkan memindai QR itu; mengirim token lama atau foto layar dari rumah gagal. Ini lapisan terkuat karena membuktikan kehadiran fisik di depan layar.
+1. **Kode QR yang berganti di depo**: **komputer depo yang aktif 24 jam** (keputusan Ega 16 Des; menggantikan tablet) menampilkan QR yang **berubah tiap 30–60 detik** (token ditandatangani server). Absen mensyaratkan memindai QR itu; mengirim token lama atau foto layar dari rumah gagal. Ini lapisan terkuat karena membuktikan kehadiran fisik di depan layar.
 2. **GPS + zona di server** sebagai lapisan kedua (titik, akurasi, radius; ditolak bila di luar zona atau akurasi buruk).
 3. **Pengikatan perangkat**: tiap akun mengikat satu HP (dibuat Head); absen dari perangkat lain ditolak atau ditandai. Mengurangi absen titipan.
 4. **Selfie hanya dari kamera langsung**, dengan waktu server; wajah ditinjau Head secara sampel dan bila ditandai.
@@ -436,5 +436,5 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 | 39 | **Redaksi pernyataan di karcis** (serah terima dokumen, setuju titip, persetujuan pesan, **dan pemakaian data sopir untuk kontak kerja sama oleh ISL**) | **Draf ID/EN disusun, ditinjau pihak ISL** sebelum dicetak |
 | 40 | **Isi halaman sopir** (lokasi, kontak, cara pengambilan, ajakan rekomendasi) | **Head mengelola teks** (`kontenSopir`, ID/EN); tanpa data customer |
 | 36 | **Wajib absen**: memblokir pencatatan? | **Memblokir krani dan admin**; Head tidak diblokir tetapi dicap `luarJadwal` dengan alasan (darurat depo 24 jam) |
-| 43 | **Pencegahan absen curang**: lapisan apa yang dipakai, radius zona, akurasi minimum? | **QR berganti tiap 30–60 detik di pos depo + GPS/zona di server + perangkat terikat + selfie kamera langsung + deteksi kejanggalan** (rincian §9). Radius diukur di lokasi (mis. 100–150 m); tolak akurasi lebih buruk dari ±50 m |
+| 43 | **Pencegahan absen curang**: radius zona dan akurasi minimum (QR berganti tampil di komputer depo 24 jam: disetujui) | **QR berganti tiap 30–60 detik di pos depo + GPS/zona di server + perangkat terikat + selfie kamera langsung + deteksi kejanggalan** (rincian §9). Radius diukur di lokasi (mis. 100–150 m); tolak akurasi lebih buruk dari ±50 m |
 | 45 | **Hapus/anonimkan data sopir** dan persetujuan pemakaian | Sopir dapat meminta lewat admin depo; data kunjungan tetap, identitas pribadi dikosongkan; teks persetujuan di karcis (pertanyaan #39) |
