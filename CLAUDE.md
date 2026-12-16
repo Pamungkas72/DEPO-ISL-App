@@ -89,4 +89,5 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 ## Sub-agent
 - Definisi di `.claude/agents/`: `pencari` (cari dan ringkas, Haiku, hanya baca), `penulis-tes` (tulis dan uji kode, Sonnet), `peninjau` (tinjau sebelum PR, Opus, hanya baca).
 - Mulai dari model termurah yang cukup; naik (Haiku → Sonnet → Opus) hanya bila terbukti perlu. Edit kecil dan pertanyaan singkat dikerjakan langsung tanpa sub-agent. Bagian independen boleh paralel (paling banyak 4 pembangun, satu kelompok berkas per pembangun). Laporan sub-agent diperiksa sebelum dipakai.
-- Versi model tidak dikunci di repo; pemilik memilih model sesi. Bila ada versi baru, usulkan ke pemilik, jangan ganti otomatis.
+- Versi model dikunci di `.claude/settings.json` (5.5). Bila ada versi baru, usulkan ke pemilik lewat pop-up, jangan ganti otomatis.
+- **Orkestrasi** (susunan tim, pemilihan model, naik kelas, tahap pembangunan, pedoman pembangun): `docs/orkestrasi-pembangunan.md`; alur per fitur: skill `bangun-fitur`.

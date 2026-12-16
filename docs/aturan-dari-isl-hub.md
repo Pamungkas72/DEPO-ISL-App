@@ -33,7 +33,7 @@ Sumber: repo `Pamungkas72/ISL-HUB-App` (publik), dibaca pada 15 Des 2026. ISL Hu
 | Item ISL Hub | Alasan |
 |---|---|
 | `.claude/settings.json` (kunci model Opus/Sonnet/Haiku 5.5) | Pilihan model sesi adalah keputusan pemilik, bukan aturan repo |
-| `.claude/skills/revisi-uji` | Bergantung pada workflow dan akun uji produksi ISL Hub |
+| `.claude/skills/revisi-uji` | Bergantung pada workflow dan akun uji produksi ISL Hub (diganti skill `bangun-fitur` yang tanpa akun uji) |
 | `.github/workflows/*`, `tests/`, `functions/`, `firestore.rules`, `storage.rules` | Kode dan konfigurasi ISL Hub. Belum ada padanan di DEPO ISL; dibuat saat aplikasi dibangun |
 | Aturan yang menunjuk berkas ISL Hub: `galat-otomatis.js`, `animasi-progres.js`, `ke-atas.js`, `sentry.js`, `i18n.js`, `tautan-pendek.js`, `app-core.js` | Berkasnya belum ada di DEPO ISL. Prinsipnya layak diadopsi saat UI dibangun (lihat bawah) |
 | Daily Job, Finance, Legal, Tracking, GPS, Quotation, MOM, Absensi (`RENCANA-*.md`, `ATURAN-TABEL-QUOTATION.md`, `docs/kesepakatan/*`) | Domain ISL Hub |
@@ -63,3 +63,9 @@ Putuskan satu per satu bersama pemilik saat halaman pertama dibangun; jangan men
 1. Hasil uji 30 foto nyata (`docs/aturan-upload-berkas.md` §5) menentukan angka akhir. Jika banyak foto jatuh ke 1600 px, pilih: encoder MozJPEG, WebP, atau batas 1,5–2 MB khusus foto bertanda "rusak".
 2. Bagaimana modul kop/bingkai PDF ISL Hub dipakai ulang di DEPO ISL (salin kode atau paket bersama)?
 3. Bila foto kurang dari 6, apakah alasan wajib diisi (usulan) atau cukup peringatan?
+
+
+## Ditambahkan 16 Des 2026 (permintaan pemilik)
+- Aturan **orkestrator Opus dan sub-agent Haiku/Sonnet** (susunan tim, hemat token, naik kelas, arsip sesi, pedoman pembangun) diadaptasi menjadi `docs/orkestrasi-pembangunan.md`.
+- Pin versi model `.claude/settings.json` disalin (tanpa rahasia).
+- Skill baru `bangun-fitur`; `revisi-uji` tidak disalin karena memakai akun uji produksi.
