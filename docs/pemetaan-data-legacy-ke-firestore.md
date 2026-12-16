@@ -538,3 +538,19 @@ Per bulan: jumlah file di CSV = jumlah objek di Storage = jumlah entri `photos`/
 - Apakah ada file di luar struktur di atas (mis. unggahan manual lewat cPanel/FTP)?
 - Batas usia foto "aktif" (12 bulan?) dan batas anggaran bulanan yang diinginkan.
 - Apakah invoice Excel lama perlu dibuka lagi oleh pengguna, atau cukup arsip?
+
+## 10. Arsip backup Excel pencatatan depo (rencana; berkas belum diterima)
+
+**Konteks (keterangan Ega, 16 Des 2026):** depo mencatat di dua tempat: **sistem lama** (yang dipetakan dokumen ini) dan **Excel manual** sebagai backup, karena sistem lama tidak menampung pencatatan yang lebih kompleks. Backup Excel berisi **kontainer masuk dan keluar tahun 2022**. Ega ingin dapat **menelusuri (tracing) kontainer dan nama PT** dari data ini di sistem baru, **dalam bentuk arsip** (hanya baca).
+
+**Aturan repo:** berkas Excel berisi data customer dan nomor kontainer asli, jadi **disimpan di repo privat DEPO-ISL-Legacy, bukan di repo ini**. Dokumen ini hanya akan memuat struktur (nama lembar, nama kolom, tipe), jumlah baris, dan catatan pembersihan, tanpa contoh baris asli.
+
+**Rencana kerja setelah berkas diterima:**
+1. Baca struktur tiap lembar: kolom, tipe, baris judul, sel gabungan, format tanggal, kolom turunan/rumus.
+2. Bandingkan dengan tabel sistem lama: cakupan tanggal (apakah 2022 ada di sistem lama), kolom yang tidak ada di sistem lama (yang membuat Excel dipakai), dan selisih jumlah kontainer.
+3. Usulkan pemetaan kolom Excel → Firestore. **Koleksi arsip terpisah** (mis. `arsipExcel2022/{id}`, hanya baca) dengan field `sumber: excel`, nomor lembar dan baris asal, serta tautan ke `customers`, `truckingVendors`, dan `containers` bila cocok.
+4. **Pencarian/tracing**: indeks pencarian per nomor kontainer, nama PT/customer, dan trucking; tampil di portal staf, dan di portal customer hanya untuk entitasnya (`viewerIds`), tanpa angka biaya bila bukan penanggung.
+5. **Pembersihan**: nomor kontainer tidak valid, nama PT bervariasi (digabung lewat tabel pemetaan nama), tanggal bertipe teks, duplikat antar-lembar, dan baris yang sama dengan sistem lama (satu kontainer satu catatan, sumber ditandai).
+6. Nama PT/vendor trucking dan nama sopir dari Excel memperkaya master vendor (§6.3 dokumen rancangan peran), dengan pencocokan nama dinormalkan.
+
+**Pertanyaan untuk Ega saat berkas dikirim:** kolom mana yang menjadi acuan resmi bila Excel dan sistem lama berbeda; apakah ada lembar tahun lain selain 2022; apakah Excel memuat biaya/harga (menentukan siapa boleh melihat arsip).
