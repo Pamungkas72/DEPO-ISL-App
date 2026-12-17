@@ -1,0 +1,39 @@
+.tabs{display:flex;flex-wrap:wrap;gap:10px;padding:14px max(14px,3vw) 0}
+.cc{flex:1;min-width:220px;text-align:left;border:1px solid var(--bd2);background:var(--sf);border-radius:12px;padding:12px 14px}
+.cc b{display:block;font-size:15px}.cc small{color:var(--mu)}.cc[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.cv{padding:16px max(10px,3vw) 30px;display:grid;gap:22px;justify-items:center}
+.cv .frame.dk{height:660px;max-width:1240px}.cv .frame.hp{height:760px}
+.cap{width:100%;max-width:1240px;display:grid;gap:4px}.cap h2{margin:0;font-size:17px}.cap p{margin:0;color:var(--mu);max-width:90ch}
+.cap ul{margin:6px 0 0;padding-left:18px;color:var(--mu)}
+/* KONSEP B: pusat komando gelap, navigasi atas */
+.frame.vb{--bg:light-dark(#E6EBF1,#070B12);--sf:light-dark(#fff,#0D1420);--sf2:light-dark(#F1F4F8,#121B2A);--bd:light-dark(#D5DCE6,#1B2740);--bd2:light-dark(#C2CCDA,#27375A);
+--ac:#16B8A6;--ac-h:#0F9D8D;--ac-ink:#04201C;--ac-bg:light-dark(#DFF6F3,#0E2E2C);--pri:light-dark(#1B3A78,#6FA3FF);--nav-bg:light-dark(#0B1220,#0D1420)}
+.frame.dk.vb{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.vb .tn{display:flex;align-items:center;gap:6px;background:var(--nav-bg);color:var(--nav-ink);padding:0 16px;min-height:54px;border-bottom:1px solid var(--bd)}
+.vb .tn .brand{padding:0 14px 0 0}.vb .tn .nv{width:auto;padding:0 12px;min-height:54px;border-radius:0;font-size:13px}
+.vb .tn .nv[aria-current=page]{background:none;box-shadow:inset 0 -3px 0 var(--ac)}.vb .tn .nv[aria-current=page]::before{display:none}
+.vb .tn .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.vb .card{box-shadow:none}.vb .yard .s.l3{background:var(--ac)}.vb .yard .s.l2{background:color-mix(in srgb,var(--ac) 52%,var(--sf))}.vb .yard .s.l1{background:color-mix(in srgb,var(--ac) 24%,var(--sf))}
+.vb .yard .s.rf{background:#F2B04A}.vb .yard .s.dg{background:#FF6B6B}
+.vb .strip{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--bd);border-radius:12px;background:var(--sf);overflow:hidden}
+.vb .strip>div{padding:12px 16px;border-right:1px solid var(--bd)}.vb .strip>div:last-child{border:0}.vb .strip small{color:var(--mu);display:block}.vb .strip b{font:600 24px var(--mono)}
+.frame.hp.vb .strip{grid-template-columns:repeat(2,1fr)}.frame.hp.vb .strip>div{border-bottom:1px solid var(--bd)}
+.vb .top{background:var(--nav-bg);color:#fff}
+/* KONSEP C: terang, rel ikon, antrean tugas lebih dulu */
+.frame.vc{--bg:light-dark(#FAFBFC,#0E131B);--sf:light-dark(#fff,#141B26);--sf2:light-dark(#F3F5F8,#1A2330);--bd:light-dark(#E6EAF0,#243044);--bd2:light-dark(#D3D9E3,#31405A);
+--ac:#E8670C;--pri:light-dark(#12234A,#8EB0EE);--nav-bg:light-dark(#fff,#0E131B);--nav-ink:var(--mu);--nav-mu:var(--mu2);--sh:none}
+.frame.dk.vc{grid-template-columns:78px 1fr}
+.vc .rail{border-right:1px solid var(--bd);background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.vc .rail .lg1{width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 12px var(--mono);margin-bottom:10px}
+.vc .rail button{width:46px;height:46px;border:0;background:none;border-radius:12px;color:var(--mu);display:grid;place-items:center;position:relative}
+.vc .rail button[aria-current=page]{background:var(--pri-bg);color:var(--pri)}.vc .rail .bdg{position:absolute;top:6px;right:4px;background:var(--ac);color:#fff;font:600 10px var(--mono);border-radius:99px;padding:0 5px}
+.vc .top{background:none;border:0;padding:18px 28px 0}
+.vc .scroll{padding:8px 28px 28px}.vc .ph h2{font-size:28px;letter-spacing:-.025em;font-weight:500}
+.vc .card{border-radius:14px}.vc .big{font-size:44px;font-weight:300;letter-spacing:-.03em;line-height:1}
+.vc .task{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--bd)}.vc .task:first-child{border:0}
+.vc .task .ti{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--sf2);color:var(--mu)}.vc .task .ti.hot{background:var(--ac-bg);color:var(--ac)}.vc .task .ti.red{background:var(--bad-bg);color:var(--bad)}
+.vc .task b{display:block;font-weight:500}.frame.hp.vc .task{grid-template-columns:36px 1fr}.frame.hp.vc .task .btn{grid-column:2}
+.vc .inl{display:flex;flex-wrap:wrap;gap:6px 30px;color:var(--mu);margin-bottom:16px}.vc .inl b{color:var(--ink);font-weight:600;font-size:20px;margin-right:6px}
+.frame.hp.vc .top{padding:12px 14px;background:var(--sf)}.frame.hp.vc .ph h2{font-size:22px}
+.frame.hp.vc .top{color:var(--ink)}.frame.hp.vc .ib{background:var(--sf2);border-color:var(--bd);color:var(--ink)}
+.vc .task .chip{justify-self:end}.frame.hp.vc .task .chip{grid-column:2;justify-self:start}

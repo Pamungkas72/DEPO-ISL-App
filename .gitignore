@@ -3,3 +3,4 @@ node_modules/
 *.log
 .env*
 serviceAccount*.json
+prototipe/dist/
