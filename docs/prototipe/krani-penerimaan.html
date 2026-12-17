@@ -127,7 +127,7 @@ berandaH:'Selamat bekerja',berandaP:'Periksa kontainer sebelum diturunkan dari s
 menunggu:'Menunggu cetak admin',diKunci:'Terkunci',
 s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
 s1h:'Data fisik di lapangan',s1p:'Nomor kontainer, nomor seal, dan lokasi penerimaan wajib diisi. Isian lain boleh kosong; admin depo yang melengkapi.',
-sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
+sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Huruf kapital dan spasi diatur otomatis. Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
 noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
 seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',lokPen:'Lokasi penumpukan',lokPenH:'Blok / baris / tier, mis. A-03-2.',opsi:'Boleh kosong',wajib:'Wajib',depo:'Lokasi penerimaan (depo)',depoP:'Pilih lapangan',depoH:'Bawaan HLC (paling sering dipakai); ganti bila diterima di lapangan lain.',adminIsi:'Diisi admin',
 adminNote:'Dokumen impor, forwarder, pemilik, ukuran, dan jenis diisi admin depo.',
@@ -161,7 +161,7 @@ berandaH:'Have a good shift',berandaP:'Inspect the container before it is lowere
 menunggu:'Waiting for admin print',diKunci:'Locked',
 s1:'Physical data',s2:'Photos & condition',s3:'Review',
 s1h:'Physical data on site',s1p:'Container number, seal number and receiving location are required. Other fields may be left empty; depo admin completes them.',
-sopir:'Driver name',nopol:'Plate number',nopolH:'Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
+sopir:'Driver name',nopol:'Plate number',nopolH:'Capital letters and spaces are automatic. Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
 noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
 seal:'Seal number',sealH:'As printed on the seal.',lokPen:'Stacking location',lokPenH:'Block / row / tier, e.g. A-03-2.',opsi:'May be left empty',wajib:'Required',depo:'Receiving location (depo)',depoP:'Choose yard',depoH:'Defaults to HLC (most used); change if received at another yard.',adminIsi:'Filled by admin',
 adminNote:'Import documents, forwarder, owner, size and type are filled by depo admin.',
@@ -201,6 +201,8 @@ const VAL={};let n=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(n%11==0)n+
 const VAL2=VAL;
 function cd(s){let x=0;for(let i=0;i<10;i++){const c=s[i];x+=(VAL[c]??+c)*2**i}return x%11%10}
 S.sus.push({id:'S1',noCt:mk6(),sopir:'Sopir Contoh Dua',nopol:'B 4321 DEF',telp:'081200000002',seal:'SL000888',depo:'HLC',t:'10:20',alasan:{id:'Krani ditugaskan ke lokasi lain',en:'Krani assigned to another location'}});
+// nopol: huruf kapital + spasi otomatis (wilayah 1-2 huruf, angka 1-4, seri 0-3 huruf)
+function fmtPlat(v){v=String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^\d+/,'');const m=/^([A-Z]{1,2})(\d{0,4})([A-Z]{0,3})/.exec(v);if(!m)return '';return [m[1],m[2],m[3]].filter(Boolean).join(' ')}
 function ctState(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z]{4}\d{7}$/.test(v))return v.length?'format':'empty';return cd(v)==+v[10]?'valid':'invalid'}
 function fmtCt(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return (v.slice(0,4)+' '+v.slice(4,10)+' '+v.slice(10)).trim()}
 const wib=()=>new Intl.DateTimeFormat(S.lang=='id'?'id-ID':'en-GB',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(new Date());
@@ -317,7 +319,7 @@ function bind(){
  on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);render()});
  const dp=$('depo');if(dp)dp.onchange=()=>{S.depo=dp.value;render()};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
- FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=/^(nopol|noCt|seal|lokPen)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
+ FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=k=='nopol'?fmtPlat(e.value):/^(noCt|seal|lokPen)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
  document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg((i*47+190)%360);render()});
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;if(S.hasil=='lulus'){S.dmg=[];S.form=null}render()});
  on('addDmg',()=>{S.form={k:'',l:'',n:'',fotos:[]};render()});
