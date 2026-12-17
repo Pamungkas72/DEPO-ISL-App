@@ -10,8 +10,8 @@ service firebase.storage {
     function staf() { return aktif() && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
     function adminKeAtas() { return aktif() && profil().role in ['admin', 'head', 'admin_pusat', 'owner']; }
     function uuid() { return '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'; }
-    // klien hanya boleh mengisi metadata 'oleh'; 'terverifikasi' dan 'sha256' milik server
-    function metadataBersih() { return request.resource.metadata == null || request.resource.metadata.keys().hasOnly(['oleh']); }
+    // klien wajib mengisi metadata 'oleh' = uid sendiri (jejak bukti), dan tidak boleh mengisi yang lain: 'terverifikasi' dan 'sha256' milik server
+    function metadataBersih() { return request.resource.metadata != null && request.resource.metadata.keys().hasOnly(['oleh']) && request.resource.metadata.oleh == request.auth.uid; }
     function sudahTerverifikasi() { return resource != null && resource.metadata != null && resource.metadata.get('terverifikasi', '') == 'ya'; }
     function fotoValid(file) {
       return file.matches(uuid() + '\\.jpg')

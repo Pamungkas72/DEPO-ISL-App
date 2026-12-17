@@ -5,15 +5,15 @@ import { inflateRawSync } from 'node:zlib';
 
 export const MAKS_FOTO = 1024 * 1024;
 export const MAKS_DOKUMEN = 4 * 1024 * 1024;
-export const MAKS_PIKSEL = 64e6; // cegah decompression bomb
+export const MAKS_PIKSEL = 25e6; // cegah decompression bomb
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 export const POLA_PATH = new RegExp(`^containers/([A-Za-z0-9_-]+)/(photos/${UUID}\\.jpg|docs/${UUID}\\.(pdf|xlsx|csv))$`);
 
 const tolak = (alasan) => ({ ok: false, alasan });
 
 // ---------- JPEG: dibangun ulang tanpa kehilangan kualitas ----------
-// Hanya segmen struktural yang disalin; komentar, APPn (kecuali JFIF/Adobe/orientasi EXIF)
-// dan byte sesudah EOI dibuang, sehingga muatan tersembunyi (polyglot) tidak ikut tersimpan.
+// Hanya segmen struktural yang disalin; komentar, APPn (kecuali JFIF/Adobe/ICC/orientasi EXIF)
+// dan byte sesudah EOI dibuang. Data gambar (entropi) tidak diubah; muatan yang disamarkan di dalamnya tetap inert sebagai image/jpeg.
 const SOF = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
 const SIMPAN = new Set([0xc4, 0xcc, 0xdb, 0xdd, ...SOF]);
 
@@ -45,6 +45,7 @@ export function sanitasiJpeg(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 4 || buf.length > MAKS_FOTO) return tolak('ukuran tidak wajar');
   if (buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return tolak('bukan JPEG');
   const out = [Buffer.from([0xff, 0xd8])];
+  const iccSeg = [];
   let i = 2, lebar = 0, tinggi = 0, adaSOF = false, adaSOS = false, ori = 1, adobe = null, jfif = null;
   while (i < buf.length) {
     if (buf[i] !== 0xff) return tolak('struktur JPEG rusak');
@@ -53,7 +54,7 @@ export function sanitasiJpeg(buf) {
     if (m === 0xd9) { // EOI: selesai, byte sesudahnya dibuang
       if (!adaSOF || !adaSOS) return tolak('JPEG tidak lengkap');
       if (lebar < 1 || tinggi < 1 || lebar * tinggi > MAKS_PIKSEL) return tolak('dimensi tidak wajar');
-      const kepala = [out[0], ...(jfif ? [jfif] : []), ...(ori > 1 ? [exifMinimal(ori)] : []), ...(adobe ? [adobe] : [])];
+      const kepala = [out[0], ...(jfif ? [jfif] : []), ...(ori > 1 ? [exifMinimal(ori)] : []), ...iccSeg, ...(adobe ? [adobe] : [])];
       const bersih = Buffer.concat([...kepala, ...out.slice(1), Buffer.from([0xff, 0xd9])]);
       return { ok: true, bersih, lebar, tinggi, orientasi: ori, dibuang: buf.length - bersih.length };
     }
@@ -74,6 +75,7 @@ export function sanitasiJpeg(buf) {
       out.push(buf.subarray(i + len, j)); i = j; continue;
     } else if (SIMPAN.has(m)) out.push(seg);
     else if (m === 0xe0 && isi.toString('latin1', 0, 5) === 'JFIF\0' && isi.length === 14) jfif = seg;
+    else if (m === 0xe2 && isi.toString('latin1', 0, 12) === 'ICC_PROFILE\0' && isi.length > 14 && isi[13] <= 8) iccSeg.push(seg); // profil warna (foto HP berprofil P3)
     else if (m === 0xee && isi.toString('latin1', 0, 5) === 'Adobe' && isi.length === 12) adobe = seg;
     else if (m === 0xe1 && isi.toString('latin1', 0, 6) === 'Exif\0\0') ori = orientasiExif(isi.subarray(6));
     // segmen lain (komentar, APPn) sengaja dibuang
@@ -112,16 +114,19 @@ export function cekXlsx(buf) {
     const ln = buf.readUInt16LE(o + 28), lx = buf.readUInt16LE(o + 30), lc = buf.readUInt16LE(o + 32), lok = buf.readUInt32LE(o + 42);
     const nm = buf.toString('utf8', o + 46, o + 46 + ln);
     if (flag & 1) return tolak('ZIP terenkripsi');
+    if (nama.has(nm)) return tolak('nama entri ganda');
     if (nm.includes('..') || nm.startsWith('/') || nm.includes('\\')) return tolak('nama entri berbahaya');
-    if (DILARANG.test(nm)) return tolak(`entri terlarang (${nm})`);
+    if (DILARANG.test(nm)) return tolak(`entri terlarang (${nm.slice(0, 80).replace(/[^\x20-\x7e]/g, '?')})`);
     total += asli; if (total > 100 * 1024 * 1024) return tolak('ukuran terurai terlalu besar');
     if (asli > 1024 * 1024 && asli / Math.max(1, kmp) > 100) return tolak('rasio kompresi mencurigakan');
     nama.set(nm, { metode, kmp, lok }); o += 46 + ln + lx + lc;
   }
   if (!nama.has('[Content_Types].xml') || !nama.has('xl/workbook.xml')) return tolak('bukan buku kerja Excel');
   const ct = nama.get('[Content_Types].xml');
-  if (buf.readUInt32LE(ct.lok) !== 0x04034b50) return tolak('ZIP rusak');
-  const ds = ct.lok + 30 + buf.readUInt16LE(ct.lok + 26) + buf.readUInt16LE(ct.lok + 28), data = buf.subarray(ds, ds + ct.kmp);
+  if (ct.lok + 30 > buf.length || buf.readUInt32LE(ct.lok) !== 0x04034b50) return tolak('ZIP rusak');
+  const ds = ct.lok + 30 + buf.readUInt16LE(ct.lok + 26) + buf.readUInt16LE(ct.lok + 28);
+  if (ds + ct.kmp > buf.length) return tolak('ZIP rusak');
+  const data = buf.subarray(ds, ds + ct.kmp);
   let xml;
   try { xml = (ct.metode === 8 ? inflateRawSync(data, { maxOutputLength: 1024 * 1024 }) : data).toString('utf8'); } catch { return tolak('ZIP rusak'); }
   if (/macroEnabled|vbaProject/i.test(xml) || !xml.includes('spreadsheetml.sheet.main+xml')) return tolak('bukan XLSX tanpa makro');

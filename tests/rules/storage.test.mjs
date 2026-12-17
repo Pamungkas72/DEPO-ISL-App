@@ -34,12 +34,12 @@ const st = (uid) => env.authenticatedContext(uid).storage();
 const jpeg = { contentType: 'image/jpeg' };
 const pdf = { contentType: 'application/pdf' };
 const xlsx = { contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
-const foto = (uid, nama, data = jpg(900 * 1024), meta = jpeg) => uploadBytes(ref(st(uid), `containers/ct_1/photos/${nama}`), data, meta);
-const dok = (uid, nama, meta, data = jpg(5000)) => uploadBytes(ref(st(uid), `containers/ct_1/docs/${nama}`), data, meta);
+const oleh = (uid, meta) => ({ ...meta, customMetadata: { oleh: uid, ...(meta.customMetadata ?? {}) } });
+const foto = (uid, nama, data = jpg(900 * 1024), meta = jpeg) => uploadBytes(ref(st(uid), `containers/ct_1/photos/${nama}`), data, oleh(uid, meta));
+const dok = (uid, nama, meta, data = jpg(5000)) => uploadBytes(ref(st(uid), `containers/ct_1/docs/${nama}`), data, oleh(uid, meta));
 
 test('krani mengunggah foto JPEG < 1 MB dengan nama uuid.jpg', async () => {
   await assertSucceeds(foto('krani1', `${U(10)}.jpg`));
-  await assertSucceeds(foto('krani1', `${U(11)}.jpg`, jpg(900 * 1024), { ...jpeg, customMetadata: { oleh: 'krani1' } }));
 });
 test('foto >= 1 MB atau kosong ditolak', async () => {
   await assertFails(foto('krani1', `${U(12)}.jpg`, jpg(1024 * 1024 + 1)));
@@ -53,8 +53,14 @@ test('foto: nama dan ekstensi harus uuid.jpg (tanpa .html, .php, ganda ekstensi,
   for (const n of ['a.jpg', `${U(30)}.html`, `${U(31)}.php`, `${U(32)}.jpg.html`, `${U(33)}.svg`, `${U(34)}.pdf`, `..%2Fx.jpg`])
     await assertFails(foto('krani1', n));
 });
+test("metadata 'oleh' wajib dan harus uid pengunggah (tidak bisa mengatasnamakan orang lain)", async () => {
+  const mentah = (uid, nama, meta) => uploadBytes(ref(st(uid), `containers/ct_1/photos/${nama}`), jpg(1000), meta);
+  await assertFails(mentah('krani1', `${U(14)}.jpg`, jpeg)); // tanpa oleh
+  await assertFails(mentah('krani1', `${U(15)}.jpg`, { ...jpeg, customMetadata: { oleh: 'admin1' } })); // uid orang lain
+  await assertSucceeds(mentah('krani1', `${U(16)}.jpg`, { ...jpeg, customMetadata: { oleh: 'krani1' } }));
+});
 test('klien tidak bisa memalsukan metadata terverifikasi atau sha256', async () => {
-  await assertFails(foto('krani1', `${U(40)}.jpg`, jpg(1000), { ...jpeg, customMetadata: { terverifikasi: 'ya' } }));
+  await assertFails(foto('krani1', `${U(40)}.jpg`, jpg(1000), { ...jpeg, customMetadata: { oleh: 'krani1', terverifikasi: 'ya' } }));
   await assertFails(foto('krani1', `${U(41)}.jpg`, jpg(1000), { ...jpeg, customMetadata: { oleh: 'x', sha256: 'abc' } }));
 });
 test('berkas belum diverifikasi tidak bisa dibaca siapa pun, termasuk pengunggah dan owner', async () => {

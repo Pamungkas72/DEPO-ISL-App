@@ -92,3 +92,19 @@ test('pola path hanya menerima UUID + ekstensi yang diizinkan', () => {
   for (const p of [`containers/ct_1/photos/${u}.jpg`, `containers/ct_1/docs/${u}.pdf`, `containers/ct_1/docs/${u}.xlsx`, `containers/ct_1/docs/${u}.csv`]) assert.ok(POLA_PATH.test(p), p);
   for (const p of [`containers/ct_1/photos/${u}.html`, `containers/ct_1/photos/${u}.jpg.php`, `containers/ct_1/photos/a.jpg`, `containers/ct_1/docs/${u}.xlsm`, `containers/ct_1/docs/${u}.xls`, `containers/../x/photos/${u}.jpg`, `containers/ct_1/photos/${u}.pdf`]) assert.ok(!POLA_PATH.test(p), p);
 });
+test('ZIP: offset header lokal di luar batas tidak melempar galat; nama entri ganda ditolak', () => {
+  const b = zip(dasar), e = b.length - 22, pusat = b.readUInt32LE(e + 16);
+  const rusak = Buffer.from(b); // entri pertama di central directory menunjuk ke 2 byte terakhir berkas
+  rusak.writeUInt32LE(rusak.length - 2, pusat + 42);
+  assert.doesNotThrow(() => cekXlsx(rusak));
+  assert.equal(cekXlsx(rusak).ok, false);
+  // dua entri bernama sama (nama dibuat sama panjang lalu ditimpa di central directory)
+  const zz = zip({ 'aaa.xml': '<a/>'.repeat(30), 'bbb.xml': '<b/>'.repeat(30) });
+  const i = zz.lastIndexOf(Buffer.from('bbb.xml')); zz.write('aaa.xml', i); // central directory
+  assert.equal(cekXlsx(zz).ok, false);
+});
+test('profil warna ICC dipertahankan', async () => {
+  const icc = seg(0xe2, Buffer.concat([Buffer.from('ICC_PROFILE\0'), Buffer.from([1, 1]), Buffer.alloc(40)]));
+  const r = sanitasiJpeg(sisip(await jpg(), icc));
+  assert.equal(r.ok, true); assert.ok(r.bersih.includes('ICC_PROFILE'));
+});
