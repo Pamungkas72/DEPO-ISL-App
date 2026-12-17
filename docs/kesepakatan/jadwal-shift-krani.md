@@ -40,3 +40,18 @@ Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 |---|------|------|
 | 16 | Krani keluar shift | Menulis catatan serah terima + daftar kontainer berjalan; krani masuk mengonfirmasi dengan PIN; tersimpan dengan waktu dan kedua nama. |
 | 17 | Sidik jari gagal 3 kali | Lanjut dengan PIN + selfie; ditandai "tanpa sidik jari" di log dan dilihat Kepala Depo. |
+
+## Revisi: absensi setengah otomatis (Ega, 17 Des 2026)
+Menggantikan baris 12 (selfie/area depo). Aplikasi web tidak bisa membaca nama Wi-Fi, jadi "area depo" = **alamat IP publik jaringan depo** (dicek server) + lokasi sebagai pendukung.
+
+| # | Jika | Maka |
+|---|------|------|
+| 18 | Krani membuka aplikasi di jaringan depo (IP cocok) dan mengetuk "Mulai shift" | Perlu PIN; selfie diambil sekali di awal shift; absen masuk tercatat dengan waktu, shift, perangkat. |
+| 19 | Krani mengetuk "Selesai shift" di jaringan depo | Absen pulang tercatat (tanpa selfie). |
+| 20 | Krani di luar jaringan depo mencoba absen | Ditolak dengan pesan ramah; bisa meminta absen susulan. |
+| 21 | Krani melakukan aksi (kunci checklist, unggah foto) di jaringan depo tanpa absen | Tercatat sebagai bukti hadir pasif; status "hadir, belum absen". |
+| 22 | Krani terjadwal belum absen 15 menit setelah shift mulai | Notifikasi ke krani, lalu ke Kepala Depo. |
+| 23 | Absen susulan | Krani meminta + alasan; Kepala Depo menyetujui; tercatat. |
+| 24 | Shift 2 (21.00–09.00) | Satu catatan = satu shift, bukan satu tanggal. |
+
+Selfie disimpan 30 hari. Deteksi otomatis penuh (aplikasi native Android) ditunda; dipertimbangkan setelah tahap pertama.
