@@ -1,4 +1,4 @@
-# Kesepakatan: Jadwal shift krani dan login perangkat depo (DRAF, menunggu "Sepakat, bangun")
+# Kesepakatan: Jadwal shift krani, login perangkat depo, dan absensi (DISETUJUI Ega, 17 Des 2026)
 
 Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 

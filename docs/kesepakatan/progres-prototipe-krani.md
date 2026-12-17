@@ -66,3 +66,8 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 ## Pembaruan: verifikasi biometrik + selfie (17 Des 2026)
 - `docs/prototipe/jadwal-shift-krani.html`: layar Verifikasi setelah PIN (sidik jari + selfie di area depo). Tangkapan 21. Detail dan keterbatasan: akhir `docs/rancangan-peran-dan-dokumen-penerimaan.md`.
 - Menunggu tinjauan Ega, lalu tabel logika dan persetujuan "Sepakat, bangun".
+
+## Persetujuan jadwal shift + absensi (17 Des 2026)
+- Ega menyetujui "Sepakat, bangun" untuk `docs/kesepakatan/jadwal-shift-krani.md` (24 aturan).
+- Belum dibangun: aplikasi belum ada di repo. Langkah berikut: kerangka app (Firebase Auth/Firestore/Functions), lalu modul jadwal, login PIN+selfie, absensi (cek IP depo di Cloud Function), tes aturan akses.
+- Prototipe absensi (tombol Mulai/Selesai shift) belum ditambahkan ke `jadwal-shift-krani.html`.
