@@ -40,3 +40,6 @@ Tangkapan layar ada di `tangkapan/`.
 - Lokasi penumpukan (blok/baris/tier): **krani mengisi, opsional**; bila kosong admin yang isi.
 - Nomor polisi: **satu kolom**.
 - Ukuran dan jenis kontainer: diisi admin (belum ada keberatan; konfirmasi saat meninjau draf 2).
+
+## Video bukti kerusakan (keputusan Ega, 17 Des 2026)
+Opsional per kerusakan: maks. 30 detik, 2 video per kerusakan, 4 per kontainer. Empat jalur: (1) rekam atau pilih dari galeri, dikecilkan di HP ke 720p ±1 Mbps; (2) gagal di HP, berkas asli dikirim dan dikecilkan server (Cloud Function, batas sementara 100 MB, hasil maks. 15 MB); (3) lebih dari 30 detik dipotong ke 30 detik pertama; (4) cadangan terakhir: tautan Google Drive, ditandai "tautan luar, belum terverifikasi", hanya drive.google.com, tidak dikirim otomatis ke customer; admin depo memindahkannya ke sistem. Masa simpan usulan 12 bulan setelah BA selesai. Di prototipe, pengecilan hanya simulasi. Perlu uji di HP krani asli (Android/iPhone belum dijawab). Tangkapan: `tangkapan/13-video-kerusakan-hp.png`.
