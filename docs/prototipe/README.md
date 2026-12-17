@@ -23,8 +23,8 @@ Tangkapan layar ada di `tangkapan/`.
 3. **Satu data, tidak ganda**: pencatat pertama bisa admin (di loket) atau krani. Yang kedua memakai catatan yang sudah ada (cocok lewat nomor kontainer atau nomor polisi). Bila isinya **berbeda**, muncul peringatan dan pemberitahuan ke admin depo dan Kepala Depo; kedua nilai tetap tersimpan.
 4. Foto boleh dari **kamera atau galeri**. Tur dipertahankan.
 
-## Pertanyaan terbuka untuk Ega
-- Lokasi penumpukan (blok/baris/tier): diisi admin atau krani?
-- Bila data beda, nilai mana yang dipakai sementara di dokumen sampai dibereskan?
-- Perlu dua kolom nomor polisi (kepala dan trailer), atau satu cukup?
-- Ukuran dan jenis kontainer: tetap diisi admin?
+## Keputusan Ega atas pertanyaan draf 2 (17 Des 2026)
+- Bila data beda: **catatan admin loket dipakai sementara**; temuan krani tersimpan dan ditandai; admin depo dan Kepala Depo diberi tahu.
+- Lokasi penumpukan (blok/baris/tier): **krani mengisi, opsional**; bila kosong admin yang isi.
+- Nomor polisi: **satu kolom**.
+- Ukuran dan jenis kontainer: diisi admin (belum ada keberatan; konfirmasi saat meninjau draf 2).

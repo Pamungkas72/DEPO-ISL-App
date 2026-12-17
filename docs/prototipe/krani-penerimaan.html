@@ -128,7 +128,7 @@ s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
 s1h:'Data fisik di lapangan',s1p:'Isi yang bisa ditanyakan atau dilihat sekarang. Yang kosong dilengkapi admin depo.',
 sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
 noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi atau kosongkan.',format:'Isi 4 huruf dan 7 angka.',
-seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',opsi:'Boleh kosong',adminIsi:'Diisi admin',
+seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',lokPen:'Lokasi penumpukan',lokPenH:'Blok / baris / tier, mis. A-03-2.',opsi:'Boleh kosong',adminIsi:'Diisi admin',
 adminNote:'Dokumen impor, forwarder, pemilik, ukuran, dan jenis diisi admin depo.',
 s2h:'Foto kontainer',s2p:'Foto 6 sisi. Ketuk kotak untuk memotret atau memilih dari galeri.',ulang:'Ulangi',
 sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],fotoCnt:'foto',minimal:'Minimal 6 foto sisi',maks:'Maksimal 10 foto',
@@ -149,7 +149,7 @@ lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti',
 loketH:'Sudah dicatat admin di loket',loketP:'Pilih salah satu agar data tidak ganda.',periksa:'Periksa dan lanjut',
 baseInfo:'Data awal dari catatan admin loket. Cocokkan dengan kenyataan; ubah bila berbeda.',dariAdmin:'Dari admin loket',adminCatat:'Admin mencatat',
 dup:'Sudah dicatat admin di loket. Gunakan datanya agar tidak ganda.',pakai:'Gunakan data admin',
-bedaH:'Berbeda dari catatan admin',bedaN:'Admin depo dan Kepala Depo akan diberi tahu. Data tidak dihapus: catatan admin dan temuan lapangan sama-sama tersimpan.',
+bedaH:'Berbeda dari catatan admin',bedaN:'Sementara checklist memakai catatan admin. Temuan Anda tetap tersimpan, dan admin depo serta Kepala Depo diberi tahu untuk memutuskan.',
 gabung:'Digabung dengan catatan admin loket: satu data, tidak ganda.',cocok:'Cocok dengan catatan admin.',notifOk:'Pemberitahuan terkirim ke admin depo dan Kepala Depo'},
 en:{
 judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
@@ -161,7 +161,7 @@ s1:'Physical data',s2:'Photos & condition',s3:'Review',
 s1h:'Physical data on site',s1p:'Enter what you can ask or see now. Anything left empty is completed by depo admin.',
 sopir:'Driver name',nopol:'Plate number',nopolH:'Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
 noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Re-check or clear it.',format:'Enter 4 letters and 7 digits.',
-seal:'Seal number',sealH:'As printed on the seal.',opsi:'May be left empty',adminIsi:'Filled by admin',
+seal:'Seal number',sealH:'As printed on the seal.',lokPen:'Stacking location',lokPenH:'Block / row / tier, e.g. A-03-2.',opsi:'May be left empty',adminIsi:'Filled by admin',
 adminNote:'Import documents, forwarder, owner, size and type are filled by depo admin.',
 s2h:'Container photos',s2p:'Photograph all 6 sides. Tap a box to take a photo or pick from the gallery.',ulang:'Retake',
 sisi:['Front','Rear','Left','Right','Top','Bottom'],fotoCnt:'photos',minimal:'At least 6 side photos',maks:'Maximum 10 photos',
@@ -182,12 +182,12 @@ lewati:'Skip',berikut:'Next',selesaiTur:'Got it',
 loketH:'Already recorded by admin at the counter',loketP:'Pick one so the data is not duplicated.',periksa:'Check and continue',
 baseInfo:'Starting data comes from the counter admin\'s record. Compare with reality; change it if different.',dariAdmin:'From counter admin',adminCatat:'Admin recorded',
 dup:'Already recorded by admin at the counter. Use that data to avoid duplicates.',pakai:'Use admin data',
-bedaH:'Different from admin record',bedaN:'Depo admin and the Depo Head will be notified. Nothing is deleted: both the admin record and the field finding are kept.',
+bedaH:'Different from admin record',bedaN:'For now the checklist uses the admin record. Your finding stays saved, and depo admin and the Depo Head are notified to decide.',
 gabung:'Merged with the counter admin\'s record: one entry, no duplicate.',cocok:'Matches the admin record.',notifOk:'Notification sent to depo admin and Depo Head'}};
 const SMPL={sopir:'Budi Contoh',nopol:'B 1234 XYZ',telp:'081200000000',noCt:'DEMU1234560',seal:'SL000123'};
 const LOKET=()=>[{id:'L1',sopir:'Sopir Contoh',nopol:'B 5678 ABC',telp:'081200000001',noCt:'TEMU9876540',seal:'SL000456',t:'10:05'}];
-const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:''});
-const FLD=['sopir','nopol','telp','noCt','seal'];
+const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:'',lokPen:''});
+const FLD=['sopir','nopol','telp','noCt','seal','lokPen'];
 const S={loket:LOKET(),base:null,src:null,lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
  fisik:EMPTY(),photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
 const t=k=>(T[S.lang][k]);
@@ -209,7 +209,7 @@ const val=k=>S.fisik[k].trim()?esc(k=='noCt'?fmtCt(S.fisik[k]):S.fisik[k]):`<spa
 const nz=(k,v)=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const beda=()=>S.base?FLD.filter(k=>S.base[k]&&S.fisik[k].trim()&&nz(k,S.base[k])!=nz(k,S.fisik[k])):[];
 const dupMatch=()=>S.base?null:S.loket.find(l=>(nz('',S.fisik.noCt).length>=11&&nz('',l.noCt)==nz('',S.fisik.noCt))||(nz('',S.fisik.nopol).length>=4&&nz('',l.nopol)==nz('',S.fisik.nopol)));
-function useBase(l){S.base=l;S.src=l.id;FLD.forEach(k=>{if(!S.fisik[k].trim())S.fisik[k]=l[k]})}
+function useBase(l){S.base=l;S.src=l.id;FLD.forEach(k=>{if(!S.fisik[k].trim())S.fisik[k]=l[k]||''})}
 const kosongList=()=>FLD.filter(k=>!S.fisik[k].trim()).map(k=>t(k));
 
 function render(){
@@ -254,6 +254,7 @@ function step1(){const f=S.fisik,cs=ctState(f.noCt);
  ${inp('telp','telp',t('telpH'))}
  ${inp('noCt','noCt',t('noCtH')+` · <a href="#" id="sample">${t('contoh')}</a>`,'up').replace('</small></div>','</small>'+msg+'</div>')}
  ${inp('seal','seal',t('sealH'),'up')}
+ ${inp('lokPen','lokPen',t('lokPenH'),'up')}
  <div class="info" style="margin:0">${t('adminNote')}</div></div>`}
 function step2(){const ph=S.photos,cnt=stdCnt(),ext=extCnt();
  const slots=t('sisi').map((lab,i)=>{const p=ph[i];return `<button class="ph ${p?'has':''}" data-ph="${i}" aria-label="${lab}">${p?`<img alt="${lab}" src="${p}"><span class="lb">${lab} ✓</span>`:`<span><span class="plus">📷</span>${lab}</span>`}</button>`}).join('');
@@ -299,7 +300,7 @@ function bind(){
  on('back',()=>{S.step--;render()});on('next',()=>{S.step++;render()});
  on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);render()});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
- FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=/^(nopol|noCt|seal)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
+ FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=/^(nopol|noCt|seal|lokPen)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
  document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg((i*47+190)%360);render()});
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;if(S.hasil=='lulus'){S.dmg=[];S.form=null}render()});
  on('addDmg',()=>{S.form={k:'',l:'',n:'',fotos:[]};render()});
