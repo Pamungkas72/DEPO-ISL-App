@@ -60,3 +60,13 @@ Nama environment **harus huruf kecil persis** (`deploy`, `produksi`); izin di Go
 - Akun layanan memakai Admin SDK sehingga melewati Firestore Rules; penjaganya adalah persetujuan pemilik, daftar skrip tetap, dan jejak audit.
 - Skrip baru: tambahkan berkas di `scripts/produksi/`, tambahkan ke daftar `options` dan `case` di workflow lewat PR, uji dulu di emulator.
 - Rules belum membuka baca `damageCodes` untuk aplikasi; ditambahkan bersama fitur penerimaan krani.
+
+## 5. Skrip master tanpa persetujuan (otomatis)
+Skrip yang aman diulang dan tidak menghapus (saat ini `seed-master`) berjalan lewat workflow **Skrip master produksi** tanpa Approve manual. Identitas Google-nya terpisah dan hanya boleh baca/tulis Firestore. Setelan sekali jalan:
+```bash
+gcloud iam service-accounts create gh-data-master --project depo-isl-1
+gcloud projects add-iam-policy-binding depo-isl-1 --role=roles/datastore.user --member="serviceAccount:gh-data-master@depo-isl-1.iam.gserviceaccount.com" --condition=None > /dev/null
+gcloud iam service-accounts add-iam-policy-binding gh-data-master@depo-isl-1.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser --member="principalSet://iam.googleapis.com/projects/<NOMOR_PROYEK>/locations/global/workloadIdentityPools/github/attribute.environment/produksi-master"
+```
+Lalu di GitHub: environment **`produksi-master`** (tanpa reviewer; Deployment branches hanya `main`) dan variabel repo `GCP_SA_MASTER` = `gh-data-master@depo-isl-1.iam.gserviceaccount.com`.
+Skrip yang membuat akun, memuat arsip, atau mengubah data customer tetap lewat "Skrip data produksi" (wajib persetujuan pemilik).

@@ -1,0 +1,59 @@
+# Skrip master yang aman diulang dan tidak menghapus: berjalan tanpa persetujuan manual.
+# Identitas Google terpisah dan lebih sempit (hanya baca/tulis Firestore), environment "produksi-master".
+# Skrip yang membuat akun atau mengubah data customer tetap lewat "Skrip data produksi" (wajib persetujuan).
+name: Skrip master produksi
+
+on:
+  workflow_dispatch:
+    inputs:
+      skrip:
+        description: Skrip master di scripts/produksi
+        type: choice
+        options: [seed-master]
+        required: true
+      terapkan:
+        description: Terapkan ke produksi (kosong = hanya mode uji)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: skrip-master
+  cancel-in-progress: false
+
+jobs:
+  jalan:
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'Pamungkas72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produksi-master
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_MASTER }}
+      - name: Jalankan skrip
+        env:
+          SKRIP: ${{ inputs.skrip }}
+          TERAPKAN: ${{ inputs.terapkan }}
+          GCLOUD_PROJECT: depo-isl-1
+        run: |
+          case "$SKRIP" in seed-master) ;; *) echo "Skrip tidak dikenal"; exit 1;; esac
+          set -o pipefail
+          if [ "$TERAPKAN" = "true" ]; then node "scripts/produksi/$SKRIP.mjs" --terapkan 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; else node "scripts/produksi/$SKRIP.mjs" 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; fi
+
+      - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/hasil.txt" ] || exit 0
+          msg=$(tail -n 15 "$RUNNER_TEMP/hasil.txt" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          if [ "${{ job.status }}" = "success" ]; then echo "::notice title=Hasil::$msg"; else echo "::error title=Gagal::$msg"; fi
