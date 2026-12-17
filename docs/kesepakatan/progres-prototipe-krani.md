@@ -53,3 +53,8 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 - PR #4 belum punya komentar tertulis; masukan Ega diterima lewat pop-up sesi dan dituangkan ke draf 2 (lihat `docs/prototipe/README.md`, "Perubahan draf 2").
 - Selesai: 3 langkah, kerusakan + foto sebagai bahan BA admin, data fisik 5 isian opsional, penggabungan dengan catatan admin loket + peringatan beda, tangkapan layar baru (9 gambar).
 - Belum: persetujuan Ega atas draf 2; pertanyaan terbuka di README prototipe; prototipe meja admin (sisi admin saat mencatat lebih dulu); lalu tabel logika dan `docs/kesepakatan/penerimaan-krani.md`.
+
+## Pembaruan sesi 17 Des 2026 (desain B3)
+- Selesai: video bukti kerusakan (4 jalur), urutan baru checklist, cek dokumen, karcis, TTD, foto standar diganti truk depan dan truk samping, desain B3 dipilih dan diterapkan ke beranda prototipe. Rincian: `docs/kesepakatan/desain-tampilan-krani.md`.
+- Belum: B3 untuk langkah 1 sampai 3, tampilan admin depo dan kepala depo, login, persetujuan draf 2, tabel logika, `docs/kesepakatan/penerimaan-krani.md`.
+- Pertanyaan terbuka ke Ega: HP krani Android atau iPhone; masa simpan video 12 bulan; siapa menandatangani dokumen yang mana; karcis ditahan bila dokumen tidak cocok; izin darurat Kepala Depo masih dipakai atau tidak.

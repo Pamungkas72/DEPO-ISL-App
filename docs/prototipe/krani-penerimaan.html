@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prototipe DEPO ISL: Penerimaan oleh Krani</title>
 <meta name="claude:search" content="Prototipe aplikasi yang bisa diklik untuk krani depo kontainer: mengisi data fisik truk dan kontainer, memotret enam sisi, mencatat kerusakan, lalu mengunci checklist. Tersedia tampilan HP dan desktop, bahasa Indonesia dan English, tema terang dan gelap. Data fiktif.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE alat kerja lapangan: tegas, hangat, tidak ramai
    IDEA krani memeriksa kontainer di atas sasis lalu mengisi data fisik, foto, dan kondisi, lalu mengunci checklist
@@ -14,13 +15,13 @@
    LAYOUT HP = satu kolom + bilah aksi bawah; desktop = langkah di kiri, isian di tengah, ringkasan di kanan */
 :root{color-scheme:light dark;
 --bg:light-dark(#F3F7FB,#0e1622);--sf:light-dark(#fff,#162131);--sf2:light-dark(#EEF3F9,#1b2839);--bd:light-dark(#DCE5EF,#263449);
---ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#0A3D66,#6FB1E8);--navy-bg:light-dark(#E8F4FD,#16324b);
+--ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#12234A,#7FA6E8);--navy-bg:light-dark(#E8F4FD,#16324b);
 --ac:#F7941D;--ac-ink:#1b1200;--ok:light-dark(#2E9E6D,#4CC38F);--ok-bg:light-dark(#E6F5EE,#12302a);--bad:light-dark(#C73A3A,#FF7B7B);--bad-bg:light-dark(#FCEAEA,#3a1c1f);
 --r:10px;--rl:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Sora,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
@@ -34,7 +35,7 @@ button{cursor:pointer}
 .frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,70,.10);position:relative}
 .frame.hp{max-width:390px;height:780px;display:flex;flex-direction:column}
 .frame.dk{max-width:1180px}
-.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 18px;background:var(--navy);color:#fff;border-radius:0 0 26px 26px}
 :root[data-theme=dark] .topbar{background:#0f2a44}
 .topbar b{font-size:15px}.topbar .sp{margin-left:auto}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16)}
@@ -67,8 +68,23 @@ h3{font-size:14px;margin:14px 0 6px}
 .dk .bar{border:0;background:none;padding:0;margin-top:6px;justify-content:flex-end}.dk .bar .btn{flex:0 0 auto;min-width:150px}
 .big{width:100%;min-height:64px;font-size:17px;border-radius:var(--rl)}
 .q{display:grid;gap:8px}
-.qi{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:11px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.qi b{font-variant-numeric:tabular-nums}.qi small{color:var(--mu);display:block}
+.hero{position:relative;width:100%;min-height:196px;border:0;border-radius:20px;background:linear-gradient(135deg,#1F2F5E,#0B1634);color:#fff;display:flex;align-items:flex-end;gap:12px;padding:14px;text-align:left;overflow:hidden;box-shadow:0 10px 24px rgba(18,35,74,.25)}
+.hero .hart{position:absolute;left:0;right:0;top:34px;display:grid;place-items:start center;opacity:.95}
+.hero .hl{position:relative;flex:1}.hero .hl b{display:block;font-size:16px}.hero .hl small{opacity:.85;font-size:12px}
+.hero .cam{position:relative;width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex:none}
+.hero .tg{position:absolute;left:14px;top:12px;font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:99px;padding:3px 10px;background:var(--ac);color:var(--ac-ink)}
+.hero i{position:absolute;width:26px;height:26px;border:3px solid var(--ac);pointer-events:none}
+.hero i.a{left:12px;top:12px;border-right:0;border-bottom:0;border-radius:8px 0 0 0;display:none}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.kpis div{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:8px 6px;text-align:center}
+.kpis b{display:block;font-size:22px;line-height:1.15}.kpis small{color:var(--mu);font-size:12px;font-weight:600}
+.qa{width:56px;height:44px;border-radius:10px;background:linear-gradient(135deg,#1F2F5E,#0B1634);display:grid;place-items:center;flex:none}
+.qi .qw{display:flex;gap:10px;align-items:center}
+.qi>.chip{flex:0 1 auto;max-width:34%;white-space:normal;text-align:center;line-height:1.25}
+.qi .btn{white-space:normal;line-height:1.2;padding:6px 12px;flex:none}
+.dk .hm{grid-column:1/-1;max-width:760px;margin:0 auto;width:100%}
+.qi{border:1px solid var(--bd);background:var(--sf);border-radius:var(--rl);padding:11px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qi b{font-variant-numeric:tabular-nums;white-space:nowrap}.qi small{color:var(--mu);display:block}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ph{border:1.5px dashed var(--bd);background:var(--sf);border-radius:var(--r);aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:12.5px;position:relative;overflow:hidden;padding:0}
 .ph.has{border-style:solid;border-color:var(--ok)}
@@ -128,7 +144,7 @@ const T={id:{
 judul:'Prototipe DEPO ISL: Penerimaan oleh Krani',sub:'Data fiktif. Hanya untuk menyepakati alur dan tampilan.',terang:'Terang',gelap:'Gelap',tourLagi:'Lihat tur lagi',
 catatan:'Semua nama, nomor kontainer, nomor polisi, dan nomor telepon di halaman ini fiktif. Foto diwakili gambar contoh.',
 app:'DEPO ISL',shift:'Shift',absen:'Sudah absen',draf:'Draf tersimpan otomatis',langkah:'Langkah',
-berandaH:'Selamat bekerja',berandaP:'Periksa kontainer sebelum diturunkan dari sasis.',mulai:'Mulai penerimaan',antrean:'Penerimaan hari ini',kosong:'Belum ada penerimaan di shift ini.',
+berandaH:'Selamat bekerja',kpiM:'Menunggu',kpiS:'Susulan',kpiD:'Selesai',target:'Target',berandaP:'Periksa kontainer sebelum diturunkan dari sasis.',mulai:'Mulai penerimaan',antrean:'Penerimaan hari ini',kosong:'Belum ada penerimaan di shift ini.',
 menunggu:'Menunggu cetak admin',diKunci:'Terkunci',
 s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
 s1h:'Data fisik di lapangan',s1p:'Nomor kontainer, nomor seal, dan lokasi penerimaan wajib diisi. Isian lain boleh kosong; admin depo yang melengkapi.',
@@ -162,7 +178,7 @@ en:{
 judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
 catatan:'All names, container numbers, plates and phone numbers on this page are fictitious. Photos are sample images.',
 app:'DEPO ISL',shift:'Shift',absen:'Checked in',draf:'Draft saved automatically',langkah:'Steps',
-berandaH:'Have a good shift',berandaP:'Inspect the container before it is lowered from the chassis.',mulai:'Start receiving',antrean:'Received today',kosong:'No receipts in this shift yet.',
+berandaH:'Have a good shift',kpiM:'Pending',kpiS:'Follow-up',kpiD:'Done',target:'Target',berandaP:'Inspect the container before it is lowered from the chassis.',mulai:'Start receiving',antrean:'Received today',kosong:'No receipts in this shift yet.',
 menunggu:'Waiting for admin print',diKunci:'Locked',
 s1:'Physical data',s2:'Photos & condition',s3:'Review',
 s1h:'Physical data on site',s1p:'Container number, seal number and receiving location are required. Other fields may be left empty; depo admin completes them.',
@@ -249,10 +265,13 @@ function render(){
  fr.innerHTML=top+wrap+bar+(S.showTour?tourView():'');
  bind();
 }
+const ART=w=>`<svg width="${w}" height="${Math.round(w*.45)}" viewBox="0 0 200 90" aria-hidden="true"><ellipse cx="100" cy="82" rx="92" ry="4" fill="#000" opacity=".28"/><rect x="6" y="10" width="188" height="62" rx="4" fill="#E8670C"/><path d="M22 16v50M36 16v50M50 16v50M64 16v50M78 16v50M92 16v50M106 16v50M120 16v50M134 16v50M148 16v50M162 16v50" stroke="#B84E06" stroke-width="3"/><rect x="6" y="10" width="188" height="6" fill="#B84E06"/><rect x="6" y="66" width="188" height="6" fill="#B84E06"/><rect x="172" y="10" width="22" height="62" fill="#B84E06" opacity=".55"/><text x="94" y="47" text-anchor="middle" font-size="19" font-weight="800" letter-spacing="4" fill="#12234A">ISL</text></svg>`;
 function home(){
- const q=S.list.map(x=>`<div class="qi"><div><b>${fmtCt(x.no)}</b><small>${x.t} WIB</small></div><span class="chip ${x.st=='menunggu'?'ac':'ok'}">${x.st=='menunggu'?t('menunggu'):t('diKunci')}</span></div>`).join('');
- return `<div class="card"><h2>${t('berandaH')}, Krani 1</h2><p class="hint">${t('berandaP')}</p><button class="btn pri big" id="start">＋ ${t('mulai')}</button></div>
- ${S.loket.length?`<h3>${t('loketH')}</h3><p class="hint" style="margin:0 0 8px">${t('loketP')}</p><div class="q" style="margin-bottom:14px">${S.loket.map(l=>`<div class="qi"><div><b>${fmtCt(l.noCt)}</b><small>${esc(l.nopol)} · ${esc(l.sopir)} · ${l.t} WIB</small></div><button class="btn nav sm" data-use="${l.id}">${t('periksa')}</button></div>`).join('')}</div>`:''}${S.sus.length?`<h3>${t('susH')}</h3><p class="hint" style="margin:0 0 8px">${t('susP')}</p><div class="q" style="margin-bottom:14px">${S.sus.map((x,i)=>`<div class="qi"><div><b>${fmtCt(x.noCt)}</b><small>${t('susAlasan')}: ${x.alasan[S.lang]} · ${t('susBatas')}</small></div><button class="btn nav sm" data-sus="${i}">${t('susBtn')}</button></div>`).join('')}</div>`:''}<h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div>`}
+ const q=S.list.map(x=>`<div class="qi"><div class="qw"><span class="qa">${ART(40)}</span><div><b>${fmtCt(x.no)}</b><small>${x.t} WIB</small></div></div><span class="chip ${x.st=='menunggu'?'ac':'ok'}">${x.st=='menunggu'?t('menunggu'):t('diKunci')}</span></div>`).join('');
+ return `<div class="hm"><h2 style="font-size:19px;margin:2px 0 10px">${t('berandaH')}, Krani 1</h2>
+ <div class="kpis"><div><b>${S.list.filter(x=>x.st=='menunggu').length+S.loket.length}</b><small>${t('kpiM')}</small></div><div><b>${S.sus.length}</b><small>${t('kpiS')}</small></div><div><b>${S.list.filter(x=>x.st!='menunggu').length}</b><small>${t('kpiD')}</small></div></div>
+ <button class="hero" id="start" style="margin-bottom:14px"><span class="tg">${t('target')}</span><span class="hart">${ART(190)}</span><span class="hl"><b>${t('mulai')}</b><small>${t('berandaP')}</small></span><span class="cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4V8z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></span></button>
+ ${S.loket.length?`<h3>${t('loketH')}</h3><p class="hint" style="margin:0 0 8px">${t('loketP')}</p><div class="q" style="margin-bottom:14px">${S.loket.map(l=>`<div class="qi"><div><b>${fmtCt(l.noCt)}</b><small>${esc(l.nopol)} · ${esc(l.sopir)} · ${l.t} WIB</small></div><button class="btn nav sm" data-use="${l.id}">${t('periksa')}</button></div>`).join('')}</div>`:''}${S.sus.length?`<h3>${t('susH')}</h3><p class="hint" style="margin:0 0 8px">${t('susP')}</p><div class="q" style="margin-bottom:14px">${S.sus.map((x,i)=>`<div class="qi"><div><b>${fmtCt(x.noCt)}</b><small>${t('susAlasan')}: ${x.alasan[S.lang]} · ${t('susBatas')}</small></div><button class="btn nav sm" data-sus="${i}">${t('susBtn')}</button></div>`).join('')}</div>`:''}<h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div></div>`}
 const STEPS=[1,2,3];
 function stepper(){return STEPS.map(i=>`<i class="${i<S.step?'done':i==S.step?'on':''}"></i>`).join('')}
 function formView(){
