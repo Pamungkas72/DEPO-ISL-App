@@ -23,6 +23,11 @@ Tangkapan layar ada di `tangkapan/`.
 3. **Satu data, tidak ganda**: pencatat pertama bisa admin (di loket) atau krani. Yang kedua memakai catatan yang sudah ada (cocok lewat nomor kontainer atau nomor polisi). Bila isinya **berbeda**, muncul peringatan dan pemberitahuan ke admin depo dan Kepala Depo; kedua nilai tetap tersimpan.
 4. Foto boleh dari **kamera atau galeri**. Tur dipertahankan.
 
+## Revisi draf 2b (komentar Ega di artefak, 17 Des 2026)
+- **Wajib:** lokasi penerimaan (depo), nomor kontainer, nomor seal. Yang lain boleh kosong (admin depo melengkapi).
+- **Urutan isian:** yang wajib di atas: lokasi penerimaan, nomor kontainer, nomor seal; lalu nomor polisi, nama sopir, nomor telepon, lokasi penumpukan.
+- **Lokasi penerimaan:** pilihan lapangan HLC, Pasoso, Karem (satu sampai tiga depo ISL).
+
 ## Keputusan Ega atas pertanyaan draf 2 (17 Des 2026)
 - Bila data beda, **nilai sementara mengikuti kategori** (kedua nilai tetap tersimpan, admin depo dan Kepala Depo diberi tahu, **Kepala Depo memverifikasi**):
 
