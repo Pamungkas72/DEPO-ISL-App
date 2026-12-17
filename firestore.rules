@@ -113,6 +113,12 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Permintaan akun customer: ditulis hanya oleh fungsi server; dibaca Admin Pusat dan Kepala Depo.
+    match /permintaanAkun/{id} {
+      allow read: if headUp();
+      allow write: if false;
+    }
+
     // Master sopir/vendor/kendaraan: Admin dan Head.
     match /{koleksi}/{id} {
       allow read, create, update: if koleksi in ['sopir', 'truckingVendors', 'kendaraan'] && adminUp();

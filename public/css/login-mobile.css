@@ -1,0 +1,50 @@
+
+/* Area login selalu memakai palet terang (tidak ikut tema gelap perangkat): kartu, kolom isian, dan teks tetap terbaca. */
+.login-screen {
+  --bg: #F3F7FB; --surface: #FFFFFF; --border: #D5DEE9; --text: #10233F; --muted: #5b6977; --head: #0A3D66;
+  color-scheme: light;
+}
+
+/* ===========================================================
+   LOGIN HP (<= 760 px) — foto pelabuhan 2,5D di belakang (WebGL, js/portal-parallax.js),
+   kartu masuk kaca di bagian bawah supaya mudah dijangkau ibu jari. Bergerak mengikuti kemiringan HP atau sentuhan.
+   Dimuat hanya di HP (media pada <link>). Form login yang sama dengan desktop, tampil langsung (bukan pop-up).
+   =========================================================== */
+:root { --pt-ease: cubic-bezier(.22, .61, .36, 1); --pt-kuning: #f29a2e; }
+
+.login-screen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0; background: #0b1a30; }
+
+.login-screen .portal { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(#16365f, #0b1a30); }
+.portal-kanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--pt-ease); }
+.portal.siap .portal-kanvas { opacity: 1; }
+.portal-scrim { position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse at center, rgba(3, 8, 24, 0) 70%, rgba(3, 8, 24, .22) 100%), linear-gradient(180deg, rgba(4, 16, 36, .45) 0%, rgba(4, 16, 36, .08) 18%, rgba(4, 16, 36, 0) 28%); }
+
+.portal-atas { position: absolute; top: 0; left: 0; right: 0; padding: calc(18px + env(safe-area-inset-top)) 22px 0; pointer-events: none; }
+.portal-merek { font: 800 20px var(--font-head); letter-spacing: .06em; color: #fff; text-shadow: 0 2px 12px rgba(4, 16, 36, .6); }
+.portal-merek span { color: var(--pt-kuning); }
+.portal-judul { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 22px; right: 22px; color: #fff; text-shadow: 0 2px 18px rgba(4, 16, 36, .6); }
+.portal-kicker { margin: 0 0 8px; font: 700 11px Inter, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #ffd08a; }
+.portal-judul h1 { margin: 0; font: 800 27px/1.08 var(--font-head); letter-spacing: -.015em; }
+.portal-sub { display: none; }
+.pt-tip { display: none; }
+
+/* panel masuk (kaca, gaya di login-bersama.css) di bagian bawah supaya mudah dijangkau ibu jari */
+.login-screen .login-dock { position: relative; z-index: 2; margin: 0 10px calc(10px + env(safe-area-inset-bottom)); padding: 14px 16px 12px; border-radius: 22px; }
+.login-screen .mob-modul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mob-modul::-webkit-scrollbar { display: none; }
+.login-form-wrap h2 { font-size: 18px; margin-bottom: 0; }
+.login-form-wrap .login-sub { margin: 0 0 10px; font-size: 12px; line-height: 1.4; }
+.field { margin-bottom: 8px; }
+.field label { font-size: 12px; margin-bottom: 3px; }
+.field input { padding: 8px 12px; border-radius: 9px; }
+.login-form-wrap .btn-primary { padding: 10px 14px; margin-top: 2px; }
+.field input, .field select { font-size: 16px; } /* 16 px mencegah zoom otomatis iOS saat fokus */
+.field select { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; background: var(--bg); color: var(--text); }
+.field select:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px var(--sky-soft); }
+.login-hint { margin-top: 8px; font-size: 11.5px; }
+.login-screen .login-hint + .login-hint { margin-top: 2px; }
+.login-form-wrap .btn-primary { font-size: 15px; }
+
+@media (max-height: 760px) { .portal-judul h1 { font-size: 21px; } .portal-judul { top: calc(50px + env(safe-area-inset-top)); } .portal-kicker { margin-bottom: 6px; } }
+@media (prefers-reduced-motion: reduce) { .portal-kanvas { opacity: 1; transition: none; } }

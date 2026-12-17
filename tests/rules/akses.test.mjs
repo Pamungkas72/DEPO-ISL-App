@@ -134,3 +134,16 @@ test('lonceng: hanya pemilik akun membaca dan menandai dibaca', async () => {
   await assertSucceeds(updateDoc(doc(db('owner1'), 'notifikasi', 'owner1', 'pesan', 'n1'), { dibaca: true }));
   await assertFails(updateDoc(doc(db('owner1'), 'notifikasi', 'owner1', 'pesan', 'n1'), { teks: 'ubah' }));
 });
+test('permintaan akun: hanya head ke atas membaca; tidak ada yang menulis dari klien; kodeMasuk tertutup', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'permintaanAkun', 'p1'), { status: 'menunggu', nama: 'Contoh' }); });
+  for (const u of ['head1', 'app1', 'owner1']) await assertSucceeds(getDoc(doc(db(u), 'permintaanAkun', 'p1')));
+  for (const u of ['admin1', 'krani1', 'fwdA']) await assertFails(getDoc(doc(db(u), 'permintaanAkun', 'p1')));
+  await assertFails(setDoc(doc(db('owner1'), 'permintaanAkun', 'p2'), { status: 'disetujui' }));
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), 'permintaanAkun', 'p3'), { status: 'menunggu' }));
+  await assertFails(getDoc(doc(db('owner1'), 'kodeMasuk', 'x')));
+  await assertFails(setDoc(doc(db('owner1'), 'kodeMasuk', 'x'), { uid: 'owner1' }));
+});
+test('akun nonaktif tidak membaca profilnya sendiri (login menolak)', async () => {
+  await assertFails(getDoc(doc(db('nonaktif'), 'users', 'nonaktif')));
+  await assertSucceeds(getDoc(doc(db('krani1'), 'users', 'krani1')));
+});

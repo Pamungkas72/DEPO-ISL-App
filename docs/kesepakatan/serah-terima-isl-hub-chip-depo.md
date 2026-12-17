@@ -3,7 +3,7 @@
 Untuk sesi di repo `Pamungkas72/ISL-HUB-App`. Baca `docs/kesepakatan/login-portal.md` di repo DEPO-ISL-App lebih dulu. Tanpa data nyata di berkas ini.
 
 ## Tujuan
-Di portal login ISL HUB (`public/index.html`, `js/login-portal.js`), ganti chip placeholder "Modul 2" dengan chip **DEPO ISL** (aktif). Memilih chip DEPO ISL menampilkan form login depo di panel yang sama; chip ISL HUB tetap seperti sekarang.
+Di portal login ISL HUB (`public/index.html`, `js/login-portal.js`), ganti chip placeholder "Modul 2" dengan chip **DEPO ISL** (aktif); chip Modul 3 sampai 5 tetap "segera hadir" (urutan dan warna sama dengan portal depo). Memilih chip DEPO ISL menampilkan form login depo di panel yang sama; chip ISL HUB tetap seperti sekarang.
 
 ## Alur login DEPO dari portal
 1. Muat modul `login-depo.js` dari repo DEPO (disalin ke ISL HUB atau diimpor dari alamat aplikasi depo; CSP ISL HUB perlu mengizinkan host depo pada `script-src` dan `connect-src`).

@@ -1,0 +1,70 @@
+// Fungsi server DEPO ISL: serah-terima login dari portal dan permintaan akun customer.
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { setGlobalOptions } from "firebase-functions/v2";
+import { initializeApp } from "firebase-admin/app";
+import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
+import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah, validasiPermintaan } from "./logika.js";
+
+initializeApp();
+setGlobalOptions({ region: "asia-southeast2", maxInstances: 10 });
+const db = getFirestore();
+
+// Alamat yang boleh memanggil fungsi dari peramban: aplikasi depo dan portal ISL HUB (functions/konfigurasi.js).
+import { ASAL_PORTAL } from "./konfigurasi.js";
+const asal = () => ["https://depo-isl-1.web.app", "https://depo-isl-1.firebaseapp.com", "http://localhost:5000", "http://127.0.0.1:5000", ...ASAL_PORTAL];
+const opsi = { cors: asal() };
+
+// Batas laju sederhana: maksimal `maks` panggilan per `jendelaMs` untuk satu kunci.
+async function batasi(kunci, maks, jendelaMs) {
+  const ref = db.collection("batasLaju").doc(sha256(kunci));
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), now = Date.now();
+    const d = s.exists ? s.data() : null;
+    if (d && now - d.mulai < jendelaMs) {
+      if (d.n >= maks) throw new HttpsError("resource-exhausted", "terlalu banyak");
+      tx.update(ref, { n: d.n + 1 });
+    } else tx.set(ref, { n: 1, mulai: now, hapusPada: Timestamp.fromMillis(now + jendelaMs * 2) });
+  });
+}
+const aktif = async (uid) => { const s = await db.doc(`users/${uid}`).get(); return s.exists && s.data().aktif === true; };
+
+export const buatKodeMasuk = onCall(opsi, async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
+  const uid = req.auth.uid;
+  if (!(await aktif(uid))) throw new HttpsError("permission-denied", "akun tidak aktif");
+  await batasi(`buat:${uid}`, 10, 60_000);
+  const kode = buatKode(), now = Date.now();
+  await db.collection("kodeMasuk").doc(sha256(kode)).set({ uid, kedaluwarsa: now + KODE_TTL_MS, dipakai: false, hapusPada: Timestamp.fromMillis(now + 3600_000) });
+  return { kode };
+});
+
+export const tukarKodeMasuk = onCall(opsi, async (req) => {
+  const kode = req.data && req.data.kode;
+  if (!kodeBentukSah(kode)) throw new HttpsError("invalid-argument", "kode tidak berlaku");
+  await batasi(`tukar:${req.rawRequest.ip || "?"}`, 30, 60_000);
+  const ref = db.collection("kodeMasuk").doc(sha256(kode));
+  const uid = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw new HttpsError("not-found", "kode tidak berlaku");
+    const d = s.data();
+    if (d.dipakai || Date.now() > d.kedaluwarsa) throw new HttpsError("not-found", "kode tidak berlaku");
+    tx.update(ref, { dipakai: true });
+    return d.uid;
+  });
+  if (!(await aktif(uid))) throw new HttpsError("permission-denied", "akun tidak aktif");
+  return { token: await getAuth().createCustomToken(uid) };
+});
+
+export const mintaAkun = onCall(opsi, async (req) => {
+  const v = validasiPermintaan(req.data);
+  if (!v) throw new HttpsError("invalid-argument", "isian tidak valid");
+  await batasi(`minta:${req.rawRequest.ip || "?"}`, 5, 3600_000);
+  const ref = db.collection("permintaanAkun").doc(sha256(v.email));
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (s.exists && s.data().status === "menunggu") throw new HttpsError("already-exists", "sedang diperiksa");
+    tx.set(ref, { ...v, status: "menunggu", waktu: FieldValue.serverTimestamp() });
+  });
+  return { ok: true };
+});

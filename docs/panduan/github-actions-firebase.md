@@ -70,3 +70,17 @@ gcloud iam service-accounts add-iam-policy-binding gh-data-master@depo-isl-1.iam
 ```
 Lalu di GitHub: environment **`produksi-master`** (tanpa reviewer; Deployment branches hanya `main`) dan variabel repo `GCP_SA_MASTER` = `gh-data-master@depo-isl-1.iam.gserviceaccount.com`.
 Skrip yang membuat akun, memuat arsip, atau mengubah data customer tetap lewat "Skrip data produksi" (wajib persetujuan pemilik).
+
+## 6. Hosting dan Cloud Functions (login DEPO ISL)
+Setelan sekali jalan oleh pemilik; urut:
+1. **Paket Blaze aktif** (cek: `gcloud billing projects describe depo-isl-1 --format="value(billingEnabled)"` harus `True`).
+2. **Daftarkan aplikasi web** agar `/__/firebase/init.json` tersedia (tanpa kunci di repo): `npx firebase apps:create web "DEPO ISL Web" --project depo-isl-1`.
+3. **Hosting dari Actions:** beri `gh-deploy-aturan` peran Firebase Hosting Admin:
+   `gcloud projects add-iam-policy-binding depo-isl-1 --role=roles/firebasehosting.admin --member="serviceAccount:gh-deploy-aturan@depo-isl-1.iam.gserviceaccount.com" --condition=None > /dev/null`
+4. **Fungsi:** aktifkan layanan, buat akun layanan `gh-deploy-fungsi` dengan peran `cloudfunctions.admin`, `run.admin`, `iam.serviceAccountUser`, `artifactregistry.admin`, `cloudscheduler.admin`, `firebase.viewer`, `serviceusage.serviceUsageConsumer`; izinkan environment `deploy-fungsi` meminjamnya (pola sama dengan bagian 1); buat environment `deploy-fungsi` (Required reviewers = pemilik, bypass admin mati, branch `main`); variabel repo `GCP_SA_FUNGSI`.
+5. **Penandatanganan token serah-terima:** akun layanan fungsi harus boleh membuat custom token:
+   `gcloud iam service-accounts add-iam-policy-binding depo-isl-1@appspot.gserviceaccount.com --role=roles/iam.serviceAccountTokenCreator --member="serviceAccount:depo-isl-1@appspot.gserviceaccount.com"`
+   (bila akun bawaan fungsi memakai akun Compute: ganti dengan `842180706535-compute@developer.gserviceaccount.com`).
+6. **Alamat portal ISL HUB:** isi `functions/konfigurasi.js` (`ASAL_PORTAL`) dan `public/js/konfigurasi.js` (`ALAMAT_ISL_HUB`) lewat PR.
+7. Jalankan Actions → **Deploy fungsi** (setujui), lalu merge ke `main` men-deploy hosting.
+8. **TTL Firestore** (hapus otomatis kode dan batas laju kedaluwarsa): `gcloud firestore fields ttls update hapusPada --collection-group=kodeMasuk --enable-ttl --project depo-isl-1`, ulangi untuk `batasLaju`.

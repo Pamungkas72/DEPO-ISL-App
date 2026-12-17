@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "uji:rules": "firebase emulators:exec --only firestore,storage --project demo-depo-isl \"node --test --test-concurrency=1 tests/rules/*.test.mjs\""
+    "uji:rules": "firebase emulators:exec --only firestore,storage --project demo-depo-isl \"node --test --test-concurrency=1 tests/rules/*.test.mjs\"",
+    "uji:fungsi": "firebase emulators:exec --only firestore,auth,functions --project demo-depo-isl \"node --test --test-concurrency=1 tests/fungsi/*.test.mjs\"",
+    "uji:tampilan": "node --test tests/tampilan/*.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

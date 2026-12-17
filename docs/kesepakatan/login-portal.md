@@ -4,6 +4,7 @@ Disepakati Ega pada 17 Des 2026 (pop-up "Sepakat, bangun tahap 1"). Bila perlu m
 
 ## Tujuan dan peran
 - **Satu link portal** milik ISL HUB (dipakai tim marketing BD). Di halaman itu ada chip **ISL HUB** dan **DEPO ISL**; memilih chip menampilkan form login aplikasi yang dipilih. Desain sama dengan ISL HUB (panel kaca, chip, foto pelabuhan 2,5D, terang/gelap, ID/EN).
+- Chip modul lain (**Modul 3, 4, 5**) ditampilkan sebagai "segera hadir" (kosong, hanya keterangan) untuk modul yang dibuat kemudian; chip ini juga ada di portal ISL HUB.
 - Satu chip **DEPO ISL** menaungi semua lokasi depo. Saat ini hanya **Lapangan HLC** (absen terpusat di sana); kantor operasi lain mungkin menyusul. Data diberi penanda `depoId` (nilai awal `hlc`); pembatasan akun per lokasi dibangun saat lokasi kedua ada. Tidak ada pilihan lokasi di layar login.
 - Pengguna: Pemilik, Admin Pusat, Kepala Depo, Admin Depo, Krani (staf), dan customer. Satu form untuk semua; sesudah login diarahkan sesuai peran.
 - Customer boleh **meminta akun** dari halaman login; akun aktif hanya setelah **Admin Pusat atau Kepala Depo** menyetujui dan menautkannya ke data customer/forwarder.
