@@ -1,0 +1,52 @@
+# Menjalankan skrip data produksi (Admin SDK) dengan persetujuan pemilik.
+# Tanpa kunci rahasia: GitHub membuktikan identitasnya ke Google lewat Workload Identity Federation.
+# Setelan sekali jalan: docs/panduan/github-actions-firebase.md.
+name: Skrip data produksi
+
+on:
+  workflow_dispatch:
+    inputs:
+      skrip:
+        description: Skrip di scripts/produksi
+        type: choice
+        options: [seed-master, buat-akun-awal]
+        required: true
+      terapkan:
+        description: Terapkan ke produksi (kosong = hanya mode uji, tidak menulis)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: skrip-produksi
+  cancel-in-progress: false
+
+jobs:
+  jalan:
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'Pamungkas72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: produksi # menunggu persetujuan pemilik (Required reviewers)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_DATA }}
+      - name: Jalankan skrip
+        env:
+          SKRIP: ${{ inputs.skrip }}
+          TERAPKAN: ${{ inputs.terapkan }}
+          AKUN_AWAL: ${{ secrets.AKUN_AWAL }}
+          GCLOUD_PROJECT: depo-isl-1
+        run: |
+          case "$SKRIP" in seed-master|buat-akun-awal) ;; *) echo "Skrip tidak dikenal"; exit 1;; esac
+          if [ "$TERAPKAN" = "true" ]; then node "scripts/produksi/$SKRIP.mjs" --terapkan; else node "scripts/produksi/$SKRIP.mjs"; fi

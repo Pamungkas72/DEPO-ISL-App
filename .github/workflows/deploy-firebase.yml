@@ -1,0 +1,49 @@
+# Deploy otomatis aturan Firestore dan Storage (serta indeks) ke Firebase saat perubahan masuk ke main.
+# Uji aturan dijalankan dulu; bila gagal, tidak ada yang di-deploy.
+# Tanpa kunci rahasia: Workload Identity Federation (variabel GCP_WIF_PROVIDER dan GCP_SA_DEPLOY, environment "deploy").
+# Setelan sekali jalan: docs/panduan/github-actions-firebase.md.
+name: Deploy Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-firebase
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Hanya main milik akun Pamungkas72 (bukan fork) yang boleh men-deploy.
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'Pamungkas72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: deploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+
+      - name: Uji aturan akses (gerbang deploy)
+        run: npm run uji:rules
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_DEPLOY }}
+
+      # Indeks di konsol yang tidak ada di berkas tidak dihapus (tanpa --force).
+      - name: Deploy aturan dan indeks
+        run: npx firebase deploy --only firestore:rules,firestore:indexes,storage --non-interactive --project depo-isl-1

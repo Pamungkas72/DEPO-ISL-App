@@ -1,0 +1,5 @@
+# Jalur produksi selalu ditinjau pemilik repo.
+/.github/workflows/ @Pamungkas72
+/scripts/ @Pamungkas72
+/firestore.rules @Pamungkas72
+/storage.rules @Pamungkas72
