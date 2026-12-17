@@ -49,4 +49,13 @@ jobs:
           GCLOUD_PROJECT: depo-isl-1
         run: |
           case "$SKRIP" in seed-master|buat-akun-awal) ;; *) echo "Skrip tidak dikenal"; exit 1;; esac
-          if [ "$TERAPKAN" = "true" ]; then node "scripts/produksi/$SKRIP.mjs" --terapkan; else node "scripts/produksi/$SKRIP.mjs"; fi
+          set -o pipefail
+          if [ "$TERAPKAN" = "true" ]; then node "scripts/produksi/$SKRIP.mjs" --terapkan 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; else node "scripts/produksi/$SKRIP.mjs" 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; fi
+
+      - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/hasil.txt" ] || exit 0
+          # Keluaran skrip/deploy hanya berisi jumlah dan status; tidak ada nilai rahasia atau data.
+          msg=$(tail -n 15 "$RUNNER_TEMP/hasil.txt" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          if [ "${{ job.status }}" = "success" ]; then echo "::notice title=Hasil::$msg"; else echo "::error title=Gagal::$msg"; fi

@@ -46,4 +46,14 @@ jobs:
 
       # Indeks di konsol yang tidak ada di berkas tidak dihapus (tanpa --force).
       - name: Deploy aturan dan indeks
-        run: npx firebase deploy --only firestore:rules,firestore:indexes,storage --non-interactive --project depo-isl-1
+        run: |
+          set -o pipefail
+          npx firebase deploy --only firestore:rules,firestore:indexes,storage --non-interactive --project depo-isl-1 2>&1 | tee "$RUNNER_TEMP/hasil.txt"
+
+      - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/hasil.txt" ] || exit 0
+          # Keluaran skrip/deploy hanya berisi jumlah dan status; tidak ada nilai rahasia atau data.
+          msg=$(tail -n 15 "$RUNNER_TEMP/hasil.txt" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          if [ "${{ job.status }}" = "success" ]; then echo "::notice title=Hasil::$msg"; else echo "::error title=Gagal::$msg"; fi
