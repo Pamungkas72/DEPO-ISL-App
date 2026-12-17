@@ -58,3 +58,7 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 - Selesai: video bukti kerusakan (4 jalur), urutan baru checklist, cek dokumen, karcis, TTD, foto standar diganti truk depan dan truk samping, desain B3 dipilih dan diterapkan ke beranda prototipe. Rincian: `docs/kesepakatan/desain-tampilan-krani.md`.
 - Belum: B3 untuk langkah 1 sampai 3, tampilan admin depo dan kepala depo, login, persetujuan draf 2, tabel logika, `docs/kesepakatan/penerimaan-krani.md`.
 - Pertanyaan terbuka ke Ega: HP krani Android atau iPhone; masa simpan video 12 bulan; siapa menandatangani dokumen yang mana; karcis ditahan bila dokumen tidak cocok; izin darurat Kepala Depo masih dipakai atau tidak.
+
+## Pembaruan: jadwal shift krani (17 Des 2026)
+- Keputusan Ega sudah dicatat di `docs/rancangan-peran-dan-dokumen-penerimaan.md` (bagian paling bawah). Tahap "Sepakati dulu" jadwal shift: ringkasan dan tabel logika sudah diajukan; **belum ada prototipe alur dan belum ada persetujuan "Sepakat, bangun"**, jadi `docs/kesepakatan/jadwal-shift-krani.md` belum dibuat.
+- Langkah berikut: prototipe jadwal (kalender 30 hari Kepala Depo, ajukan dan setujui tukar, tampilan krani, daftar tinjauan "bukan jadwal"), lalu persetujuan.

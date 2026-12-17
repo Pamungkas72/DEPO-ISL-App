@@ -475,3 +475,10 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 
 
 **Keputusan Ega, 17 Des 2026 (komentar sesi):** HP krani mayoritas Android, sebagian iPhone; depo punya 1 komputer dan 1 HP Android milik depo yang dipakai bersama untuk login masing-masing krani; masa simpan video bukti 12 bulan setelah Berita Acara selesai disetujui. Jadwal shift krani 30 hari dan tukar jadwal: masih diperbincangkan (lihat progres).
+
+**Keputusan Ega, 17 Des 2026 (jadwal shift dan login perangkat depo):**
+- Login di HP/komputer depo: pilih nama + **PIN pribadi 6 angka** (percobaan dibatasi, layar terkunci otomatis 5 menit, satu sesi aktif per akun). PIN dipakai lagi saat "Kunci checklist" sebagai tanda tangan digital.
+- Penanda tangan: **form checklist** = krani (pemeriksa) + sopir (menyetujui kondisi) + admin (menerbitkan); **karcis bongkar** 2 rangkap = admin + sopir (serah terima dokumen dan pernyataan titip); **ACC bongkar** = operator alat berat atau restrictor saat kontainer diturunkan.
+- Jadwal krani 30 hari disusun **Kepala Depo**; **tukar shift**: krani mengajukan, Kepala Depo menyetujui, riwayat tukar tersimpan (usulan: Kepala Depo juga bisa mengubah langsung dengan alasan).
+- Krani yang login bukan yang dijadwalkan: **boleh lanjut, catatan ditandai "bukan jadwal", Kepala Depo diberi tahu** sampai ada tukar resmi atau alasan.
+- Belum ditanyakan: cara menyusun jadwal (usulan: pola berulang + ubah per hari), serah terima shift tercatat, foto selfie absen.
