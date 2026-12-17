@@ -29,9 +29,9 @@ Catatan lain:
 
 | Peran | Jumlah | Tugas | Boleh | Tidak boleh |
 |---|---|---|---|---|
-| **Owner** (pemilik) | 1+ | Pemegang tertinggi: lihat semua; **satu-satunya yang menyetujui penghapusan** (§2.1); kelola akun semua peran | Semua akses Admin aplikasi; putuskan `ajuanHapus` | Tidak ada batas selain stempel/riwayat yang tidak bisa diubah |
-| **Admin aplikasi** (tangan kanan owner) | 1–2 | Kelola akun semua peran, **tarif dan TOP**, pengaturan; lihat semua data | Semua akses Head; kelola kontrak/tarif; **ajukan penghapusan** | **Menghapus langsung** (hanya mengajukan ke Owner) |
-| **Head/Kepala depo** | 1+ | Operasional depo dan **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun krani/admin depo, relasi forwarder, PIC | Semua akses Admin depo; koreksi; kunci/batalkan foto | Ubah tarif/TOP; menghapus langsung |
+| **Owner** (pemilik) | 1+ | Pemegang tertinggi: lihat semua; **satu-satunya yang menyetujui penghapusan** (§2.1); kelola akun semua peran | Semua akses Admin Pusat; putuskan `ajuanHapus` | Tidak ada batas selain stempel/riwayat yang tidak bisa diubah |
+| **Admin Pusat** (tangan kanan owner) | 1–2 | Kelola akun semua peran, **tarif dan TOP**, pengaturan; lihat semua data | Semua akses Head; kelola kontrak/tarif; **ajukan penghapusan** | **Menghapus langsung** (hanya mengajukan ke Owner) |
+| **Kepala Depo** (`head`) | 1+ | Operasional depo dan **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun krani/admin depo, relasi forwarder, PIC | Semua akses Admin depo; koreksi; kunci/batalkan foto | Ubah tarif/TOP; menghapus langsung |
 | **Krani** | 2 (shift) | Periksa kontainer **sebelum diturunkan**; isi data fisik; foto; catat damage atau nyatakan lulus; **proses gate-out** (scan kode, foto nopol/trailer, catat nama dan WhatsApp sopir) | Buat catatan penerimaan, unggah foto, isi damage | Melihat/mengubah dokumen impor (verify), tarif, estimasi tagihan; terbitkan karcis; koreksi setelah dikunci |
 | **Admin depo** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis; **buat permintaan keluar atas nama customer** (masa transisi WhatsApp) | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
 | **Customer** | per akun | Lihat dan unduh data miliknya, termasuk **estimasi tagihan miliknya**; **minta pengambilan kontainer** (§6.1); beri tanggapan tagihan (§8.1) | Baca; buat permintaan keluar dan tanggapan | Mengubah data kontainer atau dokumen; melihat data customer lain |
@@ -41,7 +41,7 @@ Catatan lain:
 - **Semua akun staf wajib absen** sesuai tanggal masuk dan shift (§9).
 - Semua akun perorangan.
 
-- **Hierarki (keputusan Ega 17 Des 2026): Owner > Admin aplikasi > Head depo > Admin depo > Krani**; Customer terpisah. Nilai `role` di `users/{uid}`: `owner`, `admin_app`, `head`, `admin`, `krani`, `customer`. **Head** dipegang kepala depo yang ditunjuk (bukan Ega). Akun konsol Firebase tidak sama dengan akun aplikasi.
+- **Hierarki (keputusan Ega 17 Des 2026): Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin Depo (`admin`) > Krani (`krani`)**; Customer terpisah. Nilai `role` di `users/{uid}`: `owner`, `admin_pusat`, `head`, `admin`, `krani`, `customer`. **Head** dipegang kepala depo yang ditunjuk (bukan Ega). Akun konsol Firebase tidak sama dengan akun aplikasi.
 
 ### 2.1 Penghapusan lewat persetujuan Owner
 

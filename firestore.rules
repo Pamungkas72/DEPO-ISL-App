@@ -8,11 +8,11 @@ service cloud.firestore {
     function profil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true; }
     function peran() { return profil().role; }
-    // Tingkat: owner > admin_app > head (kepala depo) > admin (admin depo) > krani. customer terpisah.
-    function staf() { return aktif() && peran() in ['krani', 'admin', 'head', 'admin_app', 'owner']; }
-    function adminUp() { return aktif() && peran() in ['admin', 'head', 'admin_app', 'owner']; }
-    function headUp() { return aktif() && peran() in ['head', 'admin_app', 'owner']; }
-    function pusat() { return aktif() && peran() in ['admin_app', 'owner']; }
+    // Tingkat: owner > admin_pusat > head (kepala depo) > admin (admin depo) > krani. customer terpisah.
+    function staf() { return aktif() && peran() in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function adminUp() { return aktif() && peran() in ['admin', 'head', 'admin_pusat', 'owner']; }
+    function headUp() { return aktif() && peran() in ['head', 'admin_pusat', 'owner']; }
+    function pusat() { return aktif() && peran() in ['admin_pusat', 'owner']; }
     function owner() { return aktif() && peran() == 'owner'; }
     function pelanggan() { return aktif() && peran() == 'customer' && profil().entitasId is string; }
     function entitas() { return profil().entitasId; }
@@ -29,10 +29,10 @@ service cloud.firestore {
       allow create, update: if headUp();
       allow delete: if false;   // hapus hanya lewat ajuan yang disetujui owner
 
-      // Kontrak (tarif, TOP): dibaca admin depo ke atas, ditulis admin aplikasi dan owner. TIDAK terbaca customer/forwarder/importir (markup).
+      // Kontrak (tarif, TOP): dibaca admin depo ke atas, ditulis Admin Pusat dan owner. TIDAK terbaca customer/forwarder/importir (markup).
       match /kontrak/{k} {
         allow read: if adminUp();
-        allow create, update: if pusat();   // tarif dan TOP: admin aplikasi dan owner
+        allow create, update: if pusat();   // tarif dan TOP: Admin Pusat dan owner
         allow delete: if false;
       }
       // Nomor PIC: data pribadi, Admin dan Head.
