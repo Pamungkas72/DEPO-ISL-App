@@ -10,7 +10,9 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 |---|---|---|
 | `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
 
-Tangkapan layar ada di `tangkapan/`.
+| `pemberitahuan-masuk.html` | Pemberitahuan kontainer masuk (H-7 sampai H-1): customer di portal, admin depo mencatat atas nama customer, krani memakainya saat tiba | Draf 1 untuk ditinjau (17 Des 2026) |
+
+Tangkapan layar ada di `tangkapan/` (awalan `pm-` untuk pemberitahuan masuk).
 
 ## Arah desain (keputusan Ega, 16 Des 2026)
 - **Desain baru penuh**, dengan **tur pengenalan singkat** saat pertama dipakai.
@@ -35,3 +37,6 @@ Tangkapan layar ada di `tangkapan/`.
 - Lokasi penumpukan (blok/baris/tier): **krani mengisi, opsional**; bila kosong admin yang isi.
 - Nomor polisi: **satu kolom**.
 - Ukuran dan jenis kontainer: diisi admin (belum ada keberatan; konfirmasi saat meninjau draf 2).
+
+## Pemberitahuan masuk (usulan, belum disepakati)
+Pemberitahuan **bukan kontainer**: catatan terpisah (`diumumkan → tiba | batal | kedaluwarsa`) yang ditautkan ke kontainer saat tiba. Satu nomor kontainer hanya punya satu pemberitahuan aktif. Tanggal rencana masuk lewat 3 hari tanpa kedatangan: keluar dari daftar aktif otomatis. Customer hanya melihat milik akunnya; krani hanya melihat nomor, ukuran, dan jenis (tanpa BL, customer, atau biaya). Kontainer tiba tanpa pemberitahuan tetap diterima dan ditandai.

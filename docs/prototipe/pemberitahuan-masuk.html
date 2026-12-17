@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Pemberitahuan Kontainer Masuk</title>
+<meta name="claude:search" content="Prototipe aplikasi yang bisa diklik untuk pemberitahuan kontainer akan masuk ke depo: customer membuat pemberitahuan lewat portal, admin depo mencatat atas nama customer dan memantau perkiraan masuk, krani memakainya saat kontainer tiba. Tampilan HP dan desktop, Indonesia dan English, terang dan gelap. Data fiktif.">
+<style>
+/* VOICE alat kerja depo: tegas, hangat, tidak ramai
+   IDEA customer memberi tahu kontainer akan masuk; admin dan krani memakainya saat kontainer tiba
+   COLOUR tema ISL Hub: navy, oranye aksen, hijau, merah perhatian */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F7FB,#0e1622);--sf:light-dark(#fff,#162131);--sf2:light-dark(#EEF3F9,#1b2839);--bd:light-dark(#DCE5EF,#263449);
+--ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#0A3D66,#6FB1E8);--navy-bg:light-dark(#E8F4FD,#16324b);
+--ac:#F7941D;--ac-ink:#1b1200;--ok:light-dark(#2E9E6D,#4CC38F);--ok-bg:light-dark(#E6F5EE,#12302a);--bad:light-dark(#C73A3A,#FF7B7B);--bad-bg:light-dark(#FCEAEA,#3a1c1f);
+--r:10px;--rl:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px max(16px,3vw);border-bottom:1px solid var(--bd);background:var(--sf)}
+.ctl h1{font-size:18px;margin:0 auto 0 0;letter-spacing:-.01em}.ctl h1 small{display:block;color:var(--mu);font-weight:400;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:#0e1622}
+.stage{padding:18px max(10px,3vw) 40px;display:flex;justify-content:center}
+.frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,70,.10);position:relative}
+.frame.hp{max-width:390px;height:780px;display:flex;flex-direction:column}
+.frame.dk{max-width:1180px}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+:root[data-theme=dark] .topbar{background:#0f2a44}
+.topbar b{font-size:15px}.topbar .sp{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.ac{background:#FFF1DC;color:#8a4b00}
+.body{flex:1;overflow:auto;padding:14px}
+.dk .body{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:18px;align-items:start}
+.prog{display:flex;gap:6px;margin:2px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.prog i.on{background:var(--ac)}.prog i.done{background:var(--ok)}
+.dk .prog{display:none}
+.side{display:none}.dk .side{display:block}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.side li button{width:100%;text-align:left;border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:44px;display:flex;gap:10px;align-items:center}
+.side li button[aria-current=step]{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.num.done{background:var(--ok);color:#fff}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 4px}.card p.hint{margin:0 0 10px;color:var(--mu);font-size:13.5px}
+h3{font-size:14px;margin:14px 0 6px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:600;font-size:13.5px}.f small{color:var(--mu);font-size:12.5px}
+.f input,.f select,.f textarea{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:46px;width:100%}
+.f input.up{text-transform:uppercase;letter-spacing:.04em}
+.f .err{color:var(--bad);font-size:12.5px}.f .okk{color:var(--ok);font-size:12.5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:48px;padding:0 16px;font-weight:600}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}
+.btn.nav{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .btn.nav{color:#0e1622}
+.btn.ghost{background:none}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.bar{display:flex;gap:10px;padding:10px 14px;background:var(--sf);border-top:1px solid var(--bd)}
+.bar .btn{flex:1}.bar .btn.ghost{flex:0 0 auto}
+.dk .bar{border:0;background:none;padding:0;margin-top:6px;justify-content:flex-end}.dk .bar .btn{flex:0 0 auto;min-width:150px}
+.big{width:100%;min-height:64px;font-size:17px;border-radius:var(--rl)}
+.q{display:grid;gap:8px}
+.qi{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:11px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qi b{font-variant-numeric:tabular-nums}.qi small{color:var(--mu);display:block}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{border:1.5px dashed var(--bd);background:var(--sf);border-radius:var(--r);aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:12.5px;position:relative;overflow:hidden;padding:0}
+.ph.has{border-style:solid;border-color:var(--ok)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(10,30,50,.72);color:#fff;font-size:11.5px;padding:2px 4px}
+.ph .plus{font-size:22px;line-height:1;display:block;color:var(--navy)}
+.meter{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.cd{border:1px solid var(--bd);background:var(--sf);border-radius:999px;min-height:40px;padding:0 12px;font-weight:600}
+.cd[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .cd[aria-pressed=true]{color:#0e1622}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{min-height:84px;border-radius:var(--rl);border:2px solid var(--bd);background:var(--sf);font-weight:700;display:grid;place-items:center;gap:2px;padding:8px}
+.pick button small{font-weight:400;color:var(--mu)}
+.pick button[aria-pressed=true].l{border-color:var(--ok);background:var(--ok-bg)}.pick button[aria-pressed=true].d{border-color:var(--bad);background:var(--bad-bg)}
+dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}dl.sum dt{color:var(--mu)}dl.sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.dk aside dl.sum{grid-template-columns:1fr;gap:0}.dk aside dl.sum dt{font-size:12px;margin-top:8px}
+.stamp{border:1px solid var(--bd);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13px}
+.ok-box{text-align:center;padding:10px 0}.ok-box .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:34px}
+.tl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.tl li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mu)}.tl li.on{color:var(--ink);font-weight:600}.tl li i{width:12px;height:12px;border-radius:50%;background:var(--bd);flex:none}.tl li.on i{background:var(--ok)}.tl li.now i{background:var(--ac);box-shadow:0 0 0 4px #F7941D33}
+.tour{position:absolute;inset:0;background:rgba(8,20,34,.55);display:grid;align-items:end;z-index:5;padding:14px}
+.tour .tc{background:var(--sf);border-radius:var(--rl);padding:16px;border:1px solid var(--bd)}
+.tour h2{margin:0 0 4px;font-size:16px}.tour p{margin:0 0 12px;color:var(--mu)}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+.tour .acts{display:flex;gap:8px;justify-content:space-between}
+.note{font-size:12.5px;color:var(--mu);padding:8px 16px;text-align:center}
+.draf{font-size:12px;color:#fff;opacity:.85}
+.dmg{border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:8px;background:var(--sf2)}
+.dmg b{display:inline-block;min-width:28px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:#FFF1DC;color:#8a4b00}
+:root[data-theme=dark] .tag{background:#3b2a10;color:#FFC773}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.thumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--bd)}
+.info{border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.btn.sm{min-height:44px;padding:0 12px}
+@media (prefers-reduced-motion:no-preference){.card,.qi{transition:border-color .15s}}
+@media (max-width:640px){.stage{padding:0}.frame.hp,.frame.dk{border-radius:0;border-left:0;border-right:0;max-width:none;height:auto;min-height:calc(100vh - 110px)}}
+.chip.mu{background:var(--sf2);color:var(--mu)}.chip.nv{background:var(--navy-bg);color:var(--navy)}
+.roles .seg button{min-height:40px}
+.qi.sel{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}.qi{width:100%;text-align:left}
+.qi>div{overflow:hidden}.qi b,.qi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.grp{font-size:13px;font-weight:700;color:var(--mu);margin:14px 0 6px;text-transform:none}
+.crow{display:grid;grid-template-columns:1fr 70px 78px 44px;gap:8px;align-items:start;margin-bottom:8px}
+.crow .f{margin:0}.crow .x{min-height:46px;padding:0}
+.toast{background:var(--ok-bg);color:var(--ok);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-weight:600}
+.dlg{border:2px solid var(--bad);border-radius:var(--rl);padding:14px;background:var(--bad-bg);margin-bottom:12px}
+.dlg .acts{display:flex;gap:8px;margin-top:10px}.dlg .acts .btn{flex:1}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+:root[data-theme=dark] .btn.bad{color:#0e1622}
+.row3{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style></head>
+<body>
+<div class="ctl">
+  <h1><span data-t="judul"></span><small data-t="sub"></small></h1>
+  <div class="seg" role="group" aria-label="Peran / Role"><button data-role="cust" data-t="rCust"></button><button data-role="admin" data-t="rAdmin"></button><button data-role="krani" data-t="rKrani"></button></div>
+  <div class="seg" role="group" aria-label="Layar / Screen"><button data-dev="hp">HP</button><button data-dev="dk">Desktop</button></div>
+  <div class="seg" role="group" aria-label="Bahasa / Language"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
+  <div class="seg" role="group" aria-label="Tema / Theme"><button data-th="light" data-t="terang"></button><button data-th="dark" data-t="gelap"></button></div>
+</div>
+<div class="stage"><div class="frame hp" id="frame"></div></div>
+<p class="note" data-t="catatan"></p>
+<script>
+const T={id:{
+judul:'Prototipe DEPO ISL: Pemberitahuan Kontainer Masuk',sub:'Data fiktif. Hanya untuk menyepakati alur dan tampilan.',terang:'Terang',gelap:'Gelap',
+rCust:'Customer',rAdmin:'Admin depo',rKrani:'Krani',
+catatan:'Semua nama, nomor BL, dan nomor kontainer di halaman ini fiktif. Tanggal dihitung dari hari ini (WIB).',
+appC:'Portal customer',appA:'DEPO ISL · Admin depo',appK:'DEPO ISL · Krani',akun:'Akun',
+judulC:'Kontainer akan masuk',subC:'Beri tahu depo lebih awal agar saat tiba datanya sudah siap.',
+buat:'Buat pemberitahuan',buatAtas:'Catat atas nama customer',aktif:'Aktif',riwayat:'Riwayat',kosong:'Belum ada pemberitahuan.',kosongR:'Belum ada riwayat.',
+hariIni:'Hari ini',besok:'Besok',lewatJ:'Lewat jadwal',mendatang:'Mendatang',
+st:{diumumkan:'Diumumkan',lewat:'Lewat jadwal',tiba:'Sudah tiba',batal:'Dibatalkan',kedaluwarsa:'Kedaluwarsa'},
+formH:'Pemberitahuan kontainer masuk',formP:'Isi nomor kontainer dan tanggal rencana masuk. Nopol dan sopir dilengkapi saat truk tiba.',
+bl:'Nomor BL',blH:'Boleh dikosongkan bila hanya tahu nomor kontainer.',eta:'Tanggal rencana masuk',etaH:'Mulai hari ini sampai 30 hari ke depan.',
+kontainer:'Kontainer',noCt:'Nomor kontainer',ukuran:'Ukuran',jenis:'Jenis',tambahCt:'Tambah kontainer',hapusBaris:'Hapus baris ini',
+fwd:'Forwarder pembawa',fwdH:'Opsional. Pilih bila dibawa forwarder.',tanpa:'Tidak ada / diurus sendiri',
+cust:'Atas nama customer',sumber:'Sumber pemberitahuan',sumberOpt:{whatsapp:'WhatsApp (nomor PIC terdaftar)',telepon:'Telepon',email:'Email',portal:'Portal'},pilih:'Pilih',
+valid:'Nomor valid',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
+dupSendiri:'Nomor ini sudah Anda beritahukan. Ubah tanggalnya di daftar.',dupLain:'Nomor ini sudah diberitahukan. Hubungi admin depo bila ada kekeliruan.',dupAdmin:'Sudah ada pemberitahuan aktif untuk nomor ini (customer:',
+simpan:'Simpan pemberitahuan',batalForm:'Kembali',tersimpan:'Pemberitahuan tersimpan.',
+syarat:'Lengkapi dulu',k1:'minimal 1 nomor kontainer yang benar',k2:'tanggal rencana masuk',k3:'customer',
+detail:'Rincian',diBy:'Diberitahukan oleh',via:'Lewat',tgl:'Tanggal rencana masuk',ubahTgl:'Ubah tanggal',simpanTgl:'Simpan tanggal',batalkan:'Batalkan pemberitahuan',
+batalQ:'Batalkan pemberitahuan untuk',batalN:'Pemberitahuan tetap tersimpan di Riwayat dan bisa dibuat lagi.',kembali:'Kembali',tutup:'Tutup',
+riwayatUbah:'Riwayat perubahan',lg:{dibuat:'Dibuat',tanggal:'Tanggal diubah',batal:'Dibatalkan',tiba:'Kontainer tiba'},dari:'dari',ke:'ke',
+sisa:'Keluar dari daftar aktif otomatis dalam',hari:'hari',
+aturan:'Bila lewat 3 hari dari tanggal rencana dan kontainer belum tiba, pemberitahuan keluar dari daftar aktif otomatis (tersimpan di Riwayat).',
+privasi:'Anda hanya melihat pemberitahuan milik akun Anda.',
+terima:'Terima kontainer',terimaOk:'Penerimaan dimulai. Data awal terisi dari pemberitahuan:',terimaIsi:'nomor kontainer, ukuran, jenis, BL, pembawa, pemilik. Tinggal nopol, sopir, telepon, seal.',
+ringkasHari:'Perkiraan masuk',kt:['kontainer','kontainer'],haLew:'Hari ini / lewat jadwal',
+krH:'Diperkirakan masuk',krP:'Pilih kontainer yang tiba agar data awalnya terisi.',krKosong:'Tidak ada perkiraan masuk hari ini atau besok.',mulai:'Mulai penerimaan',mulaiTanpa:'Mulai tanpa pemberitahuan',
+krOk:'Penerimaan dimulai. Terisi otomatis: nomor kontainer, ukuran, jenis. BL dan nama customer tidak ditampilkan ke krani.',
+krTanpa:'Penerimaan dimulai tanpa pemberitahuan. Ditandai "tanpa pemberitahuan"; admin depo akan menautkan atau melengkapinya.',lanjutKr:'Lanjut ke langkah Data fisik (lihat prototipe penerimaan krani).',
+tandaTanpa:'Tanpa pemberitahuan',
+unik:'Satu nomor kontainer hanya punya satu pemberitahuan aktif, sehingga datanya tidak ganda.'},
+en:{
+judul:'DEPO ISL prototype: Incoming Container Notice',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',
+rCust:'Customer',rAdmin:'Depo admin',rKrani:'Krani',
+catatan:'All names, BL numbers and container numbers on this page are fictitious. Dates are computed from today (WIB).',
+appC:'Customer portal',appA:'DEPO ISL · Depo admin',appK:'DEPO ISL · Krani',akun:'Account',
+judulC:'Containers arriving',subC:'Tell the depo ahead of time so the data is ready on arrival.',
+buat:'Create notice',buatAtas:'Record for a customer',aktif:'Active',riwayat:'History',kosong:'No notices yet.',kosongR:'No history yet.',
+hariIni:'Today',besok:'Tomorrow',lewatJ:'Past due',mendatang:'Upcoming',
+st:{diumumkan:'Announced',lewat:'Past due',tiba:'Arrived',batal:'Cancelled',kedaluwarsa:'Expired'},
+formH:'Incoming container notice',formP:'Enter the container number and planned arrival date. Plate and driver are completed when the truck arrives.',
+bl:'BL number',blH:'May be left empty if you only know the container number.',eta:'Planned arrival date',etaH:'From today up to 30 days ahead.',
+kontainer:'Containers',noCt:'Container number',ukuran:'Size',jenis:'Type',tambahCt:'Add container',hapusBaris:'Remove this row',
+fwd:'Carrying forwarder',fwdH:'Optional. Choose if a forwarder brings it.',tanpa:'None / handled by ourselves',
+cust:'On behalf of customer',sumber:'Notice source',sumberOpt:{whatsapp:'WhatsApp (registered PIC number)',telepon:'Phone',email:'Email',portal:'Portal'},pilih:'Choose',
+valid:'Valid number',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
+dupSendiri:'You already announced this number. Change its date in the list.',dupLain:'This number is already announced. Contact depo admin if this is a mistake.',dupAdmin:'An active notice already exists for this number (customer:',
+simpan:'Save notice',batalForm:'Back',tersimpan:'Notice saved.',
+syarat:'Complete first',k1:'at least 1 valid container number',k2:'planned arrival date',k3:'customer',
+detail:'Details',diBy:'Announced by',via:'Via',tgl:'Planned arrival date',ubahTgl:'Change date',simpanTgl:'Save date',batalkan:'Cancel notice',
+batalQ:'Cancel the notice for',batalN:'The notice stays in History and can be created again.',kembali:'Back',tutup:'Close',
+riwayatUbah:'Change history',lg:{dibuat:'Created',tanggal:'Date changed',batal:'Cancelled',tiba:'Container arrived'},dari:'from',ke:'to',
+sisa:'Leaves the active list automatically in',hari:'days',
+aturan:'If 3 days pass after the planned date and the container has not arrived, the notice leaves the active list automatically (kept in History).',
+privasi:'You only see notices belonging to your account.',
+terima:'Receive container',terimaOk:'Receiving started. Starting data filled from the notice:',terimaIsi:'container number, size, type, BL, carrier, owner. Only plate, driver, phone, seal remain.',
+ringkasHari:'Expected arrivals',kt:['container','containers'],haLew:'Today / past due',
+krH:'Expected arrivals',krP:'Choose the container that arrived so its starting data is filled in.',krKosong:'No expected arrivals today or tomorrow.',mulai:'Start receiving',mulaiTanpa:'Start without a notice',
+krOk:'Receiving started. Filled in automatically: container number, size, type. BL and customer name are not shown to krani.',
+krTanpa:'Receiving started without a notice. Marked "no notice"; depo admin will link or complete it.',lanjutKr:'Continue to the Physical data step (see the krani receiving prototype).',
+tandaTanpa:'No notice',
+unik:'One container number has only one active notice, so the data is never duplicated.'}};
+const t=k=>T[S.lang][k];
+const CUSTS=['PT Contoh Importir 1','Forwarder Contoh A','Forwarder Contoh B'],ME=CUSTS[0];
+const VAL={};let n=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(n%11==0)n++;VAL[c]=n++}
+const cdg=s=>{let x=0;for(let i=0;i<10;i++){x+=(VAL[s[i]]??+s[i])*2**i}return x%11%10};
+const mk=six=>'DEMU'+six+cdg('DEMU'+six);
+const nz=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function ctState(v){v=nz(v);if(!/^[A-Z]{4}\d{7}$/.test(v))return v.length?'format':'empty';return cdg(v)==+v[10]?'valid':'invalid'}
+const fmtCt=v=>{v=nz(v).slice(0,11);return (v.slice(0,4)+' '+v.slice(4,10)+' '+v.slice(10)).trim()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date()).split('-').map(Number);
+const T0=Date.UTC(ymd[0],ymd[1]-1,ymd[2]),DAY=864e5;
+const fmtD=o=>new Date(T0+o*DAY).toLocaleDateString(S.lang=='id'?'id-ID':'en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const isoD=o=>new Date(T0+o*DAY).toISOString().slice(0,10);
+const offD=iso=>Math.round((Date.parse(iso)-T0)/DAY);
+let seq=10;
+const S={role:'cust',dev:'hp',lang:'id',theme:'light',view:'list',riw:false,sel:null,flash:'',confirm:null,editTgl:null,krDone:null,form:null,
+ items:[
+  {id:1,bl:'BL-CONTOH-001',ct:mk('100001'),uk:'20',jn:'DRY',eta:1,by:ME,via:'portal',st:'diumumkan',fwd:'Forwarder Contoh A',log:[{k:'dibuat',by:ME}]},
+  {id:2,bl:'BL-CONTOH-001',ct:mk('100002'),uk:'40',jn:'DRY',eta:1,by:ME,via:'portal',st:'diumumkan',fwd:'',log:[{k:'dibuat',by:ME}]},
+  {id:3,bl:'BL-CONTOH-002',ct:mk('100003'),uk:'20',jn:'DRY',eta:-2,by:ME,via:'whatsapp',st:'diumumkan',fwd:'',log:[{k:'dibuat',by:'Admin 1'}]},
+  {id:4,bl:'BL-CONTOH-003',ct:mk('100004'),uk:'20',jn:'TNK',eta:-5,by:ME,via:'portal',st:'diumumkan',fwd:'',log:[{k:'dibuat',by:ME}]},
+  {id:5,bl:'BL-CONTOH-004',ct:mk('100005'),uk:'40',jn:'DRY',eta:0,by:CUSTS[1],via:'whatsapp',st:'diumumkan',fwd:'',log:[{k:'dibuat',by:'Admin 1'}]},
+  {id:6,bl:'BL-CONTOH-005',ct:mk('100006'),uk:'20',jn:'DRY',eta:-1,by:ME,via:'portal',st:'tiba',fwd:'',log:[{k:'dibuat',by:ME},{k:'tiba',by:'Krani 1'}]}]};
+const der=i=>i.st!='diumumkan'?i.st:i.eta+3<0?'kedaluwarsa':i.eta<0?'lewat':'diumumkan';
+const AKTIF=i=>['diumumkan','lewat'].includes(der(i));
+const mine=()=>S.items.filter(i=>S.role!='cust'||i.by==ME);
+const chipCls={diumumkan:'nv',lewat:'bad',tiba:'ok',batal:'mu',kedaluwarsa:'mu'};
+const chip=i=>`<span class="chip ${chipCls[der(i)]}">${t('st')[der(i)]}</span>`;
+const kt=n=>t('kt')[n==1?0:1];
+const dayLbl=o=>o==0?t('hariIni'):o==1?t('besok'):fmtD(o);
+
+function render(){
+ document.documentElement.lang=S.lang;document.documentElement.dataset.theme=S.theme;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ for(const [a,v] of [['dev',S.dev],['lang',S.lang],['th',S.theme],['role',S.role]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
+ const fr=document.getElementById('frame');fr.className='frame '+S.dev;
+ const app=S.role=='cust'?t('appC'):S.role=='admin'?t('appA'):t('appK');
+ const who=S.role=='cust'?ME:S.role=='admin'?'Admin 1':'Krani 1';
+ const top=`<div class="topbar"><b>${app}</b><span class="sp chip">${esc(who)}</span></div>`;
+ const wide=S.role=='krani'||S.view=='form',main=S.role=='krani'?krani():S.view=='form'?formView():listView();
+ fr.innerHTML=top+`<div class="body">${wide&&S.dev=='dk'?`<div style="grid-column:1/-1;max-width:640px;margin:0 auto;width:100%">${main}</div>`:main}</div>`;bind();
+}
+function row(i){const sub=S.role=='krani'?`${i.uk}' ${i.jn} · ${fmtD(i.eta)}`:`${esc(i.bl||'—')} · ${S.role=='admin'?esc(i.by)+' · ':''}${fmtD(i.eta)}`;
+ return `<button class="qi ${S.sel==i.id?'sel':''}" data-sel="${i.id}"><div><b>${fmtCt(i.ct)} · ${i.uk}' ${i.jn}</b><small>${sub}</small></div>${chip(i)}</button>`}
+function listView(){
+ const all=mine(),act=all.filter(AKTIF).sort((a,b)=>a.eta-b.eta),his=all.filter(i=>!AKTIF(i)).sort((a,b)=>b.eta-a.eta);
+ const shown=S.riw?his:act;let rows='';
+ if(!S.riw){const g=[[t('lewatJ'),act.filter(i=>i.eta<0)],[t('hariIni'),act.filter(i=>i.eta==0)],[t('besok'),act.filter(i=>i.eta==1)],[t('mendatang'),act.filter(i=>i.eta>1)]];
+  rows=g.filter(x=>x[1].length).map(([h,l])=>`<div class="grp">${h} · ${l.length} ${kt(l.length)}</div><div class="q">${l.map(row).join('')}</div>`).join('')}
+ else rows=`<div class="q">${his.map(row).join('')}</div>`;
+ const empty=!shown.length?`<p class="hint">${S.riw?t('kosongR'):t('kosong')}</p>`:'';
+ const head=S.role=='cust'?`<div class="card"><h2>${t('judulC')}</h2><p class="hint">${t('subC')}</p><button class="btn pri big" id="new">＋ ${t('buat')}</button></div>`
+  :`<div class="card"><h2>${t('ringkasHari')}</h2><p class="hint">${t('haLew')}: <b>${act.filter(i=>i.eta<=0).length}</b> · ${t('besok')}: <b>${act.filter(i=>i.eta==1).length}</b></p><button class="btn pri big" id="new">＋ ${t('buatAtas')}</button></div>`;
+ const tabs=`<div class="seg" role="group" style="margin:0 0 6px"><button data-riw="0" aria-pressed="${!S.riw}">${t('aktif')} (${act.length})</button><button data-riw="1" aria-pressed="${S.riw}">${t('riwayat')} (${his.length})</button></div>`;
+ const info=`<div class="info" style="margin-top:12px">${t('aturan')} ${S.role=='cust'?t('privasi'):t('unik')}</div>`;
+ const left=`${S.flash?`<div class="toast" role="status">✓ ${esc(S.flash)}</div>`:''}${head}${tabs}${empty}${rows}${info}`;
+ const it=S.items.find(i=>i.id==S.sel&&mine().includes(i)),det=it?detail(it):'';
+ if(S.dev=='dk')return `<div>${left}</div><div>${det}</div>`;
+ return it?det:left}
+function detail(i){
+ const d=der(i),can=['diumumkan','lewat'].includes(d),exp=d=='lewat'?`<p class="hint" style="color:var(--bad)">${t('sisa')} ${i.eta+4} ${t('hari')}.</p>`:'';
+ const cf=S.confirm==i.id?`<div class="dlg" role="alertdialog"><b>${t('batalQ')} ${fmtCt(i.ct)}?</b><p class="hint" style="margin:4px 0 0">${t('batalN')}</p><div class="acts"><button class="btn" id="cfNo">${t('kembali')}</button><button class="btn bad" id="cfYes">${t('batalkan')}</button></div></div>`:'';
+ const ed=S.editTgl==i.id?`<div class="f" style="margin-top:10px"><label for="nd">${t('tgl')}</label><input type="date" id="nd" value="${isoD(i.eta)}" min="${isoD(0)}" max="${isoD(30)}"><button class="btn nav" id="svTgl" style="margin-top:6px">${t('simpanTgl')}</button></div>`:'';
+ const log=i.log.map(l=>`<li class="on"><i></i>${t('lg')[l.k]}${l.a!=null?` ${t('dari')} ${fmtD(l.a)} ${t('ke')} ${fmtD(l.b)}`:''} · ${esc(l.by)}</li>`).join('');
+ const act=can?`<div class="row3"><button class="btn sm" id="edTgl">${t('ubahTgl')}</button>${S.role=='admin'?`<button class="btn nav sm" id="recv" data-id="${i.id}">${t('terima')}</button>`:''}<button class="btn sm" id="askCancel" style="color:var(--bad)">${t('batalkan')}</button></div>`:'';
+ return `<div class="card"><button class="btn ghost sm" id="closeDet" style="${S.dev=='dk'?'display:none':''}">← ${t('kembali')}</button><h2 style="margin-top:6px">${fmtCt(i.ct)} · ${i.uk}' ${i.jn}</h2>${chip(i)}${exp}
+ <dl class="sum" style="margin-top:10px"><dt>${t('bl')}</dt><dd>${esc(i.bl||'—')}</dd><dt>${t('tgl')}</dt><dd>${fmtD(i.eta)}</dd><dt>${t('diBy')}</dt><dd>${esc(i.by)}</dd><dt>${t('via')}</dt><dd>${t('sumberOpt')[i.via].split(' (')[0]}</dd><dt>${t('fwd')}</dt><dd>${esc(i.fwd||t('tanpa'))}</dd></dl>
+ ${cf}${ed}${act}<h3>${t('riwayatUbah')}</h3><ul class="tl">${log}</ul></div>`}
+function formView(){
+ const F=S.form,admin=S.role=='admin';
+ const rows=F.rows.map((r,k)=>{const cs=ctState(r.ct);const dup=cs=='valid'?dupOf(r.ct):null;
+  const m=cs=='valid'?(dup?`<span class="err">${dup}</span>`:`<span class="okk">✓ ${t('valid')}</span>`):cs=='invalid'?`<span class="err">${t('invalid')}</span>`:cs=='format'?`<span class="err">${t('format')}</span>`:'';
+  return `<div class="crow"><div class="f"><label for="ct${k}">${t('noCt')} *</label><input class="up" id="ct${k}" data-k="${k}" value="${esc(fmtCt(r.ct))}" placeholder="DEMU 123456 0" autocomplete="off">${m}</div>
+  <div class="f"><label for="uk${k}">${t('ukuran')}</label><select id="uk${k}" data-uk="${k}">${['20','40','45'].map(x=>`<option ${r.uk==x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="f"><label for="jn${k}">${t('jenis')}</label><select id="jn${k}" data-jn="${k}">${['DRY','TNK','MTY','RF','FLT'].map(x=>`<option ${r.jn==x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <button class="btn ghost x" data-rm="${k}" aria-label="${t('hapusBaris')}" ${F.rows.length<2?'disabled':''}>✕</button></div>`}).join('');
+ const miss=fmiss();
+ return `<div class="card"><h2>${t('formH')}</h2><p class="hint">${t('formP')}</p>
+ ${admin?`<div class="f"><label for="fc">${t('cust')} *</label><select id="fc"><option value="">${t('pilih')}</option>${CUSTS.map(c=>`<option ${F.cust==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+ <div class="f"><label for="fs">${t('sumber')}</label><select id="fs">${['whatsapp','telepon','email'].map(k=>`<option value="${k}" ${F.via==k?'selected':''}>${t('sumberOpt')[k]}</option>`).join('')}</select></div>`:''}
+ <div class="f"><label for="fbl">${t('bl')} <small>(${S.lang=='id'?'opsional':'optional'})</small></label><input class="up" id="fbl" value="${esc(F.bl)}" autocomplete="off"><small>${t('blH')}</small></div>
+ <div class="f"><label for="feta">${t('eta')} *</label><input type="date" id="feta" value="${F.eta==null?'':isoD(F.eta)}" min="${isoD(0)}" max="${isoD(30)}"><small>${t('etaH')}</small></div>
+ <h3>${t('kontainer')}</h3>${rows}<button class="btn sm" id="addRow">＋ ${t('tambahCt')}</button>
+ <div class="f" style="margin-top:12px"><label for="ffw">${t('fwd')} <small>(${S.lang=='id'?'opsional':'optional'})</small></label><select id="ffw"><option value="">${t('tanpa')}</option>${CUSTS.slice(1).map(c=>`<option ${F.fwd==c?'selected':''}>${esc(c)}</option>`).join('')}</select><small>${t('fwdH')}</small></div>
+ ${miss.length?`<p class="err" style="color:var(--bad)">${t('syarat')}: ${miss.join(', ')}</p>`:''}
+ <div class="row3"><button class="btn" id="fCancel">${t('batalForm')}</button><button class="btn pri" id="fSave" ${miss.length?'disabled':''}>${t('simpan')}</button></div></div>`}
+function dupOf(ct){const x=S.items.find(i=>nz(i.ct)==nz(ct)&&AKTIF(i));if(!x)return null;
+ return S.role=='admin'?`${t('dupAdmin')} ${esc(x.by)})`:x.by==ME?t('dupSendiri'):t('dupLain')}
+function fmiss(){const F=S.form,m=[];const ok=F.rows.filter(r=>ctState(r.ct)=='valid'&&!dupOf(r.ct)).length,bad=F.rows.some(r=>nz(r.ct)&&(ctState(r.ct)!='valid'||dupOf(r.ct)));
+ if(!ok||bad)m.push(t('k1'));if(F.eta==null||F.eta<0||F.eta>30)m.push(t('k2'));if(S.role=='admin'&&!F.cust)m.push(t('k3'));return m}
+function krani(){
+ const l=S.items.filter(i=>AKTIF(i)&&i.eta<=1).sort((a,b)=>a.eta-b.eta);
+ const done=S.krDone?`<div class="toast">${S.krDone=='tanpa'?t('krTanpa'):t('krOk')}<br><small>${t('lanjutKr')}</small>${S.krDone!='tanpa'?'':` <span class="tag">${t('tandaTanpa')}</span>`}</div>`:'';
+ const rows=l.map(i=>`<div class="qi"><div><b>${fmtCt(i.ct)}</b><small>${i.uk}' ${i.jn} · ${dayLbl(i.eta)}</small></div><button class="btn nav sm" data-start="${i.id}">${t('mulai')}</button></div>`).join('');
+ return `${done}<div class="card"><h2>${t('krH')}</h2><p class="hint">${t('krP')}</p><div class="q">${rows||`<p class="hint">${t('krKosong')}</p>`}</div></div>
+ <button class="btn big" id="noNotice">${t('mulaiTanpa')}</button>`}
+function bind(){
+ const $=id=>document.getElementById(id),on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.sel;S.flash='';S.confirm=null;S.editTgl=null;render()});
+ on('closeDet',()=>{S.sel=null;render()});
+ document.querySelectorAll('[data-riw]').forEach(b=>b.onclick=()=>{S.riw=b.dataset.riw=='1';S.sel=null;render()});
+ on('new',()=>{S.form={bl:'',eta:1,rows:[{ct:'',uk:'20',jn:'DRY'}],fwd:'',cust:'',via:'whatsapp'};S.view='form';S.flash='';render()});
+ on('fCancel',()=>{S.view='list';render()});
+ on('addRow',()=>{S.form.rows.push({ct:'',uk:'20',jn:'DRY'});render()});
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.form.rows.splice(+b.dataset.rm,1);render()});
+ document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{S.form.rows[+e.dataset.k].ct=nz(e.value);render();const n=$('ct'+e.dataset.k);n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+ document.querySelectorAll('[data-uk]').forEach(e=>e.onchange=()=>{S.form.rows[+e.dataset.uk].uk=e.value});
+ document.querySelectorAll('[data-jn]').forEach(e=>e.onchange=()=>{S.form.rows[+e.dataset.jn].jn=e.value});
+ const f=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>fn(e.value)};
+ f('fc',v=>{S.form.cust=v;render()});f('fs',v=>S.form.via=v);f('ffw',v=>S.form.fwd=v);f('feta',v=>{S.form.eta=v?offD(v):null;render()});
+ const bl=$('fbl');if(bl)bl.oninput=()=>S.form.bl=bl.value.toUpperCase();
+ on('fSave',()=>{const F=S.form,by=S.role=='admin'?F.cust:ME,via=S.role=='admin'?F.via:'portal',lg=S.role=='admin'?'Admin 1':ME;
+  F.rows.filter(r=>ctState(r.ct)=='valid').forEach(r=>S.items.push({id:++seq,bl:F.bl,ct:r.ct,uk:r.uk,jn:r.jn,eta:F.eta,by,via,st:'diumumkan',fwd:F.fwd,log:[{k:'dibuat',by:lg}]}));
+  S.flash=t('tersimpan');S.view='list';render()});
+ on('edTgl',()=>{S.editTgl=S.sel;render()});
+ on('svTgl',()=>{const i=S.items.find(x=>x.id==S.sel),v=$('nd').value;if(v){const o=offD(v);if(o>=0&&o<=30&&o!=i.eta){i.log.push({k:'tanggal',by:S.role=='admin'?'Admin 1':ME,a:i.eta,b:o});i.eta=o}}S.editTgl=null;render()});
+ on('askCancel',()=>{S.confirm=S.sel;render()});on('cfNo',()=>{S.confirm=null;render()});
+ on('cfYes',()=>{const i=S.items.find(x=>x.id==S.sel);i.st='batal';i.log.push({k:'batal',by:S.role=='admin'?'Admin 1':ME});S.confirm=null;S.sel=null;render()});
+ on('recv',()=>{const i=S.items.find(x=>x.id==S.sel);i.st='tiba';i.log.push({k:'tiba',by:'Admin 1'});S.flash=`${t('terimaOk')} ${t('terimaIsi')}`;S.sel=null;render()});
+ document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const i=S.items.find(x=>x.id==+b.dataset.start);i.st='tiba';i.log.push({k:'tiba',by:'Krani 1'});S.krDone='ok';render()});
+ on('noNotice',()=>{S.krDone='tanpa';render()});
+}
+document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{S.dev=b.dataset.dev;render()});
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;render()});
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;render()});
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;S.view='list';S.sel=null;S.flash='';S.krDone=null;S.confirm=null;S.editTgl=null;render()});
+window.S=S;render();
+</script>
+</body>
+</html>
