@@ -26,7 +26,7 @@ Tangkapan layar ada di `tangkapan/`.
 ## Revisi draf 2b (komentar Ega di artefak, 17 Des 2026)
 - **Wajib:** lokasi penerimaan (depo), nomor kontainer, nomor seal. Yang lain boleh kosong (admin depo melengkapi).
 - **Urutan isian:** yang wajib di atas: lokasi penerimaan, nomor kontainer, nomor seal; lalu nomor polisi, nama sopir, nomor telepon, lokasi penumpukan.
-- **Lokasi penerimaan:** pilihan lapangan HLC, Pasoso, Karem (satu sampai tiga depo ISL).
+- **Lokasi penerimaan:** pilihan lapangan HLC, Pasoso, Karem (satu sampai tiga depo ISL). **HLC menjadi bawaan** (paling sering dipakai) supaya penerimaan lebih cepat; krani hanya mengganti bila diterima di lapangan lain.
 
 ## Keputusan Ega atas pertanyaan draf 2 (17 Des 2026)
 - Bila data beda, **nilai sementara mengikuti kategori** (kedua nilai tetap tersimpan, admin depo dan Kepala Depo diberi tahu, **Kepala Depo memverifikasi**):

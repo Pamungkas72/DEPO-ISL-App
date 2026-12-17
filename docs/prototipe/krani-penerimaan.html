@@ -129,7 +129,7 @@ s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
 s1h:'Data fisik di lapangan',s1p:'Nomor kontainer, nomor seal, dan lokasi penerimaan wajib diisi. Isian lain boleh kosong; admin depo yang melengkapi.',
 sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
 noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
-seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',lokPen:'Lokasi penumpukan',lokPenH:'Blok / baris / tier, mis. A-03-2.',opsi:'Boleh kosong',wajib:'Wajib',depo:'Lokasi penerimaan (depo)',depoP:'Pilih lapangan',depoH:'Depo tempat kontainer diterima.',adminIsi:'Diisi admin',
+seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',lokPen:'Lokasi penumpukan',lokPenH:'Blok / baris / tier, mis. A-03-2.',opsi:'Boleh kosong',wajib:'Wajib',depo:'Lokasi penerimaan (depo)',depoP:'Pilih lapangan',depoH:'Bawaan HLC (paling sering dipakai); ganti bila diterima di lapangan lain.',adminIsi:'Diisi admin',
 adminNote:'Dokumen impor, forwarder, pemilik, ukuran, dan jenis diisi admin depo.',
 s2h:'Foto kontainer',s2p:'Foto 6 sisi. Ketuk kotak untuk memotret atau memilih dari galeri.',ulang:'Ulangi',
 sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],fotoCnt:'foto',minimal:'Minimal 6 foto sisi',maks:'Maksimal 10 foto',
@@ -163,7 +163,7 @@ s1:'Physical data',s2:'Photos & condition',s3:'Review',
 s1h:'Physical data on site',s1p:'Container number, seal number and receiving location are required. Other fields may be left empty; depo admin completes them.',
 sopir:'Driver name',nopol:'Plate number',nopolH:'Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
 noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
-seal:'Seal number',sealH:'As printed on the seal.',lokPen:'Stacking location',lokPenH:'Block / row / tier, e.g. A-03-2.',opsi:'May be left empty',wajib:'Required',depo:'Receiving location (depo)',depoP:'Choose yard',depoH:'The depo where the container is received.',adminIsi:'Filled by admin',
+seal:'Seal number',sealH:'As printed on the seal.',lokPen:'Stacking location',lokPenH:'Block / row / tier, e.g. A-03-2.',opsi:'May be left empty',wajib:'Required',depo:'Receiving location (depo)',depoP:'Choose yard',depoH:'Defaults to HLC (most used); change if received at another yard.',adminIsi:'Filled by admin',
 adminNote:'Import documents, forwarder, owner, size and type are filled by depo admin.',
 s2h:'Container photos',s2p:'Photograph all 6 sides. Tap a box to take a photo or pick from the gallery.',ulang:'Retake',
 sisi:['Front','Rear','Left','Right','Top','Bottom'],fotoCnt:'photos',minimal:'At least 6 side photos',maks:'Maximum 10 photos',
@@ -193,7 +193,7 @@ const SMPL=SMPL0;
 const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:'',lokPen:''});
 const FLD=['noCt','seal','nopol','sopir','telp','lokPen'];
 const WAJIB=['noCt','seal'];const DEPOS=['HLC','Pasoso','Karem'];
-const S={susul:null,sus:[],depo:'',loket:LOKET(),base:null,src:null,lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
+const S={susul:null,sus:[],depo:'HLC',loket:LOKET(),base:null,src:null,lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
  fisik:EMPTY(),photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
 function mk6(){const b='DEMU200001';let x=0;for(let i=0;i<10;i++){x+=(VAL2[b[i]]??+b[i])*2**i}return b+(x%11%10)}
 const t=k=>(T[S.lang][k]);
@@ -312,9 +312,9 @@ function bind(){
  document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const l=S.loket.find(x=>x.id==b.dataset.use);useBase(l);S.view='form';S.step=1;render()});
  document.querySelectorAll('[data-sus]').forEach(b=>b.onclick=()=>{const x=S.sus[+b.dataset.sus];S.fisik=EMPTY();S.base=null;S.susul=x;S.depo=x.depo;useBase(x);S.view='form';S.step=1;render()});
  on('start',()=>{S.view='form';S.step=1;render()});
- on('cancel',()=>{S.susul=null;S.base=null;S.src=null;S.depo='';S.fisik=EMPTY();S.view='home';render()});
+ on('cancel',()=>{S.susul=null;S.base=null;S.src=null;S.depo='HLC';S.fisik=EMPTY();S.view='home';render()});
  on('back',()=>{S.step--;render()});on('next',()=>{S.step++;render()});
- on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);S.depo=S.depo||'HLC';render()});
+ on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);render()});
  const dp=$('depo');if(dp)dp.onchange=()=>{S.depo=dp.value;render()};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
  FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=/^(nopol|noCt|seal|lokPen)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
@@ -327,7 +327,7 @@ function bind(){
  on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
  on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';if(S.susul){S.sus=S.sus.filter(x=>x!==S.susul);S.susul=null}S.doneGabung=!!S.src;S.doneBeda=snap();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
- on('again',()=>{S.fisik=EMPTY();S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.base=null;S.src=null;S.depo='';S.view='home';render()});
+ on('again',()=>{S.fisik=EMPTY();S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.base=null;S.src=null;S.depo='HLC';S.view='home';render()});
  on('skipTour',()=>{S.showTour=false;render()});
  on('nextTour',()=>{if(S.tour==3){S.showTour=false}else S.tour++;render()});
 }
