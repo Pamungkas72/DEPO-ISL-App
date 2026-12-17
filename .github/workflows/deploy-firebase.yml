@@ -1,0 +1,54 @@
+# Deploy otomatis aturan Firestore dan Storage (serta indeks) ke Firebase saat perubahan masuk ke main.
+# Uji aturan dijalankan dulu; bila gagal, tidak ada yang di-deploy.
+# Butuh secret FIREBASE_SERVICE_ACCOUNT (JSON akun layanan proyek depo-isl-1 dengan peran
+# Firebase Rules Admin dan Cloud Datastore Index Admin). Langkah membuatnya: docs/keamanan/tugas-pemilik.md.
+name: Deploy Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-firebase
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Hanya main milik akun Pamungkas72 (bukan fork) yang boleh men-deploy.
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'Pamungkas72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+
+      - name: Uji aturan akses (gerbang deploy)
+        run: npm run uji:rules
+
+      - name: Siapkan kredensial
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA_JSON" ]; then echo "::error::Secret FIREBASE_SERVICE_ACCOUNT belum diisi."; exit 1; fi
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      # Indeks di konsol yang tidak ada di berkas tidak dihapus (tanpa --force).
+      - name: Deploy aturan dan indeks
+        run: npx firebase deploy --only firestore:rules,firestore:indexes,storage --non-interactive --project depo-isl-1
+
+      - name: Bersihkan kredensial
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
