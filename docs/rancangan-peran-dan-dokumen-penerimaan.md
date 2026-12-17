@@ -29,10 +29,11 @@ Catatan lain:
 
 | Peran | Jumlah | Tugas | Boleh | Tidak boleh |
 |---|---|---|---|---|
+| **Owner** (pemilik) | 1+ | Pemegang tertinggi: lihat semua; **satu-satunya yang menyetujui penghapusan** (§2.1); kelola akun semua peran | Semua akses Admin aplikasi; putuskan `ajuanHapus` | Tidak ada batas selain stempel/riwayat yang tidak bisa diubah |
+| **Admin aplikasi** (tangan kanan owner) | 1–2 | Kelola akun semua peran, **tarif dan TOP**, pengaturan; lihat semua data | Semua akses Head; kelola kontrak/tarif; **ajukan penghapusan** | **Menghapus langsung** (hanya mengajukan ke Owner) |
+| **Head/Kepala depo** | 1+ | Operasional depo dan **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun krani/admin depo, relasi forwarder, PIC | Semua akses Admin depo; koreksi; kunci/batalkan foto | Ubah tarif/TOP; menghapus langsung |
 | **Krani** | 2 (shift) | Periksa kontainer **sebelum diturunkan**; isi data fisik; foto; catat damage atau nyatakan lulus; **proses gate-out** (scan kode, foto nopol/trailer, catat nama dan WhatsApp sopir) | Buat catatan penerimaan, unggah foto, isi damage | Melihat/mengubah dokumen impor (verify), tarif, estimasi tagihan; terbitkan karcis; koreksi setelah dikunci |
-| **Admin** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis; **buat permintaan keluar atas nama customer** (masa transisi WhatsApp) | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
-| **Head/Master depo** | 1 | Satu-satunya yang boleh **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun, relasi forwarder, **tarif dan TOP per customer** | Semua akses Admin; koreksi; kelola master | Menghapus riwayat atau stempel |
-| **Pemilik** (perusahaan) | 1+ | Memantau: stok kontainer, foto, estimasi tagihan, absensi, laporan | **Hanya baca** semua data operasional dan keuangan | Menulis atau mengubah apa pun; melihat nomor telepon sopir dan PIC (data pribadi) |
+| **Admin depo** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis; **buat permintaan keluar atas nama customer** (masa transisi WhatsApp) | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
 | **Customer** | per akun | Lihat dan unduh data miliknya, termasuk **estimasi tagihan miliknya**; **minta pengambilan kontainer** (§6.1); beri tanggapan tagihan (§8.1) | Baca; buat permintaan keluar dan tanggapan | Mengubah data kontainer atau dokumen; melihat data customer lain |
 
 - **Akses dokumen impor/verifikasi: Admin dan Head, tidak untuk Krani** (keputusan Ega).
@@ -40,7 +41,16 @@ Catatan lain:
 - **Semua akun staf wajib absen** sesuai tanggal masuk dan shift (§9).
 - Semua akun perorangan.
 
-- **Peran Pemilik (keputusan Ega 17 Des 2026):** akun hanya-baca untuk pemilik perusahaan; tanpa hak koreksi. **Head** dipegang kepala depo yang ditunjuk (bukan Ega); tidak ada akun darurat Head terpisah. Akun konsol Firebase (pemilik proyek) tidak sama dengan akun aplikasi.
+- **Hierarki (keputusan Ega 17 Des 2026): Owner > Admin aplikasi > Head depo > Admin depo > Krani**; Customer terpisah. Nilai `role` di `users/{uid}`: `owner`, `admin_app`, `head`, `admin`, `krani`, `customer`. **Head** dipegang kepala depo yang ditunjuk (bukan Ega). Akun konsol Firebase tidak sama dengan akun aplikasi.
+
+### 2.1 Penghapusan lewat persetujuan Owner
+
+- **Tidak ada peran yang menghapus langsung dari klien** (Rules: `delete: false` untuk semua, termasuk Owner). Penghapusan nyata dilakukan **Cloud Function** setelah Owner menyetujui.
+- Yang dapat diajukan hapus: akun dan master data; kontainer salah input (tanpa foto); foto (alat bukti); estimasi tagihan dan dokumen terbit.
+- **Pengaju: semua peran staf kecuali customer.** Dokumen `ajuanHapus/{id}`: `target`, `jenis`, `alasan` (min. 10 karakter), `pengaju`, `status` (`menunggu` → `disetujui`/`ditolak`), `waktu` server. Pengaju hanya melihat ajuannya sendiri; Head ke atas melihat semua.
+- **Hanya Owner** mengubah status (menyetujui/menolak, dengan `diputuskanOleh`, `diputuskanPada`, `catatan`).
+- **Notifikasi Owner: lonceng di aplikasi** (`notifikasi/{uid}/pesan/{id}`, hanya field `dibaca` yang dapat diubah pemiliknya) **+ email langsung tiap ajuan** (Cloud Function).
+- Setiap penghapusan yang disetujui dicatat (siapa mengajukan, siapa menyetujui, alasan) dan tidak dapat diubah.
 
 Pemetaan dari peran lama: `krani`→krani; `admin`→admin; `verify`→**admin**; `master`/`superadmin`→head; `customer`→customer; `invoice`→**dihapus** (finance tidak lagi memakai; estimasi tagihan dikelola Head dan dibaca Admin/customer).
 
@@ -418,7 +428,7 @@ containers/{id}/revisions/{revId}    { dokumen, field, sebelum, sesudah, alasan,
 containers/{id}/tokenFoto/{token}    { kedaluwarsa, dibuatOleh }
 estimasiTagihan/{id}, /tanggapan/{tid}   (§8)
 permintaanKeluar/{id}, kodeIndeks/{kode}, customers/{id}/pic/{picId}   (§6.1)
-absensi/{uid}_{tanggalShift}   (§9)     truckingVendors/{id}, sopir/{id}, kendaraan/{id}   (§6.3)     notifikasi/{id}   (§6.2)     kontenSopir/{kunci}   (§7.3)
+absensi/{uid}_{tanggalShift}   (§9)     truckingVendors/{id}, sopir/{id}, kendaraan/{id}   (§6.3)     notifikasi/{uid}/pesan/{id}   (§6.2, §2.1)     ajuanHapus/{id}   (§2.1)     kontenSopir/{kunci}   (§7.3)
 damageCodes/{kode}  customers/{id}  tariffs/{id}  counters/{nama}  shifts/{tanggal}/{shiftId}   (shifts: hanya opsi cadangan)
 ```
 
@@ -455,7 +465,7 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 | 19 | **Siapa mengelola zona absen depo** (koordinat dan radius) | **Head depo**, perubahan tercatat; HRD ISL HUB menerima rekap |
 | 20 | **Kontainer ekspor** memakai karcis dan checklist yang sama? | **Ya**, satu bentuk dengan kolom arah (import/export) |
 | 21 | **Lokasi penumpukan** (blok/baris/tier) dicatat? | **Opsional di karcis**; master blok belakangan |
-| 22 | **Koreksi Head**: apa yang boleh? | Semua field data dengan alasan wajib dan riwayat. **Foto tidak dihapus** (dibatalkan dengan alasan); **stempel tidak bisa diubah**; dokumen lama bertanda "DIGANTI" |
+| 22 | **Koreksi Head**: apa yang boleh? | Semua field data dengan alasan wajib dan riwayat. **Foto tidak dihapus langsung** (dibatalkan dengan alasan; hapus permanen hanya lewat ajuan yang disetujui Owner, §2.1); **stempel tidak bisa diubah**; dokumen lama bertanda "DIGANTI" |
 | 23 | **Kode pengambilan**: panjang dan masa berlaku | **6 huruf (tanpa I/O)**; berlaku sampai semua kontainer keluar atau dibatalkan, **kedaluwarsa otomatis 14 hari** bila tak digunakan (diperpanjang customer) |
 | 25 | Bila **nopol/sopir diisi customer tidak cocok** dengan kenyataan di gerbang | **Tidak memblokir**; krani menandai "tidak cocok" dengan foto, Head diberi tahu. Yang menjadi catatan resmi adalah data hasil foto gerbang |
 | 26 | **Peringatan customer cash**: kapan muncul? Estimasi yang dianggap belum lunas | **Hanya untuk estimasi cash yang sudah lewat jatuh tempo** (`keluar + 3 hari`) **dan belum ada status dari finance**. Selama integrasi ISL HUB belum ada (semua belum berstatus bayar), tampilkan sebagai **informasi ringan** ("belum ada data pembayaran"), bukan peringatan merah, agar krani tidak terbiasa mengabaikannya |
