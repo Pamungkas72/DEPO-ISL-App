@@ -115,6 +115,8 @@ Kontainer tiba di atas sasis (belum diturunkan)
 Koreksi setelah terbit: hanya Head, dengan alasan dan riwayat
 ```
 
+**Urutan diperbarui (keputusan Ega, 17 Des 2026, komentar prototipe):** foto diunggah → checklist krani terbit → admin memeriksa dokumen fisik dan nomor dokumen (bila ada) → admin menerbitkan form checklist dan karcis bongkar → dicetak lalu ditandatangani (sebagian dipegang depo, sebagian sopir, sebagian operator alat berat/restrictor sebagai karcis ACC bongkar) → diturunkan. Ini menggantikan urutan lama "TTD form checklist dulu, baru karcis"; siapa menandatangani dokumen yang mana masih dikonfirmasi.
+
 Status kontainer sebelum keluar: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → ttd_driver_diterima → dokumen_terdata → karcis_terbit → karcis_ttd_diterima → dibongkar` (lalu keluar lewat §6.1 dan estimasi tagihan, §8). Mendata dokumen (admin) boleh berjalan paralel dengan penandatanganan, tetapi `karcis_terbit` mensyaratkan `ttd_driver_diterima` atau izin darurat Head, dan kontainer baru diturunkan setelah `karcis_ttd_diterima`.
 
 **Krani hanya mengisi data fisik** (nopol trailer, nomor kontainer, customer) dan foto/damage; **tidak** mengisi atau melihat data dokumen impor.
