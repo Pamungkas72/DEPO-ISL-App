@@ -9,6 +9,10 @@ service cloud.firestore {
     function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true; }
     function peran() { return profil().role; }
     function staf() { return aktif() && peran() in ['krani', 'admin', 'head']; }
+    // Pemilik perusahaan: hanya baca (lihat semua kecuali data pribadi sopir dan PIC), tidak menulis apa pun.
+    function pemilik() { return aktif() && peran() == 'pemilik'; }
+    function lihat() { return staf() || pemilik(); }
+    function adminHeadPemilik() { return adminHead() || pemilik(); }
     function adminHead() { return aktif() && peran() in ['admin', 'head']; }
     function head() { return aktif() && peran() == 'head'; }
     function pelanggan() { return aktif() && peran() == 'customer' && profil().entitasId is string; }
@@ -22,12 +26,12 @@ service cloud.firestore {
 
     // Master customer/forwarder (tanpa kontrak). Customer hanya membaca entitasnya sendiri.
     match /customers/{id} {
-      allow read: if staf() || (pelanggan() && entitas() == id);
+      allow read: if lihat() || (pelanggan() && entitas() == id);
       allow write: if head();
 
       // Kontrak (tarif, TOP): hanya Admin dan Head. TIDAK terbaca customer/forwarder/importir (markup).
       match /kontrak/{k} {
-        allow read: if adminHead();
+        allow read: if adminHeadPemilik();
         allow write: if head();
       }
       // Nomor PIC: data pribadi, Admin dan Head.
@@ -39,7 +43,7 @@ service cloud.firestore {
 
     // Kontainer. Customer membaca bila entitasnya ada di viewerIds (pemilik atau forwarder pembawa).
     match /containers/{id} {
-      allow read: if staf() || (pelanggan() && entitas() in resource.data.viewerIds);
+      allow read: if lihat() || (pelanggan() && entitas() in resource.data.viewerIds);
 
       // Krani dan admin membuat catatan awal; field penautan hanya server.
       allow create: if (peran() in ['krani', 'admin'] && aktif())
@@ -55,23 +59,23 @@ service cloud.firestore {
       allow delete: if false;
 
       match /photos/{fotoId} {
-        allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
+        allow read: if lihat() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
         allow create: if staf() && request.resource.data.stempel.oleh == request.auth.uid;
         allow update: if head();   // dibatalkan dengan alasan; foto tidak dihapus
         allow delete: if false;
       }
       match /revisions/{r} {
-        allow read: if adminHead();
+        allow read: if adminHeadPemilik();
         allow write: if false;
       }
     }
 
     // Estimasi Tagihan: hanya penanggung tagihan (bukan importir pemilik), Admin, Head. Tulis hanya server.
     match /estimasiTagihan/{id} {
-      allow read: if adminHead() || (pelanggan() && resource.data.penanggungId == entitas());
+      allow read: if adminHeadPemilik() || (pelanggan() && resource.data.penanggungId == entitas());
       allow write: if false;
       match /tanggapan/{t} {
-        allow read: if adminHead() || (pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas());
+        allow read: if adminHeadPemilik() || (pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas());
         allow create: if pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas();
         allow update, delete: if false;
       }
@@ -79,7 +83,7 @@ service cloud.firestore {
 
     // Permintaan keluar: dibuat lewat fungsi (validasi penanggung); klien hanya membaca.
     match /permintaanKeluar/{id} {
-      allow read: if staf() || (pelanggan() && resource.data.customerId == entitas());
+      allow read: if lihat() || (pelanggan() && resource.data.customerId == entitas());
       allow write: if false;
     }
     match /kodeIndeks/{k} { allow read, write: if false; }

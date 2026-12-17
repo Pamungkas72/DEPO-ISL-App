@@ -15,6 +15,7 @@ before(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'users', 'krani1'), { role: 'krani', aktif: true });
+    await setDoc(doc(db, 'users', 'pemilik1'), { role: 'pemilik', aktif: true });
     await setDoc(doc(db, 'users', 'fwdA'), { role: 'customer', entitasId: 'FWD_A', aktif: true });
     await setDoc(doc(db, 'users', 'fwdB'), { role: 'customer', entitasId: 'FWD_B', aktif: true });
     await setDoc(doc(db, 'containers', 'ct_1'), { viewerIds: ['IMP_1', 'FWD_A'] });
@@ -40,4 +41,8 @@ test('customer tidak mengunggah; hanya membaca bila ada di viewerIds', async () 
 });
 test('foto tidak dapat ditimpa', async () => {
   await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/a.jpg'), jpg(1000), meta));
+});
+test('pemilik membaca foto tetapi tidak mengunggah', async () => {
+  await assertSucceeds(getBytes(ref(st('pemilik1'), 'containers/ct_1/photos/a.jpg')));
+  await assertFails(uploadBytes(ref(st('pemilik1'), 'containers/ct_1/photos/z.jpg'), jpg(1000), meta));
 });

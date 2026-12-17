@@ -84,3 +84,17 @@ test('krani boleh mengubah field fisik/damages; terkunci hanya Head', async () =
   await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { damages: [1] }));
   await assertSucceeds(updateDoc(doc(db('head1'), 'containers', 'ct_1'), { damages: [1] }));
 });
+test('pemilik: melihat semua, tidak menulis, tidak membaca PIC', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users', 'pemilik1'), { role: 'pemilik', entitasId: null, aktif: true });
+    await setDoc(doc(ctx.firestore(), 'customers', 'FWD_A', 'pic', 'p1'), { nama: 'x' });
+  });
+  const d = db('pemilik1');
+  await assertSucceeds(getDoc(doc(d, 'containers', 'ct_1')));
+  await assertSucceeds(getDoc(doc(d, 'estimasiTagihan', 'et_1')));
+  await assertSucceeds(getDoc(doc(d, 'customers', 'FWD_A', 'kontrak', 'k1')));
+  await assertFails(getDoc(doc(d, 'customers', 'FWD_A', 'pic', 'p1')));
+  await assertFails(updateDoc(doc(d, 'containers', 'ct_1'), { damages: [] }));
+  await assertFails(setDoc(doc(d, 'containers', 'ct_baru9'), { fisik: { stempel: { oleh: 'pemilik1', waktu: serverTimestamp() } } }));
+  await assertFails(setDoc(doc(d, 'estimasiTagihan', 'xx'), { penanggungId: 'FWD_A' }));
+});

@@ -32,12 +32,15 @@ Catatan lain:
 | **Krani** | 2 (shift) | Periksa kontainer **sebelum diturunkan**; isi data fisik; foto; catat damage atau nyatakan lulus; **proses gate-out** (scan kode, foto nopol/trailer, catat nama dan WhatsApp sopir) | Buat catatan penerimaan, unggah foto, isi damage | Melihat/mengubah dokumen impor (verify), tarif, estimasi tagihan; terbitkan karcis; koreksi setelah dikunci |
 | **Admin** | 2 (shift) | Data dokumen impor (IR, BL, dll), unggah dokumen, cetak form checklist, terbitkan dan cetak karcis; **buat permintaan keluar atas nama customer** (masa transisi WhatsApp) | Seluruh akses dokumen impor (**eks-peran `verify`**), cetak, lihat estimasi tagihan | Koreksi data setelah terbit; hapus foto/riwayat; ubah tarif/TOP |
 | **Head/Master depo** | 1 | Satu-satunya yang boleh **koreksi setelah dokumen terbit** (dengan riwayat); kelola akun, relasi forwarder, **tarif dan TOP per customer** | Semua akses Admin; koreksi; kelola master | Menghapus riwayat atau stempel |
+| **Pemilik** (perusahaan) | 1+ | Memantau: stok kontainer, foto, estimasi tagihan, absensi, laporan | **Hanya baca** semua data operasional dan keuangan | Menulis atau mengubah apa pun; melihat nomor telepon sopir dan PIC (data pribadi) |
 | **Customer** | per akun | Lihat dan unduh data miliknya, termasuk **estimasi tagihan miliknya**; **minta pengambilan kontainer** (§6.1); beri tanggapan tagihan (§8.1) | Baca; buat permintaan keluar dan tanggapan | Mengubah data kontainer atau dokumen; melihat data customer lain |
 
 - **Akses dokumen impor/verifikasi: Admin dan Head, tidak untuk Krani** (keputusan Ega).
 - Jenis customer: **importir**, **eksportir**, atau **forwarder** (agregator). Forwarder melihat kontainer dan tagihan **yang dia bawa**, bukan semua kontainer importirnya (§5).
 - **Semua akun staf wajib absen** sesuai tanggal masuk dan shift (§9).
 - Semua akun perorangan.
+
+- **Peran Pemilik (keputusan Ega 17 Des 2026):** akun hanya-baca untuk pemilik perusahaan; tanpa hak koreksi. **Head** dipegang kepala depo yang ditunjuk (bukan Ega); tidak ada akun darurat Head terpisah. Akun konsol Firebase (pemilik proyek) tidak sama dengan akun aplikasi.
 
 Pemetaan dari peran lama: `krani`→krani; `admin`→admin; `verify`→**admin**; `master`/`superadmin`→head; `customer`→customer; `invoice`→**dihapus** (finance tidak lagi memakai; estimasi tagihan dikelola Head dan dibaca Admin/customer).
 
