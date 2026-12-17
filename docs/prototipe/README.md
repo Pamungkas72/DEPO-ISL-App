@@ -24,7 +24,14 @@ Tangkapan layar ada di `tangkapan/`.
 4. Foto boleh dari **kamera atau galeri**. Tur dipertahankan.
 
 ## Keputusan Ega atas pertanyaan draf 2 (17 Des 2026)
-- Bila data beda: **catatan admin loket dipakai sementara**; temuan krani tersimpan dan ditandai; admin depo dan Kepala Depo diberi tahu.
+- Bila data beda, **nilai sementara mengikuti kategori** (kedua nilai tetap tersimpan, admin depo dan Kepala Depo diberi tahu, **Kepala Depo memverifikasi**):
+
+| Kategori | Dipercaya sementara |
+|---|---|
+| Nomor kontainer, nomor seal | **Catatan admin** (admin memegang dokumen) |
+| Nomor polisi, nama sopir, nomor telepon sopir, lokasi penumpukan | **Temuan krani** (melihat langsung di lapangan) |
+
+  Nomor telepon dan lokasi penumpukan dikelompokkan bersama sopir/lapangan atas dugaan saya; mohon dikoreksi bila keliru.
 - Lokasi penumpukan (blok/baris/tier): **krani mengisi, opsional**; bila kosong admin yang isi.
 - Nomor polisi: **satu kolom**.
 - Ukuran dan jenis kontainer: diisi admin (belum ada keberatan; konfirmasi saat meninjau draf 2).

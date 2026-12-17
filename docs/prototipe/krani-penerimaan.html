@@ -149,8 +149,8 @@ lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti',
 loketH:'Sudah dicatat admin di loket',loketP:'Pilih salah satu agar data tidak ganda.',periksa:'Periksa dan lanjut',
 baseInfo:'Data awal dari catatan admin loket. Cocokkan dengan kenyataan; ubah bila berbeda.',dariAdmin:'Dari admin loket',adminCatat:'Admin mencatat',
 dup:'Sudah dicatat admin di loket. Gunakan datanya agar tidak ganda.',pakai:'Gunakan data admin',
-bedaH:'Berbeda dari catatan admin',bedaN:'Sementara checklist memakai catatan admin. Temuan Anda tetap tersimpan, dan admin depo serta Kepala Depo diberi tahu untuk memutuskan.',
-gabung:'Digabung dengan catatan admin loket: satu data, tidak ganda.',cocok:'Cocok dengan catatan admin.',notifOk:'Pemberitahuan terkirim ke admin depo dan Kepala Depo'},
+bedaH:'Berbeda dari catatan admin',bedaN:'Kedua nilai tersimpan. Nilai yang dipakai sementara mengikuti kategori data, lalu Kepala Depo memverifikasi.',pakaiAdmin:'dipakai sementara: catatan admin',pakaiKrani:'dipakai sementara: temuan Anda',tulisKrani:'Temuan Anda',verifK:'Menunggu verifikasi Kepala Depo.',
+gabung:'Digabung dengan catatan admin loket: satu data, tidak ganda.',cocok:'Cocok dengan catatan admin.',notifOk:'Pemberitahuan terkirim ke admin depo dan Kepala Depo. Menunggu verifikasi Kepala Depo'},
 en:{
 judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
 catatan:'All names, container numbers, plates and phone numbers on this page are fictitious. Photos are sample images.',
@@ -182,8 +182,8 @@ lewati:'Skip',berikut:'Next',selesaiTur:'Got it',
 loketH:'Already recorded by admin at the counter',loketP:'Pick one so the data is not duplicated.',periksa:'Check and continue',
 baseInfo:'Starting data comes from the counter admin\'s record. Compare with reality; change it if different.',dariAdmin:'From counter admin',adminCatat:'Admin recorded',
 dup:'Already recorded by admin at the counter. Use that data to avoid duplicates.',pakai:'Use admin data',
-bedaH:'Different from admin record',bedaN:'For now the checklist uses the admin record. Your finding stays saved, and depo admin and the Depo Head are notified to decide.',
-gabung:'Merged with the counter admin\'s record: one entry, no duplicate.',cocok:'Matches the admin record.',notifOk:'Notification sent to depo admin and Depo Head'}};
+bedaH:'Different from admin record',bedaN:'Both values are saved. The value used for now follows the data category, then the Depo Head verifies.',pakaiAdmin:'used for now: admin record',pakaiKrani:'used for now: your finding',tulisKrani:'Your finding',verifK:'Waiting for Depo Head verification.',
+gabung:'Merged with the counter admin\'s record: one entry, no duplicate.',cocok:'Matches the admin record.',notifOk:'Notification sent to depo admin and Depo Head. Waiting for Depo Head verification'}};
 const SMPL={sopir:'Budi Contoh',nopol:'B 1234 XYZ',telp:'081200000000',noCt:'DEMU1234560',seal:'SL000123'};
 const LOKET=()=>[{id:'L1',sopir:'Sopir Contoh',nopol:'B 5678 ABC',telp:'081200000001',noCt:'TEMU9876540',seal:'SL000456',t:'10:05'}];
 const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:'',lokPen:''});
@@ -206,6 +206,11 @@ function missing(){const m=[],cs=ctState(S.fisik.noCt);if(cs=='invalid'||cs=='fo
 function stepDone(i){const f=S.fisik,cs=ctState(f.noCt);if(i==1)return FLD.some(k=>f[k].trim())&&cs!='invalid'&&cs!='format';if(i==2)return stdCnt()>=6&&(S.hasil=='lulus'||S.dmg.length>0);return false}
 function canNext(s){const cs=ctState(S.fisik.noCt);if(s==1)return cs!='invalid'&&cs!='format';if(s==2)return stdCnt()>=6&&!S.form&&(S.hasil=='lulus'||S.dmg.length>0);return true}
 const val=k=>S.fisik[k].trim()?esc(k=='noCt'?fmtCt(S.fisik[k]):S.fisik[k]):`<span class="tag">${t('adminIsi')}</span>`;
+const OTO={noCt:'admin',seal:'admin',sopir:'krani',nopol:'krani',telp:'krani',lokPen:'krani'};// kategori: siapa yang lebih dipercaya sementara
+const pakai=k=>OTO[k]=='admin'?t('pakaiAdmin'):t('pakaiKrani');
+const fv=(k,v)=>esc(k=='noCt'?fmtCt(v):v);
+const snap=()=>beda().map(k=>({k,a:S.base[k],b:S.fisik[k]}));
+const bedaRows=l=>l.map(({k,a,b})=>`<br>• ${t(k)}: ${t('adminCatat')} <b>${fv(k,a)}</b> · ${t('tulisKrani')} <b>${fv(k,b)}</b> → ${pakai(k)}`).join('');
 const nz=(k,v)=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const beda=()=>S.base?FLD.filter(k=>S.base[k]&&S.fisik[k].trim()&&nz(k,S.base[k])!=nz(k,S.fisik[k])):[];
 const dupMatch=()=>S.base?null:S.loket.find(l=>(nz('',S.fisik.noCt).length>=11&&nz('',l.noCt)==nz('',S.fisik.noCt))||(nz('',S.fisik.nopol).length>=4&&nz('',l.nopol)==nz('',S.fisik.nopol)));
@@ -244,7 +249,7 @@ function formView(){
  if(S.dev=='dk')return [`<div class="body">${side}<div>${c}${bar}</div>${summary}</div>`,''];
  return [`<div class="prog">${stepper()}</div>${c}`,bar];
 }
-function inp(k,label,hint,extra=''){const f=S.fisik,b=beda().includes(k);if(b)hint=`<span class="err">⚠ ${t('adminCatat')}: ${esc(k=='noCt'?fmtCt(S.base[k]):S.base[k])}</span>`;return `<div class="f"><label for="${k}">${t(label)} <small>(${S.base&&S.base[k]&&!b?t('dariAdmin'):t('opsi')})</small></label><input id="${k}" class="${extra}" value="${esc(k=='noCt'?fmtCt(f[k]):f[k])}" autocomplete="off" ${k=='telp'?'type="tel" inputmode="tel"':''}><small>${hint}</small></div>`}
+function inp(k,label,hint,extra=''){const f=S.fisik,b=beda().includes(k);if(b)hint=`<span class="err">⚠ ${t('adminCatat')}: ${fv(k,S.base[k])} · ${pakai(k)}</span>`;return `<div class="f"><label for="${k}">${t(label)} <small>(${S.base&&S.base[k]&&!b?t('dariAdmin'):t('opsi')})</small></label><input id="${k}" class="${extra}" value="${esc(k=='noCt'?fmtCt(f[k]):f[k])}" autocomplete="off" ${k=='telp'?'type="tel" inputmode="tel"':''}><small>${hint}</small></div>`}
 function step1(){const f=S.fisik,cs=ctState(f.noCt);
  const msg=cs=='valid'?`<span class="okk">✓ ${t('valid')}</span>`:cs=='invalid'?`<span class="err">${t('invalid')}</span>`:cs=='format'?`<span class="err">${t('format')}</span>`:'';
  const dm=dupMatch(),ban=S.base?`<div class="info">${t('baseInfo')}</div>`:dm?`<div class="info">${t('dup')} <b>${fmtCt(dm.noCt)}</b><br><button class="btn pri sm" style="margin-top:8px" data-use="${dm.id}">${t('pakai')}</button></div>`:'';
@@ -279,14 +284,14 @@ function sumHtml(){const rows=FLD.map(k=>`<dt>${t(k)}</dt><dd>${val(k)}</dd>`).j
 function stampHtml(){return `<div class="stamp" style="margin-top:10px"><b>${t('stempel')}</b><br>${t('oleh')}: Krani 1 (contoh)<br>${t('waktu')}: ${wib()}<br>${t('shift')}: ${shiftLb()}</div>`}
 function step3(){const m=missing(),k=kosongList();return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>${sumHtml()}${stampHtml()}
  <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
- ${beda().length?`<div class="info" style="border-left-color:var(--bad);margin:10px 0 0"><b>⚠ ${t('bedaH')}:</b> ${beda().map(k=>t(k).toLowerCase()).join(', ')}<br>${t('bedaN')}</div>`:S.base?`<div class="info" style="margin:10px 0 0">✓ ${t('cocok')}</div>`:''}
+ ${beda().length?`<div class="info" style="border-left-color:var(--bad);margin:10px 0 0"><b>⚠ ${t('bedaH')}:</b>${bedaRows(snap())}<br>${t('bedaN')} ${t('verifK')}</div>`:S.base?`<div class="info" style="margin:10px 0 0">✓ ${t('cocok')}</div>`:''}
  ${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
 function doneView(){const k=S.doneKosong||[],rusak=S.doneRusak,bd=S.doneBeda||[];
  const tl=t('tl').slice();if(rusak)tl.splice(3,0,t('tlBA'));
  return `<div class="card ok-box"><div class="tick">✓</div><h2>${t('selesaiH')}</h2><p class="hint">${t('selesaiP')}</p>
  <p style="margin:0"><small style="color:var(--mu)">${t('nomor')}</small><br><b style="font-size:20px;letter-spacing:.04em">${S.done}</b></p></div>
  <div class="card"><dl class="sum"><dt>${t('noCt')}</dt><dd>${val('noCt')}</dd></dl>
- ${S.doneGabung?`<div class="info" style="margin:10px 0 0">✓ ${t('gabung')}${bd.length?`<br><b>⚠ ${t('bedaH')}:</b> ${bd.map(x=>t(x).toLowerCase()).join(', ')}<br>${t('notifOk')}.`:''}</div>`:''}
+ ${S.doneGabung?`<div class="info" style="margin:10px 0 0">✓ ${t('gabung')}${bd.length?`<br><b>⚠ ${t('bedaH')}:</b>${bedaRows(bd)}<br>${t('notifOk')}.`:''}</div>`:''}
  <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
  <ul class="tl">${tl.map((x,i)=>`<li class="${i<2?'on':i==2?'now':''}"><i></i>${x}</li>`).join('')}</ul></div>
  <button class="btn pri big" id="again">＋ ${t('baru')}</button>`}
@@ -309,7 +314,7 @@ function bind(){
  const dl=$('dl');if(dl)dl.onchange=()=>{S.form.l=dl.value;render()};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
  on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
- on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';S.doneGabung=!!S.src;S.doneBeda=beda();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
+ on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';S.doneGabung=!!S.src;S.doneBeda=snap();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
  on('again',()=>{S.fisik=EMPTY();S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.base=null;S.src=null;S.view='home';render()});
  on('skipTour',()=>{S.showTour=false;render()});
  on('nextTour',()=>{if(S.tour==3){S.showTour=false}else S.tour++;render()});
