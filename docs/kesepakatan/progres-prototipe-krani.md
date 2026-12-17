@@ -47,3 +47,9 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 
 ## Prompt untuk membuka sesi baru
 > Lanjutkan tinjauan prototipe krani di PR #4 (repo Pamungkas72/DEPO-ISL-App). Baca `docs/kesepakatan/progres-prototipe-krani.md` di branch `claude/prototipe-krani`, lalu `CLAUDE.md`. Cek komentar PR #4, tanyakan lewat pop-up bila ada yang ambigu, dan revisi prototipe sampai saya sepakat.
+
+
+## Pembaruan sesi 17 Des 2026 (draf 2)
+- PR #4 belum punya komentar tertulis; masukan Ega diterima lewat pop-up sesi dan dituangkan ke draf 2 (lihat `docs/prototipe/README.md`, "Perubahan draf 2").
+- Selesai: 3 langkah, kerusakan + foto sebagai bahan BA admin, data fisik 5 isian opsional, penggabungan dengan catatan admin loket + peringatan beda, tangkapan layar baru (9 gambar).
+- Belum: persetujuan Ega atas draf 2; pertanyaan terbuka di README prototipe; prototipe meja admin (sisi admin saat mencatat lebih dulu); lalu tabel logika dan `docs/kesepakatan/penerimaan-krani.md`.

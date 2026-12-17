@@ -84,6 +84,7 @@ h3{font-size:14px;margin:14px 0 6px}
 .pick button small{font-weight:400;color:var(--mu)}
 .pick button[aria-pressed=true].l{border-color:var(--ok);background:var(--ok-bg)}.pick button[aria-pressed=true].d{border-color:var(--bad);background:var(--bad-bg)}
 dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}dl.sum dt{color:var(--mu)}dl.sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.dk aside dl.sum{grid-template-columns:1fr;gap:0}.dk aside dl.sum dt{font-size:12px;margin-top:8px}
 .stamp{border:1px solid var(--bd);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13px}
 .ok-box{text-align:center;padding:10px 0}.ok-box .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:34px}
 .tl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.tl li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mu)}.tl li.on{color:var(--ink);font-weight:600}.tl li i{width:12px;height:12px;border-radius:50%;background:var(--bd);flex:none}.tl li.on i{background:var(--ok)}.tl li.now i{background:var(--ac);box-shadow:0 0 0 4px #F7941D33}
@@ -96,6 +97,11 @@ dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-si
 .draf{font-size:12px;color:#fff;opacity:.85}
 .dmg{border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:8px;background:var(--sf2)}
 .dmg b{display:inline-block;min-width:28px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:#FFF1DC;color:#8a4b00}
+:root[data-theme=dark] .tag{background:#3b2a10;color:#FFC773}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.thumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--bd)}
+.info{border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.btn.sm{min-height:44px;padding:0 12px}
 @media (prefers-reduced-motion:no-preference){.card,.qi{transition:border-color .15s}}
 @media (max-width:640px){.stage{padding:0}.frame.hp,.frame.dk{border-radius:0;border-left:0;border-right:0;max-width:none;height:auto;min-height:calc(100vh - 110px)}}
 </style>
@@ -103,7 +109,7 @@ dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-si
 <body>
 <div class="ctl">
   <h1><span data-t="judul"></span><small data-t="sub"></small></h1>
-  <div class="seg" role="group" aria-label="Layar"><button data-dev="hp">HP</button><button data-dev="dk">Desktop</button></div>
+  <div class="seg" role="group" aria-label="Layar / Screen"><button data-dev="hp">HP</button><button data-dev="dk">Desktop</button></div>
   <div class="seg" role="group" aria-label="Bahasa"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
   <div class="seg" role="group" aria-label="Tema"><button data-th="light" data-t="terang"></button><button data-th="dark" data-t="gelap"></button></div>
   <button class="btn" id="tourAgain" data-t="tourLagi"></button>
@@ -114,61 +120,76 @@ dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-si
 <script>
 const T={id:{
 judul:'Prototipe DEPO ISL: Penerimaan oleh Krani',sub:'Data fiktif. Hanya untuk menyepakati alur dan tampilan.',terang:'Terang',gelap:'Gelap',tourLagi:'Lihat tur lagi',
-catatan:'Semua nama, nomor kontainer, dan nomor polisi di halaman ini fiktif. Foto diwakili gambar contoh.',
-app:'DEPO ISL',shift:'Shift',absen:'Sudah absen',draf:'Draf tersimpan otomatis',
+catatan:'Semua nama, nomor kontainer, nomor polisi, dan nomor telepon di halaman ini fiktif. Foto diwakili gambar contoh.',
+app:'DEPO ISL',shift:'Shift',absen:'Sudah absen',draf:'Draf tersimpan otomatis',langkah:'Langkah',
 berandaH:'Selamat bekerja',berandaP:'Periksa kontainer sebelum diturunkan dari sasis.',mulai:'Mulai penerimaan',antrean:'Penerimaan hari ini',kosong:'Belum ada penerimaan di shift ini.',
 menunggu:'Menunggu cetak admin',diKunci:'Terkunci',
-s1:'Data fisik',s2:'Foto',s3:'Kondisi',s4:'Tinjau',
-s1h:'Data fisik kontainer',s1p:'Isi apa yang terlihat di lapangan. Dokumen impor diisi admin.',
-nopolT:'Nomor polisi trailer',nopolTh:'Wajib. Contoh: B 1234 XYZ',nopolK:'Nomor polisi kepala truk',opsi:'Opsional',
-noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
-ukuran:'Ukuran',jenis:'Jenis',pembawa:'Forwarder pembawa',pemilik:'Importir / eksportir',pilih:'Pilih dari daftar',tdkAda:'Tidak ada di daftar',tdkAdaH:'Ketik nama; admin akan menautkannya.',
-sopir:'Sopir',sopirH:'Nama dan WhatsApp dicatat admin saat checklist.',
-s2h:'Foto kontainer',s2p:'Minimal 6 sisi. Tambahan sampai 4 foto untuk detail kerusakan.',ambil:'Ambil foto',ulang:'Ulangi',
-sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],tambah:'Tambahan',fotoCnt:'foto',minimal:'Minimal 6 foto',maks:'Maksimal 10 foto',
-kompres:'Foto dikecilkan otomatis hingga di bawah 1 MB dan tetap tajam saat diperbesar. Aslinya bisa diunduh.',
-s3h:'Kondisi kontainer',s3p:'Pilih hasil pemeriksaan.',lulus:'Lulus',lulusH:'Tidak ada kerusakan',rusak:'Ada kerusakan',rusakH:'Catat lokasi dan kode',
-tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Lokasi',ket:'Keterangan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',
+s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
+s1h:'Data fisik di lapangan',s1p:'Isi yang bisa ditanyakan atau dilihat sekarang. Yang kosong dilengkapi admin depo.',
+sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
+noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi atau kosongkan.',format:'Isi 4 huruf dan 7 angka.',
+seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',opsi:'Boleh kosong',adminIsi:'Diisi admin',
+adminNote:'Dokumen impor, forwarder, pemilik, ukuran, dan jenis diisi admin depo.',
+s2h:'Foto kontainer',s2p:'Foto 6 sisi. Ketuk kotak untuk memotret atau memilih dari galeri.',ulang:'Ulangi',
+sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],fotoCnt:'foto',minimal:'Minimal 6 foto sisi',maks:'Maksimal 10 foto',
+kompres:'Foto dikecilkan otomatis hingga di bawah 1 MB dan tetap tajam saat diperbesar.',
+kondH:'Kondisi kontainer',kondP:'Pilih hasil pemeriksaan.',lulus:'Lulus',lulusH:'Tidak ada kerusakan',rusak:'Ada kerusakan',rusakH:'Catat dan foto kerusakannya',
+baInfo:'Kerusakan dan fotonya diteruskan ke admin depo sebagai bahan Berita Acara. Anda tidak perlu membuat Berita Acara.',
+tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Lokasi',ket:'Keterangan',fotoRusak:'Foto kerusakan (minimal 1)',ambilF:'Ambil foto kerusakan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',pilih:'Pilih dari daftar',
 lok:['Depan','Belakang','Kiri','Kanan','Atap','Lantai','Pintu'],
 kd:{B:'Bengkok',M:'Hilang',Br:'Pecah',S:'Tergores',H:'Berlobang',T:'Robek',C:'Terpotong',L:'Bocor',D:'Penyok',F:'Ringsek',O:'Menggelembung'},
-s4h:'Tinjau dan kunci',s4p:'Setelah dikunci, hanya Head yang bisa mengoreksi (dengan alasan dan riwayat).',
+s3h:'Tinjau dan kunci',s3p:'Setelah dikunci, hanya Kepala Depo yang bisa mengoreksi (dengan alasan dan riwayat).',
 ringkas:'Ringkasan',stempel:'Cap otomatis',oleh:'Oleh',waktu:'Waktu (WIB)',kunci:'Kunci dan terbitkan checklist',lanjut:'Lanjut',kembali:'Kembali',
-selesaiH:'Checklist terbit',selesaiP:'Serahkan ke admin untuk dicetak dan ditandatangani driver.',nomor:'Nomor checklist',baru:'Penerimaan baru',
-tl:['Foto diunggah','Checklist terbit','Cetak dan TTD driver (admin)','Data dokumen (admin)','Karcis bongkar (admin)','Diturunkan'],
-syarat:'Lengkapi dulu',kurang1:'nomor polisi trailer',kurang2:'nomor kontainer yang valid',kurang3:'pembawa dan pemilik',kurang4:'6 foto',
-tour:[['Selamat datang','Alur baru: periksa dulu, lalu isi data fisik, foto, kondisi, dan kunci. Admin mendata dokumen sesudahnya.'],['Empat langkah','Data fisik, Foto, Kondisi, Tinjau. Kemajuan terlihat di atas, draf tersimpan otomatis.'],['Cap otomatis','Nama, jam server, dan shift Anda dicatat tiap catatan dan tidak bisa diubah.'],['Siap','Tekan Mulai penerimaan saat kontainer tiba di atas sasis.']],
-lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti'},
+selesaiH:'Checklist terbit',selesaiP:'Serahkan ke admin untuk dicetak dan ditandatangani sopir.',nomor:'Nomor checklist',baru:'Penerimaan baru',
+adminAkan:'Admin depo akan melengkapi',semuaTerisi:'Semua data fisik sudah terisi. Admin tinggal mendata dokumen.',
+tl:['Foto diunggah','Checklist terbit','Cetak dan TTD sopir (admin)','Data dokumen (admin)','Karcis bongkar (admin)','Diturunkan'],tlBA:'Berita Acara disusun dari temuan dan foto Anda (admin)',
+syarat:'Lengkapi dulu',kurang1:'nomor kontainer yang benar (atau kosongkan)',kurang2:'6 foto sisi',kurang3:'minimal 1 catatan kerusakan',
+tour:[['Selamat datang','Alur baru: isi data fisik yang terlihat (boleh kosong, admin melengkapi), foto dan kondisi, lalu kunci. Bila admin sudah mencatat di loket, pakai catatan itu agar tidak ganda.'],['Tiga langkah','Data fisik, Foto & kondisi, Tinjau. Kemajuan terlihat di atas, draf tersimpan otomatis.'],['Kerusakan','Bila ada kerusakan, catat dan foto. Admin depo menyusun Berita Acara dari temuan Anda.'],['Siap','Tekan Mulai penerimaan saat kontainer tiba di atas sasis. Cap nama dan jam server tercatat otomatis.']],
+lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti',
+loketH:'Sudah dicatat admin di loket',loketP:'Pilih salah satu agar data tidak ganda.',periksa:'Periksa dan lanjut',
+baseInfo:'Data awal dari catatan admin loket. Cocokkan dengan kenyataan; ubah bila berbeda.',dariAdmin:'Dari admin loket',adminCatat:'Admin mencatat',
+dup:'Sudah dicatat admin di loket. Gunakan datanya agar tidak ganda.',pakai:'Gunakan data admin',
+bedaH:'Berbeda dari catatan admin',bedaN:'Admin depo dan Kepala Depo akan diberi tahu. Data tidak dihapus: catatan admin dan temuan lapangan sama-sama tersimpan.',
+gabung:'Digabung dengan catatan admin loket: satu data, tidak ganda.',cocok:'Cocok dengan catatan admin.',notifOk:'Pemberitahuan terkirim ke admin depo dan Kepala Depo'},
 en:{
 judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
-catatan:'All names, container numbers and plates on this page are fictitious. Photos are sample images.',
-app:'DEPO ISL',shift:'Shift',absen:'Checked in',draf:'Draft saved automatically',
+catatan:'All names, container numbers, plates and phone numbers on this page are fictitious. Photos are sample images.',
+app:'DEPO ISL',shift:'Shift',absen:'Checked in',draf:'Draft saved automatically',langkah:'Steps',
 berandaH:'Have a good shift',berandaP:'Inspect the container before it is lowered from the chassis.',mulai:'Start receiving',antrean:'Received today',kosong:'No receipts in this shift yet.',
 menunggu:'Waiting for admin print',diKunci:'Locked',
-s1:'Physical data',s2:'Photos',s3:'Condition',s4:'Review',
-s1h:'Container physical data',s1p:'Enter what you see on site. Import documents are entered by admin.',
-nopolT:'Trailer plate number',nopolTh:'Required. Example: B 1234 XYZ',nopolK:'Truck head plate number',opsi:'Optional',
-noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
-ukuran:'Size',jenis:'Type',pembawa:'Carrying forwarder',pemilik:'Importer / exporter',pilih:'Choose from list',tdkAda:'Not in list',tdkAdaH:'Type the name; admin will link it.',
-sopir:'Driver',sopirH:'Name and WhatsApp are recorded by admin at checklist.',
-s2h:'Container photos',s2p:'At least 6 sides. Up to 4 extra photos for damage detail.',ambil:'Take photo',ulang:'Retake',
-sisi:['Front','Rear','Left','Right','Top','Bottom'],tambah:'Extra',fotoCnt:'photos',minimal:'At least 6 photos',maks:'Maximum 10 photos',
-kompres:'Photos are shrunk automatically to under 1 MB and stay sharp when zoomed. The original can be downloaded.',
-s3h:'Container condition',s3p:'Choose the inspection result.',lulus:'Pass',lulusH:'No damage',rusak:'Damaged',rusakH:'Record location and code',
-tambahRusak:'Add damage',kode:'Damage code',lokasi:'Location',ket:'Notes',simpanRusak:'Save damage',hapus:'Remove',
+s1:'Physical data',s2:'Photos & condition',s3:'Review',
+s1h:'Physical data on site',s1p:'Enter what you can ask or see now. Anything left empty is completed by depo admin.',
+sopir:'Driver name',nopol:'Plate number',nopolH:'Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
+noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Re-check or clear it.',format:'Enter 4 letters and 7 digits.',
+seal:'Seal number',sealH:'As printed on the seal.',opsi:'May be left empty',adminIsi:'Filled by admin',
+adminNote:'Import documents, forwarder, owner, size and type are filled by depo admin.',
+s2h:'Container photos',s2p:'Photograph all 6 sides. Tap a box to take a photo or pick from the gallery.',ulang:'Retake',
+sisi:['Front','Rear','Left','Right','Top','Bottom'],fotoCnt:'photos',minimal:'At least 6 side photos',maks:'Maximum 10 photos',
+kompres:'Photos are shrunk automatically to under 1 MB and stay sharp when zoomed.',
+kondH:'Container condition',kondP:'Choose the inspection result.',lulus:'Pass',lulusH:'No damage',rusak:'Damaged',rusakH:'Record and photograph the damage',
+baInfo:'Damage and its photos go to depo admin as the basis for the Damage Report (Berita Acara). You do not write the report.',
+tambahRusak:'Add damage',kode:'Damage code',lokasi:'Location',ket:'Notes',fotoRusak:'Damage photos (at least 1)',ambilF:'Take damage photo',simpanRusak:'Save damage',hapus:'Remove',pilih:'Choose from list',
 lok:['Front','Rear','Left','Right','Roof','Floor','Door'],
 kd:{B:'Bent',M:'Missing',Br:'Broken',S:'Scraped',H:'Hole',T:'Torn',C:'Cut',L:'Leaking',D:'Dented',F:'Flat',O:'Bruised'},
-s4h:'Review and lock',s4p:'Once locked, only the Head can correct it (with a reason and history).',
+s3h:'Review and lock',s3p:'Once locked, only the Depo Head can correct it (with a reason and history).',
 ringkas:'Summary',stempel:'Automatic stamp',oleh:'By',waktu:'Time (WIB)',kunci:'Lock and issue checklist',lanjut:'Continue',kembali:'Back',
 selesaiH:'Checklist issued',selesaiP:'Hand over to admin to print and have the driver sign.',nomor:'Checklist number',baru:'New receipt',
-tl:['Photos uploaded','Checklist issued','Print and driver signature (admin)','Document data (admin)','Unloading ticket (admin)','Lowered'],
-syarat:'Complete first',kurang1:'trailer plate number',kurang2:'a valid container number',kurang3:'carrier and owner',kurang4:'6 photos',
-tour:[['Welcome','New flow: inspect first, then enter physical data, photos, condition, and lock. Admin enters documents afterwards.'],['Four steps','Physical data, Photos, Condition, Review. Progress shows at the top; drafts save automatically.'],['Automatic stamp','Your name, server time and shift are recorded on every entry and cannot be changed.'],['Ready','Tap Start receiving when the container arrives on the chassis.']],
-lewati:'Skip',berikut:'Next',selesaiTur:'Got it'}};
-const FWD=['Forwarder Contoh A','Forwarder Contoh B','Forwarder Contoh C'],IMP=['PT Contoh Importir 1','PT Contoh Importir 2','PT Contoh Eksportir 3'];
-const SMPL={nopolT:'B 1234 XYZ',noCt:'DEMU1234560',ukuran:'20',jenis:'DRY',pembawa:FWD[0],pemilik:IMP[0]};
-const S={lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
- fisik:{nopolT:'',nopolK:'',noCt:'',ukuran:'20',jenis:'DRY',pembawa:'',pemilik:'',teks:''},
- photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
+adminAkan:'Depo admin will complete',semuaTerisi:'All physical data is filled. Admin only needs to enter the documents.',
+tl:['Photos uploaded','Checklist issued','Print and driver signature (admin)','Document data (admin)','Unloading ticket (admin)','Lowered'],tlBA:'Damage Report drafted from your findings and photos (admin)',
+syarat:'Complete first',kurang1:'a correct container number (or clear it)',kurang2:'6 side photos',kurang3:'at least 1 damage entry',
+tour:[['Welcome','New flow: enter the physical data you can see (may be empty, admin completes it), photos and condition, then lock. If admin already recorded it at the counter, use that record to avoid duplicates.'],['Three steps','Physical data, Photos & condition, Review. Progress shows at the top; drafts save automatically.'],['Damage','If there is damage, record and photograph it. Depo admin drafts the Damage Report from your findings.'],['Ready','Tap Start receiving when the container arrives on the chassis. Your name and server time are stamped automatically.']],
+lewati:'Skip',berikut:'Next',selesaiTur:'Got it',
+loketH:'Already recorded by admin at the counter',loketP:'Pick one so the data is not duplicated.',periksa:'Check and continue',
+baseInfo:'Starting data comes from the counter admin\'s record. Compare with reality; change it if different.',dariAdmin:'From counter admin',adminCatat:'Admin recorded',
+dup:'Already recorded by admin at the counter. Use that data to avoid duplicates.',pakai:'Use admin data',
+bedaH:'Different from admin record',bedaN:'Depo admin and the Depo Head will be notified. Nothing is deleted: both the admin record and the field finding are kept.',
+gabung:'Merged with the counter admin\'s record: one entry, no duplicate.',cocok:'Matches the admin record.',notifOk:'Notification sent to depo admin and Depo Head'}};
+const SMPL={sopir:'Budi Contoh',nopol:'B 1234 XYZ',telp:'081200000000',noCt:'DEMU1234560',seal:'SL000123'};
+const LOKET=()=>[{id:'L1',sopir:'Sopir Contoh',nopol:'B 5678 ABC',telp:'081200000001',noCt:'TEMU9876540',seal:'SL000456',t:'10:05'}];
+const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:''});
+const FLD=['sopir','nopol','telp','noCt','seal'];
+const S={loket:LOKET(),base:null,src:null,lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
+ fisik:EMPTY(),photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
 const t=k=>(T[S.lang][k]);
 const VAL={};let n=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(n%11==0)n++;VAL[c]=n++}
 function cd(s){let x=0;for(let i=0;i<10;i++){const c=s[i];x+=(VAL[c]??+c)*2**i}return x%11%10}
@@ -177,10 +198,19 @@ function fmtCt(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return 
 const wib=()=>new Intl.DateTimeFormat(S.lang=='id'?'id-ID':'en-GB',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(new Date());
 const wibH=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}).format(new Date());
 const shiftLb=()=>wibH()>=9&&wibH()<21?'1 · 09.00–21.00':'2 · 21.00–09.00';
-const svg=(l,h)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},35%,38%)"/><stop offset="1" stop-color="hsl(${h},30%,22%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><rect x="18" y="34" width="84" height="52" rx="3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M30 34v52M44 34v52M58 34v52M72 34v52M86 34v52" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`);
+const svg=h=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},35%,38%)"/><stop offset="1" stop-color="hsl(${h},30%,22%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><rect x="18" y="34" width="84" height="52" rx="3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M30 34v52M44 34v52M58 34v52M72 34v52M86 34v52" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function missing(){const f=S.fisik,m=[];if(!f.nopolT.trim())m.push(t('kurang1'));if(ctState(f.noCt)!='valid')m.push(t('kurang2'));if(!((f.pembawa||f.teks)&&f.pemilik))m.push(t('kurang3'));if(S.photos.filter(Boolean).length<6)m.push(t('kurang4'));return m}
-function stepDone(i){const f=S.fisik;if(i==1)return f.nopolT.trim()&&ctState(f.noCt)=='valid'&&(f.pembawa||f.teks)&&f.pemilik;if(i==2)return S.photos.filter(Boolean).length>=6;if(i==3)return true;return false}
+const stdCnt=()=>S.photos.filter(Boolean).length;
+const extCnt=()=>S.dmg.reduce((a,d)=>a+d.fotos.length,0)+(S.form?S.form.fotos.length:0);
+function missing(){const m=[],cs=ctState(S.fisik.noCt);if(cs=='invalid'||cs=='format')m.push(t('kurang1'));if(stdCnt()<6)m.push(t('kurang2'));if(S.hasil=='rusak'&&!S.dmg.length)m.push(t('kurang3'));return m}
+function stepDone(i){const f=S.fisik,cs=ctState(f.noCt);if(i==1)return FLD.some(k=>f[k].trim())&&cs!='invalid'&&cs!='format';if(i==2)return stdCnt()>=6&&(S.hasil=='lulus'||S.dmg.length>0);return false}
+function canNext(s){const cs=ctState(S.fisik.noCt);if(s==1)return cs!='invalid'&&cs!='format';if(s==2)return stdCnt()>=6&&!S.form&&(S.hasil=='lulus'||S.dmg.length>0);return true}
+const val=k=>S.fisik[k].trim()?esc(k=='noCt'?fmtCt(S.fisik[k]):S.fisik[k]):`<span class="tag">${t('adminIsi')}</span>`;
+const nz=(k,v)=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const beda=()=>S.base?FLD.filter(k=>S.base[k]&&S.fisik[k].trim()&&nz(k,S.base[k])!=nz(k,S.fisik[k])):[];
+const dupMatch=()=>S.base?null:S.loket.find(l=>(nz('',S.fisik.noCt).length>=11&&nz('',l.noCt)==nz('',S.fisik.noCt))||(nz('',S.fisik.nopol).length>=4&&nz('',l.nopol)==nz('',S.fisik.nopol)));
+function useBase(l){S.base=l;S.src=l.id;FLD.forEach(k=>{if(!S.fisik[k].trim())S.fisik[k]=l[k]})}
+const kosongList=()=>FLD.filter(k=>!S.fisik[k].trim()).map(k=>t(k));
 
 function render(){
  document.documentElement.lang=S.lang;document.documentElement.dataset.theme=S.theme;
@@ -201,80 +231,85 @@ function render(){
 function home(){
  const q=S.list.map(x=>`<div class="qi"><div><b>${fmtCt(x.no)}</b><small>${x.t} WIB</small></div><span class="chip ${x.st=='menunggu'?'ac':'ok'}">${x.st=='menunggu'?t('menunggu'):t('diKunci')}</span></div>`).join('');
  return `<div class="card"><h2>${t('berandaH')}, Krani 1</h2><p class="hint">${t('berandaP')}</p><button class="btn pri big" id="start">＋ ${t('mulai')}</button></div>
- <h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div>`}
-function stepper(){return [1,2,3,4].map(i=>`<i class="${i<S.step||stepDone(i)&&i<S.step?'done':i==S.step?'on':''}"></i>`).join('')}
+ ${S.loket.length?`<h3>${t('loketH')}</h3><p class="hint" style="margin:0 0 8px">${t('loketP')}</p><div class="q" style="margin-bottom:14px">${S.loket.map(l=>`<div class="qi"><div><b>${fmtCt(l.noCt)}</b><small>${esc(l.nopol)} · ${esc(l.sopir)} · ${l.t} WIB</small></div><button class="btn nav sm" data-use="${l.id}">${t('periksa')}</button></div>`).join('')}</div>`:''}<h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div>`}
+const STEPS=[1,2,3];
+function stepper(){return STEPS.map(i=>`<i class="${i<S.step?'done':i==S.step?'on':''}"></i>`).join('')}
 function formView(){
- const s=S.step,f=S.fisik;let c='';
- if(s==1)c=step1();else if(s==2)c=step2();else if(s==3)c=step3();else c=step4();
+ const s=S.step;let c=s==1?step1():s==2?step2():step3();
  const miss=missing();
- const next=s<4?`<button class="btn nav" id="next" ${!stepDone(s)&&s<3?'disabled':''}>${t('lanjut')} →</button>`:`<button class="btn pri" id="lock" ${miss.length?'disabled':''}>🔒 ${t('kunci')}</button>`;
- const bar=`<div class="bar">${s>1?`<button class="btn ghost" id="back">← ${t('kembali')}</button>`:`<button class="btn ghost" id="cancel">✕</button>`}${next}</div>`;
- const side=`<nav class="side" aria-label="Langkah"><ol>${[1,2,3,4].map(i=>`<li><button data-go="${i}" ${i==S.step?'aria-current="step"':''}><span class="num ${stepDone(i)&&i<4?'done':''}">${stepDone(i)&&i<4?'✓':i}</span>${t('s'+i)}</button></li>`).join('')}</ol></nav>`;
+ const next=s<3?`<button class="btn nav" id="next" ${canNext(s)?'':'disabled'}>${t('lanjut')} →</button>`:`<button class="btn pri" id="lock" ${miss.length?'disabled':''}>🔒 ${t('kunci')}</button>`;
+ const bar=`<div class="bar">${s>1?`<button class="btn ghost" id="back">← ${t('kembali')}</button>`:`<button class="btn ghost" id="cancel" aria-label="${t('kembali')}">✕</button>`}${next}</div>`;
+ const side=`<nav class="side" aria-label="${t('langkah')}"><ol>${STEPS.map(i=>`<li><button data-go="${i}" ${i==S.step?'aria-current="step"':''}><span class="num ${stepDone(i)?'done':''}">${stepDone(i)?'✓':i}</span>${t('s'+i)}</button></li>`).join('')}</ol></nav>`;
  const summary=`<aside class="card" style="margin:0"><h2>${t('ringkas')}</h2>${sumHtml()}${stampHtml()}</aside>`;
- if(S.dev=='dk')return [`<div class="body">${side}<div>${c}${bar.replace('class="bar"','class="bar"')}</div>${summary}</div>`,''];
+ if(S.dev=='dk')return [`<div class="body">${side}<div>${c}${bar}</div>${summary}</div>`,''];
  return [`<div class="prog">${stepper()}</div>${c}`,bar];
 }
-function sel(id,arr,val,ph){return `<select id="${id}"><option value="">${ph}</option>${arr.map(a=>`<option ${a===val?'selected':''}>${esc(a)}</option>`).join('')}</select>`}
+function inp(k,label,hint,extra=''){const f=S.fisik,b=beda().includes(k);if(b)hint=`<span class="err">⚠ ${t('adminCatat')}: ${esc(k=='noCt'?fmtCt(S.base[k]):S.base[k])}</span>`;return `<div class="f"><label for="${k}">${t(label)} <small>(${S.base&&S.base[k]&&!b?t('dariAdmin'):t('opsi')})</small></label><input id="${k}" class="${extra}" value="${esc(k=='noCt'?fmtCt(f[k]):f[k])}" autocomplete="off" ${k=='telp'?'type="tel" inputmode="tel"':''}><small>${hint}</small></div>`}
 function step1(){const f=S.fisik,cs=ctState(f.noCt);
  const msg=cs=='valid'?`<span class="okk">✓ ${t('valid')}</span>`:cs=='invalid'?`<span class="err">${t('invalid')}</span>`:cs=='format'?`<span class="err">${t('format')}</span>`:'';
- return `<div class="card"><h2>${t('s1h')}</h2><p class="hint">${t('s1p')}</p>
- <div class="f"><label for="nopolT">${t('nopolT')} *</label><input class="up" id="nopolT" value="${esc(f.nopolT)}" placeholder="B 1234 XYZ" autocomplete="off"><small>${t('nopolTh')}</small></div>
- <div class="f"><label for="nopolK">${t('nopolK')} <small>(${t('opsi')})</small></label><input class="up" id="nopolK" value="${esc(f.nopolK)}" autocomplete="off"></div>
- <div class="f"><label for="noCt">${t('noCt')} *</label><input class="up" id="noCt" inputmode="text" value="${esc(fmtCt(f.noCt))}" placeholder="DEMU 123456 0" autocomplete="off"><small>${t('noCtH')} · <a href="#" id="sample">${t('contoh')}</a></small>${msg}</div>
- <div class="row"><div class="f"><label for="ukuran">${t('ukuran')}</label><select id="ukuran">${['20','40','45'].map(x=>`<option ${f.ukuran==x?'selected':''}>${x}</option>`).join('')}</select></div>
- <div class="f"><label for="jenis">${t('jenis')}</label><select id="jenis">${['DRY','TNK','MTY','RF','FLT'].map(x=>`<option ${f.jenis==x?'selected':''}>${x}</option>`).join('')}</select></div></div>
- <div class="f"><label for="pembawa">${t('pembawa')} *</label>${sel('pembawa',FWD,f.pembawa,t('pilih'))}<small><a href="#" id="tdk">${t('tdkAda')}</a></small></div>
- ${S.tdk?`<div class="f"><label for="teks">${t('tdkAda')}</label><input id="teks" value="${esc(f.teks)}"><small>${t('tdkAdaH')}</small></div>`:''}
- <div class="f"><label for="pemilik">${t('pemilik')} *</label>${sel('pemilik',IMP,f.pemilik,t('pilih'))}</div>
- <p class="hint">${t('sopirH')}</p></div>`}
-const SIDES=()=>t('sisi');
-function step2(){const ph=S.photos,cnt=ph.filter(Boolean).length;
- const slots=[];for(let i=0;i<10;i++){const std=i<6;const lab=std?SIDES()[i]:`${t('tambah')} ${i-5}`;const p=ph[i];
-  if(i>6&&!ph[i-1]&&!p){continue}
-  slots.push(`<button class="ph ${p?'has':''}" data-ph="${i}" aria-label="${lab}">${p?`<img alt="${lab}" src="${p}"><span class="lb">${lab} ✓</span>`:`<span><span class="plus">📷</span>${lab}</span>`}</button>`)}
+ const dm=dupMatch(),ban=S.base?`<div class="info">${t('baseInfo')}</div>`:dm?`<div class="info">${t('dup')} <b>${fmtCt(dm.noCt)}</b><br><button class="btn pri sm" style="margin-top:8px" data-use="${dm.id}">${t('pakai')}</button></div>`:'';
+ return `<div class="card"><h2>${t('s1h')}</h2><p class="hint">${t('s1p')}</p>${ban}
+ ${inp('sopir','sopir','')}
+ ${inp('nopol','nopol',t('nopolH'),'up')}
+ ${inp('telp','telp',t('telpH'))}
+ ${inp('noCt','noCt',t('noCtH')+` · <a href="#" id="sample">${t('contoh')}</a>`,'up').replace('</small></div>','</small>'+msg+'</div>')}
+ ${inp('seal','seal',t('sealH'),'up')}
+ <div class="info" style="margin:0">${t('adminNote')}</div></div>`}
+function step2(){const ph=S.photos,cnt=stdCnt(),ext=extCnt();
+ const slots=t('sisi').map((lab,i)=>{const p=ph[i];return `<button class="ph ${p?'has':''}" data-ph="${i}" aria-label="${lab}">${p?`<img alt="${lab}" src="${p}"><span class="lb">${lab} ✓</span>`:`<span><span class="plus">📷</span>${lab}</span>`}</button>`}).join('');
  return `<div class="card"><h2>${t('s2h')}</h2><p class="hint">${t('s2p')}</p>
  <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,cnt/6*100)}%"></i></div>
- <p class="hint" style="margin-top:6px"><b>${cnt}</b> / 10 ${t('fotoCnt')} · ${cnt<6?t('minimal'):t('maks')}</p>
- <div class="photos">${slots.join('')}</div><p class="hint" style="margin-top:10px">ⓘ ${t('kompres')}</p></div>`}
-function step3(){
- const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${esc(d.l)}${d.n?' · '+esc(d.n):''} <button class="btn ghost" style="min-height:36px;float:right" data-del="${i}">${t('hapus')}</button></div>`).join('');
- const fm=S.form?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" aria-pressed="${S.form.k==k}">${k}</button>`).join('')}</div>${S.form.k?`<small>${t('kd')[S.form.k]}</small>`:''}</div>
- <div class="f"><label for="dl">${t('lokasi')}</label>${sel('dl',t('lok'),S.form.l,t('pilih'))}</div><div class="f"><label for="dn">${t('ket')}</label><textarea id="dn" rows="2">${esc(S.form.n||'')}</textarea></div>
- <button class="btn nav" id="saveDmg" ${S.form.k&&S.form.l?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
- return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>
+ <p class="hint" style="margin-top:6px"><b>${cnt+ext}</b> / 10 ${t('fotoCnt')} · ${cnt<6?t('minimal'):t('maks')}</p>
+ <div class="photos">${slots}</div><p class="hint" style="margin-top:10px">ⓘ ${t('kompres')}</p></div>`+kondisi()}
+const thumbs=a=>a.length?`<div class="thumbs">${a.map(x=>`<img alt="" src="${x}">`).join('')}</div>`:'';
+function kondisi(){
+ const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${t('lok')[d.l]}${d.n?' · '+esc(d.n):''} <button class="btn ghost sm" style="float:right" data-del="${i}">${t('hapus')}</button>${thumbs(d.fotos)}</div>`).join('');
+ const F=S.form,full=stdCnt()+extCnt()>=10;
+ const fm=F?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" aria-pressed="${F.k==k}">${k}</button>`).join('')}</div>${F.k?`<small>${t('kd')[F.k]}</small>`:''}</div>
+ <div class="f"><label for="dl">${t('lokasi')}</label><select id="dl"><option value="">${t('pilih')}</option>${t('lok').map((a,i)=>`<option value="${i}" ${F.l===String(i)?'selected':''}>${a}</option>`).join('')}</select></div>
+ <div class="f"><label for="dn">${t('ket')}</label><textarea id="dn" rows="2">${esc(F.n||'')}</textarea></div>
+ <div class="f"><label>${t('fotoRusak')}</label>${thumbs(F.fotos)}<button class="btn sm" id="addF" ${full?'disabled':''}>📷 ${t('ambilF')}</button></div>
+ <button class="btn nav" id="saveDmg" ${F.k&&F.l!==''&&F.fotos.length?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
+ return `<div class="card"><h2>${t('kondH')}</h2><p class="hint">${t('kondP')}</p>
  <div class="pick"><button class="l" data-h="lulus" aria-pressed="${S.hasil=='lulus'}">✓ ${t('lulus')}<small>${t('lulusH')}</small></button><button class="d" data-h="rusak" aria-pressed="${S.hasil=='rusak'}">⚠ ${t('rusak')}<small>${t('rusakH')}</small></button></div></div>
- ${S.hasil=='rusak'?`<div class="card">${dm}${fm}${S.form?'':`<button class="btn" id="addDmg">＋ ${t('tambahRusak')}</button>`}</div>`:''}`}
-function sumHtml(){const f=S.fisik;return `<dl class="sum"><dt>${t('nopolT')}</dt><dd>${esc(f.nopolT)||'—'}</dd><dt>${t('noCt')}</dt><dd>${esc(fmtCt(f.noCt))||'—'}</dd><dt>${t('ukuran')}/${t('jenis')}</dt><dd>${f.ukuran} ${f.jenis}</dd><dt>${t('pembawa')}</dt><dd>${esc(f.pembawa||f.teks)||'—'}</dd><dt>${t('pemilik')}</dt><dd>${esc(f.pemilik)||'—'}</dd><dt>${t('s2')}</dt><dd>${S.photos.filter(Boolean).length} ${t('fotoCnt')}</dd><dt>${t('s3')}</dt><dd>${S.hasil=='lulus'?'✓ '+t('lulus'):'⚠ '+S.dmg.length+' '+t('rusak').toLowerCase()}</dd></dl>`}
+ ${S.hasil=='rusak'?`<div class="card"><div class="info">${t('baInfo')}</div>${dm}${fm}${F?'':`<button class="btn" id="addDmg">＋ ${t('tambahRusak')}</button>`}</div>`:''}`}
+function sumHtml(){const rows=FLD.map(k=>`<dt>${t(k)}</dt><dd>${val(k)}</dd>`).join('');
+ return `<dl class="sum">${rows}<dt>${t('s2h')}</dt><dd>${stdCnt()+extCnt()} ${t('fotoCnt')}</dd><dt>${t('kondH')}</dt><dd>${S.hasil=='lulus'?'✓ '+t('lulus'):'⚠ '+S.dmg.length+' '+t('rusak').toLowerCase()}</dd></dl>`}
 function stampHtml(){return `<div class="stamp" style="margin-top:10px"><b>${t('stempel')}</b><br>${t('oleh')}: Krani 1 (contoh)<br>${t('waktu')}: ${wib()}<br>${t('shift')}: ${shiftLb()}</div>`}
-function step4(){const m=missing();return `<div class="card"><h2>${t('s4h')}</h2><p class="hint">${t('s4p')}</p>${sumHtml()}${stampHtml()}${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
-function doneView(){return `<div class="card ok-box"><div class="tick">✓</div><h2>${t('selesaiH')}</h2><p class="hint">${t('selesaiP')}</p>
+function step3(){const m=missing(),k=kosongList();return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>${sumHtml()}${stampHtml()}
+ <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
+ ${beda().length?`<div class="info" style="border-left-color:var(--bad);margin:10px 0 0"><b>⚠ ${t('bedaH')}:</b> ${beda().map(k=>t(k).toLowerCase()).join(', ')}<br>${t('bedaN')}</div>`:S.base?`<div class="info" style="margin:10px 0 0">✓ ${t('cocok')}</div>`:''}
+ ${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
+function doneView(){const k=S.doneKosong||[],rusak=S.doneRusak,bd=S.doneBeda||[];
+ const tl=t('tl').slice();if(rusak)tl.splice(3,0,t('tlBA'));
+ return `<div class="card ok-box"><div class="tick">✓</div><h2>${t('selesaiH')}</h2><p class="hint">${t('selesaiP')}</p>
  <p style="margin:0"><small style="color:var(--mu)">${t('nomor')}</small><br><b style="font-size:20px;letter-spacing:.04em">${S.done}</b></p></div>
- <div class="card"><dl class="sum"><dt>${t('noCt')}</dt><dd>${esc(fmtCt(S.fisik.noCt))}</dd><dt>${t('pembawa')}</dt><dd>${esc(S.fisik.pembawa||S.fisik.teks)}</dd></dl>
- <ul class="tl">${t('tl').map((x,i)=>`<li class="${i<2?'on':i==2?'now':''}"><i></i>${x}</li>`).join('')}</ul></div>
+ <div class="card"><dl class="sum"><dt>${t('noCt')}</dt><dd>${val('noCt')}</dd></dl>
+ ${S.doneGabung?`<div class="info" style="margin:10px 0 0">✓ ${t('gabung')}${bd.length?`<br><b>⚠ ${t('bedaH')}:</b> ${bd.map(x=>t(x).toLowerCase()).join(', ')}<br>${t('notifOk')}.`:''}</div>`:''}
+ <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
+ <ul class="tl">${tl.map((x,i)=>`<li class="${i<2?'on':i==2?'now':''}"><i></i>${x}</li>`).join('')}</ul></div>
  <button class="btn pri big" id="again">＋ ${t('baru')}</button>`}
 function tourView(){const [h,p]=t('tour')[S.tour],last=S.tour==3;return `<div class="tour" role="dialog" aria-modal="true" aria-label="${h}"><div class="tc"><div class="dots">${[0,1,2,3].map(i=>`<i class="${i==S.tour?'on':''}"></i>`).join('')}</div><h2>${h}</h2><p>${p}</p><div class="acts"><button class="btn ghost" id="skipTour">${t('lewati')}</button><button class="btn nav" id="nextTour">${last?t('selesaiTur'):t('berikut')+' →'}</button></div></div></div>`}
 
 function bind(){
  const $=id=>document.getElementById(id),on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const l=S.loket.find(x=>x.id==b.dataset.use);useBase(l);S.view='form';S.step=1;render()});
  on('start',()=>{S.view='form';S.step=1;render()});
- on('cancel',()=>{S.view='home';render()});
+ on('cancel',()=>{S.base=null;S.src=null;S.fisik=EMPTY();S.view='home';render()});
  on('back',()=>{S.step--;render()});on('next',()=>{S.step++;render()});
- on('sample',e=>{e.preventDefault&&e.preventDefault();Object.assign(S.fisik,{nopolT:SMPL.nopolT,noCt:SMPL.noCt,pembawa:SMPL.pembawa,pemilik:SMPL.pemilik});render()});
- document.querySelectorAll('#sample').forEach(a=>a.onclick=e=>{e.preventDefault();Object.assign(S.fisik,{nopolT:SMPL.nopolT,noCt:SMPL.noCt,pembawa:SMPL.pembawa,pemilik:SMPL.pemilik});render()});
- document.querySelectorAll('#tdk').forEach(a=>a.onclick=e=>{e.preventDefault();S.tdk=!S.tdk;render()});
+ on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);render()});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
- const txt=(id,key,fmt)=>{const e=$(id);if(!e)return;e.oninput=()=>{const pos=e.selectionStart;S.fisik[key]=fmt?e.value.toUpperCase():e.value;if(id=='noCt'||id=='nopolT'){const v=e.value;render();const n=$(id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}};
- txt('nopolT','nopolT',1);txt('nopolK','nopolK',1);txt('noCt','noCt',1);txt('teks','teks');
- ['ukuran','jenis','pembawa','pemilik'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>{S.fisik[k]=e.value;render()}});
- document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg('x',(i*47+190)%360);render()});
- document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;render()});
- on('addDmg',()=>{S.form={k:'',l:'',n:''};render()});
+ FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=/^(nopol|noCt|seal)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
+ document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg((i*47+190)%360);render()});
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;if(S.hasil=='lulus'){S.dmg=[];S.form=null}render()});
+ on('addDmg',()=>{S.form={k:'',l:'',n:'',fotos:[]};render()});
+ on('addF',()=>{if(stdCnt()+extCnt()<10)S.form.fotos.push(svg((S.form.fotos.length*61+20+S.dmg.length*90)%360));render()});
  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.form.k=b.dataset.k;render()});
  const dl=$('dl');if(dl)dl.onchange=()=>{S.form.l=dl.value;render()};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
  on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
- on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
- on('again',()=>{S.fisik={nopolT:'',nopolK:'',noCt:'',ukuran:'20',jenis:'DRY',pembawa:'',pemilik:'',teks:''};S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.tdk=false;S.view='home';render()});
+ on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';S.doneGabung=!!S.src;S.doneBeda=beda();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
+ on('again',()=>{S.fisik=EMPTY();S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.base=null;S.src=null;S.view='home';render()});
  on('skipTour',()=>{S.showTour=false;render()});
  on('nextTour',()=>{if(S.tour==3){S.showTour=false}else S.tour++;render()});
 }

@@ -8,26 +8,23 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 ## Daftar
 | Berkas | Isi | Status |
 |---|---|---|
-| `krani-penerimaan.html` | Penerimaan oleh krani: beranda, data fisik (validasi digit pemeriksa nomor kontainer), foto (6 sisi + 4 tambahan), kondisi (kode kerusakan), tinjau dan kunci, checklist terbit | Draf 1 untuk ditinjau |
+| `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
 
 Tangkapan layar ada di `tangkapan/`.
 
 ## Arah desain (keputusan Ega, 16 Des 2026)
-- **Desain baru penuh**, dengan **tur pengenalan singkat** saat pertama dipakai (staf lama tidak kaget).
-- Acuan visual: **tema ISL HUB** (navy, oranye aksen, Inter), agar portal login seragam.
-- Prototipe dibuat sebagai HTML di repo; komentar lewat PR.
+- **Desain baru penuh**, dengan **tur pengenalan singkat** saat pertama dipakai.
+- Acuan visual: **tema ISL HUB** (navy, oranye aksen, Inter).
 - Aturan antarmuka: HP dan desktop, terang dan gelap, ID dan English, tombol berawalan kata kerja, label selalu terlihat, sasaran sentuh minimal 44 px, tanpa angka biaya untuk krani.
 
-## Yang sengaja ditunjukkan di draf 1
-1. Empat langkah dengan kemajuan terlihat; draf tersimpan otomatis.
-2. Nomor kontainer divalidasi saat diketik (4 huruf + 7 angka, digit pemeriksa ISO 6346).
-3. Pembawa (forwarder) dan pemilik dipilih dari daftar; bila tidak ada, ketik nama dan admin menautkan.
-4. Foto: 6 sisi wajib, sampai 10; foto dikecilkan otomatis di bawah 1 MB dan tetap tajam saat diperbesar.
-5. Kondisi: Lulus atau Ada kerusakan (kode B, M, Br, S, H, T, C, L, D, F, O + lokasi + keterangan).
-6. Cap otomatis (akun, waktu server WIB, shift) terlihat sebelum mengunci.
-7. Setelah dikunci: nomor checklist dan status menunggu cetak admin.
+## Perubahan draf 2 (keputusan Ega, 17 Des 2026)
+1. **3 langkah**: foto dan kondisi digabung. Konsep seperti BAST di ISL Hub: bila ada kerusakan, foto kerusakan menjadi lampiran Berita Acara yang **disusun admin depo** dari temuan krani.
+2. **Data fisik krani**: nama sopir, nomor polisi, nomor telepon, nomor kontainer, nomor seal. **Semua boleh kosong**; yang kosong dilengkapi admin depo. Forwarder, pemilik, ukuran, jenis, dan dokumen impor diisi admin.
+3. **Satu data, tidak ganda**: pencatat pertama bisa admin (di loket) atau krani. Yang kedua memakai catatan yang sudah ada (cocok lewat nomor kontainer atau nomor polisi). Bila isinya **berbeda**, muncul peringatan dan pemberitahuan ke admin depo dan Kepala Depo; kedua nilai tetap tersimpan.
+4. Foto boleh dari **kamera atau galeri**. Tur dipertahankan.
 
-## Pertanyaan untuk Ega
-- Apakah urutan 4 langkah dan isiannya sudah sesuai kerja krani di lapangan?
-- Apakah ada isian lain yang krani perlu isi (mis. nomor seal, lokasi penumpukan)?
-- Apakah foto sebaiknya langsung memakai kamera HP (bukan galeri)?
+## Pertanyaan terbuka untuk Ega
+- Lokasi penumpukan (blok/baris/tier): diisi admin atau krani?
+- Bila data beda, nilai mana yang dipakai sementara di dokumen sampai dibereskan?
+- Perlu dua kolom nomor polisi (kepala dan trailer), atau satu cukup?
+- Ukuran dan jenis kontainer: tetap diisi admin?
