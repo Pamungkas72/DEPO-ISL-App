@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ringkasan tiga konsep DEPO ISL</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1360px;height:1010px;box-sizing:border-box;padding:48px 56px;background:#F4F6FA;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0B1B3A;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+    <div>
+      <h1 style="margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.025em">Tiga arah desain untuk DEPO ISL</h1>
+      <p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:#44546E;max-width:760px">Kerangka aplikasi untuk Kepala Depo dan Admin Depo: dasbor, kontainer masuk, kontainer keluar, dan seluruh menu. Setiap konsep punya dua artboard yang bisa dimainkan: desktop dan HP.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:420px">
+      <span style="padding:8px 14px;border-radius:99px;background:#fff;border:1px solid #D9E1EE;font-size:13px;font-weight:600">Tekan Play di artboard</span>
+      <span style="padding:8px 14px;border-radius:99px;background:#fff;border:1px solid #D9E1EE;font-size:13px;font-weight:600">Coba tombol Isi contoh</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+    <sc-for list="{{ konsep }}" as="k" hint-placeholder-count="3">
+      <div style="background:#fff;border-radius:24px;border:1px solid #D9E1EE;overflow:hidden;display:flex;flex-direction:column;min-width:0">
+        <div style="padding:22px 24px 20px;background:{{ k.latar }};color:{{ k.teks }}">
+          <div style="font-size:13px;font-weight:700;opacity:.85">{{ k.kode }}</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px">{{ k.nama }}</div>
+          <div style="font-size:14px;line-height:1.45;margin-top:6px;opacity:.92">{{ k.kalimat }}</div>
+        </div>
+        <div style="padding:20px 24px 22px;display:flex;flex-direction:column;gap:16px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#5A6A85;margin-bottom:8px">Palet</div>
+            <div style="display:flex;gap:8px">
+              <sc-for list="{{ k.palet }}" as="w" hint-placeholder-count="5">
+                <div style="flex:1;min-width:0">
+                  <div style="height:44px;border-radius:12px;background:{{ w.hex }};border:1px solid rgba(11,27,58,.10)"></div>
+                  <div style="font-size:11px;margin-top:5px;color:#44546E;font-family:'Plus Jakarta Sans';font-weight:600">{{ w.hex }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;gap:18px">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:700;color:#5A6A85;margin-bottom:4px">Huruf</div>
+              <div style="font-size:14px;font-weight:600">{{ k.huruf }}</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:700;color:#5A6A85;margin-bottom:4px">Navigasi</div>
+              <div style="font-size:14px;font-weight:600">{{ k.nav }}</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#5A6A85;margin-bottom:6px">Momen yang diingat</div>
+            <div style="font-size:14px;line-height:1.45">{{ k.momen }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+            <div style="background:#E8F6EF;border-radius:14px;padding:12px 14px">
+              <div style="font-size:12px;font-weight:800;color:#0B6B47">Kuat di</div>
+              <div style="font-size:13px;line-height:1.4;margin-top:3px;color:#123B2B">{{ k.kuat }}</div>
+            </div>
+            <div style="background:#FFF1E0;border-radius:14px;padding:12px 14px">
+              <div style="font-size:12px;font-weight:800;color:#8A4B00">Perlu dijaga</div>
+              <div style="font-size:13px;line-height:1.4;margin-top:3px;color:#4A2A00">{{ k.jaga }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background:#fff;border:1px solid #D9E1EE;border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div style="font-size:18px;font-weight:800">Peta 14 halaman (Kepala Depo dan Admin Depo)</div>
+      <div style="font-size:13px;color:#44546E">Titik biru: hanya Kepala Depo. Sisanya dipakai keduanya.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+      <sc-for list="{{ grup }}" as="g" hint-placeholder-count="4">
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:800;color:{{ g.warna }};margin-bottom:8px">{{ g.nama }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ g.item }}" as="h" hint-placeholder-count="3">
+              <span style="padding:6px 11px;border-radius:99px;background:#F1F4FA;font-size:12.5px;font-weight:600;color:#0B1B3A;border:1px solid #E1E7F2">{{ h.nama }}{{ h.tanda }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = (a) => a.map((hex) => ({ hex }));
+    return {
+      konsep: [
+        { kode: 'Konsep K1', nama: 'Samudra', kalimat: 'Bersih, cerah, dapat dipercaya. Pita gradien biru-teal dengan kartu KPI yang menumpuk di atasnya.', latar: 'linear-gradient(135deg,#1D4ED8,#0FB5A6)', teks: '#FFFFFF', palet: P(['#0B1B3A','#1D4ED8','#0FB5A6','#F97316','#F2F6FC']), huruf: 'Plus Jakarta Sans', nav: 'Sidebar putih melayang', momen: 'KPI yang menumpuk di atas pita samudra, tahap penerimaan berwarna di papan.', kuat: 'Familier, cepat dipahami, cocok untuk semua pengguna.', jaga: 'Paling mirip aplikasi bisnis umum.' },
+        { kode: 'Konsep K2', nama: 'Senja', kalimat: 'Bento grid warna-warni: tiap ubin berwarna lembut sesuai maknanya, angka KPI sangat besar.', latar: '#1B1033', teks: '#FFFFFF', palet: P(['#1B1033','#5B3DF5','#FF5D4D','#F5A300','#0E9F76']), huruf: 'Outfit + DM Sans', nav: 'Sidebar gelap ungu', momen: 'Ubin peta lapangan besar dan angka KPI raksasa di ubin berwarna.', kuat: 'Paling hidup dan berkarakter, data mudah dipindai per warna.', jaga: 'Banyak warna: perlu disiplin makna.' },
+        { kode: 'Konsep K3', nama: 'Hijau Pelacak', kalimat: 'Alur kontainer sebagai pahlawan: jalur perjalanan 5 tahap, tanpa sidebar, menu besar saat dibutuhkan.', latar: '#0B3D2E', teks: '#FFFFFF', palet: P(['#0B3D2E','#10B981','#C6F135','#8B5CF6','#FBFCF8']), huruf: 'Figtree', nav: 'Bar atas pil + mega-menu', momen: 'Jalur perjalanan kontainer dengan simpul tahap dan titik limau.', kuat: 'Paling mudah dipelajari: kemajuan terasa nyata.', jaga: 'Tabel panjang perlu penanganan khusus.' }
+      ],
+      grup: [
+        { nama: 'Operasional', warna: '#1D4ED8', item: [{ nama: 'Dasbor', tanda: '' }, { nama: 'Kontainer masuk', tanda: '' }, { nama: 'Kontainer keluar', tanda: '' }, { nama: 'Stok depo', tanda: '' }, { nama: 'Bon kegiatan', tanda: '' }] },
+        { nama: 'Keuangan', warna: '#0B7F77', item: [{ nama: 'Estimasi tagihan', tanda: '' }, { nama: 'Tarif & TOP', tanda: ' •' }] },
+        { nama: 'Data induk', warna: '#6D3FD0', item: [{ nama: 'Customer & forwarder', tanda: '' }, { nama: 'Sopir & trucking', tanda: '' }] },
+        { nama: 'Kelola', warna: '#C2410C', item: [{ nama: 'Absensi & shift', tanda: '' }, { nama: 'Ajuan hapus', tanda: '' }, { nama: 'Pengguna & peran', tanda: ' •' }, { nama: 'Pengaturan', tanda: '' }] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

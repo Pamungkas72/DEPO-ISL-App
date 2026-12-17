@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>K1 Samudra - Desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.nv{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 8px;border:0;border-radius:12px;background:transparent;font-size:13px;font-weight:600;color:#2A3A5C;text-align:left}
+.nv:hover{background:#EEF3FE}
+.tl{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.hv{transition:transform .15s,box-shadow .15s}
+.hv:hover{transform:translateY(-1px)}
+.bt:hover{filter:brightness(.94)}
+button:focus-visible,input:focus-visible{outline:3px solid #0FB5A6;outline-offset:2px}
+input::placeholder{color:#51607C}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s ease-out both}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.hv{transition:none}.hv:hover{transform:none}}
+</style>
+</helmet>
+<div style="width:1360px;height:860px;position:relative;overflow:hidden;background:#F2F6FC;font-family:'Plus Jakarta Sans',sans-serif;color:#0B1B3A;display:flex;gap:16px;padding:16px">
+
+<!-- SIDEBAR -->
+<nav aria-label="Menu utama" style="width:244px;flex:none;height:828px;background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(29,78,216,.10);display:flex;flex-direction:column;padding:18px 12px 12px;min-width:0">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 6px 12px">
+    <div style="width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#1D4ED8,#0FB5A6);display:flex;align-items:center;justify-content:center;flex:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>
+    </div>
+    <div style="min-width:0"><div style="font-weight:800;font-size:16px;letter-spacing:-.01em">DEPO ISL</div><div style="font-size:11px;color:#51607C;font-weight:500">PT Indo Sukses Logistik</div></div>
+  </div>
+  <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#51607C;padding:8px 8px 4px">OPERASIONAL</div>
+    <button class="nv" onClick="{{ goDash }}" style="background: {{ navDashBg }}; color: {{ navDashFg }}" aria-current="{{ navDashCur }}"><span class="tl" style="background:#E6EDFD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span style="flex:1">Dasbor</span></button>
+    <button class="nv" onClick="{{ goIn }}" style="background: {{ navInBg }}; color: {{ navInFg }}" aria-current="{{ navInCur }}"><span class="tl" style="background:#E6EDFD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span><span style="flex:1">Kontainer masuk</span><span style="background:#F97316;color:#0B1B3A;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px">5</span></button>
+    <button class="nv" onClick="{{ goOut }}" style="background: {{ navOutBg }}; color: {{ navOutFg }}" aria-current="{{ navOutCur }}"><span class="tl" style="background:#E6EDFD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span><span style="flex:1">Kontainer keluar</span><span style="background:#F97316;color:#0B1B3A;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px">{{ outBadge }}</span></button>
+    <button class="nv"><span class="tl" style="background:#E6EDFD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v8"/></svg></span>Stok depo</button>
+    <button class="nv"><span class="tl" style="background:#E6EDFD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6"/></svg></span>Bon kegiatan</button>
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#51607C;padding:10px 8px 4px">KEUANGAN</div>
+    <button class="nv"><span class="tl" style="background:#DFF5F2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B7F76" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg></span>Estimasi tagihan</button>
+    <button class="nv"><span class="tl" style="background:#DFF5F2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B7F76" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7l10 8zM8 8h.01"/></svg></span>Tarif &amp; TOP</button>
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#51607C;padding:10px 8px 4px">DATA INDUK</div>
+    <button class="nv"><span class="tl" style="background:#EEE9FC"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D44D9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>Customer &amp; forwarder</button>
+    <button class="nv"><span class="tl" style="background:#EEE9FC"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D44D9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span>Sopir &amp; trucking</button>
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#51607C;padding:10px 8px 4px">KELOLA</div>
+    <button class="nv"><span class="tl" style="background:#FEEBDD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2570C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Absensi &amp; shift</button>
+    <button class="nv"><span class="tl" style="background:#FEEBDD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2570C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span style="flex:1">Ajuan hapus</span><span style="background:#F97316;color:#0B1B3A;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px">2</span></button>
+    <button class="nv"><span class="tl" style="background:#FEEBDD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2570C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.500 11a4 4 0 100-8 4 4 0 000 8zM21 21v-2a4 4 0 00-3-3.900M16 3.100a4 4 0 010 7.800"/></svg></span>Pengguna &amp; peran</button>
+    <button class="nv"><span class="tl" style="background:#FEEBDD"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2570C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/></svg></span>Pengaturan</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 8px 2px;border-top:1px solid #E3EAF6;margin-top:8px">
+    <div style="width:36px;height:36px;border-radius:50%;background:#0B1B3A;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none">KD</div>
+    <div style="min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kepala Depo Contoh</div><div style="font-size:11px;color:#51607C;font-weight:500">Akses penuh</div></div>
+  </div>
+</nav>
+
+<!-- KONTEN -->
+<main style="flex:1;min-width:0;height:828px;overflow:auto;border-radius:24px;position:relative">
+  <div style="height: {{ bandH }}px;border-radius:24px;background:linear-gradient(105deg,#1740B8 0%,#1D4ED8 40%,#0FB5A6 100%);position:relative;overflow:hidden;padding:22px 28px;color:#fff">
+    <svg width="360" height="190" viewBox="0 0 360 190" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" style="position:absolute;right:-10px;bottom:-24px" aria-hidden="true"><rect x="40" y="110" width="90" height="44" rx="4"/><rect x="136" y="110" width="90" height="44" rx="4"/><rect x="232" y="110" width="90" height="44" rx="4"/><rect x="88" y="62" width="90" height="44" rx="4"/><rect x="184" y="62" width="90" height="44" rx="4"/><rect x="136" y="14" width="90" height="44" rx="4"/><path d="M52 110v44M64 110v44M76 110v44M148 110v44M160 110v44M172 110v44M244 110v44M256 110v44M268 110v44"/></svg>
+    <div style="position:relative;display:flex;align-items:center;gap:12px">
+      <label style="flex:none;width:400px;position:relative;display:block">
+        <span style="position:absolute;left:-9999px">Cari</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#51607C" stroke-width="2.200" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:13px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" value="{{ search }}" onInput="{{ setSearch }}" placeholder="Cari nomor kontainer, PT, nopol, sopir" style="width:100%;height:44px;border:0;border-radius:14px;padding:0 14px 0 42px;font-size:13px;font-weight:500;color:#0B1B3A;background:rgba(255,255,255,.97)">
+      </label>
+      <div style="flex:1"></div>
+      <span style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:99px;background:rgba(11,27,58,.38);font-size:12.500px;font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Shift 1 · 09.00–21.00</span>
+      <button aria-label="Notifikasi, ada yang baru" style="position:relative;width:44px;height:44px;border-radius:14px;border:0;background:rgba(11,27,58,.38);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a2 2 0 003.400 0"/></svg><span style="position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#F97316;border:2px solid #1D4ED8"></span></button>
+    </div>
+    <div style="position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:20px">
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.9)">Kamis, 17 Desember 2026</div>
+        <h1 style="margin:2px 0 0;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.02em">{{ titleMain }}</h1>
+        <div style="font-size:13px;font-weight:500;color:rgba(255,255,255,.92);margin-top:2px">{{ titleSub }}</div>
+      </div>
+      <sc-if value="{{ isIn }}" hint-placeholder-val="{{ false }}"><button class="bt" onClick="{{ openForm }}" style="flex:none;height:46px;padding:0 20px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14px;font-weight:800;box-shadow:0 8px 18px rgba(11,27,58,.25);display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1B3A" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Catat kedatangan</button></sc-if>
+      <sc-if value="{{ isOut }}" hint-placeholder-val="{{ false }}"><button class="bt" onClick="{{ openOutForm }}" style="flex:none;height:46px;padding:0 20px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14px;font-weight:800;box-shadow:0 8px 18px rgba(11,27,58,.25);display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1B3A" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat permintaan atas nama customer</button></sc-if>
+    </div>
+  </div>
+
+  <!-- DASBOR -->
+  <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative;padding:0 28px 32px">
+    <div class="rise" style="margin-top:-72px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+      <div style="height:128px;background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px"><span class="tl" style="width:34px;height:34px;border-radius:11px;background:#E6EDFD"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v8"/></svg></span><span style="font-size:13px;font-weight:600;color:#51607C">Stok di depo</span></div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="font-size:42px;line-height:42px;font-weight:800;letter-spacing:-.03em">{{ kStok }}</span><span style="font-size:12px;font-weight:700;color:#0E6B45;background:#DEF4E8;border-radius:99px;padding:4px 10px">{{ kStokDelta }}</span></div>
+      </div>
+      <div style="height:128px;background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px"><span class="tl" style="width:34px;height:34px;border-radius:11px;background:#DFF5F2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B7F76" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span><span style="font-size:13px;font-weight:600;color:#51607C">Masuk hari ini</span></div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="font-size:42px;line-height:42px;font-weight:800;letter-spacing:-.03em">{{ kMasuk }}</span><span style="font-size:12px;font-weight:700;color:#0B1B3A;background:#E6EDFD;border-radius:99px;padding:4px 10px">{{ kProses }} diproses</span></div>
+      </div>
+      <div style="height:128px;background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px"><span class="tl" style="width:34px;height:34px;border-radius:11px;background:#EEE9FC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D44D9" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span><span style="font-size:13px;font-weight:600;color:#51607C">Keluar hari ini</span></div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="font-size:42px;line-height:42px;font-weight:800;letter-spacing:-.03em">{{ kKeluar }}</span><span style="font-size:12px;font-weight:700;color:#0B1B3A;background:#EEE9FC;border-radius:99px;padding:4px 10px">{{ kAktif }} permintaan aktif</span></div>
+      </div>
+      <div style="height:128px;background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px"><span class="tl" style="width:34px;height:34px;border-radius:11px;background:#FEEBDD"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2570C" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.300 3.900L2.400 18a2 2 0 001.700 3h15.800a2 2 0 001.700-3L13.700 3.900a2 2 0 00-3.400 0z"/></svg></span><span style="font-size:13px;font-weight:600;color:#51607C">Perlu tindakan</span><span style="width:9px;height:9px;border-radius:50%;background:#F97316"></span></div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="font-size:42px;line-height:42px;font-weight:800;letter-spacing:-.03em">6</span><span style="font-size:12px;font-weight:700;color:#A3262C;background:#FDECEC;border-radius:99px;padding:4px 10px">2 melewati batas</span></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:18px">
+      <section aria-label="Peta lapangan" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+          <div><div style="font-size:15px;font-weight:800">Peta lapangan</div><div style="font-size:12px;color:#51607C;font-weight:500;margin-top:2px">Isi tiap blok hari ini</div></div>
+          <div style="text-align:right"><div style="font-size:28px;line-height:28px;font-weight:800;letter-spacing:-.02em">71%</div><div style="font-size:11.500px;color:#51607C;font-weight:600">terisi total</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="6">
+            <div style="height:96px;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;background: {{ b.tint }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:20px;font-weight:800">Blok {{ b.nama }}</span><span style="font-size:18px;font-weight:800">{{ b.pct }}%</span></div>
+              <div style="height:8px;border-radius:99px;background:rgba(11,27,58,.10)"><div style="height:8px;border-radius:99px;width: {{ b.pct }}%; background: {{ b.bar }}"></div></div>
+              <div style="display:flex;gap:6px;height:18px"><sc-for list="{{ b.flags }}" as="fl" hint-placeholder-count="1"><span style="font-size:10.500px;font-weight:800;border-radius:6px;padding:2px 6px;background: {{ fl.bg }}; color: {{ fl.fg }}">{{ fl.t }}</span></sc-for></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:12px;font-size:11.500px;font-weight:600;color:#51607C"><span><b style="color:#0B6F67">RF</b> reefer</span><span><b style="color:#A3262C">DG</b> barang berbahaya</span><span style="margin-left:auto">Kuning: hampir penuh (90%+)</span></div>
+      </section>
+
+      <section aria-label="Grafik masuk dan keluar" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+          <div><div style="font-size:15px;font-weight:800">Masuk dan keluar</div><div style="font-size:12px;color:#51607C;font-weight:500;margin-top:2px">14 hari terakhir · {{ sumM }} masuk, {{ sumK }} keluar</div></div>
+          <div style="display:flex;gap:12px;font-size:12px;font-weight:600"><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#1D4ED8"></i>Masuk</span><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#0FB5A6"></i>Keluar</span></div>
+        </div>
+        <div style="display:flex;gap:4px;height:170px;align-items:flex-end;border-bottom:1.5px solid #E3EAF6">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="14">
+            <div style="flex:1;min-width:0;display:flex;justify-content:center;align-items:flex-end;gap:2px;height:100%" title="{{ d.tip }}"><div style="width:9px;border-radius:5px 5px 0 0;background:#1D4ED8;height: {{ d.mH }}px"></div><div style="width:9px;border-radius:5px 5px 0 0;background:#0FB5A6;height: {{ d.kH }}px"></div></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:6px"><sc-for list="{{ days }}" as="d" hint-placeholder-count="14"><div style="flex:1;min-width:0;text-align:center;font-size:10.500px;font-weight:600;color:#51607C">{{ d.l }}</div></sc-for></div>
+      </section>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:16px">
+      <section aria-label="Penerimaan per tahap" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-size:15px;font-weight:800">Penerimaan berjalan</div><div style="font-size:12px;color:#51607C;font-weight:600">Klik tahap untuk membuka papan</div></div>
+        <div style="display:flex;align-items:stretch;gap:4px">
+          <sc-for list="{{ pipe }}" as="p" hint-placeholder-count="5">
+            <button class="hv" onClick="{{ goIn }}" style="flex:1;min-width:0;height:116px;border:0;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background: {{ p.tint }}">
+              <span style="width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;background: {{ p.solid }}">{{ p.n }}</span>
+              <span style="font-size:30px;line-height:30px;font-weight:800;letter-spacing:-.02em;color:#0B1B3A">{{ p.count }}</span>
+              <span style="font-size:11.500px;line-height:14px;font-weight:700;color:#0B1B3A;display:block">{{ p.name }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+      <section aria-label="Umur tumpukan" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="font-size:15px;font-weight:800;margin-bottom:12px">Umur tumpukan</div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <sc-for list="{{ umur }}" as="u" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:62px;font-size:12px;font-weight:600;color:#51607C;flex:none">{{ u.l }}</span><div style="flex:1;min-width:0;height:12px;border-radius:99px;background:#EEF3FE"><div style="height:12px;border-radius:99px;width: {{ u.w }}%; background: {{ u.c }}"></div></div><span style="width:24px;text-align:right;font-size:14px;font-weight:800;flex:none">{{ u.v }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px">
+      <section aria-label="Perlu perhatian" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px">Perlu perhatian</div>
+        <sc-for list="{{ attn }}" as="a" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:12px;height:60px;border-top:1px solid #EAF0FA">
+            <span style="width:9px;height:9px;border-radius:50%;background:#F97316;flex:none"></span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.t }}</div><span style="display:inline-block;margin-top:3px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background: {{ a.chipBg }}; color: {{ a.chipFg }}">{{ a.chip }}</span></div>
+            <button class="bt" onClick="{{ a.go }}" style="flex:none;height:36px;padding:0 14px;border:0;border-radius:12px;background:#EEF3FE;color:#1740B8;font-size:12.500px;font-weight:800">{{ a.btn }}</button>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-label="Aktivitas terbaru" style="background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(29,78,216,.09);padding:18px 20px;min-width:0">
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px">Aktivitas terbaru</div>
+        <sc-for list="{{ acts }}" as="x" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;height:60px;border-top:1px solid #EAF0FA">
+            <span style="width:32px;height:32px;border-radius:50%;flex:none;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background: {{ x.bg }}; color: {{ x.fg }}">{{ x.ini }}</span>
+            <div style="flex:1;min-width:0"><div style="font-size:12.500px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.who }}</div><div style="font-size:12px;color:#51607C;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.what }} <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#0B1B3A">{{ x.no }}</span></div></div>
+            <span style="font-size:12px;font-weight:700;color:#51607C;flex:none">{{ x.t }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- KONTAINER MASUK -->
+  <sc-if value="{{ isIn }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative;padding:0 28px 32px">
+    <div style="margin-top:-40px;position:relative;background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);height:72px;display:flex;align-items:center;padding:0 24px;gap:32px">
+      <div><div style="font-size:24px;line-height:26px;font-weight:800;letter-spacing:-.02em">{{ sIn }}</div><div style="font-size:12px;font-weight:600;color:#51607C">kontainer dalam proses</div></div>
+      <div style="width:1px;height:36px;background:#E3EAF6"></div>
+      <div><div style="font-size:24px;line-height:26px;font-weight:800;letter-spacing:-.02em">{{ sTtd }}</div><div style="font-size:12px;font-weight:600;color:#51607C">menunggu tanda tangan</div></div>
+      <div style="width:1px;height:36px;background:#E3EAF6"></div>
+      <div><div style="font-size:24px;line-height:26px;font-weight:800;letter-spacing:-.02em">{{ sDmg }}</div><div style="font-size:12px;font-weight:600;color:#51607C">ada damage</div></div>
+      <div style="flex:1"></div>
+      <div style="font-size:12px;font-weight:600;color:#51607C;max-width:300px;text-align:right">Karcis baru terbit setelah driver menandatangani checklist.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px;align-items:start">
+      <sc-for list="{{ cols }}" as="col" hint-placeholder-count="5">
+        <section aria-label="{{ col.name }}" style="border-radius:18px;padding:8px;min-width:0;background: {{ col.tint }}">
+          <div style="border-radius:13px;padding:10px 12px;color:#fff;height:80px;display:flex;flex-direction:column;justify-content:space-between;background: {{ col.solid }}">
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">{{ col.n }}</span><span style="min-width:26px;height:24px;border-radius:99px;background:#fff;color:#0B1B3A;font-size:12.500px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 8px">{{ col.count }}</span></div>
+            <div style="font-size:12.500px;line-height:16px;font-weight:800">{{ col.name }}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="2">
+              <button class="hv" onClick="{{ c.open }}" style="border:0;background:#fff;border-radius:14px;height:112px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-width:0;box-shadow: {{ c.ring }}">
+                <span style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;white-space:nowrap">{{ c.no }}</span><sc-if value="{{ c.dmg }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:800;color:#A3262C;background:#FDECEC;border-radius:6px;padding:2px 5px">DAMAGE</span></sc-if></span>
+                <span style="display:block;min-width:0"><span style="display:block;font-size:12.500px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.cust }}</span><span style="display:block;font-size:12px;font-weight:500;color:#51607C;margin-top:1px">{{ c.nopol }}</span></span>
+                <span style="display:flex;gap:6px"><span style="font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;border:1.5px solid #D5DEEE;color:#2A3A5C">{{ c.uk }}</span><span style="font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;background: {{ c.jBg }}; color: {{ c.jFg }}">{{ c.jenis }}</span></span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ col.empty }}" hint-placeholder-val="{{ false }}"><div style="height:64px;border:1.5px dashed rgba(11,27,58,.22);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#51607C;text-align:center;padding:0 10px">Tidak ada kontainer</div></sc-if>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- KONTAINER KELUAR -->
+  <sc-if value="{{ isOut }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative;padding:0 28px 32px;margin-top:-40px;display:grid;grid-template-columns:352px minmax(0,1fr);gap:16px;align-items:start">
+    <section aria-label="Permintaan aktif" style="background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0">
+      <div style="font-size:15px;font-weight:800;padding:2px 4px">Permintaan aktif</div>
+      <sc-for list="{{ reqs }}" as="r" hint-placeholder-count="3">
+        <button class="hv" onClick="{{ r.pick }}" style="border:0;border-radius:16px;padding:12px 14px;height:104px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-width:0;width:100%;background: {{ r.bg }}; box-shadow: {{ r.ring }}">
+          <span style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;letter-spacing:.04em">{{ r.code }}</span><span style="font-size:11px;font-weight:800;border-radius:99px;padding:3px 10px;background: {{ r.chipBg }}; color: {{ r.chipFg }}">{{ r.status }}</span></span>
+          <span style="display:block;min-width:0"><span style="display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.cust }}</span><span style="display:block;font-size:12px;font-weight:500;color:#51607C">{{ r.src }} · {{ r.time }}</span></span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:99px;background:rgba(11,27,58,.10)"><span style="display:block;height:8px;border-radius:99px;background:#0FB5A6;width: {{ r.pct }}%"></span></span><span style="font-size:12px;font-weight:800">{{ r.done }}/{{ r.total }} keluar</span></span>
+        </button>
+      </sc-for>
+    </section>
+    <section aria-label="Detail permintaan" style="background:#fff;border-radius:20px;box-shadow:0 14px 30px rgba(29,78,216,.16);padding:20px 22px;min-width:0">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px">
+        <div><div style="font-size:12px;font-weight:700;color:#51607C">Permintaan keluar</div><div style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;letter-spacing:.05em;margin-top:2px">{{ cur.code }}</div></div>
+        <div style="text-align:right"><div style="font-size:14px;font-weight:800">{{ cur.cust }}</div><div style="font-size:12px;font-weight:500;color:#51607C;margin-top:2px">{{ cur.src }} · {{ cur.time }}</div></div>
+      </div>
+      <div style="font-size:12.500px;font-weight:700;color:#51607C;margin:14px 0 8px">{{ cur.done }} dari {{ cur.total }} kontainer sudah keluar</div>
+      <sc-for list="{{ rows }}" as="k" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:14px;height:64px;border-top:1px solid #EAF0FA">
+          <span class="tl" style="width:36px;height:36px;border-radius:12px;background: {{ k.tileBg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ k.tileFg }}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v8"/></svg></span>
+          <div style="flex:1;min-width:0"><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600">{{ k.no }}</div><div style="font-size:12px;font-weight:500;color:#51607C">{{ k.sub }}</div></div>
+          <span style="font-size:11.500px;font-weight:800;border-radius:99px;padding:4px 12px;background: {{ k.chipBg }}; color: {{ k.chipFg }}">{{ k.status }}</span>
+          <div style="width:128px;flex:none;display:flex;justify-content:flex-end">
+            <sc-if value="{{ k.wait }}" hint-placeholder-val="{{ true }}"><button class="bt" onClick="{{ k.go }}" style="height:38px;padding:0 16px;border:0;border-radius:12px;background:#1D4ED8;color:#fff;font-size:13px;font-weight:800">Catat keluar</button></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+  </sc-if>
+</main>
+
+<!-- TOAST -->
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-live="polite" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#0B1B3A;color:#fff;border-radius:14px;padding:12px 18px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 14px 30px rgba(11,27,58,.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB5A6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{ toast }}</div>
+</sc-if>
+
+<!-- SLIDE-OVER DETAIL -->
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<button aria-label="Tutup panel detail" onClick="{{ closeSel }}" style="position:absolute;inset:0;border:0;background:rgba(11,27,58,.38);z-index:30"></button>
+<aside role="dialog" aria-label="Detail kontainer" style="position:absolute;right:16px;top:16px;bottom:16px;width:448px;z-index:40;background:#fff;border-radius:24px;box-shadow:-18px 0 50px rgba(11,27,58,.25);display:flex;flex-direction:column;min-width:0">
+  <div style="padding:20px 22px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #EAF0FA">
+    <div style="min-width:0"><span style="display:inline-block;font-size:11.500px;font-weight:800;color:#fff;border-radius:99px;padding:3px 12px;background: {{ d.solid }}">Tahap {{ d.n }} · {{ d.name }}</span><div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;margin-top:8px">{{ d.no }}</div></div>
+    <button aria-label="Tutup" onClick="{{ closeSel }}" style="flex:none;width:44px;height:44px;border:0;border-radius:14px;background:#EEF3FE;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1B3A" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div style="flex:1;min-height:0;overflow:auto;padding:16px 22px">
+    <div style="font-size:12px;font-weight:800;color:#51607C;letter-spacing:.05em;margin-bottom:8px">PROGRES 7 LANGKAH</div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <sc-for list="{{ d.steps }}" as="s" hint-placeholder-count="7">
+        <div style="display:flex;align-items:center;gap:12px;height:32px">
+          <span style="width:24px;height:24px;border-radius:50%;flex:none;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;background: {{ s.bg }}; color: {{ s.fg }}">{{ s.mark }}</span>
+          <span style="flex:1;font-size:13.500px;font-weight: {{ s.fw }}; color: {{ s.tx }}">{{ s.label }}</span>
+          <span style="font-size:11.500px;font-weight:700;color: {{ s.sc }}">{{ s.state }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ d.rule }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;background:#FEF3DC;color:#6B4406;border-radius:12px;padding:10px 12px;font-size:12.500px;font-weight:600">Karcis baru bisa terbit setelah driver menandatangani checklist.</div></sc-if>
+    <div style="font-size:12px;font-weight:800;color:#51607C;letter-spacing:.05em;margin:18px 0 8px">DATA KONTAINER</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <div style="background:#F2F6FC;border-radius:12px;padding:10px 12px;min-width:0"><div style="font-size:11.500px;font-weight:600;color:#51607C">Customer penanggung</div><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.cust }}</div></div>
+      <div style="background:#F2F6FC;border-radius:12px;padding:10px 12px;min-width:0"><div style="font-size:11.500px;font-weight:600;color:#51607C">Nopol</div><div style="font-size:13px;font-weight:700">{{ d.nopol }}</div></div>
+      <div style="background:#F2F6FC;border-radius:12px;padding:10px 12px;min-width:0"><div style="font-size:11.500px;font-weight:600;color:#51607C">Sopir</div><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.sopir }}</div></div>
+      <div style="background:#F2F6FC;border-radius:12px;padding:10px 12px;min-width:0"><div style="font-size:11.500px;font-weight:600;color:#51607C">Jenis / ukuran</div><div style="font-size:13px;font-weight:700">{{ d.jenis }} · {{ d.uk }}</div></div>
+    </div>
+    <sc-if value="{{ d.dmg }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap"><span style="font-size:12px;font-weight:700;color:#51607C">Damage:</span><sc-for list="{{ d.dmgList }}" as="g" hint-placeholder-count="2"><span style="font-size:12px;font-weight:800;color:#A3262C;background:#FDECEC;border-radius:99px;padding:4px 10px">{{ g }}</span></sc-for></div></sc-if>
+    <div style="font-size:12px;font-weight:800;color:#51607C;letter-spacing:.05em;margin:18px 0 8px">FOTO KONTAINER · 6 DARI 6</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <sc-for list="{{ photos }}" as="p" hint-placeholder-count="6">
+        <div style="height:78px;border-radius:12px;position:relative;overflow:hidden;background: {{ p.bg }}"><svg width="100%" height="100%" viewBox="0 0 100 78" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" aria-hidden="true"><rect x="16" y="20" width="68" height="36" rx="3"/><path d="M28 20v36M40 20v36M52 20v36M64 20v36M76 20v36"/></svg><span style="position:absolute;left:6px;bottom:5px;font-size:10.500px;font-weight:800;color:#0B1B3A;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 6px">{{ p.t }}</span></div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="padding:14px 22px 20px;border-top:1px solid #EAF0FA">
+    <button class="bt" onClick="{{ d.act }}" style="width:100%;height:50px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14.500px;font-weight:800;box-shadow:0 8px 18px rgba(249,115,22,.35)">{{ d.actLabel }}</button>
+  </div>
+</aside>
+</sc-if>
+
+<!-- FORM KEDATANGAN -->
+<sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+<button aria-label="Tutup formulir" onClick="{{ closeForm }}" style="position:absolute;inset:0;border:0;background:rgba(11,27,58,.45);z-index:50"></button>
+<div role="dialog" aria-label="Catat kedatangan" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;width:500px;background:#fff;border-radius:24px;box-shadow:0 30px 70px rgba(11,27,58,.35);padding:24px 26px">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font-size:20px;font-weight:800;letter-spacing:-.01em">Catat kedatangan</div><div style="font-size:12.500px;font-weight:500;color:#51607C;margin-top:2px">Kontainer baru masuk ke tahap 1, Pemeriksaan krani.</div></div><button class="bt" onClick="{{ fillSample }}" style="flex:none;height:36px;padding:0 14px;border:0;border-radius:12px;background:#DFF5F2;color:#0B5F58;font-size:12.500px;font-weight:800">Isi contoh</button></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px">
+    <div><label for="f-nopol" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Nopol trailer</label><input id="f-nopol" value="{{ f.nopol }}" onInput="{{ setNopol }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+    <div><label for="f-no" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Nomor kontainer</label><input id="f-no" value="{{ f.no }}" onInput="{{ setNo }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A;font-family:'JetBrains Mono',monospace"></div>
+    <div style="grid-column:span 2"><label for="f-cust" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Customer</label><input id="f-cust" value="{{ f.cust }}" onInput="{{ setCust }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+    <div><label for="f-sopir" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Nama sopir</label><input id="f-sopir" value="{{ f.sopir }}" onInput="{{ setSopir }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+    <div><label for="f-wa" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">WhatsApp sopir</label><input id="f-wa" value="{{ f.wa }}" onInput="{{ setWa }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+  </div>
+  <sc-if value="{{ ferr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:12px;font-size:12.500px;font-weight:700;color:#A3262C">Lengkapi semua kolom dulu, atau tekan Isi contoh.</div></sc-if>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button class="bt" onClick="{{ closeForm }}" style="height:46px;padding:0 20px;border:0;border-radius:14px;background:#EEF3FE;color:#0B1B3A;font-size:14px;font-weight:800">Batal</button><button class="bt" onClick="{{ saveForm }}" style="height:46px;padding:0 22px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14px;font-weight:800">Simpan kedatangan</button></div>
+</div>
+</sc-if>
+
+<!-- FORM PERMINTAAN KELUAR -->
+<sc-if value="{{ outFormOpen }}" hint-placeholder-val="{{ false }}">
+<button aria-label="Tutup formulir" onClick="{{ closeOutForm }}" style="position:absolute;inset:0;border:0;background:rgba(11,27,58,.45);z-index:50"></button>
+<div role="dialog" aria-label="Buat permintaan keluar" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;width:500px;background:#fff;border-radius:24px;box-shadow:0 30px 70px rgba(11,27,58,.35);padding:24px 26px">
+  <sc-if value="{{ outFields }}" hint-placeholder-val="{{ true }}">
+  <div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font-size:20px;font-weight:800;letter-spacing:-.01em">Buat permintaan atas nama customer</div><div style="font-size:12.500px;font-weight:500;color:#51607C;margin-top:2px">Sistem membuat kode 5 huruf untuk permintaan ini.</div></div><button class="bt" onClick="{{ fillOut }}" style="flex:none;height:36px;padding:0 14px;border:0;border-radius:12px;background:#DFF5F2;color:#0B5F58;font-size:12.500px;font-weight:800">Isi contoh</button></div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">
+      <div><label for="g-cust" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Customer</label><input id="g-cust" value="{{ g.cust }}" onInput="{{ setGCust }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+      <div><label for="g-kont" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Kontainer</label><input id="g-kont" value="{{ g.kont }}" onInput="{{ setGKont }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A;font-family:'JetBrains Mono',monospace"></div>
+      <div><label for="g-pic" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">Nomor WhatsApp PIC pengirim</label><input id="g-pic" value="{{ g.pic }}" onInput="{{ setGPic }}" style="width:100%;height:44px;border:1.5px solid #D5DEEE;border-radius:12px;padding:0 12px;font-size:13.500px;font-weight:600;background:#F8FAFE;color:#0B1B3A"></div>
+    </div>
+    <sc-if value="{{ gerr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:12px;font-size:12.500px;font-weight:700;color:#A3262C">Lengkapi semua kolom dulu, atau tekan Isi contoh.</div></sc-if>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button class="bt" onClick="{{ closeOutForm }}" style="height:46px;padding:0 20px;border:0;border-radius:14px;background:#EEF3FE;color:#0B1B3A;font-size:14px;font-weight:800">Batal</button><button class="bt" onClick="{{ saveOut }}" style="height:46px;padding:0 22px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14px;font-weight:800">Buat permintaan</button></div>
+  </div>
+  </sc-if>
+  <sc-if value="{{ outDone }}" hint-placeholder-val="{{ false }}">
+  <div style="text-align:center;padding:10px 0 2px">
+    <div style="width:52px;height:52px;border-radius:50%;background:#DEF4E8;margin:0 auto;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#12804F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+    <div style="font-size:13px;font-weight:600;color:#51607C;margin-top:14px">Permintaan dibuat. Kode untuk sopir dan customer:</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:44px;font-weight:600;letter-spacing:.12em;margin:6px 0 4px">{{ outCode }}</div>
+    <button class="bt" onClick="{{ closeOutForm }}" style="margin-top:12px;height:46px;padding:0 26px;border:0;border-radius:14px;background:#F97316;color:#0B1B3A;font-size:14px;font-weight:800">Selesai</button>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+  state = {
+    screen: 'dash', sel: null, search: '', toast: '', stockAdd: 0, added: 0, outsDone: 0, nextId: 13,
+    formOpen: false, ferr: false, f: { nopol: '', no: '', cust: '', sopir: '', wa: '' },
+    outFormOpen: false, gerr: false, g: { cust: '', kont: '', pic: '' }, outCode: '', codeIx: 0, reqSel: 'KMRTZ',
+    cons: [
+      { id: 1, no: 'DEMU 200000 7', cust: 'PT Forwarder Beta', nopol: 'B 2222 BBB', uk: "40'", jenis: 'DRY', stage: 1, dmg: [] },
+      { id: 2, no: 'TEMU 310041 2', cust: 'PT Forwarder Gama', nopol: 'B 3333 CCC', uk: "40'", jenis: 'RF', stage: 1, dmg: [] },
+      { id: 3, no: 'DEMU 200123 9', cust: 'PT Contoh Empat', nopol: 'F 4444 DDD', uk: "20'", jenis: 'TNK', stage: 1, dmg: [] },
+      { id: 4, no: 'DEMU 203167 6', cust: 'PT Forwarder Beta', nopol: 'B 1111 AAA', uk: "20'", jenis: 'DRY', stage: 2, dmg: [] },
+      { id: 5, no: 'DEMU 203959 5', cust: 'PT Forwarder Gama', nopol: 'B 2222 BBB', uk: "40'", jenis: 'DRY', stage: 2, dmg: [] },
+      { id: 6, no: 'DEMU 204751 4', cust: 'PT Contoh Tiga', nopol: 'B 3333 CCC', uk: "40'", jenis: 'DRY', stage: 2, dmg: [] },
+      { id: 7, no: 'DEMU 205543 3', cust: 'PT Forwarder Beta', nopol: 'F 4444 DDD', uk: "20'", jenis: 'RF', stage: 3, dmg: ['D Penyok', 'S Tergores'] },
+      { id: 8, no: 'DEMU 206335 2', cust: 'PT Forwarder Gama', nopol: 'B 1111 AAA', uk: "20'", jenis: 'TNK', stage: 3, dmg: [] },
+      { id: 9, no: 'DEMU 207127 1', cust: 'PT Contoh Dua', nopol: 'B 2222 BBB', uk: "40'", jenis: 'DRY', stage: 4, dmg: [] },
+      { id: 10, no: 'DEMU 207919 0', cust: 'PT Forwarder Beta', nopol: 'B 3333 CCC', uk: "40'", jenis: 'DRY', stage: 4, dmg: [] },
+      { id: 11, no: 'DEMU 208710 9', cust: 'PT Forwarder Gama', nopol: 'F 4444 DDD', uk: "20'", jenis: 'DRY', stage: 5, dmg: [] },
+      { id: 12, no: 'DEMU 209502 8', cust: 'PT Contoh Satu', nopol: 'B 1111 AAA', uk: "20'", jenis: 'RF', stage: 5, dmg: [] }
+    ],
+    reqs: [
+      { code: 'KMRTZ', cust: 'PT Forwarder Alfa', src: 'via portal', time: '09:12', conts: [{ no: 'DEMU 301010 1', out: true, at: '09:12' }, { no: 'DEMU 301020 2', out: false, at: '' }, { no: 'DEMU 301030 3', out: false, at: '' }] },
+      { code: 'HBQWD', cust: 'PT Contoh Dua', src: 'via WhatsApp admin', time: '08:40', conts: [{ no: 'DEMU 302010 4', out: false, at: '' }, { no: 'DEMU 302020 5', out: false, at: '' }] },
+      { code: 'PXLNS', cust: 'PT Forwarder Beta', src: 'via portal', time: '07:55', conts: [{ no: 'DEMU 303010 6', out: false, at: '' }] }
+    ]
+  };
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const toast = (m) => { set({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => set({ toast: '' }), 2800); };
+    const STG = [
+      { n: 1, name: 'Pemeriksaan krani', solid: '#1D4ED8', tint: '#E6EDFD', act: 'Lihat form checklist', cur: 1 },
+      { n: 2, name: 'Checklist & TTD driver', solid: '#6D44D9', tint: '#EEE9FC', act: 'Tandai TTD driver diterima', cur: 2 },
+      { n: 3, name: 'Data dokumen', solid: '#0B7F76', tint: '#DFF5F2', act: 'Terbitkan karcis bongkar', cur: 4 },
+      { n: 4, name: 'Karcis & TTD', solid: '#C2570C', tint: '#FEEBDD', act: 'Tandai TTD karcis diterima', cur: 5 },
+      { n: 5, name: 'Siap diturunkan', solid: '#12804F', tint: '#DEF4E8', act: 'Catat sudah diturunkan', cur: 6 }
+    ];
+    const STEPS = ['Foto', 'Checklist', 'TTD driver', 'Dokumen', 'Karcis', 'TTD karcis', 'Diturunkan'];
+    const SOPIR = ['Sopir Contoh Satu', 'Sopir Contoh Dua', 'Sopir Contoh Tiga', 'Sopir Contoh Empat', 'Sopir Contoh Lima'];
+    const JN = { DRY: ['#EEF2F8', '#2A3A5C'], RF: ['#DFF5F2', '#0B5F58'], TNK: ['#FEF3DC', '#6B4406'] };
+    const MSG = ['Checklist dikunci. Menunggu TTD driver.', 'TTD driver diterima. Lanjut ke data dokumen.', 'Karcis bongkar terbit. Menunggu TTD karcis.', 'TTD karcis diterima. Siap diturunkan.'];
+
+    const advance = (id) => {
+      const c = s.cons.find(x => x.id === id); if (!c) return;
+      if (c.stage === 5) {
+        set({ cons: s.cons.filter(x => x.id !== id), sel: null, stockAdd: s.stockAdd + 1 });
+        toast(c.no + ' sudah diturunkan. Stok depo bertambah 1.');
+      } else {
+        set({ cons: s.cons.map(x => x.id === id ? { ...x, stage: x.stage + 1 } : x) });
+        toast(MSG[c.stage - 1]);
+      }
+    };
+
+    const q = s.search.trim().toLowerCase();
+    const match = (c) => !q || (c.no + ' ' + c.cust + ' ' + c.nopol + ' ' + SOPIR[c.id % 5]).toLowerCase().includes(q);
+    const cols = STG.map(st => {
+      const all = s.cons.filter(c => c.stage === st.n), shown = all.filter(match);
+      return { ...st, count: all.length, empty: shown.length === 0, cards: shown.map(c => ({
+        ...c, dmg: c.dmg.length > 0, jBg: JN[c.jenis][0], jFg: JN[c.jenis][1],
+        ring: s.sel === c.id ? '0 0 0 2.5px #1D4ED8, 0 10px 20px rgba(29,78,216,.2)' : '0 2px 8px rgba(29,78,216,.08)',
+        open: () => set({ sel: c.id })
+      })) };
+    });
+
+    const selC = s.cons.find(c => c.id === s.sel);
+    let d = {}, photos = [];
+    if (selC) {
+      const st = STG[selC.stage - 1];
+      d = {
+        n: st.n, name: st.name, solid: st.solid, no: selC.no, cust: selC.cust, nopol: selC.nopol, sopir: selC.sopir || SOPIR[selC.id % 5],
+        jenis: selC.jenis, uk: selC.uk, dmg: selC.dmg.length > 0, dmgList: selC.dmg, rule: selC.stage === 2 || selC.stage === 3,
+        actLabel: st.act, act: () => advance(selC.id),
+        steps: STEPS.map((label, i) => {
+          const done = i < st.cur, cur = i === st.cur;
+          return { label, mark: done ? '✓' : String(i + 1), bg: done ? '#12804F' : cur ? '#1D4ED8' : '#E8EEF9', fg: done || cur ? '#fff' : '#51607C',
+            fw: cur ? 800 : 600, tx: cur ? '#0B1B3A' : done ? '#2A3A5C' : '#51607C', state: done ? 'Selesai' : cur ? 'Sedang berjalan' : 'Menunggu', sc: done ? '#0E6B45' : cur ? '#1740B8' : '#51607C' };
+        })
+      };
+      const G = ['#C9D8F2,#9FB6DD', '#CDE9E6,#9ED2CC', '#D9D2F4,#B4A8E6', '#F6DFC9,#EBBF95', '#D3E6D9,#A7CDB5', '#C9D8F2,#A3B3D2'];
+      photos = ['Depan', 'Belakang', 'Sisi kiri', 'Sisi kanan', 'Atas', 'Bawah'].map((t, i) => ({ t, bg: 'linear-gradient(135deg,' + G[i] + ')' }));
+    }
+
+    // Kontainer keluar
+    const reqsV = s.reqs.map(r => {
+      const done = r.conts.filter(c => c.out).length, total = r.conts.length, all = done === total, on = r.code === s.reqSel;
+      return { code: r.code, cust: r.cust, src: r.src, time: r.time, done, total, pct: Math.round(done / total * 100), status: all ? 'Selesai' : done ? 'Berjalan' : 'Menunggu',
+        chipBg: all ? '#DEF4E8' : done ? '#E6EDFD' : '#FEF3DC', chipFg: all ? '#0E6B45' : done ? '#1740B8' : '#6B4406',
+        bg: on ? '#EEF3FE' : '#F7F9FD', ring: on ? '0 0 0 2px #1D4ED8' : '0 0 0 1px #E3EAF6', pick: () => set({ reqSel: r.code }) };
+    });
+    const cr = s.reqs.find(r => r.code === s.reqSel) || s.reqs[0];
+    const cv = reqsV.find(r => r.code === cr.code);
+    const rows = cr.conts.map((c, i) => ({ no: c.no, wait: !c.out, status: c.out ? 'Sudah keluar' : 'Menunggu', sub: c.out ? 'Keluar pukul ' + c.at : 'Siap keluar dari lapangan',
+      chipBg: c.out ? '#DEF4E8' : '#FEF3DC', chipFg: c.out ? '#0E6B45' : '#6B4406', tileBg: c.out ? '#DEF4E8' : '#EEE9FC', tileFg: c.out ? '#12804F' : '#6D44D9',
+      go: () => {
+        const t = new Date(), at = String(t.getHours()).padStart(2, '0') + '.' + String(t.getMinutes()).padStart(2, '0');
+        set({ reqs: s.reqs.map(r => r.code === cr.code ? { ...r, conts: r.conts.map((x, j) => j === i ? { ...x, out: true, at } : x) } : r), outsDone: s.outsDone + 1 });
+        toast(c.no + ' tercatat keluar.');
+      } }));
+
+    // Dasbor
+    const MAS = [8, 11, 9, 14, 12, 6, 4, 10, 13, 12, 15, 11, 9, 12], KEL = [6, 9, 10, 11, 13, 5, 3, 8, 11, 14, 12, 10, 10, 11];
+    const days = MAS.map((m, i) => ({ l: String(4 + i), mH: Math.round(m / 15 * 160), kH: Math.round(KEL[i] / 15 * 160), tip: (4 + i) + ' Des: masuk ' + m + ', keluar ' + KEL[i] }));
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const BL = [['A', 82, 'RF', 6], ['B', 64], ['C', 91, 'DG', 3], ['D', 47], ['E', 73, 'RF', 4, 'DG', 2], ['F', 58, 'DG', 1]];
+    const FL = { RF: ['#DFF5F2', '#0B5F58'], DG: ['#FDECEC', '#A3262C'] };
+    const blocks = BL.map(b => {
+      const lv = b[1] >= 90 ? ['#FEF6E4', '#F5A524'] : b[1] >= 70 ? ['#EEF3FE', '#1D4ED8'] : ['#E8F8F6', '#0FB5A6'], flags = [];
+      for (let i = 2; i < b.length; i += 2) flags.push({ t: b[i] + ' ' + b[i + 1], bg: FL[b[i]][0], fg: FL[b[i]][1] });
+      return { nama: b[0], pct: b[1], tint: lv[0], bar: lv[1], flags };
+    });
+    const pipe = STG.map(st => ({ n: st.n, name: st.name, solid: st.solid, tint: st.tint, count: s.cons.filter(c => c.stage === st.n).length }));
+    const umur = [['0–7 hari', 7, '#0FB5A6'], ['8–14 hari', 5, '#1D4ED8'], ['15–30 hari', 16, '#F5A524'], ['> 30 hari', 14, '#E5484D']].map(u => ({ l: u[0], v: u[1], c: u[2], w: Math.round(u[1] / 16 * 100) }));
+    const soon = () => toast('Halaman ini belum tersambung di contoh desain.');
+    const goIn = () => set({ screen: 'in' }), goDash = () => set({ screen: 'dash' }), goOut = () => set({ screen: 'out' });
+    const attn = [
+      { t: '2 estimasi tagihan lewat jatuh tempo', chip: 'Lewat batas', chipBg: '#FDECEC', chipFg: '#A3262C', btn: 'Tinjau tagihan', go: soon },
+      { t: '2 karcis menunggu TTD driver', chip: 'Menunggu', chipBg: '#FEF3DC', chipFg: '#6B4406', btn: 'Buka papan', go: goIn },
+      { t: '2 bon kegiatan, TTD pemilik belum lengkap', chip: 'Menunggu', chipBg: '#FEF3DC', chipFg: '#6B4406', btn: 'Lengkapi TTD', go: soon },
+      { t: '2 ajuan hapus menunggu Pemilik', chip: 'Menunggu', chipBg: '#FEF3DC', chipFg: '#6B4406', btn: 'Lihat ajuan', go: soon }
+    ];
+    const acts = [
+      { who: 'Krani Contoh Satu', what: 'mengunci checklist', no: 'CK-261217-0021', t: '09.42', ini: 'K1', bg: '#E6EDFD', fg: '#1740B8' },
+      { who: 'Admin Depo Satu', what: 'menerbitkan karcis', no: 'KB-261217-0018', t: '09.31', ini: 'A1', bg: '#DFF5F2', fg: '#0B5F58' },
+      { who: 'Krani Contoh Dua', what: 'memproses gate-out', no: 'KMRTZ', t: '09.12', ini: 'K2', bg: '#EEE9FC', fg: '#5130B8' },
+      { who: 'Admin Depo Dua', what: 'menandai TTD driver diterima', no: 'CK-261217-0019', t: '08.58', ini: 'A2', bg: '#FEEBDD', fg: '#8A3D07' }
+    ];
+
+    const sc = s.screen;
+    const nav = (on) => on ? ['#0B1B3A', '#fff', 'page'] : ['transparent', '#2A3A5C', 'false'];
+    const nD = nav(sc === 'dash'), nI = nav(sc === 'in'), nO = nav(sc === 'out');
+    const TT = { dash: ['Selamat bekerja, Kepala Depo', 'Ringkasan depo hari ini. Pekerjaan harian ada di menu Kontainer masuk dan keluar.'], in: ['Kontainer masuk', 'Pantau lima tahap penerimaan, dari pemeriksaan krani sampai diturunkan.'], out: ['Kontainer keluar', 'Permintaan keluar dari portal customer dan WhatsApp admin.'] };
+    const sF = (k) => (e) => set({ f: { ...s.f, [k]: e.target.value } });
+    const sG = (k) => (e) => set({ g: { ...s.g, [k]: e.target.value } });
+    const CODES = ['QWZRT', 'MNVKA', 'ZPLXD'];
+
+    return {
+      goDash, goIn, goOut,
+      navDashBg: nD[0], navDashFg: nD[1], navDashCur: nD[2], navInBg: nI[0], navInFg: nI[1], navInCur: nI[2], navOutBg: nO[0], navOutFg: nO[1], navOutCur: nO[2],
+      outBadge: s.reqs.filter(r => r.conts.some(c => !c.out)).length,
+      search: s.search, setSearch: (e) => set({ search: e.target.value, screen: s.screen === 'dash' ? 'in' : s.screen }),
+      isDash: sc === 'dash', isIn: sc === 'in', isOut: sc === 'out', bandH: sc === 'dash' ? 230 : 196,
+      titleMain: TT[sc][0], titleSub: TT[sc][1],
+      kStok: 42 + s.stockAdd, kStokDelta: '+' + (4 + s.stockAdd) + ' vs kemarin', kMasuk: 12 + s.added, kProses: 5 + s.added, kKeluar: 9 + s.outsDone, kAktif: s.reqs.length,
+      blocks, days, sumM: sum(MAS), sumK: sum(KEL), pipe, umur, attn, acts,
+      sIn: s.cons.length, sTtd: s.cons.filter(c => c.stage === 2 || c.stage === 4).length, sDmg: s.cons.filter(c => c.dmg.length > 0).length,
+      cols, hasSel: !!selC, d, photos, closeSel: () => set({ sel: null }),
+      reqs: reqsV, cur: cv, rows,
+      hasToast: !!s.toast, toast: s.toast,
+      formOpen: s.formOpen, f: s.f, ferr: s.ferr,
+      openForm: () => set({ formOpen: true, ferr: false, f: { nopol: '', no: '', cust: '', sopir: '', wa: '' } }),
+      closeForm: () => set({ formOpen: false }),
+      setNopol: sF('nopol'), setNo: sF('no'), setCust: sF('cust'), setSopir: sF('sopir'), setWa: sF('wa'),
+      fillSample: () => set({ ferr: false, f: { nopol: 'B 7777 XYZ', no: 'DEMU 211111 3', cust: 'PT Contoh Satu', sopir: 'Sopir Contoh Enam', wa: '0812-0000-0006' } }),
+      saveForm: () => {
+        const f = s.f;
+        if (!f.nopol.trim() || !f.no.trim() || !f.cust.trim() || !f.sopir.trim() || !f.wa.trim()) { set({ ferr: true }); return; }
+        set({ cons: [...s.cons, { id: s.nextId, no: f.no.trim(), cust: f.cust.trim(), nopol: f.nopol.trim(), sopir: f.sopir.trim(), uk: "20'", jenis: 'DRY', stage: 1, dmg: [] }],
+          nextId: s.nextId + 1, added: s.added + 1, formOpen: false, ferr: false, screen: 'in', search: '' });
+        toast(f.no.trim() + ' dicatat di tahap 1.');
+      },
+      outFormOpen: s.outFormOpen, outFields: !s.outCode, outDone: !!s.outCode, outCode: s.outCode, g: s.g, gerr: s.gerr,
+      openOutForm: () => set({ outFormOpen: true, outCode: '', gerr: false, g: { cust: '', kont: '', pic: '' } }),
+      closeOutForm: () => set({ outFormOpen: false, outCode: '' }),
+      setGCust: sG('cust'), setGKont: sG('kont'), setGPic: sG('pic'),
+      fillOut: () => set({ gerr: false, g: { cust: 'PT Contoh Satu', kont: 'DEMU 211111 3', pic: '0812-0000-0006' } }),
+      saveOut: () => {
+        const g = s.g;
+        if (!g.cust.trim() || !g.kont.trim() || !g.pic.trim()) { set({ gerr: true }); return; }
+        const code = CODES[s.codeIx % CODES.length], t = new Date();
+        set({ reqs: [{ code, cust: g.cust.trim(), src: 'via admin', time: String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'), conts: [{ no: g.kont.trim(), out: false, at: '' }] }, ...s.reqs],
+          reqSel: code, outCode: code, codeIx: s.codeIx + 1, gerr: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

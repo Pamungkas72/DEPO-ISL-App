@@ -1,0 +1,102 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T17:00:00Z"
+ },
+ "title": "DEPO ISL: Desain Kerangka Head dan Admin (3 konsep berwarna)",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Ringkasan.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 1010,
+   "title": "Ringkasan 3 konsep"
+  },
+  "K1-Samudra-Desktop.dc.html": {
+   "x": 0,
+   "y": 1360,
+   "w": 1360,
+   "h": 860,
+   "title": "K1 Samudra: desktop",
+   "is_interactive": true
+  },
+  "K1-Samudra-HP.dc.html": {
+   "x": 1440,
+   "y": 1360,
+   "w": 390,
+   "h": 844,
+   "title": "K1 Samudra: HP",
+   "is_interactive": true
+  },
+  "K2-Senja-Desktop.dc.html": {
+   "x": 0,
+   "y": 2540,
+   "w": 1360,
+   "h": 860,
+   "title": "K2 Senja: desktop",
+   "is_interactive": true
+  },
+  "K2-Senja-HP.dc.html": {
+   "x": 1440,
+   "y": 2540,
+   "w": 390,
+   "h": 844,
+   "title": "K2 Senja: HP",
+   "is_interactive": true
+  },
+  "K3-Pelacak-Desktop.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 1360,
+   "h": 860,
+   "title": "K3 Hijau Pelacak: desktop",
+   "is_interactive": true
+  },
+  "K3-Pelacak-HP.dc.html": {
+   "x": 1440,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "K3 Hijau Pelacak: HP",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Ringkasan.dc.html",
+  "K1-Samudra-Desktop.dc.html",
+  "K1-Samudra-HP.dc.html",
+  "K2-Senja-Desktop.dc.html",
+  "K2-Senja-HP.dc.html",
+  "K3-Pelacak-Desktop.dc.html",
+  "K3-Pelacak-HP.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": 1120,
+   "text": "K1 · Samudra",
+   "kind": "title1",
+   "maxW": 1830
+  },
+  "t2": {
+   "x": 0,
+   "y": 2300,
+   "text": "K2 · Senja",
+   "kind": "title1",
+   "maxW": 1830
+  },
+  "t3": {
+   "x": 0,
+   "y": 3480,
+   "text": "K3 · Hijau Pelacak",
+   "kind": "title1",
+   "maxW": 1830
+  }
+ },
+ "designSystems": []
+}
