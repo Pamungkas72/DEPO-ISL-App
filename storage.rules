@@ -3,15 +3,14 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function profil() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
-    function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head']; }
-    function lihat() { return staf() || (request.auth != null && profil().aktif == true && profil().role == 'pemilik'); }
+    function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_app', 'owner']; }
     function gambarValid() {
       return request.resource.size < 1024 * 1024
         && request.resource.contentType in ['image/jpeg', 'image/webp'];
     }
 
     match /containers/{id}/photos/{file} {
-      allow read: if lihat()
+      allow read: if staf()
         || (request.auth != null && profil().role == 'customer'
             && profil().entitasId in firestore.get(/databases/(default)/documents/containers/$(id)).data.viewerIds);
       allow create: if staf() && gambarValid() && resource == null;
