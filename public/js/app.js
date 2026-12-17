@@ -5,12 +5,14 @@ import { mulai } from "./firebase.js";
 import { t, terapkan, pasangSakelar } from "./bahasa.js";
 
 terapkan(); pasangSakelar();
-const halo = document.getElementById("halo"), peran = document.getElementById("peran");
+const halo = document.getElementById("halo"), peran = document.getElementById("peran"), akun = document.getElementById("akun");
+let surel = "";
 let profil = null;
 function gambar() {
   if (!profil) return;
   halo.textContent = t("app.halo", { nama: profil.nama || "" });
   peran.textContent = t("app.peran", { peran: t("peran." + profil.role) });
+  akun.textContent = t("app.akun", { email: surel }); // identitas terlihat: mencegah masuk tak sadar sebagai akun orang lain
 }
 document.addEventListener("bahasa-berubah", gambar);
 
@@ -21,6 +23,6 @@ onAuthStateChanged(auth, async (user) => {
   try {
     const s = await getDoc(doc(db, "users", user.uid));
     if (!s.exists() || s.data().aktif !== true) throw new Error("nonaktif");
-    profil = s.data(); gambar(); document.getElementById("segera").classList.remove("hidden");
+    profil = s.data(); surel = user.email || ""; gambar(); document.getElementById("segera").classList.remove("hidden");
   } catch (e) { await signOut(auth); location.href = "index.html"; }
 });

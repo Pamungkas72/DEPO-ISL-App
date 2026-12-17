@@ -12,7 +12,10 @@ const db = getFirestore();
 
 // Alamat yang boleh memanggil fungsi dari peramban: aplikasi depo dan portal ISL HUB (functions/konfigurasi.js).
 import { ASAL_PORTAL } from "./konfigurasi.js";
-const asal = () => ["https://depo-isl-1.web.app", "https://depo-isl-1.firebaseapp.com", "http://localhost:5000", "http://127.0.0.1:5000", ...ASAL_PORTAL];
+const LOKAL = process.env.FUNCTIONS_EMULATOR === "true" ? ["http://localhost:5000", "http://127.0.0.1:5000"] : [];
+const asal = () => ["https://depo-isl-1.web.app", "https://depo-isl-1.firebaseapp.com", ...LOKAL, ...ASAL_PORTAL];
+// Alamat klien: elemen paling kanan X-Forwarded-For (ditambahkan Google Front End); elemen kiri bisa dipalsukan klien.
+const ipKlien = (req) => { const x = String(req.rawRequest.headers["x-forwarded-for"] || "").split(",").map((v) => v.trim()).filter(Boolean); return x.length ? x[x.length - 1] : (req.rawRequest.ip || "?"); };
 const opsi = { cors: asal() };
 
 // Batas laju sederhana: maksimal `maks` panggilan per `jendelaMs` untuk satu kunci.
@@ -42,7 +45,7 @@ export const buatKodeMasuk = onCall(opsi, async (req) => {
 export const tukarKodeMasuk = onCall(opsi, async (req) => {
   const kode = req.data && req.data.kode;
   if (!kodeBentukSah(kode)) throw new HttpsError("invalid-argument", "kode tidak berlaku");
-  await batasi(`tukar:${req.rawRequest.ip || "?"}`, 30, 60_000);
+  await batasi(`tukar:${ipKlien(req)}`, 30, 60_000);
   const ref = db.collection("kodeMasuk").doc(sha256(kode));
   const uid = await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
@@ -59,11 +62,13 @@ export const tukarKodeMasuk = onCall(opsi, async (req) => {
 export const mintaAkun = onCall(opsi, async (req) => {
   const v = validasiPermintaan(req.data);
   if (!v) throw new HttpsError("invalid-argument", "isian tidak valid");
-  await batasi(`minta:${req.rawRequest.ip || "?"}`, 5, 3600_000);
+  await batasi(`minta:${ipKlien(req)}`, 5, 3600_000);
+  await batasi("minta:global", 200, 3600_000); // batas keseluruhan: banjir permintaan dari banyak alamat
   const ref = db.collection("permintaanAkun").doc(sha256(v.email));
+  // Permintaan ganda atau yang sudah diputuskan tidak menimpa apa pun dan dijawab sama (tanpa membocorkan status).
   await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
-    if (s.exists && s.data().status === "menunggu") throw new HttpsError("already-exists", "sedang diperiksa");
+    if (s.exists && ["menunggu", "disetujui"].includes(s.data().status)) return;
     tx.set(ref, { ...v, status: "menunggu", waktu: FieldValue.serverTimestamp() });
   });
   return { ok: true };
