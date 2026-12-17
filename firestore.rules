@@ -8,32 +8,38 @@ service cloud.firestore {
     function profil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true; }
     function peran() { return profil().role; }
-    function staf() { return aktif() && peran() in ['krani', 'admin', 'head']; }
-    function adminHead() { return aktif() && peran() in ['admin', 'head']; }
-    function head() { return aktif() && peran() == 'head'; }
+    // Tingkat: owner > admin_pusat > head (kepala depo) > admin (admin depo) > krani. customer terpisah.
+    function staf() { return aktif() && peran() in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function adminUp() { return aktif() && peran() in ['admin', 'head', 'admin_pusat', 'owner']; }
+    function headUp() { return aktif() && peran() in ['head', 'admin_pusat', 'owner']; }
+    function pusat() { return aktif() && peran() in ['admin_pusat', 'owner']; }
+    function owner() { return aktif() && peran() == 'owner'; }
     function pelanggan() { return aktif() && peran() == 'customer' && profil().entitasId is string; }
     function entitas() { return profil().entitasId; }
 
     // Akun: baca sendiri; Head baca semua; tulis hanya server.
     match /users/{uid} {
-      allow read: if aktif() && (request.auth.uid == uid || head());
+      allow read: if aktif() && (request.auth.uid == uid || headUp());
       allow write: if false;
     }
 
     // Master customer/forwarder (tanpa kontrak). Customer hanya membaca entitasnya sendiri.
     match /customers/{id} {
       allow read: if staf() || (pelanggan() && entitas() == id);
-      allow write: if head();
+      allow create, update: if headUp();
+      allow delete: if false;   // hapus hanya lewat ajuan yang disetujui owner
 
-      // Kontrak (tarif, TOP): hanya Admin dan Head. TIDAK terbaca customer/forwarder/importir (markup).
+      // Kontrak (tarif, TOP): dibaca admin depo ke atas, ditulis Admin Pusat dan owner. TIDAK terbaca customer/forwarder/importir (markup).
       match /kontrak/{k} {
-        allow read: if adminHead();
-        allow write: if head();
+        allow read: if adminUp();
+        allow create, update: if pusat();   // tarif dan TOP: Admin Pusat dan owner
+        allow delete: if false;
       }
       // Nomor PIC: data pribadi, Admin dan Head.
       match /pic/{p} {
-        allow read: if adminHead();
-        allow write: if head();
+        allow read: if adminUp();
+        allow create, update: if headUp();
+        allow delete: if false;
       }
     }
 
@@ -51,27 +57,27 @@ service cloud.firestore {
       allow update: if staf()
         && !request.resource.data.diff(resource.data).affectedKeys()
               .hasAny(['viewerIds', 'penanggungId', 'pembawaId', 'pemilikId', 'karcis', 'keluar'])
-        && (resource.data.get('dikunci', false) == false || head());
+        && (resource.data.get('dikunci', false) == false || headUp());
       allow delete: if false;
 
       match /photos/{fotoId} {
         allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
         allow create: if staf() && request.resource.data.stempel.oleh == request.auth.uid;
-        allow update: if head();   // dibatalkan dengan alasan; foto tidak dihapus
+        allow update: if headUp();   // dibatalkan dengan alasan; foto tidak dihapus
         allow delete: if false;
       }
       match /revisions/{r} {
-        allow read: if adminHead();
+        allow read: if adminUp();
         allow write: if false;
       }
     }
 
     // Estimasi Tagihan: hanya penanggung tagihan (bukan importir pemilik), Admin, Head. Tulis hanya server.
     match /estimasiTagihan/{id} {
-      allow read: if adminHead() || (pelanggan() && resource.data.penanggungId == entitas());
+      allow read: if adminUp() || (pelanggan() && resource.data.penanggungId == entitas());
       allow write: if false;
       match /tanggapan/{t} {
-        allow read: if adminHead() || (pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas());
+        allow read: if adminUp() || (pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas());
         allow create: if pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas();
         allow update, delete: if false;
       }
@@ -84,9 +90,32 @@ service cloud.firestore {
     }
     match /kodeIndeks/{k} { allow read, write: if false; }
 
+    // Ajuan hapus: semua staf boleh mengajukan; HANYA owner memutuskan. Penghapusan sebenarnya oleh Cloud Function (Admin SDK) setelah disetujui; klien tidak pernah menghapus.
+    match /ajuanHapus/{id} {
+      allow read: if headUp() || (staf() && resource.data.pengaju == request.auth.uid);
+      allow create: if staf()
+        && request.resource.data.keys().hasOnly(['target', 'jenis', 'alasan', 'pengaju', 'status', 'waktu'])
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.pengaju == request.auth.uid
+        && request.resource.data.waktu == request.time
+        && request.resource.data.alasan is string && request.resource.data.alasan.size() >= 10;
+      allow update: if owner() && resource.data.status == 'menunggu'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'diputuskanOleh', 'diputuskanPada', 'catatan'])
+        && request.resource.data.status in ['disetujui', 'ditolak']
+        && request.resource.data.diputuskanOleh == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Lonceng notifikasi per akun: baca sendiri, tandai dibaca; dibuat server.
+    match /notifikasi/{uid}/pesan/{id} {
+      allow read: if aktif() && request.auth.uid == uid;
+      allow update: if aktif() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dibaca']);
+      allow create, delete: if false;
+    }
+
     // Master sopir/vendor/kendaraan: Admin dan Head.
     match /{koleksi}/{id} {
-      allow read, write: if koleksi in ['sopir', 'truckingVendors', 'kendaraan'] && adminHead();
+      allow read, create, update: if koleksi in ['sopir', 'truckingVendors', 'kendaraan'] && adminUp();
     }
 
     match /{path=**} { allow read, write: if false; }
