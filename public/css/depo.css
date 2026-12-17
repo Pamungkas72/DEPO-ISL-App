@@ -1,0 +1,23 @@
+/* Tambahan DEPO ISL di atas gaya bersama ISL HUB. Warna lewat variabel tema. */
+.chip-isl i { background: #1d5fd6; }
+.chip-depo i { background: #e8601c; }
+.chip-m3 i { background: #2a9d3f; }
+.chip-m4 i { background: #d63a2e; }
+.chip-m5 i { background: #f5b81c; }
+.hidden { display: none !important; }
+.sakelar-bahasa { margin-left: auto; display: inline-flex; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; pointer-events: auto; }
+.sakelar-bahasa button { all: unset; cursor: pointer; padding: 6px 12px; min-width: 44px; min-height: 32px; box-sizing: border-box; text-align: center; font: 700 12px Inter, system-ui, sans-serif; color: #fff; opacity: .75; }
+.sakelar-bahasa button.is-pilih { background: rgba(255,255,255,.22); opacity: 1; }
+.sakelar-bahasa button:focus-visible { outline: 2px solid #ffd08a; outline-offset: -2px; }
+.portal-atas { justify-content: space-between; }
+@media (max-width: 760px) { .login-screen .portal .sakelar-bahasa { position: absolute; top: 20px; right: 20px; margin: 0; z-index: 4; } }
+.df-bantu { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+/* halaman aplikasi setelah masuk */
+.app-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+.app-kartu { width: min(520px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px; }
+.app-kartu h1 { font: 800 22px var(--font-head); color: var(--head); margin: 0 0 6px; }
+.app-kartu p { color: var(--muted); margin: 4px 0; }
+.app-aksi { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+.app-aksi .btn-primary { width: auto; padding: 0 20px; min-height: 44px; }
+.serah-kartu { text-align: center; }

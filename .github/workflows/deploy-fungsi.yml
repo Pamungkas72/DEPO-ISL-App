@@ -1,0 +1,50 @@
+# Deploy Cloud Functions secara manual dengan persetujuan pemilik (environment "deploy-fungsi").
+# Fungsi berjalan dengan hak Admin SDK; karena itu identitas deploy terpisah dan wajib disetujui.
+# Setelan sekali jalan: docs/panduan/github-actions-firebase.md (bagian Cloud Functions).
+name: Deploy fungsi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-fungsi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'Pamungkas72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: deploy-fungsi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm ci --prefix functions
+      - name: Uji fungsi (gerbang deploy)
+        run: npm run uji:fungsi
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_FUNGSI }}
+      - name: Deploy fungsi
+        run: |
+          set -o pipefail
+          npx firebase deploy --only functions --non-interactive --project depo-isl-1 2>&1 | tee "$RUNNER_TEMP/hasil.txt"
+      - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/hasil.txt" ] || exit 0
+          msg=$(tail -n 15 "$RUNNER_TEMP/hasil.txt" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          if [ "${{ job.status }}" = "success" ]; then echo "::notice title=Hasil::$msg"; else echo "::error title=Gagal::$msg"; fi

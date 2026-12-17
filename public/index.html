@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0A3D66" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<script src="js/tema.js"></script>
+<title>DEPO ISL — Masuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/tema-gelap.css" />
+<link rel="stylesheet" href="css/login-bersama.css" />
+<link rel="stylesheet" href="css/login-portal.css" media="(min-width: 761px)" />
+<link rel="stylesheet" href="css/login-mobile.css" media="(max-width: 760px)" />
+<link rel="stylesheet" href="css/depo.css" />
+</head>
+<body data-judul="judul.login">
+
+<div class="login-screen">
+  <div class="portal" id="portal">
+    <canvas class="portal-kanvas" id="portal-kanvas" aria-hidden="true"></canvas>
+    <div class="portal-scrim" aria-hidden="true"></div>
+    <header class="portal-atas">
+      <div class="portal-merek">DEPO <span>ISL</span></div>
+      <div class="sakelar-bahasa" role="group" data-i18n-aria="bahasa.aria">
+        <button type="button" data-bahasa="id">ID</button><button type="button" data-bahasa="en">EN</button>
+      </div>
+    </header>
+    <div class="portal-judul">
+      <p class="portal-kicker" data-i18n="portal.kicker">Portal modul</p>
+      <h1 data-i18n="portal.judul">Satu pintu untuk seluruh operasi logistik Anda</h1>
+      <p class="portal-sub" data-i18n="portal.sub">Pilih pintu, lalu masuk dengan akun Anda.</p>
+    </div>
+  </div>
+  <div class="login-dock">
+  <nav class="mob-modul" data-i18n-aria="chip.aria" aria-label="Pilih pintu">
+    <button type="button" class="mob-chip chip-isl" id="chip-isl"><i></i>ISL HUB</button>
+    <button type="button" class="mob-chip chip-depo is-pilih" id="chip-depo"><i></i>DEPO ISL</button>
+    <button type="button" class="mob-chip chip-segera chip-m3" data-nama="Modul 3"><i></i>Modul 3</button>
+    <button type="button" class="mob-chip chip-segera chip-m4" data-nama="Modul 4"><i></i>Modul 4</button>
+    <button type="button" class="mob-chip chip-segera chip-m5" data-nama="Modul 5"><i></i>Modul 5</button>
+  </nav>
+  <p class="mob-info" id="mob-info" role="status" aria-live="polite"></p>
+  <div class="login-form-side">
+    <div class="login-form-wrap">
+      <div class="login-error hidden" id="login-error" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <h2 data-i18n="masuk.judul">Masuk</h2>
+        <p class="login-sub" data-i18n="masuk.sub">Gunakan akun yang sudah terdaftar. Belum punya? Minta akun.</p>
+        <div class="field">
+          <label for="email" data-i18n="masuk.email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="masuk.sandi">Kata sandi</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required />
+        </div>
+        <div class="login-aksi"><button type="submit" class="btn-primary" id="btn-submit" data-i18n="masuk.tombol">Masuk</button></div>
+        <p class="login-hint"><a href="#" id="tog-minta" data-i18n="masuk.minta_tautan">Belum punya akun? Minta akun</a></p>
+        <p class="login-hint"><a href="#" id="lupa-sandi" data-i18n="masuk.lupa_tautan">Lupa kata sandi?</a></p>
+        <p class="login-hint hidden" id="lupa-info" role="status"></p>
+      </form>
+
+      <form id="minta-form" class="hidden" novalidate>
+        <h2 data-i18n="minta.judul">Minta akun</h2>
+        <p class="login-sub" data-i18n="minta.sub">Admin akan memeriksa permintaan Anda. Akun aktif setelah disetujui.</p>
+        <div class="field"><label for="mk-nama" data-i18n="minta.nama">Nama lengkap</label><input type="text" id="mk-nama" autocomplete="name" maxlength="80" required /></div>
+        <div class="field"><label for="mk-email" data-i18n="minta.email">Email</label><input type="email" id="mk-email" autocomplete="email" maxlength="120" required /></div>
+        <div class="field"><label for="mk-pt" data-i18n="minta.perusahaan">Perusahaan</label><input type="text" id="mk-pt" autocomplete="organization" maxlength="120" required /></div>
+        <div class="field"><label for="mk-wa" data-i18n="minta.wa">Nomor WhatsApp</label><input type="tel" id="mk-wa" inputmode="tel" autocomplete="tel" maxlength="20" required /><small class="df-bantu" data-i18n="minta.wa_bantu">Contoh: 08123456789</small></div>
+        <div class="login-aksi"><button type="submit" class="btn-primary" id="mk-kirim" data-i18n="minta.kirim">Kirim permintaan</button></div>
+        <p class="login-hint"><a href="#" id="tog-masuk" data-i18n="minta.kembali">Sudah punya akun? Masuk</a></p>
+      </form>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

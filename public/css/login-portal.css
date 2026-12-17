@@ -1,0 +1,58 @@
+
+/* Area login selalu memakai palet terang (tidak ikut tema gelap perangkat): teks dan kolom isian tetap terbaca. */
+.login-screen {
+  --bg: #F3F7FB; --surface: #FFFFFF; --border: #D5DEE9; --text: #10233F; --muted: #5b6977; --head: #0A3D66;
+  color-scheme: light;
+}
+
+/* ===========================================================
+   LOGIN DESKTOP (>= 761 px) — foto pelabuhan 2,5D (WebGL) dengan aurora, judul di kiri,
+   dan panel kaca (tab modul + form login, gaya di login-bersama.css) di kanan. Form tampil langsung, bukan pop-up.
+   =========================================================== */
+:root { --pt-ease: cubic-bezier(.22, .61, .36, 1); --pt-kuning: #f29a2e; }
+
+.login-stage { display: none; }
+.login-screen { display: block; padding: 0; min-height: 100vh; background: #0b1a30; }
+
+.login-screen .portal { display: block; position: fixed; inset: 0; overflow: hidden; z-index: 0; background: linear-gradient(#16365f, #0b1a30); isolation: isolate; }
+.portal-kanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--pt-ease); }
+.portal.siap .portal-kanvas { opacity: 1; }
+/* pemudar: hanya vignette tipis di tepi dan sisi kiri tempat judul; foto tidak digelapkan di tengah */
+.portal-scrim { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, rgba(3, 8, 24, 0) 70%, rgba(3, 8, 24, .22) 100%),
+    linear-gradient(90deg, rgba(4, 16, 36, .5) 0%, rgba(4, 16, 36, .14) 30%, rgba(4, 16, 36, 0) 42%),
+    linear-gradient(180deg, rgba(4, 16, 36, .3) 0%, rgba(4, 16, 36, 0) 16%); }
+
+.portal-atas { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 26px 56px; z-index: 3; pointer-events: none; }
+.portal-merek { font: 800 24px var(--font-head); letter-spacing: .06em; color: #fff; text-shadow: 0 2px 14px rgba(4, 16, 36, .6); }
+.portal-merek span { color: var(--pt-kuning); }
+
+.portal-judul { position: absolute; left: 56px; top: 24vh; max-width: 580px; z-index: 3; color: #fff; text-shadow: 0 2px 22px rgba(4, 16, 36, .55); }
+.portal-kicker { margin: 0 0 16px; font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #ffd08a; }
+.portal-judul h1 { margin: 0 0 16px; font: 800 clamp(36px, 4.2vw, 62px)/1.04 var(--font-head); letter-spacing: -.025em; }
+.portal-sub { margin: 0; font: 500 17px/1.5 Inter, system-ui, sans-serif; color: rgba(255, 255, 255, .86); }
+
+/* panel masuk di kanan, tengah vertikal */
+.login-screen .login-dock { position: fixed; right: 84px; top: 50%; transform: translateY(-50%); width: 410px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; z-index: 3; padding: 22px 26px 26px; }
+@keyframes pt-naik { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pt-dock { from { opacity: 0; transform: translateY(calc(-50% + 24px)); } to { opacity: 1; transform: translateY(-50%); } }
+.portal.siap .portal-judul > * { animation: pt-naik .8s var(--pt-ease) backwards; }
+.portal.siap .portal-judul > :nth-child(2) { animation-delay: .1s; } .portal.siap .portal-judul > :nth-child(3) { animation-delay: .2s; }
+.login-screen:has(.portal.siap) .login-dock { animation: pt-dock .8s var(--pt-ease) .15s backwards; }
+
+.login-screen .field select { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--bg); color: var(--text); }
+.login-screen .field select:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px var(--sky-soft); }
+.login-screen .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+
+/* layar lebar sempit (laptop kecil) */
+@media (max-width: 1100px) {
+  .login-screen .login-dock { right: 28px; width: 370px; }
+  .portal-judul { left: 32px; max-width: 420px; }
+  .portal-atas { padding: 22px 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal *, .login-dock { animation: none !important; transition: none !important; }
+  .portal-kanvas { opacity: 1; }
+}
