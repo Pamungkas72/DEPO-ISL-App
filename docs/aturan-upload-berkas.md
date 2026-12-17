@@ -45,16 +45,16 @@ Target: **≤ 1 MB per foto**, tetap bisa di-zoom untuk membaca nomor kontainer,
 
 ## 4. Dokumen (PDF, scan, Excel) dan Storage Rules
 
-- PDF/scan: maksimal **4 MB** per file. Scan besar dirender ulang/dikecilkan sebelum unggah. Jenis yang diizinkan: gambar, PDF, Word, Excel/CSV. Selain itu ditolak.
+- PDF/scan: maksimal **4 MB** per file. Scan besar dirender ulang/dikecilkan sebelum unggah. Jenis yang diizinkan (keputusan keamanan 17 Des 2026): **PDF, XLSX, CSV** dan hanya oleh Admin Depo ke atas. Ditolak: `.xls` (format lama bisa membawa makro), `.xlsm/.xlsb`, Word, HTML/SVG, dan semua yang lain. Rincian pemeriksaan: §7.
 - Path memakai UUID; nama asli disimpan di dokumen Firestore.
-- Storage Rules: `fileBolehDiunggah(maks)` memeriksa `request.resource.size` dan `contentType`. Foto kontainer `maks = 1 MB`; dokumen `maks = 4 MB`.
+- Storage Rules memeriksa peran, ukuran, `contentType`, dan nama berkas `<uuid>.<ekstensi>`. Foto kontainer `< 1 MB`; dokumen `< 4 MB`. Karena `contentType` bisa dipalsukan, **isi berkas diperiksa lagi di server** (§7).
 - Foto dan bukti hanya `create` pada path baru (tidak ada `update`); hapus hanya peran tertentu.
 - Baca: pegawai sesuai peran; **customer hanya berkas kontainer miliknya** (`customerId` cocok). Tidak ada baca publik.
 - Batas waktu unggah **90 detik**; bila lewat, galat jelas bahwa file **belum tersimpan**. Jangan menandai "ada foto" sebelum unggah sukses. Progres dan tombol Coba lagi tersedia.
 - Metadata objek: `oleh`, id kunjungan; **tanpa nama customer**.
 
 ### Path
-Foto baru: `containers/<containerDocId>/in|out/<uuid>.jpg`. Dokumen: `containers/<containerDocId>/docs/<uuid>.<ext>`. File dari sistem lama: `legacy-images/`, `legacy-docs/`, `legacy-invoices/` (diunggah apa adanya, tidak diproses ulang karena sudah terkompres di sistem lama). Lihat `docs/pemetaan-data-legacy-ke-firestore.md` §5 dan §9.
+Foto baru: `containers/<containerDocId>/photos/<uuid>.jpg` (arah masuk/keluar dicatat di dokumen). Dokumen: `containers/<containerDocId>/docs/<uuid>.<ext>`. File dari sistem lama: `legacy-images/`, `legacy-docs/`, `legacy-invoices/` (diunggah apa adanya, tidak diproses ulang karena sudah terkompres di sistem lama). Lihat `docs/pemetaan-data-legacy-ke-firestore.md` §5 dan §9.
 
 ## 5. Cara menguji sebelum angka dikunci
 
@@ -73,3 +73,28 @@ Bila banyak foto jatuh ke lantai 1600 px atau gagal uji zoom, pertimbangkan MozJ
 ## 6. Catatan implementasi
 - Acuan kode di ISL Hub: `perkecilGambar` (`public/js/gambar.js`) dan `kompresFoto` (`absensi-kamera.js`). ISL Hub memakai 1280 px / kualitas 0,75 dan tidak cocok untuk bukti; DEPO ISL memakai prosedur §3. Kode belum disalin karena DEPO ISL belum punya basis kode aplikasi.
 - Uji otomatis: foto 8 MB menjadi ≤ 1 MB; foto kecil tidak dikodekan ulang; GIF/non-gambar tidak diubah; foto ke-11 ditolak; unggah > 1 MB ditolak Rules; orientasi EXIF benar.
+
+## 7. Keamanan unggahan (keputusan Ega, 17 Des 2026)
+**Ancaman:** penyusup (atau akun yang diretas) mengunggah berkas berbahaya yang diberi nama dan tipe palsu "gambar" atau "dokumen": HTML/SVG/skrip, berkas campuran (JPEG + kode di akhir berkas), PDF berskrip, Excel ber-makro, ZIP bom. Storage Rules hanya melihat metadata yang dikirim klien, bukan isinya.
+
+**Pembagian hak**
+| Peran | Boleh unggah |
+|---|---|
+| Krani | **Hanya foto** (JPEG ≤ 1 MB). Tidak bisa ke jalur dokumen. |
+| Admin Depo, Kepala Depo, Admin Pusat, Pemilik | Foto, dan dokumen **PDF / XLSX / CSV** ≤ 4 MB |
+| Customer | Tidak mengunggah; membaca foto kontainer miliknya yang sudah terverifikasi |
+
+**Empat lapis (semua wajib)**
+1. **Klien (kamera atau galeri sama):** foto selalu dibaca sebagai gambar lalu **digambar ulang lewat canvas dan di-encode JPEG** (§3). Berkas apa pun yang bukan gambar gagal dibaca dan ditolak sebelum diunggah. Hasil encode tidak membawa metadata atau byte tambahan.
+2. **Storage Rules (`storage.rules`):** peran dan akun aktif; nama berkas harus `<uuid>.jpg|pdf|xlsx|csv`; `contentType` harus cocok dengan ekstensi; ukuran dibatasi; klien tidak boleh mengisi metadata `terverifikasi`/`sha256`; tidak bisa menimpa atau menghapus; **berkas belum bisa dibaca siapa pun sebelum diverifikasi server**.
+3. **Fungsi `verifikasiBerkas` (`functions/`)** berjalan tiap berkas baru masuk dan memeriksa **isi**:
+   - **JPEG:** tanda tangan FFD8FF; struktur segmen dibaca penuh; hanya segmen struktural yang disalin (komentar, APPn, dan **semua byte setelah EOI dibuang**, tanpa menurunkan kualitas; orientasi EXIF dipertahankan); dimensi ≤ 64 juta piksel; dekode penuh dengan `sharp`.
+   - **PDF:** awalan `%PDF-` dan `%%EOF`; ditolak bila memuat `/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile`, `/RichMedia`, `/XFA` (nama yang disamarkan dengan `#hex` ikut dikenali).
+   - **XLSX:** struktur ZIP dibaca tanpa mengekstrak; ditolak bila ada `vbaProject.bin`, makro pada daftar tipe, `embeddings`, `externalLinks`, `activeX`, berkas `.exe/.dll/.js/.vbs/.html/.svg`, jalur `..` (zip-slip), terenkripsi, > 2000 entri, > 100 MB terurai, atau rasio kompresi > 100×.
+   - **CSV:** teks UTF-8 tanpa byte NUL.
+   - Lolos → berkas ditulis ulang bersih, dengan `terverifikasi=ya`, `sha256`, dan (dokumen) `Content-Disposition: attachment`. Gagal → **berkas dihapus** dan alasannya dicatat di `containers/<id>/uploadDitolak` (tanpa isi berkas).
+4. **Penyajian:** foto lewat tautan berbagi bertoken (aturan di `CLAUDE.md`); **dokumen selalu diunduh, tidak pernah dirender di halaman aplikasi**. Jangan menaruh URL Storage mentah di HTML.
+
+**Batas yang jujur:** pemeriksaan PDF/XLSX bersifat heuristik, bukan pemindai antivirus; objek PDF terkompresi tidak terbaca. Penutupnya: dokumen hanya Admin Depo ke atas, hanya diunduh, dan pemindaian malware (lihat `docs/keamanan/temuan-terbuka.md`). Awalan rumus CSV (`=`, `+`, `@`) tidak diblokir karena angka negatif sah; saat ekspor/buka di Excel, sel semacam itu diberi awalan `'`.
+
+**Uji:** `npm run uji:rules` (peran, tipe, nama, metadata, baca berkas belum terverifikasi) dan `cd functions && npm run uji` (berkas JPEG berisi skrip, PHP, XMP, PNG/HTML bertopeng, bom dimensi, PDF berskrip, XLSX ber-makro, zip-slip, dll.).

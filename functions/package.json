@@ -1,0 +1,13 @@
+{
+  "name": "depo-isl-functions",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": "22" },
+  "scripts": { "uji": "node --test test/*.test.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0",
+    "sharp": "^0.34.0"
+  }
+}

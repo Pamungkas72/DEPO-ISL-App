@@ -1,19 +1,41 @@
 rules_version = '2';
-// Foto kontainer: maks 1 MB per berkas (aturan upload), hanya JPEG/WebP. Docs: docs/aturan-upload-berkas.md
+// Foto kontainer: JPEG, nama <uuid>.jpg, < 1 MB. Dokumen (PDF/XLSX/CSV, < 4 MB): hanya admin depo ke atas.
+// contentType dikirim klien dan bisa dipalsukan, jadi ISI berkas diperiksa fungsi `verifikasiBerkas`;
+// berkas baru tidak bisa dibaca sebelum fungsi itu menandainya (metadata terverifikasi='ya', tak bisa dipalsukan klien).
+// Docs: docs/aturan-upload-berkas.md §7
 service firebase.storage {
   match /b/{bucket}/o {
     function profil() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
-    function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
-    function gambarValid() {
-      return request.resource.size < 1024 * 1024
-        && request.resource.contentType in ['image/jpeg', 'image/webp'];
+    function aktif() { return request.auth != null && profil().aktif == true; }
+    function staf() { return aktif() && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function adminKeAtas() { return aktif() && profil().role in ['admin', 'head', 'admin_pusat', 'owner']; }
+    function uuid() { return '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'; }
+    // klien hanya boleh mengisi metadata 'oleh'; 'terverifikasi' dan 'sha256' milik server
+    function metadataBersih() { return request.resource.metadata == null || request.resource.metadata.keys().hasOnly(['oleh']); }
+    function sudahTerverifikasi() { return resource != null && resource.metadata != null && resource.metadata.get('terverifikasi', '') == 'ya'; }
+    function fotoValid(file) {
+      return file.matches(uuid() + '\\.jpg')
+        && request.resource.size > 0 && request.resource.size < 1024 * 1024
+        && request.resource.contentType == 'image/jpeg' && metadataBersih();
+    }
+    function dokumenValid(file) {
+      return request.resource.size > 0 && request.resource.size < 4 * 1024 * 1024 && metadataBersih()
+        && ((file.matches(uuid() + '\\.pdf') && request.resource.contentType == 'application/pdf')
+         || (file.matches(uuid() + '\\.xlsx') && request.resource.contentType == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+         || (file.matches(uuid() + '\\.csv') && request.resource.contentType == 'text/csv'));
     }
 
     match /containers/{id}/photos/{file} {
-      allow read: if staf()
-        || (request.auth != null && profil().role == 'customer'
-            && profil().entitasId in firestore.get(/databases/(default)/documents/containers/$(id)).data.viewerIds);
-      allow create: if staf() && gambarValid() && resource == null;
+      allow read: if sudahTerverifikasi() && (staf()
+        || (aktif() && profil().role == 'customer'
+            && profil().entitasId in firestore.get(/databases/(default)/documents/containers/$(id)).data.viewerIds));
+      allow create: if staf() && fotoValid(file) && resource == null;
+      allow update, delete: if false;
+    }
+
+    match /containers/{id}/docs/{file} {
+      allow read: if adminKeAtas() && sudahTerverifikasi();
+      allow create: if adminKeAtas() && dokumenValid(file) && resource == null;
       allow update, delete: if false;
     }
 
