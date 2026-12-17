@@ -40,11 +40,13 @@ echo "$POOL/providers/depo-isl-app"
 ```
 
 ## 2. GitHub (sekali, pemilik repo)
-1. Settings → Environments: buat **`deploy`** (batasi ke branch `main`) dan **`produksi`** (Required reviewers = pemilik; Deployment branches = `main`).
-2. Settings → Secrets and variables → Actions → **Variables**: `GCP_WIF_PROVIDER` (baris terakhir langkah 1), `GCP_SA_DEPLOY` = `gh-deploy-aturan@depo-isl-1.iam.gserviceaccount.com`, `GCP_SA_DATA` = `gh-data-produksi@depo-isl-1.iam.gserviceaccount.com`.
-3. Environment `produksi` → **Secrets** → `AKUN_AWAL` (JSON `[{"email","nama","role"}]`; role: `owner`, `admin_pusat`, `head`, `admin`, `krani`). Hanya dipakai skrip `buat-akun-awal`.
-4. Settings → Branches: lindungi `main` (wajib PR dan CI hijau). `.github/CODEOWNERS` sudah mewajibkan tinjauan pemilik untuk workflow, skrip, dan aturan.
-5. Settings → Actions → General: *Require approval for all outside collaborators*.
+Nama environment **harus huruf kecil persis** (`deploy`, `produksi`); izin di Google memakai nama itu.
+1. Settings → Environments → New environment: **`deploy`** (Deployment branches: rule branch `main`; tanpa reviewer) dan **`produksi`**.
+2. `produksi`: centang **Required reviewers** (pemilik), **hilangkan centang "Allow administrators to bypass"**, Save protection rules; Deployment branches: rule branch `main`; Environment secret `AKUN_AWAL` (JSON `[{"email","nama","role"}]`; role: `owner`, `admin_pusat`, `head`, `admin`, `krani`).
+3. Settings → Secrets and variables → Actions → tab **Variables**: `GCP_WIF_PROVIDER` (baris terakhir langkah 1), `GCP_SA_DEPLOY` = `gh-deploy-aturan@depo-isl-1.iam.gserviceaccount.com`, `GCP_SA_DATA` = `gh-data-produksi@depo-isl-1.iam.gserviceaccount.com`.
+4. Settings → Rules → Rulesets → New branch ruleset `lindungi-main`: Active, target default branch, Require a pull request (approvals 0 selama pemilik bekerja sendiri), Require status checks (`rules`), Block force pushes.
+5. Settings → Actions → General: *Require approval for all outside collaborators*; workflow permissions *Read repository contents*.
+6. Penjaga utama jalur produksi adalah Required reviewers di `produksi`. `.github/CODEOWNERS` baru berfungsi bila ruleset mewajibkan review code owner (butuh lebih dari satu orang).
 
 ## 3. Memakai
 - **Deploy aturan:** otomatis saat merge ke `main` (setelah uji aturan lulus). Dapat dijalankan manual lewat Actions → Deploy Firebase → Run workflow (hanya `main`).
