@@ -38,7 +38,7 @@ Catatan lain:
 
 - **Akses dokumen impor/verifikasi: Admin dan Head, tidak untuk Krani** (keputusan Ega).
 - Jenis customer: **importir**, **eksportir**, atau **forwarder** (agregator). Forwarder melihat kontainer dan tagihan **yang dia bawa**, bukan semua kontainer importirnya (§5).
-- **Semua akun staf wajib absen** sesuai tanggal masuk dan shift (§9).
+- **Wajib absen: Kepala Depo, Admin Depo, Krani** sesuai tanggal masuk dan shift (§9). **Pemilik dan Admin Pusat dibebaskan** (bekerja di luar depo; absen mereka lewat ISL HUB) (keputusan Ega 17 Des 2026). Admin Pusat menjadi penghubung depo ke Pemilik (tim business development).
 - Semua akun perorangan.
 
 - **Hierarki (keputusan Ega 17 Des 2026): Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin Depo (`admin`) > Krani (`krani`)**; Customer terpisah. Nilai `role` di `users/{uid}`: `owner`, `admin_pusat`, `head`, `admin`, `krani`, `customer`. **Head** dipegang kepala depo yang ditunjuk (bukan Ega). Akun konsol Firebase tidak sama dengan akun aplikasi.
@@ -388,7 +388,7 @@ Cara kerja yang diusulkan:
 ## 9. Absensi dan akun staf (arah diputuskan Ega 16 Des 2026; mekanisme perlu dipastikan)
 
 **Keputusan Ega:**
-- **Semua akun staf wajib absen** sesuai tanggal masuk dan shift-nya.
+- **Wajib absen: Kepala Depo, Admin Depo, Krani**; Pemilik dan Admin Pusat dibebaskan (§2).
 - Akun DEPO **tidak harus punya akun ISL HUB**. Hanya **absensinya yang masuk rekap sistem ISL HUB**.
 - **Portal login satu desain dengan ISL HUB**, tetapi beda "pintu" yang dipilih lewat chip (seperti memilih pintu masuk dengan desain yang sama). **Fitur absen ada di halaman login yang serupa**; akses absen disisipkan di sana.
 
