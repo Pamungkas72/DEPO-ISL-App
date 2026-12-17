@@ -482,3 +482,9 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 - Jadwal krani 30 hari disusun **Kepala Depo**; **tukar shift**: krani mengajukan, Kepala Depo menyetujui, riwayat tukar tersimpan (usulan: Kepala Depo juga bisa mengubah langsung dengan alasan).
 - Krani yang login bukan yang dijadwalkan: **boleh lanjut, catatan ditandai "bukan jadwal", Kepala Depo diberi tahu** sampai ada tukar resmi atau alasan.
 - Belum ditanyakan: cara menyusun jadwal (usulan: pola berulang + ubah per hari), serah terima shift tercatat, foto selfie absen.
+
+### Tambahan Ega, 17 Des 2026: biometrik dan selfie di area depo
+- Login perangkat depo tidak hanya PIN: setelah PIN, krani **verifikasi sidik jari** dan **selfie yang diperbarui tiap shift, diambil di area depo**.
+- Catatan keterbatasan: biometrik (WebAuthn/passkey) memakai sidik jari yang terdaftar di perangkat, bukan identitas per akun. Di HP depo bersama, sidik jari krani mana pun dapat membuka passkey akun mana pun, jadi PIN pribadi + selfie tetap wajib; sidik jari paling kuat di HP pribadi.
+- "Di area depo": lokasi (geofence) atau jaringan Wi-Fi depo; GPS dapat dipalsukan sehingga dipakai bersama selfie.
+- Belum diputuskan: radius/cara cek area, masa simpan selfie, kebijakan privasi, cadangan bila sensor sidik jari rusak.

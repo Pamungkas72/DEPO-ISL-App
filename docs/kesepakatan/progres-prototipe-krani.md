@@ -62,3 +62,7 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 ## Pembaruan: jadwal shift krani (17 Des 2026)
 - Keputusan Ega sudah dicatat di `docs/rancangan-peran-dan-dokumen-penerimaan.md` (bagian paling bawah). Tahap "Sepakati dulu" jadwal shift: ringkasan dan tabel logika sudah diajukan; **belum ada prototipe alur dan belum ada persetujuan "Sepakat, bangun"**, jadi `docs/kesepakatan/jadwal-shift-krani.md` belum dibuat.
 - Langkah berikut: prototipe jadwal (kalender 30 hari Kepala Depo, ajukan dan setujui tukar, tampilan krani, daftar tinjauan "bukan jadwal"), lalu persetujuan.
+
+## Pembaruan: verifikasi biometrik + selfie (17 Des 2026)
+- `docs/prototipe/jadwal-shift-krani.html`: layar Verifikasi setelah PIN (sidik jari + selfie di area depo). Tangkapan 21. Detail dan keterbatasan: akhir `docs/rancangan-peran-dan-dokumen-penerimaan.md`.
+- Menunggu tinjauan Ega, lalu tabel logika dan persetujuan "Sepakat, bangun".
