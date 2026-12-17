@@ -264,6 +264,8 @@ Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, c
 
 Entri damage: `{ kode, lokasi (sisi/bagian), keterangan, fotoIds[], stempel }`. Anomali bebas (mis. seal rusak, nomor tidak terbaca) dicatat sebagai entri bertipe `anomali` dengan keterangan.
 
+**Kode di dokumen (keputusan Ega, 17 Des 2026):** setiap dokumen yang memuat kode kerusakan (form checklist, formulir pemeriksaan, Berita Acara) **mencetak legenda** kode dan artinya (dua bahasa mengikuti bahasa dokumen), supaya penginput dan pembaca tahu maknanya. Di aplikasi, arti kode tampil saat kursor diarahkan atau ditahan lama di HP, dan lewat daftar arti kode.
+
 **Kode kerusakan** (diambil dari EIR sistem lama, menjadi master `damageCodes`):
 
 | Kode | Inggris | Indonesia |

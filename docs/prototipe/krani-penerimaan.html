@@ -78,6 +78,10 @@ h3{font-size:14px;margin:14px 0 6px}
 .meter{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
 .codes{display:flex;flex-wrap:wrap;gap:6px}
 .cd{border:1px solid var(--bd);background:var(--sf);border-radius:999px;min-height:40px;padding:0 12px;font-weight:600}
+.cd{-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+.tipline{min-height:22px;font-size:13.5px;font-weight:600;color:var(--navy);margin-top:6px}
+details.leg{margin-top:8px;font-size:13.5px}details.leg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details.leg dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}details.leg dt{font-weight:700}details.leg dd{margin:0}
 .cd[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 :root[data-theme=dark] .cd[aria-pressed=true]{color:#0e1622}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -136,10 +140,10 @@ sisi:['Depan','Belakang','Kiri','Kanan','Atas','Bawah'],fotoCnt:'foto',minimal:'
 kompres:'Foto dikecilkan otomatis hingga di bawah 1 MB dan tetap tajam saat diperbesar.',
 kondH:'Kondisi kontainer',kondP:'Pilih hasil pemeriksaan.',lulus:'Lulus',lulusH:'Tidak ada kerusakan',rusak:'Ada kerusakan',rusakH:'Catat dan foto kerusakannya',
 baInfo:'Kerusakan dan fotonya diteruskan ke admin depo sebagai bahan Berita Acara. Anda tidak perlu membuat Berita Acara.',
-tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Lokasi',ket:'Keterangan',fotoRusak:'Foto kerusakan (minimal 1)',ambilF:'Ambil foto kerusakan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',pilih:'Pilih dari daftar',
+tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Posisi kerusakan',pilihKetik:'Pilih atau ketik posisi',lokH:'Pilih dari saran atau ketik sendiri, mis. "pojok kiri atas pintu".',ket:'Keterangan',fotoRusak:'Foto kerusakan (minimal 1)',ambilF:'Ambil foto kerusakan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',pilih:'Pilih dari daftar',
 lok:['Depan','Belakang','Kiri','Kanan','Atap','Lantai','Pintu'],
 kd:{B:'Bengkok',M:'Hilang',Br:'Pecah',S:'Tergores',H:'Berlobang',T:'Robek',C:'Terpotong',L:'Bocor',D:'Penyok',F:'Ringsek',O:'Menggelembung'},
-s3h:'Tinjau dan kunci',s3p:'Setelah dikunci, hanya Kepala Depo yang bisa mengoreksi (dengan alasan dan riwayat).',
+s3h:'Tinjau dan kunci',legenda:'Daftar arti kode',tipAwal:'Tahan atau arahkan kursor pada kode untuk melihat artinya.',cetakKode:'Kode kerusakan dan artinya dicetak di formulir pemeriksaan dan checklist.',s3p:'Setelah dikunci, hanya Kepala Depo yang bisa mengoreksi (dengan alasan dan riwayat).',
 ringkas:'Ringkasan',stempel:'Cap otomatis',oleh:'Oleh',waktu:'Waktu (WIB)',kunci:'Kunci dan terbitkan checklist',lanjut:'Lanjut',kembali:'Kembali',
 selesaiH:'Checklist terbit',selesaiP:'Serahkan ke admin untuk dicetak dan ditandatangani sopir.',nomor:'Nomor checklist',baru:'Penerimaan baru',
 adminAkan:'Admin depo akan melengkapi',semuaTerisi:'Semua data fisik sudah terisi. Admin tinggal mendata dokumen.',
@@ -170,10 +174,10 @@ sisi:['Front','Rear','Left','Right','Top','Bottom'],fotoCnt:'photos',minimal:'At
 kompres:'Photos are shrunk automatically to under 1 MB and stay sharp when zoomed.',
 kondH:'Container condition',kondP:'Choose the inspection result.',lulus:'Pass',lulusH:'No damage',rusak:'Damaged',rusakH:'Record and photograph the damage',
 baInfo:'Damage and its photos go to depo admin as the basis for the Damage Report (Berita Acara). You do not write the report.',
-tambahRusak:'Add damage',kode:'Damage code',lokasi:'Location',ket:'Notes',fotoRusak:'Damage photos (at least 1)',ambilF:'Take damage photo',simpanRusak:'Save damage',hapus:'Remove',pilih:'Choose from list',
+tambahRusak:'Add damage',kode:'Damage code',lokasi:'Damage position',pilihKetik:'Choose or type a position',lokH:'Pick a suggestion or type your own, e.g. "top left corner of door".',ket:'Notes',fotoRusak:'Damage photos (at least 1)',ambilF:'Take damage photo',simpanRusak:'Save damage',hapus:'Remove',pilih:'Choose from list',
 lok:['Front','Rear','Left','Right','Roof','Floor','Door'],
 kd:{B:'Bent',M:'Missing',Br:'Broken',S:'Scraped',H:'Hole',T:'Torn',C:'Cut',L:'Leaking',D:'Dented',F:'Flat',O:'Bruised'},
-s3h:'Review and lock',s3p:'Once locked, only the Depo Head can correct it (with a reason and history).',
+s3h:'Review and lock',legenda:'Meaning of codes',tipAwal:'Press and hold, or hover, a code to see its meaning.',cetakKode:'Damage codes and their meanings are printed on the inspection form and checklist.',s3p:'Once locked, only the Depo Head can correct it (with a reason and history).',
 ringkas:'Summary',stempel:'Automatic stamp',oleh:'By',waktu:'Time (WIB)',kunci:'Lock and issue checklist',lanjut:'Continue',kembali:'Back',
 selesaiH:'Checklist issued',selesaiP:'Hand over to admin to print and have the driver sign.',nomor:'Checklist number',baru:'New receipt',
 adminAkan:'Depo admin will complete',semuaTerisi:'All physical data is filled. Admin only needs to enter the documents.',
@@ -281,20 +285,20 @@ function step2(){const ph=S.photos,cnt=stdCnt(),ext=extCnt();
  <div class="photos">${slots}</div><p class="hint" style="margin-top:10px">ⓘ ${t('kompres')}</p></div>`+kondisi()}
 const thumbs=a=>a.length?`<div class="thumbs">${a.map(x=>`<img alt="" src="${x}">`).join('')}</div>`:'';
 function kondisi(){
- const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${t('lok')[d.l]}${d.n?' · '+esc(d.n):''} <button class="btn ghost sm" style="float:right" data-del="${i}">${t('hapus')}</button>${thumbs(d.fotos)}</div>`).join('');
+ const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${esc(d.l)}${d.n?' · '+esc(d.n):''} <button class="btn ghost sm" style="float:right" data-del="${i}">${t('hapus')}</button>${thumbs(d.fotos)}</div>`).join('');
  const F=S.form,full=stdCnt()+extCnt()>=10;
- const fm=F?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" aria-pressed="${F.k==k}">${k}</button>`).join('')}</div>${F.k?`<small>${t('kd')[F.k]}</small>`:''}</div>
- <div class="f"><label for="dl">${t('lokasi')}</label><select id="dl"><option value="">${t('pilih')}</option>${t('lok').map((a,i)=>`<option value="${i}" ${F.l===String(i)?'selected':''}>${a}</option>`).join('')}</select></div>
+ const fm=F?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" title="${k} = ${t('kd')[k]}" aria-label="${k}: ${t('kd')[k]}" aria-pressed="${F.k==k}">${k}</button>`).join('')}</div><div class="tipline" id="tipline" aria-live="polite">${F.k?`${F.k} = ${t('kd')[F.k]}`:t('tipAwal')}</div><details class="leg"><summary>${t('legenda')}</summary><dl>${Object.entries(t('kd')).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details></div>
+ <div class="f"><label for="dl">${t('lokasi')}</label><input id="dl" list="lokList" value="${esc(F.l)}" autocomplete="off" placeholder="${t('pilihKetik')}"><datalist id="lokList">${t('lok').map(a=>`<option value="${a}">`).join('')}</datalist><small>${t('lokH')}</small></div>
  <div class="f"><label for="dn">${t('ket')}</label><textarea id="dn" rows="2">${esc(F.n||'')}</textarea></div>
  <div class="f"><label>${t('fotoRusak')}</label>${thumbs(F.fotos)}<button class="btn sm" id="addF" ${full?'disabled':''}>📷 ${t('ambilF')}</button></div>
- <button class="btn nav" id="saveDmg" ${F.k&&F.l!==''&&F.fotos.length?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
+ <button class="btn nav" id="saveDmg" ${F.k&&F.l.trim()&&F.fotos.length?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
  return `<div class="card"><h2>${t('kondH')}</h2><p class="hint">${t('kondP')}</p>
  <div class="pick"><button class="l" data-h="lulus" aria-pressed="${S.hasil=='lulus'}">✓ ${t('lulus')}<small>${t('lulusH')}</small></button><button class="d" data-h="rusak" aria-pressed="${S.hasil=='rusak'}">⚠ ${t('rusak')}<small>${t('rusakH')}</small></button></div></div>
  ${S.hasil=='rusak'?`<div class="card"><div class="info">${t('baInfo')}</div>${dm}${fm}${F?'':`<button class="btn" id="addDmg">＋ ${t('tambahRusak')}</button>`}</div>`:''}`}
 function sumHtml(){const rows=FLD.map(k=>`<dt>${t(k)}</dt><dd>${val(k)}</dd>`).join('');
  return `<dl class="sum"><dt>${t('depo')}</dt><dd>${S.depo||'—'}</dd>${rows}<dt>${t('s2h')}</dt><dd>${stdCnt()+extCnt()} ${t('fotoCnt')}</dd><dt>${t('kondH')}</dt><dd>${S.hasil=='lulus'?'✓ '+t('lulus'):'⚠ '+S.dmg.length+' '+t('rusak').toLowerCase()}</dd></dl>`}
 function stampHtml(){return `<div class="stamp" style="margin-top:10px"><b>${t('stempel')}</b><br>${t('oleh')}: Krani 1 (contoh)<br>${t('waktu')}: ${wib()}<br>${t('shift')}: ${shiftLb()}</div>`}
-function step3(){const m=missing(),k=kosongList();return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>${S.susul?`<div class="info">⏱ ${t('susTag')}</div>`:''}${sumHtml()}${stampHtml()}
+function step3(){const m=missing(),k=kosongList();return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>${S.susul?`<div class="info">⏱ ${t('susTag')}</div>`:''}${sumHtml()}${S.dmg.length?`<ul class="tl" style="margin:10px 0 0">${S.dmg.map(d=>`<li class="on"><i></i><b>${d.k}</b> = ${t('kd')[d.k]} · ${esc(d.l)}</li>`).join('')}</ul><p class="hint" style="margin:6px 0 0">${t('cetakKode')}</p>`:''}${stampHtml()}
  <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
  ${beda().length?`<div class="info" style="border-left-color:var(--bad);margin:10px 0 0"><b>⚠ ${t('bedaH')}:</b>${bedaRows(snap())}<br>${t('bedaN')} ${t('verifK')}</div>`:S.base?`<div class="info" style="margin:10px 0 0">✓ ${t('cocok')}</div>`:''}
  ${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
@@ -324,8 +328,8 @@ function bind(){
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;if(S.hasil=='lulus'){S.dmg=[];S.form=null}render()});
  on('addDmg',()=>{S.form={k:'',l:'',n:'',fotos:[]};render()});
  on('addF',()=>{if(stdCnt()+extCnt()<10)S.form.fotos.push(svg((S.form.fotos.length*61+20+S.dmg.length*90)%360));render()});
- document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.form.k=b.dataset.k;render()});
- const dl=$('dl');if(dl)dl.onchange=()=>{S.form.l=dl.value;render()};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
+ document.querySelectorAll('[data-k]').forEach(b=>{const tip=()=>{const e=$('tipline');if(e)e.textContent=`${b.dataset.k} = ${t('kd')[b.dataset.k]}`};let h;b.onmouseenter=tip;b.onfocus=tip;b.oncontextmenu=e=>e.preventDefault();b.addEventListener('touchstart',()=>{h=setTimeout(()=>{b.dataset.lp=1;tip()},350)},{passive:true});['touchend','touchcancel','touchmove'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(h),{passive:true}));b.onclick=()=>{if(b.dataset.lp){delete b.dataset.lp;return}S.form.k=b.dataset.k;render()}});
+ const dl=$('dl');if(dl)dl.oninput=()=>{S.form.l=dl.value;const b=$('saveDmg');if(b)b.disabled=!(S.form.k&&S.form.l.trim()&&S.form.fotos.length)};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
  on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
  on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';if(S.susul){S.sus=S.sus.filter(x=>x!==S.susul);S.susul=null}S.doneGabung=!!S.src;S.doneBeda=snap();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
