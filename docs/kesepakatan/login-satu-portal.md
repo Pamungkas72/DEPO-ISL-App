@@ -26,6 +26,12 @@ Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak 
 3. Gagal: pesan galat di kartu yang sama (pesan umum untuk kredensial; "Akun belum aktif, hubungi admin" untuk akun nonaktif).
 4. Keluar dari modul atau sesi habis: kembali ke portal dengan chip modul itu menyala (`#depo`, `#isl`, dst.); chip terakhir diingat di perangkat.
 
+## Tombol kembali dan keluar (berlaku di kedua sisi)
+- Keluar memakai `location.replace` ke portal: halaman terlindung hilang dari riwayat, jadi tombol kembali (browser, HP, gestur) tidak membukanya lagi.
+- Halaman terlindung `Cache-Control: no-store`; bila dipulihkan dari cache tombol kembali (`pageshow` + `persisted`), dimuat ulang dan diperiksa sesinya, tanpa sesi = kembali ke portal.
+- Sesi habis atau keluar di tab lain: tab ini ikut kembali ke portal.
+- Portal: setelah Masuk dan kembali ke portal lewat tombol kembali, kolom password kosong dan form tidak menampilkan data akun sebelumnya.
+
 ## Tabel logika
 | Jika | Maka |
 |---|---|
