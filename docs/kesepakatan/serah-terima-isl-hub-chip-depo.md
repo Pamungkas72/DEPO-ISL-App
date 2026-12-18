@@ -22,4 +22,12 @@ Keputusan pemilik: saat pindah antara chip ISL HUB dan DEPO ISL, kartu login **t
 - Sisi DEPO sudah disamakan dengan ISL HUB: judul, subjudul, label ("Email, username, atau nomor telepon", "Password"), tombol, tautan ("Belum punya akun? Daftar akun", "Lupa kata sandi?"), ikon mata, teks portal ("Pilih modul…"), EN mengikuti kamus ISL HUB, dan tanpa sakelar bahasa di halaman login. Ukuran dan posisi kartu terukur sama di HP dan desktop.
 - Sisi ISL HUB: baris chip harus **ISL HUB, DEPO ISL, Modul 3, Modul 4, Modul 5** (urutan dan warna sama dengan DEPO: biru, oranye, hijau, merah, kuning). Jangan mengubah tata letak kartu, label, atau teks di atas; bila ISL HUB mengubahnya, ubah DEPO ISL juga di repo ini.
 - Beda yang tetap: tulisan merek pojok kiri atas ("ISL HUB" vs "DEPO ISL"), sesuai pilihan pemilik.
-- Batas teknis: dua aplikasi berbeda alamat, jadi pindah chip berarti memuat halaman baru. Karena tampilan identik, yang tampak hanya kedipan singkat bila koneksi lambat.
+
+## Satu halaman, tanpa pindah aplikasi saat ganti chip (keputusan pemilik, 18 Des 2026)
+Pemilik ingin pindah chip **tidak terasa seperti pindah aplikasi**: satu klik chip, kartu langsung berganti, tanpa muat halaman baru dan tanpa klik dua kali.
+- **Portal ISL HUB adalah satu-satunya pintu masuk.** Kedua form (ISL HUB dan DEPO ISL) hidup di halaman itu; chip hanya menukar form di tempat (tanpa navigasi, tanpa muat ulang). Alur DEPO di atas (login ke Firebase depo, `buatKodeMasuk`, pindah ke `/serah-terima#k=`) baru berjalan **setelah** Masuk ditekan, bukan saat chip diklik.
+- **Chip aktif bisa dipilih lewat alamat:** `…/index.html#depo` membuka portal dengan chip DEPO ISL menyala (dan `#isl` untuk ISL HUB). Dipakai saat keluar dari DEPO atau sesi habis.
+- **Pilihan chip diingat** di perangkat itu (localStorage), jadi pembukaan berikutnya langsung di chip terakhir.
+- **Sisi DEPO** (repo ini) sudah siap: `LOGIN_DI_PORTAL` di `public/js/konfigurasi.js`. Bila `true`, halaman login DEPO langsung mengalihkan ke portal (`#depo`), dan tombol Keluar mengarah ke sana. Nilainya `false` sampai chip DEPO ISL di ISL HUB berjalan; ubah lewat PR kecil.
+- Tidak ada lagi baris "pindah ke aplikasi lain" saat ganti chip: chip ISL HUB di sisi DEPO tidak muncul karena halaman login DEPO tidak ditampilkan lagi.
+- Batas teknis: pindah ke aplikasi DEPO setelah login tetap memuat halaman baru (beda alamat); itu terjadi sekali, setelah Masuk, seperti login biasa.

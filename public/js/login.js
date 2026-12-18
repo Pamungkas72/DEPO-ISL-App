@@ -4,10 +4,11 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { mulai } from "./firebase.js";
 import { t, terapkan, pasangSakelar } from "./bahasa.js";
-import { ALAMAT_ISL_HUB } from "./konfigurasi.js";
+import { ALAMAT_ISL_HUB, LOGIN_DI_PORTAL, ALAMAT_MASUK } from "./konfigurasi.js";
 import "./login-portal.js";
 import { pasangMataSandi } from "./mata-sandi.js";
 
+if (LOGIN_DI_PORTAL) location.replace(ALAMAT_MASUK()); // satu pintu: login hanya di portal
 terapkan(); pasangSakelar(); pasangMataSandi("password");
 const $ = (id) => document.getElementById(id);
 const fLogin = $("login-form"), fMinta = $("minta-form"), kotakGalat = $("login-error"), info = $("lupa-info");
