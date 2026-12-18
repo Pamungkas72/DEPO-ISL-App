@@ -4,7 +4,7 @@ const K = "depo-bahasa";
 const sah = (v) => v === "id" || v === "en";
 export function bahasa() {
   try { const v = localStorage.getItem(K); if (sah(v)) return v; } catch (e) { /* abaikan */ }
-  return /^en/i.test(navigator.language || "") ? "en" : "id";
+  return /^en/i.test(navigator.language || "") ? "en" : "id"; // sama dengan ISL HUB
 }
 export function t(kunci, isi) {
   let s = (KAMUS[bahasa()] && KAMUS[bahasa()][kunci]) || KAMUS.id[kunci] || kunci;

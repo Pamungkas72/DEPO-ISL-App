@@ -21,3 +21,4 @@
 .app-aksi { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
 .app-aksi .btn-primary { width: auto; padding: 0 20px; min-height: 44px; }
 .serah-kartu { text-align: center; }
+.login-hint a { text-decoration: underline; }

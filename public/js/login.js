@@ -6,8 +6,9 @@ import { mulai } from "./firebase.js";
 import { t, terapkan, pasangSakelar } from "./bahasa.js";
 import { ALAMAT_ISL_HUB } from "./konfigurasi.js";
 import "./login-portal.js";
+import { pasangMataSandi } from "./mata-sandi.js";
 
-terapkan(); pasangSakelar();
+terapkan(); pasangSakelar(); pasangMataSandi("password");
 const $ = (id) => document.getElementById(id);
 const fLogin = $("login-form"), fMinta = $("minta-form"), kotakGalat = $("login-error"), info = $("lupa-info");
 let galatKunci = ""; // galat ditampilkan ulang saat bahasa berubah
@@ -52,7 +53,12 @@ $("lupa-sandi").addEventListener("click", async (ev) => {
 });
 document.addEventListener("bahasa-berubah", () => { if (info.dataset.k) info.textContent = t(info.dataset.k); });
 
-const tukar = (minta) => { tampilGalat(""); fLogin.classList.toggle("hidden", minta); fMinta.classList.toggle("hidden", !minta); (minta ? $("mk-nama") : $("email")).focus(); };
+const tukar = (minta) => {
+  tampilGalat(""); fLogin.classList.toggle("hidden", minta); fMinta.classList.toggle("hidden", !minta);
+  $("tog-minta").parentElement.classList.toggle("hidden", minta); $("lupa-sandi").parentElement.classList.toggle("hidden", minta); $("tog-masuk").parentElement.classList.toggle("hidden", !minta);
+  $("judul").dataset.i18n = minta ? "minta.judul" : "masuk.judul"; $("sub").dataset.i18n = minta ? "minta.sub" : "masuk.sub"; terapkan();
+  (minta ? $("mk-nama") : $("email")).focus();
+};
 $("tog-minta").addEventListener("click", (e) => { e.preventDefault(); tukar(true); });
 $("tog-masuk").addEventListener("click", (e) => { e.preventDefault(); tukar(false); });
 
