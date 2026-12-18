@@ -1,6 +1,6 @@
 # Serah terima: chip DEPO ISL di portal ISL HUB (tahap 2)
 
-Untuk sesi di repo `Pamungkas72/ISL-HUB-App`. Baca `docs/kesepakatan/login-portal.md` di repo DEPO-ISL-App lebih dulu. Tanpa data nyata di berkas ini.
+Untuk sesi di repo `Pamungkas72/ISL-HUB-App`. Baca `docs/kesepakatan/login-portal.md` di repo DEPO-ISL-App lebih dulu. Tanpa data nyata di berkas ini. **Baca juga `docs/kesepakatan/login-satu-portal.md` (kontrak form tunggal, mengikat kedua repo).**
 
 ## Tujuan
 Di portal login ISL HUB (`public/index.html`, `js/login-portal.js`), ganti chip placeholder "Modul 2" dengan chip **DEPO ISL** (aktif); chip Modul 3 sampai 5 tetap "segera hadir" (urutan dan warna sama dengan portal depo). Memilih chip DEPO ISL menampilkan form login depo di panel yang sama; chip ISL HUB tetap seperti sekarang.

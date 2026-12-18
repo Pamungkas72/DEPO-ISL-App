@@ -14,6 +14,7 @@ Untuk sesi berikutnya (repo `Pamungkas72/DEPO-ISL-App`). Baca berkas ini, `CLAUD
 | PR | #1 sampai #11 semuanya digabung; tidak ada PR terbuka |
 
 ## 2. Kontrak dengan repo ISL HUB (jangan dilanggar)
+Kontrak form tunggal: `docs/kesepakatan/login-satu-portal.md` (18 Des 2026), dengan uji otomatis.
 Rinci di `docs/kesepakatan/serah-terima-isl-hub-chip-depo.md`. Ringkas:
 - Portal ISL HUB adalah **satu-satunya pintu login**; chip menukar form di tempat tanpa muat halaman baru; `#depo` / `#isl` memilih chip; chip terakhir diingat.
 - Baris chip: ISL HUB, DEPO ISL, Modul 3, 4, 5. Kartu login tidak boleh berubah di satu sisi saja.
