@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengaturan - Desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EFFB}
+button{font-family:'DM Sans',system-ui,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+.nav:hover{filter:brightness(1.25)}
+.row:hover{border-color:#5B3DF5 !important}
+.btn:hover{filter:brightness(1.08)}
+.ghost:hover{background:#EEE9FC !important}
+.fld:focus{border-color:#5B3DF5 !important;outline:none}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.sheet{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}}
+</style>
+</helmet>
+<div style="width:1360px;height:860px;display:flex;background: {{ th.bg }};color: {{ th.fg }};font-family:'DM Sans',system-ui,sans-serif;position:relative;overflow:hidden;font-size:14px">
+
+<aside style="width:240px;flex:none;height:860px;background:#1B1033;color:#E9E3FA;display:flex;flex-direction:column;padding:20px 14px 16px;box-sizing:border-box;overflow:auto">
+  <div style="display:flex;align-items:center;gap:12px;padding:2px 8px 18px">
+    <div style="width:40px;height:40px;border-radius:14px;background:#5B3DF5;display:flex;align-items:center;justify-content:center;flex:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8"/></svg>
+    </div>
+    <div style="min-width:0">
+      <div style="font:700 19px 'Outfit',sans-serif;color:#fff;line-height:1.1">DEPO ISL</div>
+      <div style="font-size:11.5px;color:#B9AEE0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">PT Indo Sukses Logistik</div>
+    </div>
+  </div>
+  <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+    <div style="font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A89BD6;padding:14px 12px 6px">{{ g.title }}</div>
+    <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+      <a class="nav" href="{{ n.href }}" aria-current="{{ n.cur }}" style="display:flex;align-items:center;gap:12px;height:38px;flex:none;padding:0 12px;border-radius:999px;background: {{ n.bg }};color: {{ n.fg }};font-weight:500;font-size:14px;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:2px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ n.d }}"/></svg>
+        <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+        <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ true }}"><span style="min-width:20px;height:20px;border-radius:10px;background:#FF5D4D;color:#fff;font:700 11.5px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{ n.badge }}</span></sc-if>
+      </a>
+    </sc-for>
+  </sc-for>
+</aside>
+
+<main style="flex:1;min-width:0;height:860px;display:flex;flex-direction:column;position:relative">
+  <header style="height:72px;flex:none;display:flex;align-items:center;gap:16px;padding:0 28px">
+    <div style="flex:1;max-width:520px;position:relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5E91" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:16px;top:13px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input aria-label="Cari" class="fld" placeholder="Cari nomor kontainer, PT, nopol, sopir" style="width:100%;height:44px;box-sizing:border-box;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;padding:0 18px 0 44px;font:400 14px 'DM Sans',sans-serif;color:#1B1033">
+    </div>
+    <div style="flex:1"></div>
+    <div style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:#E4DEFF;color:#3B24B5;font-weight:600;font-size:13px;white-space:nowrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Shift 1 · 09.00–21.00
+    </div>
+    <button aria-label="Notifikasi" aria-expanded="{{ bellOpen }}" onClick="{{ toggleBell }}" class="ghost" style="position:relative;width:44px;height:44px;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1033">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4"/></svg>
+      <span style="position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF5D4D;border:2px solid #fff"></span>
+    </button>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:40px;height:40px;border-radius:50%;background:#5B3DF5;color:#fff;font:600 15px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center">KC</div>
+      <div style="line-height:1.25;white-space:nowrap"><div style="font-weight:600;font-size:14px">Kepala Depo Contoh</div><div style="font-size:12px;color: {{ th.mut }}">Kepala Depo · Akses penuh</div></div>
+    </div>
+  </header>
+  <sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-label="Notifikasi" style="position:absolute;right:28px;top:66px;width:340px;background:#fff;color:#1B1033;border:1px solid #E4DCF7;border-radius:22px;padding:14px;box-sizing:border-box;z-index:8;box-shadow:0 12px 32px rgba(27,16,51,.18)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font:600 16px 'Outfit',sans-serif">Notifikasi</b><button onClick="{{ toggleBell }}" class="ghost" style="height:32px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:#3B24B5;font-weight:600;font-size:13px;cursor:pointer">Tutup</button></div>
+    <sc-for list="{{ notifs }}" as="nf" hint-placeholder-count="3">
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEE9FC;font-size:13px"><span style="flex:1;min-width:0">{{ nf.t }}</span><span style="color:#5E5280;font-size:12px;flex:none">{{ nf.w }}</span></div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="flex:1;min-height:0;position:relative">
+    <div class="rise" style="position:absolute;inset:0;overflow:auto;padding:2px 28px 28px">
+
+<div style="margin-bottom:16px"><h1 style="margin:0;font:700 32px/1.1 'Outfit',sans-serif;letter-spacing:-.01em">Pengaturan</h1><div style="margin-top:4px;color: {{ th.mut }};font-size:14px">Kamis, 17 Desember 2026 · Simpan per bagian</div></div>
+<div style="display:flex;gap:16px;align-items:flex-start">
+  <nav aria-label="Bagian pengaturan" style="width:240px;flex:none;background: {{ th.card }};border:1px solid {{ th.bd }};border-radius:28px;padding:12px;box-sizing:border-box">
+    <sc-for list="{{ secs }}" as="x" hint-placeholder-count="7"><button onClick="{{ x.go }}" aria-current="{{ x.cur }}" style="display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 14px;margin-bottom:2px;border-radius:999px;border:0;background: {{ x.bg }};color: {{ x.fg }};font-weight:600;font-size:14px;cursor:pointer;text-align:left"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.label }}</span><sc-if value="{{ x.dot }}" hint-placeholder-val="{{ false }}"><span title="Belum disimpan" style="width:9px;height:9px;border-radius:50%;background:#FF9F2E;flex:none"></span></sc-if></button></sc-for>
+  </nav>
+  <section style="flex:1;min-width:0;max-width:680px;background: {{ th.card }};color: {{ th.fg }};border:1px solid {{ th.bd }};border-radius:28px;padding:22px;box-sizing:border-box">
+    <div style="font:600 20px 'Outfit',sans-serif">{{ secTitle }}</div><div style="font-size:13px;color: {{ th.mut }};margin:2px 0 16px">{{ secDesc }}</div>
+
+<sc-if value="{{ v_tampil }}" hint-placeholder-val="{{ true }}">
+  <div style="margin-bottom:16px"><div style="font-weight:600;font-size:13px;margin-bottom:6px">Bahasa tampilan</div><div style="display:flex;gap:8px"><sc-for list="{{ langOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="flex:1;height:44px;border-radius:999px;border:1.5px solid {{ th.fldbd }};background: {{ o.bg }};color: {{ o.fg }};font-weight:600;font-size:13.5px;cursor:pointer">{{ o.label }}</button></sc-for></div><div style="font-size:12.5px;color:{{ th.mut }};margin-top:6px">Berlaku untuk akun Anda. Kamus English menyusul saat produksi.</div></div>
+  <div><div style="font-weight:600;font-size:13px;margin-bottom:6px">Tema</div><div style="display:flex;gap:8px"><sc-for list="{{ themeOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="flex:1;height:44px;border-radius:999px;border:1.5px solid {{ th.fldbd }};background: {{ o.bg }};color: {{ o.fg }};font-weight:600;font-size:13.5px;cursor:pointer">{{ o.label }}</button></sc-for></div><div style="font-size:12.5px;color:{{ th.mut }};margin-top:6px">Pratinjau langsung di halaman ini. Tekan Simpan agar berlaku di akun Anda.</div></div>
+</sc-if>
+<sc-if value="{{ v_rekap }}" hint-placeholder-val="{{ false }}">
+  <sc-for list="{{ rekapRows }}" as="r" hint-placeholder-count="2">
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid {{ th.bd }}"><div style="flex:1;min-width:0"><div style="font-weight:600">{{ r.label }}</div><div style="font-size:12.5px;color:{{ th.mut }}">{{ r.desc }}</div></div><button role="switch" aria-checked="{{ r.chk }}" aria-label="{{ r.label }}" onClick="{{ r.go }}" style="position:relative;width:56px;height:44px;border:0;background:transparent;cursor:pointer;flex:none"><span style="position:absolute;left:4px;top:8px;width:48px;height:28px;border-radius:14px;background: {{ r.bg }}"></span><span style="position:absolute;top:11px;left: {{ r.left }}px;width:22px;height:22px;border-radius:50%;background:#fff"></span></button></div>
+  </sc-for>
+  <div style="margin-top:14px"><label for="pe" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Kirim ke email</label><input id="pe" class="fld" value="{{ d.rEmail }}" onInput="{{ setREmail }}" onBlur="{{ bREmail }}" style="width:100%;height:42px;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdc.rEmail }};padding:0 14px;font:400 14px 'DM Sans',sans-serif;color: {{ th.fg }};background: {{ th.fld }}"><sc-if value="{{ sh.rEmail }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color: {{ th.err }};font-size:12.5px;margin-top:3px">{{ err.rEmail }}</div></sc-if></div>
+</sc-if>
+<sc-if value="{{ v_sopir }}" hint-placeholder-val="{{ false }}">
+  <label for="st" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Teks sambutan di halaman sopir</label>
+  <textarea id="st" class="fld" rows="4" onInput="{{ setSopir }}" onBlur="{{ bSopir }}" style="width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdc.sopirTxt }};padding:10px 14px;font:400 14px/1.45 'DM Sans',sans-serif;color: {{ th.fg }};background: {{ th.fld }};resize:vertical">{{ d.sopirTxt }}</textarea>
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><div role="alert" style="color: {{ th.err }};font-size:12.5px">{{ errSopirShow }}</div><div style="font:500 12px 'DM Mono',monospace;color:{{ th.mut }};white-space:nowrap">{{ sopirCount }}</div></div>
+  <div style="font-weight:600;font-size:13px;margin:12px 0 6px">Pratinjau</div>
+  <div style="border-radius:18px;background: {{ th.soft }};color: {{ th.softfg }};padding:14px;font-size:13.5px;line-height:1.5">{{ d.sopirTxt }}</div>
+</sc-if>
+<sc-if value="{{ v_zona }}" hint-placeholder-val="{{ false }}">
+  <div style="margin-bottom:12px"><label for="zn" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Nama zona</label><input id="zn" class="fld" value="{{ d.zonaNama }}" onInput="{{ setZona }}" onBlur="{{ bZona }}" style="width:100%;height:42px;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdc.zonaNama }};padding:0 14px;font:400 14px 'DM Sans',sans-serif;color: {{ th.fg }};background: {{ th.fld }}"><sc-if value="{{ sh.zonaNama }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color: {{ th.err }};font-size:12.5px;margin-top:3px">{{ err.zonaNama }}</div></sc-if></div>
+  <div style="margin-bottom:12px"><label for="zr" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Radius (meter)</label><input id="zr" class="fld" inputmode="numeric" value="{{ d.radius }}" onInput="{{ setRadius }}" onBlur="{{ bRadius }}" style="width:140px;height:42px;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdc.radius }};padding:0 14px;font:400 14px 'DM Mono',monospace;color: {{ th.fg }};background: {{ th.fld }}"><sc-if value="{{ sh.radius }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color: {{ th.err }};font-size:12.5px;margin-top:3px">{{ err.radius }}</div></sc-if></div>
+  <div style="border-radius:18px;background: {{ th.soft }};color: {{ th.softfg }};padding:12px 14px;font-size:13px;line-height:1.5">Titik pusat (contoh): -6.1000, 106.9000. Absen di luar radius ditandai anomali di halaman Absensi.</div>
+</sc-if>
+<sc-if value="{{ v_sla }}" hint-placeholder-val="{{ false }}">
+  <div style="font-weight:600;font-size:13px;margin-bottom:6px">Batas SLA setelah kontainer keluar</div>
+  <div style="display:flex;align-items:center;gap:10px"><button aria-label="Kurangi hari SLA" onClick="{{ slaMinus }}" class="ghost" style="width:44px;height:44px;border-radius:50%;border:1.5px solid {{ th.fldbd }};background:transparent;color: {{ th.fg }};font-size:20px;cursor:pointer">-</button><div style="min-width:96px;text-align:center;font:700 26px 'Outfit',sans-serif">{{ d.sla }} hari</div><button aria-label="Tambah hari SLA" onClick="{{ slaPlus }}" class="ghost" style="width:44px;height:44px;border-radius:50%;border:1.5px solid {{ th.fldbd }};background:transparent;color: {{ th.fg }};font-size:20px;cursor:pointer">+</button></div>
+  <div style="margin-top:12px;border-radius:18px;background: {{ th.soft }};color: {{ th.softfg }};padding:12px 14px;font-size:13px;line-height:1.5">{{ slaEx }}</div>
+</sc-if>
+<sc-if value="{{ v_rusak }}" hint-placeholder-val="{{ false }}">
+  <div style="font-size:13px;color:{{ th.mut }};margin-bottom:10px">{{ codeCount }}. Kode nonaktif tidak muncul di pilihan penanda kerusakan foto.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <sc-for list="{{ codes }}" as="c" hint-placeholder-count="11"><button onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="height:44px;padding:0 14px;border-radius:999px;border:1.5px solid {{ th.fldbd }};background: {{ c.bg }};color: {{ c.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap"><span style="font-family:'DM Mono',monospace">{{ c.kode }}</span> · {{ c.nama }}</button></sc-for>
+  </div>
+  <sc-if value="{{ sh.codes }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color: {{ th.err }};font-size:12.5px;margin-top:8px">{{ err.codes }}</div></sc-if>
+</sc-if>
+<sc-if value="{{ v_shift }}" hint-placeholder-val="{{ false }}">
+  <div style="font-weight:600;font-size:13px;margin-bottom:6px">Jam pergantian shift (WIB)</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ pergOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="flex:1;min-width:64px;height:44px;border-radius:999px;border:1.5px solid {{ th.fldbd }};background: {{ o.bg }};color: {{ o.fg }};font:600 13px 'DM Mono',monospace;cursor:pointer">{{ o.label }}</button></sc-for></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><div style="flex:1;border-radius:18px;background:#FFEFC2;color:#7A4B00;padding:12px 14px"><div style="font-weight:700">Shift 1</div><div style="font:500 14px 'DM Mono',monospace">{{ shift1 }}</div></div><div style="flex:1;border-radius:18px;background:#D8ECFF;color:#124F8C;padding:12px 14px"><div style="font-weight:700">Shift 2</div><div style="font:500 14px 'DM Mono',monospace">{{ shift2 }}</div></div></div>
+</sc-if>
+<div style="display:flex;align-items:center;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid {{ th.bd }}">
+  <div style="flex:1;min-width:0;font-size:12.5px;font-weight:600;color: {{ th.mut }}">{{ saveNote }}</div>
+  <button onClick="{{ reset }}" class="ghost" style="height:44px;padding:0 16px;border-radius:999px;border:1.5px solid {{ th.fldbd }};background:transparent;color: {{ th.fg }};font-weight:600;cursor:pointer;opacity: {{ saveOp }}">Batalkan</button>
+  <button onClick="{{ save }}" aria-disabled="{{ noDirty }}" class="btn" style="height:44px;padding:0 22px;border-radius:999px;border:0;background:#5B3DF5;color:#fff;font-weight:600;cursor:pointer;opacity: {{ saveOp }}">Simpan</button>
+</div>
+  </section>
+</div>
+    </div>
+    <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);max-width:640px;background:#1B1033;color:#fff;border-radius:18px;padding:12px 20px 12px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;z-index:9">
+  <span style="width:26px;height:26px;border-radius:50%;background:#0E9F76;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{ toast }}
+</div>
+</sc-if>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+  state = {toast:'',bell:false,menu:false,sec:'tampil',touched:{},d:{"lang": "id", "theme": "terang", "r9": true, "r21": true, "rEmail": "rekap@contoh.invalid", "sopirTxt": "Selamat datang di Depo ISL. Tunjukkan karcis atau kode permintaan kepada petugas gerbang.", "zonaNama": "Gerbang utama depo (contoh)", "radius": "150", "sla": "3", "pergantian": "9", "codes": {"B": true, "M": true, "Br": true, "S": true, "H": true, "T": true, "C": true, "L": true, "D": true, "F": true, "O": true}},sv:{"lang": "id", "theme": "terang", "r9": true, "r21": true, "rEmail": "rekap@contoh.invalid", "sopirTxt": "Selamat datang di Depo ISL. Tunjukkan karcis atau kode permintaan kepada petugas gerbang.", "zonaNama": "Gerbang utama depo (contoh)", "radius": "150", "sla": "3", "pergantian": "9", "codes": {"B": true, "M": true, "Br": true, "S": true, "H": true, "T": true, "C": true, "L": true, "D": true, "F": true, "O": true}}};
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const toast = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); };
+    const PAGE = 'set', PF = 'Desktop', TITLE = 'Pengaturan';
+    let badgeHapus = 2;
+    const d = s.d, sv = s.sv, T = s.touched;
+    const dark = d.theme === 'gelap';
+    const th = dark ? { bg: '#150F2B', fg: '#F1ECFF', card: '#221A3F', bd: '#3A3066', mut: '#B9AEE0', fld: '#2B2350', fldbd: '#4A3F7E', acc: '#B5A6FF', soft: '#2F2556', softfg: '#D9D0FF', err: '#FF9A8D' } : { bg: '#F3EFFB', fg: '#1B1033', card: '#FFFFFF', bd: '#E4DCF7', mut: '#5E5280', fld: '#FFFFFF', fldbd: '#DCD3F5', acc: '#3B24B5', soft: '#E4DEFF', softfg: '#3B24B5', err: '#9A2A1E' };
+    const SEC = [['tampil', 'Tampilan', ['lang', 'theme'], 'Bahasa dan tema untuk akun Anda.'], ['rekap', 'Rekap email', ['r9', 'r21', 'rEmail'], 'Ringkasan harian lewat email.'], ['sopir', 'Halaman sopir', ['sopirTxt'], 'Teks yang dilihat sopir saat membuka tautan.'], ['zona', 'Zona absen', ['zonaNama', 'radius'], 'Area GPS yang sah untuk absen.'], ['sla', 'SLA tagihan', ['sla'], 'Dipakai menghitung jatuh tempo estimasi tagihan.'], ['rusak', 'Kode kerusakan', ['codes'], 'Kode penanda kerusakan pada foto kontainer.'], ['shift', 'Shift', ['pergantian'], 'Jam kerja Shift 1 dan Shift 2.']];
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const dirtyOf = (sc) => sc[2].some(f => !eq(d[f], sv[f]));
+    const cur = SEC.filter(x => x[0] === s.sec)[0];
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.rEmail.trim());
+    const rad = String(d.radius).trim();
+    const err = { lang: '', theme: '', r9: '', r21: '', pergantian: '', sla: '',
+      rEmail: (d.r9 || d.r21) && !emailOk ? 'Isi email penerima yang valid, mis. rekap@contoh.invalid.' : '',
+      sopirTxt: d.sopirTxt.trim().length < 10 ? 'Teks minimal 10 karakter.' : (d.sopirTxt.length > 200 ? 'Teks maksimal 200 karakter.' : ''),
+      zonaNama: d.zonaNama.trim().length < 3 ? 'Nama zona minimal 3 huruf.' : '',
+      radius: /^\d+$/.test(rad) && +rad >= 50 && +rad <= 500 ? '' : 'Radius 50 sampai 500 meter.',
+      codes: Object.keys(d.codes).some(k => d.codes[k]) ? '' : 'Aktifkan minimal satu kode kerusakan.' };
+    const show = (k) => !!T[k] && !!err[k];
+    const sh = {}; const bdc = {};
+    Object.keys(err).forEach(k => { sh[k] = show(k); bdc[k] = show(k) ? '#FF5D4D' : th.fldbd; });
+    const upd = (k) => (e) => set({ d: Object.assign({}, d, { [k]: e.target.value }) });
+    const blur = (k) => () => set({ touched: Object.assign({}, T, { [k]: true }) });
+    const seg = (k, opts) => opts.map(o => { const on = d[k] === o[0]; return { label: o[1], on: on ? 'true' : 'false', bg: on ? '#5B3DF5' : 'transparent', fg: on ? '#fff' : th.fg, go: () => set({ d: Object.assign({}, d, { [k]: o[0] }) }) }; });
+    const rr = (k, label, desc) => { const on = !!d[k]; return { label, desc, chk: on ? 'true' : 'false', bg: on ? '#0E9F76' : th.fldbd, left: on ? 29 : 7, go: () => set({ d: Object.assign({}, d, { [k]: !on }) }) }; };
+    const CK = [['B', 'Bengkok'], ['M', 'Hilang'], ['Br', 'Patah'], ['S', 'Baret'], ['H', 'Berlubang'], ['T', 'Robek'], ['C', 'Retak'], ['L', 'Bocor'], ['D', 'Penyok'], ['F', 'Kotor'], ['O', 'Lainnya']];
+    const codes = CK.map(c => { const on = !!d.codes[c[0]]; return { kode: c[0], nama: c[1], on: on ? 'true' : 'false', bg: on ? '#5B3DF5' : 'transparent', fg: on ? '#fff' : th.fg, go: () => set({ d: Object.assign({}, d, { codes: Object.assign({}, d.codes, { [c[0]]: !on }) }) }) }; });
+    const nOn = CK.filter(c => d.codes[c[0]]).length;
+    const pg = +d.pergantian; const fmt = (h) => String(h % 24).padStart(2, '0') + '.00';
+    const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const slaN = +d.sla; const jt = new Date(Date.UTC(2026, 11, 17 + slaN + 14));
+    const dirty = dirtyOf(cur);
+    const secs = SEC.map(x => { const on = x[0] === s.sec; return { label: x[1], dot: dirtyOf(x), bg: on ? '#5B3DF5' : 'transparent', fg: on ? '#fff' : th.fg, cur: on ? 'true' : 'false', go: () => set({ sec: x[0] }) }; });
+    const page = {
+      th, d, err, sh, bdc, secs, secTitle: cur[1], secDesc: cur[3],
+      v_tampil: s.sec === 'tampil', v_rekap: s.sec === 'rekap', v_sopir: s.sec === 'sopir', v_zona: s.sec === 'zona', v_sla: s.sec === 'sla', v_rusak: s.sec === 'rusak', v_shift: s.sec === 'shift',
+      langOpts: seg('lang', [['id', 'Indonesia'], ['en', 'English']]), themeOpts: seg('theme', [['terang', 'Terang'], ['gelap', 'Gelap']]),
+      rekapRows: [rr('r9', 'Rekap pukul 09.00', 'Ringkasan kegiatan Shift 2 dan stok pagi.'), rr('r21', 'Rekap pukul 21.00', 'Ringkasan kegiatan Shift 1 dan stok malam.')],
+      setREmail: upd('rEmail'), bREmail: blur('rEmail'),
+      setSopir: upd('sopirTxt'), bSopir: blur('sopirTxt'), errSopirShow: show('sopirTxt') ? err.sopirTxt : '', sopirCount: d.sopirTxt.length + ' / 200',
+      setZona: upd('zonaNama'), bZona: blur('zonaNama'), setRadius: upd('radius'), bRadius: blur('radius'),
+      slaMinus: () => set({ d: Object.assign({}, d, { sla: String(Math.max(1, slaN - 1)) }) }), slaPlus: () => set({ d: Object.assign({}, d, { sla: String(Math.min(14, slaN + 1)) }) }),
+      slaEx: 'Contoh: keluar 17 Des 2026 + ' + d.sla + ' hari SLA + TOP 14 hari = jatuh tempo ' + jt.getUTCDate() + ' ' + MO[jt.getUTCMonth()] + ' ' + jt.getUTCFullYear() + '.',
+      codes, codeCount: nOn + ' dari 11 kode aktif',
+      pergOpts: [7, 8, 9, 10].map(h => ({ label: fmt(h), on: pg === h ? 'true' : 'false', bg: pg === h ? '#5B3DF5' : 'transparent', fg: pg === h ? '#fff' : th.fg, go: () => set({ d: Object.assign({}, d, { pergantian: String(h) }) }) })),
+      shift1: fmt(pg) + '–' + fmt(pg + 12) + ' WIB', shift2: fmt(pg + 12) + '–' + fmt(pg) + ' WIB',
+      noDirty: dirty ? 'false' : 'true', saveOp: dirty ? 1 : 0.45, saveNote: dirty ? 'Ada perubahan yang belum disimpan.' : 'Semua perubahan tersimpan.',
+      save: () => {
+        if (cur[2].some(f => err[f])) { const t = Object.assign({}, T); cur[2].forEach(f => { t[f] = true }); set({ touched: t }); return; }
+        if (!dirty) return;
+        const n = Object.assign({}, sv); cur[2].forEach(f => { n[f] = d[f] }); set({ sv: n });
+        toast('Pengaturan ' + cur[1].toLowerCase() + ' disimpan.');
+      },
+      reset: () => { if (!dirty) return; const n = Object.assign({}, d); cur[2].forEach(f => { n[f] = sv[f] }); set({ d: n, touched: {} }); toast('Perubahan ' + cur[1].toLowerCase() + ' dibatalkan.'); }
+    };
+
+    const IC={dash:'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',in:'M12 3v12 M7 10l5 5 5-5 M4 20h16',out:'M12 15V3 M7 8l5-5 5 5 M4 20h16',stok:'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',bon:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6',est:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',tarif:'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',cust:'M4 21V5l8-2v18 M12 9h8v12 M7 9h2 M7 13h2 M7 17h2 M15 13h2 M15 17h2',sopir:'M2 6h11v10H2z M13 10h5l3 3v3h-8z M7 19a1.5 1.5 0 1 0 .01 0 M17 19a1.5 1.5 0 1 0 .01 0',abs:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',hapus:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',user:'M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1 M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M20 20v-1a4 4 0 0 0-3-3.8',set:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4',menu:'M4 6h16 M4 12h16 M4 18h16'};
+    const def=[['Operasional',[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok'],['bon','Bon kegiatan','P05-Bon']]],['Keuangan',[['est','Estimasi tagihan','P06-Tagihan'],['tarif','Tarif & TOP','P07-Tarif']]],['Data induk',[['cust','Customer & forwarder','P08-Customer'],['sopir','Sopir & trucking','P09-Sopir']]],['Kelola',[['abs','Absensi & shift','P10-Absensi'],['hapus','Ajuan hapus','P11-Hapus',badgeHapus],['user','Pengguna & peran','P12-Pengguna'],['set','Pengaturan','P13-Pengaturan']]]];
+    const nav=def.map(g=>({title:g[0],items:g[1].map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false',txt:act?'#fff':'#1B1033'}})}));
+    const tabDef=[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok']];
+    const tabs=tabDef.map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false'}});
+    const moreOn=!tabDef.some(n=>n[0]===PAGE);
+    const notifs=[{t:'2 ajuan hapus menunggu keputusan Pemilik',w:'09.50'},{t:'Krani Contoh Dua tercatat telat 18 menit',w:'09.18'},{t:'2 estimasi tagihan lewat jatuh tempo',w:'08.30'}];
+    const hdr={hTitle:page.hTitle||TITLE,hasBack:!!page.hasBack,noBack:!page.hasBack,goBack:page.goBack||(()=>{}),hasToast:!!s.toast,toast:s.toast,bellOpen:s.bell,toggleBell:()=>set({bell:!s.bell}),notifs,menuOpen:s.menu,openMenu:()=>set({menu:true}),closeMenu:()=>set({menu:false}),nav,tabs,moreD:IC.menu,moreBg:moreOn?'#5B3DF5':'transparent',moreFg:moreOn?'#fff':'#D9D0F2'};
+    return Object.assign(hdr,page);
+  }
+}
+</script>
+</body>
+</html>

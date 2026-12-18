@@ -4,7 +4,7 @@
   "v": 1,
   "at": "2026-12-17T17:00:00Z"
  },
- "title": "DEPO ISL: Desain Kerangka Head dan Admin (3 konsep berwarna)",
+ "title": "DEPO ISL: Prototipe K2 Senja (14 halaman)",
  "launch": {
   "view": "canvas"
  },
@@ -17,86 +17,231 @@
    "h": 1010,
    "title": "Ringkasan 3 konsep"
   },
-  "K1-Samudra-Desktop.dc.html": {
+  "P01-Dasbor-Desktop.dc.html": {
    "x": 0,
    "y": 1360,
    "w": 1360,
    "h": 860,
-   "title": "K1 Samudra: desktop",
+   "title": "P01 Dasbor: desktop",
    "is_interactive": true
   },
-  "K1-Samudra-HP.dc.html": {
+  "P01-Dasbor-HP.dc.html": {
    "x": 1440,
    "y": 1360,
    "w": 390,
    "h": 844,
-   "title": "K1 Samudra: HP",
+   "title": "P01 Dasbor: HP",
    "is_interactive": true
   },
-  "K2-Senja-Desktop.dc.html": {
+  "P02-Masuk-Desktop.dc.html": {
    "x": 0,
-   "y": 2540,
+   "y": 2360,
    "w": 1360,
    "h": 860,
-   "title": "K2 Senja: desktop",
+   "title": "P02 Kontainer masuk: desktop",
    "is_interactive": true
   },
-  "K2-Senja-HP.dc.html": {
+  "P02-Masuk-HP.dc.html": {
    "x": 1440,
-   "y": 2540,
+   "y": 2360,
    "w": 390,
    "h": 844,
-   "title": "K2 Senja: HP",
+   "title": "P02 Kontainer masuk: HP",
    "is_interactive": true
   },
-  "K3-Pelacak-Desktop.dc.html": {
+  "P03-Keluar-Desktop.dc.html": {
    "x": 0,
-   "y": 3720,
+   "y": 3360,
    "w": 1360,
    "h": 860,
-   "title": "K3 Hijau Pelacak: desktop",
+   "title": "P03 Kontainer keluar: desktop",
    "is_interactive": true
   },
-  "K3-Pelacak-HP.dc.html": {
+  "P03-Keluar-HP.dc.html": {
    "x": 1440,
-   "y": 3720,
+   "y": 3360,
    "w": 390,
    "h": 844,
-   "title": "K3 Hijau Pelacak: HP",
+   "title": "P03 Kontainer keluar: HP",
+   "is_interactive": true
+  },
+  "P04-Stok-Desktop.dc.html": {
+   "x": 0,
+   "y": 4360,
+   "w": 1360,
+   "h": 860,
+   "title": "P04 Stok depo: desktop",
+   "is_interactive": true
+  },
+  "P04-Stok-HP.dc.html": {
+   "x": 1440,
+   "y": 4360,
+   "w": 390,
+   "h": 844,
+   "title": "P04 Stok depo: HP",
+   "is_interactive": true
+  },
+  "P14-Detail-Desktop.dc.html": {
+   "x": 0,
+   "y": 5360,
+   "w": 1360,
+   "h": 860,
+   "title": "P14 Detail kontainer: desktop",
+   "is_interactive": true
+  },
+  "P14-Detail-HP.dc.html": {
+   "x": 1440,
+   "y": 5360,
+   "w": 390,
+   "h": 844,
+   "title": "P14 Detail kontainer: HP",
+   "is_interactive": true
+  },
+  "P05-Bon-Desktop.dc.html": {
+   "x": 0,
+   "y": 6360,
+   "w": 1360,
+   "h": 860,
+   "title": "P05 Bon kegiatan: desktop",
+   "is_interactive": true
+  },
+  "P05-Bon-HP.dc.html": {
+   "x": 1440,
+   "y": 6360,
+   "w": 390,
+   "h": 844,
+   "title": "P05 Bon kegiatan: HP",
+   "is_interactive": true
+  },
+  "P06-Tagihan-Desktop.dc.html": {
+   "x": 0,
+   "y": 7360,
+   "w": 1360,
+   "h": 860,
+   "title": "P06 Estimasi tagihan: desktop",
+   "is_interactive": true
+  },
+  "P06-Tagihan-HP.dc.html": {
+   "x": 1440,
+   "y": 7360,
+   "w": 390,
+   "h": 844,
+   "title": "P06 Estimasi tagihan: HP",
+   "is_interactive": true
+  },
+  "P07-Tarif-Desktop.dc.html": {
+   "x": 0,
+   "y": 8360,
+   "w": 1360,
+   "h": 860,
+   "title": "P07 Tarif & TOP: desktop",
+   "is_interactive": true
+  },
+  "P07-Tarif-HP.dc.html": {
+   "x": 1440,
+   "y": 8360,
+   "w": 390,
+   "h": 844,
+   "title": "P07 Tarif & TOP: HP",
+   "is_interactive": true
+  },
+  "P08-Customer-Desktop.dc.html": {
+   "x": 0,
+   "y": 9360,
+   "w": 1360,
+   "h": 860,
+   "title": "P08 Customer & forwarder: desktop",
+   "is_interactive": true
+  },
+  "P08-Customer-HP.dc.html": {
+   "x": 1440,
+   "y": 9360,
+   "w": 390,
+   "h": 844,
+   "title": "P08 Customer & forwarder: HP",
+   "is_interactive": true
+  },
+  "P09-Sopir-Desktop.dc.html": {
+   "x": 0,
+   "y": 10360,
+   "w": 1360,
+   "h": 860,
+   "title": "P09 Sopir & trucking: desktop",
+   "is_interactive": true
+  },
+  "P09-Sopir-HP.dc.html": {
+   "x": 1440,
+   "y": 10360,
+   "w": 390,
+   "h": 844,
+   "title": "P09 Sopir & trucking: HP",
+   "is_interactive": true
+  },
+  "P10-Absensi-Desktop.dc.html": {
+   "x": 0,
+   "y": 11360,
+   "w": 1360,
+   "h": 860,
+   "title": "P10 Absensi & shift: desktop",
+   "is_interactive": true
+  },
+  "P10-Absensi-HP.dc.html": {
+   "x": 1440,
+   "y": 11360,
+   "w": 390,
+   "h": 844,
+   "title": "P10 Absensi & shift: HP",
+   "is_interactive": true
+  },
+  "P11-Hapus-Desktop.dc.html": {
+   "x": 0,
+   "y": 12360,
+   "w": 1360,
+   "h": 860,
+   "title": "P11 Ajuan hapus: desktop",
+   "is_interactive": true
+  },
+  "P11-Hapus-HP.dc.html": {
+   "x": 1440,
+   "y": 12360,
+   "w": 390,
+   "h": 844,
+   "title": "P11 Ajuan hapus: HP",
+   "is_interactive": true
+  },
+  "P12-Pengguna-Desktop.dc.html": {
+   "x": 0,
+   "y": 13360,
+   "w": 1360,
+   "h": 860,
+   "title": "P12 Pengguna & peran: desktop",
+   "is_interactive": true
+  },
+  "P12-Pengguna-HP.dc.html": {
+   "x": 1440,
+   "y": 13360,
+   "w": 390,
+   "h": 844,
+   "title": "P12 Pengguna & peran: HP",
+   "is_interactive": true
+  },
+  "P13-Pengaturan-Desktop.dc.html": {
+   "x": 0,
+   "y": 14360,
+   "w": 1360,
+   "h": 860,
+   "title": "P13 Pengaturan: desktop",
+   "is_interactive": true
+  },
+  "P13-Pengaturan-HP.dc.html": {
+   "x": 1440,
+   "y": 14360,
+   "w": 390,
+   "h": 844,
+   "title": "P13 Pengaturan: HP",
    "is_interactive": true
   }
  },
- "order": [
-  "Ringkasan.dc.html",
-  "K1-Samudra-Desktop.dc.html",
-  "K1-Samudra-HP.dc.html",
-  "K2-Senja-Desktop.dc.html",
-  "K2-Senja-HP.dc.html",
-  "K3-Pelacak-Desktop.dc.html",
-  "K3-Pelacak-HP.dc.html"
- ],
- "notes": {
-  "t1": {
-   "x": 0,
-   "y": 1120,
-   "text": "K1 · Samudra",
-   "kind": "title1",
-   "maxW": 1830
-  },
-  "t2": {
-   "x": 0,
-   "y": 2300,
-   "text": "K2 · Senja",
-   "kind": "title1",
-   "maxW": 1830
-  },
-  "t3": {
-   "x": 0,
-   "y": 3480,
-   "text": "K3 · Hijau Pelacak",
-   "kind": "title1",
-   "maxW": 1830
-  }
- },
+ "notes": {},
  "designSystems": []
 }
