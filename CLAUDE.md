@@ -84,7 +84,11 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 - Commit dan push boleh sering di branch kerja.
 - **Merge otomatis** (keputusan pemilik, 15 Des 2026): begitu PR siap, semua CI **hijau**, dan tinjauan agent `peninjau` (termasuk review keamanan) tidak menemukan masalah pasti, PR digabung tanpa menunggu persetujuan pemilik. Bila CI merah atau ada temuan: **jangan digabung**, perbaiki dulu. Selama CI belum ada, gunakan tinjauan `peninjau` saja dan jangan menggabung PR yang menyentuh aturan akses (Firestore/Storage Rules) tanpa uji aturan lulus.
 - Jangan pernah melewatkan, mematikan, atau mengarantina tes agar CI hijau.
-- Bila batas pemakaian hampir tercapai: commit + push kerja yang selesai, dan catat progres (selesai, belum, langkah berikut, keputusan baru) di `docs/kesepakatan/progres-<fitur>.md`. Sesi berikutnya membacanya lebih dulu.
+- **Serah terima sesi (wajib, keputusan pemilik 18 Des 2026):** berlaku di semua proyek (DEPO ISL dan ISL Hub). Bila batas 5 jam atau batas mingguan hampir tercapai (peringatan sistem, jawaban terpotong, atau sub-agent gagal 429), **hentikan pekerjaan baru** dan segera:
+  1. commit + push semua kerja yang ada (juga yang setengah jadi, di branch `claude/...`);
+  2. perbarui `docs/kesepakatan/serah-terima-sesi.md` (satu berkas per proyek, ditimpa): keputusan pemilik, status selesai/belum, kekurangan yang diketahui, langkah berikut yang konkret, dan **prompt siap tempel** untuk sesi berikutnya;
+  3. beri tahu pemilik di chat bahwa serah terima sudah ditulis.
+  Sesi baru wajib membaca `docs/kesepakatan/serah-terima-sesi.md` lebih dulu dan **melanjutkan dari "Langkah berikut", tidak mengulang dari awal**. Perbarui berkas itu juga setiap selesai satu tahap besar, bukan hanya saat limit. Isi serah terima tidak boleh memuat data nyata atau rahasia (repo publik).
 
 ## Sub-agent
 - Definisi di `.claude/agents/`: `pencari` (cari dan ringkas, Haiku, hanya baca), `penulis-tes` (tulis dan uji kode, Sonnet), `peninjau` (tinjau sebelum PR, Opus, hanya baca).
