@@ -121,12 +121,14 @@ Kontainer tiba di atas sasis (belum diturunkan)
  5. ADMIN mendata dokumen impor/ekspor (IR, BL, dll) + unggah dokumen; tautkan pemilik + pembawa (§5)
  6. ADMIN menerbitkan dan mencetak KARCIS BONGKAR (2 rangkap)
       -> TIDAK BOLEH terbit sebelum langkah 4 selesai.
-         Pengecualian darurat: hanya dengan izin Head (alasan wajib, tercatat)
+         Tidak ada izin darurat Kepala Depo (dicabut Ega 17 Des 2026); Owner punya akses penuh. Karcis juga ditahan bila nomor dokumen krani dan admin tidak cocok.
     Karcis = serah terima dokumen impor/ekspor + pernyataan setuju dititip di depo (storage);
     driver menandatangani DOKUMEN 2 (admin menandai "TTD karcis diterima")
  7. Manpower alat berat menurunkan kontainer ke penumpukan/open yard (dengan karcis yang sudah ditandatangani)
 Koreksi setelah terbit: hanya Head, dengan alasan dan riwayat
 ```
+
+**Urutan diperbarui (keputusan Ega, 17 Des 2026, komentar prototipe):** foto diunggah → checklist krani terbit → admin memeriksa dokumen fisik dan nomor dokumen (bila ada) → admin menerbitkan form checklist dan karcis bongkar → dicetak lalu ditandatangani (sebagian dipegang depo, sebagian sopir, sebagian operator alat berat/restrictor sebagai karcis ACC bongkar) → diturunkan. Ini menggantikan urutan lama "TTD form checklist dulu, baru karcis"; siapa menandatangani dokumen yang mana masih dikonfirmasi.
 
 Status kontainer sebelum keluar: `menunggu_pemeriksaan → foto_diunggah → checklist_terbit → ttd_driver_diterima → dokumen_terdata → karcis_terbit → karcis_ttd_diterima → dibongkar` (lalu keluar lewat §6.1 dan estimasi tagihan, §8). Mendata dokumen (admin) boleh berjalan paralel dengan penandatanganan, tetapi `karcis_terbit` mensyaratkan `ttd_driver_diterima` atau izin darurat Head, dan kontainer baru diturunkan setelah `karcis_ttd_diterima`.
 
@@ -249,7 +251,7 @@ Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, c
 - **Dicetak admin, 2 rangkap**, berbasis contoh Acc Bongkar legacy. Nomor sama; label rangkap membedakan (usulan: untuk manpower alat berat; untuk tanda terima).
 - Terbit saat admin mendata dokumen impor/ekspor. **Syarat menurunkan** kontainer dari sasis ke penumpukan/open yard.
 - **Dokumen kedua yang ditandatangani driver** (setelah form checklist, keduanya di meja admin): karcis ini adalah **serah terima dokumen impor/ekspor** dan memuat **pernyataan setuju kontainer dititip di depo (storage)**. Penandatanganan dicatat admin ("TTD karcis diterima": waktu, admin, shift). Redaksi pernyataan ditinjau pihak ISL (pertanyaan #39).
-- **Tidak dapat terbit sebelum driver menandatangani form checklist** (keputusan Ega). **Pengecualian darurat hanya dengan izin Head**: Head mengaktifkan penerbitan dengan alasan wajib; tercatat di `karcis.darurat { izinOleh, alasan, waktu, shift }` dan tampil di karcis dan riwayat.
+- **Tidak dapat terbit sebelum driver menandatangani form checklist** (keputusan Ega). **Izin darurat Kepala Depo dicabut (keputusan Ega, 17 Des 2026)**: Owner sudah punya akses penuh. **Karcis ditahan bila nomor dokumen dari krani dan admin tidak cocok** sampai diselesaikan.
 - Nomor `KB-<YYMMDD>-<urut 4 digit>` dari `counters/` (tanpa `/` pada ID dokumen). Setiap cetak dicatat (siapa, kapan, shift, rangkap ke-n); cetak ulang diberi tanda; pembatalan hanya Head.
 
 | Bagian | Field | Asal |
@@ -276,6 +278,8 @@ Aturan umum repo tetap berlaku: A4 sesuai `CLAUDE.md`, ID/EN, tautan bertoken, c
 - Penandatanganan driver dicatat: admin menandai **"TTD driver diterima"** (waktu, admin, shift; scan/foto form bertanda tangan opsional) sebelum karcis dapat terbit.
 
 Entri damage: `{ kode, lokasi (sisi/bagian), keterangan, fotoIds[], stempel }`. Anomali bebas (mis. seal rusak, nomor tidak terbaca) dicatat sebagai entri bertipe `anomali` dengan keterangan.
+
+**Kode di dokumen (keputusan Ega, 17 Des 2026):** setiap dokumen yang memuat kode kerusakan (form checklist, formulir pemeriksaan, Berita Acara) **mencetak legenda** kode dan artinya (dua bahasa mengikuti bahasa dokumen), supaya penginput dan pembaca tahu maknanya. Di aplikasi, arti kode tampil saat kursor diarahkan atau ditahan lama di HP, dan lewat daftar arti kode.
 
 **Kode kerusakan** (diambil dari EIR sistem lama, menjadi master `damageCodes`):
 
@@ -481,3 +485,19 @@ Sudah diputuskan Ega dan tidak lagi terbuka: urutan krani dulu; shift 09–21/21
 | 43 | **Pencegahan absen curang**: radius zona dan akurasi minimum (QR berganti tampil di komputer depo 24 jam: disetujui) | **QR berganti tiap 30–60 detik di pos depo + GPS/zona di server + perangkat terikat + selfie kamera langsung + deteksi kejanggalan** (rincian §9). Radius diukur di lokasi (mis. 100–150 m); tolak akurasi lebih buruk dari ±50 m |
 | 45 | **Penerapan perlindungan data sopir**: tinjauan terhadap ketentuan perlindungan data pribadi | Keputusan Ega sudah dimasukkan (§6.3: persetujuan di karcis, nomor wajib dengan kontak pengganti, hapus = identitas dikosongkan, akses ISL HUB master/admin). **Sisa:** konfirmasi hukum bahwa pernyataan di karcis cukup sebagai dasar pembagian ke ISL, dan nama petugas yang menangani permintaan hapus |
 | 46 | **Batas waktu TTD pemilik "menyusul"** dan akibat bila terlambat atau dibantah | **3 hari kalender** (sejalan SLA dokumen); kegiatan tetap masuk estimasi bertanda "TTD belum lengkap"; bantahan ditangani Head dan dicatat |
+
+
+**Keputusan Ega, 17 Des 2026 (komentar sesi):** HP krani mayoritas Android, sebagian iPhone; depo punya 1 komputer dan 1 HP Android milik depo yang dipakai bersama untuk login masing-masing krani; masa simpan video bukti 12 bulan setelah Berita Acara selesai disetujui. Jadwal shift krani 30 hari dan tukar jadwal: masih diperbincangkan (lihat progres).
+
+**Keputusan Ega, 17 Des 2026 (jadwal shift dan login perangkat depo):**
+- Login di HP/komputer depo: pilih nama + **PIN pribadi 6 angka** (percobaan dibatasi, layar terkunci otomatis 5 menit, satu sesi aktif per akun). PIN dipakai lagi saat "Kunci checklist" sebagai tanda tangan digital.
+- Penanda tangan: **form checklist** = krani (pemeriksa) + sopir (menyetujui kondisi) + admin (menerbitkan); **karcis bongkar** 2 rangkap = admin + sopir (serah terima dokumen dan pernyataan titip); **ACC bongkar** = operator alat berat atau restrictor saat kontainer diturunkan.
+- Jadwal krani 30 hari disusun **Kepala Depo**; **tukar shift**: krani mengajukan, Kepala Depo menyetujui, riwayat tukar tersimpan (usulan: Kepala Depo juga bisa mengubah langsung dengan alasan).
+- Krani yang login bukan yang dijadwalkan: **boleh lanjut, catatan ditandai "bukan jadwal", Kepala Depo diberi tahu** sampai ada tukar resmi atau alasan.
+- Belum ditanyakan: cara menyusun jadwal (usulan: pola berulang + ubah per hari), serah terima shift tercatat, foto selfie absen.
+
+### Tambahan Ega, 17 Des 2026: biometrik dan selfie di area depo
+- Login perangkat depo tidak hanya PIN: setelah PIN, krani **verifikasi sidik jari** dan **selfie yang diperbarui tiap shift, diambil di area depo**.
+- Catatan keterbatasan: biometrik (WebAuthn/passkey) memakai sidik jari yang terdaftar di perangkat, bukan identitas per akun. Di HP depo bersama, sidik jari krani mana pun dapat membuka passkey akun mana pun, jadi PIN pribadi + selfie tetap wajib; sidik jari paling kuat di HP pribadi.
+- "Di area depo": lokasi (geofence) atau jaringan Wi-Fi depo; GPS dapat dipalsukan sehingga dipakai bersama selfie.
+- Belum diputuskan: radius/cara cek area, masa simpan selfie, kebijakan privasi, cadangan bila sensor sidik jari rusak.

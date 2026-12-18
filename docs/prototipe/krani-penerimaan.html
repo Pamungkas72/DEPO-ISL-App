@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Penerimaan oleh Krani</title>
+<meta name="claude:search" content="Prototipe aplikasi yang bisa diklik untuk krani depo kontainer: mengisi data fisik truk dan kontainer, memotret enam sisi, mencatat kerusakan, lalu mengunci checklist. Tersedia tampilan HP dan desktop, bahasa Indonesia dan English, tema terang dan gelap. Data fiktif.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE alat kerja lapangan: tegas, hangat, tidak ramai
+   IDEA krani memeriksa kontainer di atas sasis lalu mengisi data fisik, foto, dan kondisi, lalu mengunci checklist
+   PICTURE aplikasi di bingkai HP atau desktop; data fiktif seluruhnya
+   COLOUR tema ISL Hub: navy, oranye aksen, hijau lulus, merah perhatian
+   TYPE Inter / sistem
+   LAYOUT HP = satu kolom + bilah aksi bawah; desktop = langkah di kiri, isian di tengah, ringkasan di kanan */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F7FB,#0e1622);--sf:light-dark(#fff,#162131);--sf2:light-dark(#EEF3F9,#1b2839);--bd:light-dark(#DCE5EF,#263449);
+--ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#12234A,#7FA6E8);--navy-bg:light-dark(#E8F4FD,#16324b);
+--ac:#F7941D;--ac-ink:#1b1200;--ok:light-dark(#2E9E6D,#4CC38F);--ok-bg:light-dark(#E6F5EE,#12302a);--bad:light-dark(#C73A3A,#FF7B7B);--bad-bg:light-dark(#FCEAEA,#3a1c1f);
+--r:10px;--rl:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Sora,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px max(16px,3vw);border-bottom:1px solid var(--bd);background:var(--sf)}
+.ctl h1{font-size:18px;margin:0 auto 0 0;letter-spacing:-.01em}.ctl h1 small{display:block;color:var(--mu);font-weight:400;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:#0e1622}
+.stage{padding:18px max(10px,3vw) 40px;display:flex;justify-content:center}
+.frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,70,.10);position:relative}
+.frame.hp{max-width:390px;height:780px;display:flex;flex-direction:column}
+.frame.dk{max-width:1180px}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 18px;background:var(--navy);color:#fff;border-radius:0 0 26px 26px}
+:root[data-theme=dark] .topbar{background:#0f2a44}
+.topbar b{font-size:15px}.topbar .sp{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.ac{background:#FFF1DC;color:#8a4b00}
+.body{flex:1;overflow:auto;padding:14px}
+.dk .body{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:16px;padding:18px;align-items:start}
+.prog{display:flex;gap:6px;margin:2px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.prog i.on{background:var(--ac)}.prog i.done{background:var(--ok)}
+.dk .prog{display:none}
+.side{display:none}.dk .side{display:block}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.side li button{width:100%;text-align:left;border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:44px;display:flex;gap:10px;align-items:center}
+.side li button[aria-current=step]{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.num.done{background:var(--ok);color:#fff}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 4px}.card p.hint{margin:0 0 10px;color:var(--mu);font-size:13.5px}
+h3{font-size:14px;margin:14px 0 6px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:600;font-size:13.5px}.f small{color:var(--mu);font-size:12.5px}
+.f input,.f select,.f textarea{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;min-height:46px;width:100%}
+.f input.up{text-transform:uppercase;letter-spacing:.04em}
+.f .err{color:var(--bad);font-size:12.5px}.f .okk{color:var(--ok);font-size:12.5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:48px;padding:0 16px;font-weight:600}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}
+.btn.nav{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .btn.nav{color:#0e1622}
+.btn.ghost{background:none}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.bar{display:flex;gap:10px;padding:10px 14px;background:var(--sf);border-top:1px solid var(--bd)}
+.bar .btn{flex:1}.bar .btn.ghost{flex:0 0 auto}
+.dk .bar{border:0;background:none;padding:0;margin-top:6px;justify-content:flex-end}.dk .bar .btn{flex:0 0 auto;min-width:150px}
+.big{width:100%;min-height:64px;font-size:17px;border-radius:var(--rl)}
+.q{display:grid;gap:8px}
+.hero{position:relative;width:100%;min-height:196px;border:0;border-radius:20px;background:linear-gradient(135deg,#1F2F5E,#0B1634);color:#fff;display:flex;align-items:flex-end;gap:12px;padding:14px;text-align:left;overflow:hidden;box-shadow:0 10px 24px rgba(18,35,74,.25)}
+.hero .hart{position:absolute;left:0;right:0;top:34px;display:grid;place-items:start center;opacity:.95}
+.hero .hl{position:relative;flex:1}.hero .hl b{display:block;font-size:16px}.hero .hl small{opacity:.85;font-size:12px}
+.hero .cam{position:relative;width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex:none}
+.hero .tg{position:absolute;left:14px;top:12px;font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:99px;padding:3px 10px;background:var(--ac);color:var(--ac-ink)}
+.hero i{position:absolute;width:26px;height:26px;border:3px solid var(--ac);pointer-events:none}
+.hero i.a{left:12px;top:12px;border-right:0;border-bottom:0;border-radius:8px 0 0 0;display:none}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.kpis div{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:8px 6px;text-align:center}
+.kpis b{display:block;font-size:22px;line-height:1.15}.kpis small{color:var(--mu);font-size:12px;font-weight:600}
+.qa{width:56px;height:44px;border-radius:10px;background:linear-gradient(135deg,#1F2F5E,#0B1634);display:grid;place-items:center;flex:none}
+.qi .qw{display:flex;gap:10px;align-items:center}
+.qi>.chip{flex:0 1 auto;max-width:34%;white-space:normal;text-align:center;line-height:1.25}
+.qi .btn{white-space:normal;line-height:1.2;padding:6px 12px;flex:none}
+.dk .hm{grid-column:1/-1;max-width:760px;margin:0 auto;width:100%}
+.qi{border:1px solid var(--bd);background:var(--sf);border-radius:var(--rl);padding:11px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qi b{font-variant-numeric:tabular-nums;white-space:nowrap}.qi small{color:var(--mu);display:block}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{border:1.5px dashed var(--bd);background:var(--sf);border-radius:var(--r);aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:12.5px;position:relative;overflow:hidden;padding:0}
+.ph.has{border-style:solid;border-color:var(--ok)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(10,30,50,.72);color:#fff;font-size:11.5px;padding:2px 4px}
+.ph .plus{font-size:22px;line-height:1;display:block;color:var(--navy)}
+.meter{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.cd{border:1px solid var(--bd);background:var(--sf);border-radius:999px;min-height:40px;padding:0 12px;font-weight:600}
+.cd{-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+.tipline{min-height:22px;font-size:13.5px;font-weight:600;color:var(--navy);margin-top:6px}
+details.leg{margin-top:8px;font-size:13.5px}details.leg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details.leg dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}details.leg dt{font-weight:700}details.leg dd{margin:0}
+.cd[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .cd[aria-pressed=true]{color:#0e1622}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{min-height:84px;border-radius:var(--rl);border:2px solid var(--bd);background:var(--sf);font-weight:700;display:grid;place-items:center;gap:2px;padding:8px}
+.pick button small{font-weight:400;color:var(--mu)}
+.pick button[aria-pressed=true].l{border-color:var(--ok);background:var(--ok-bg)}.pick button[aria-pressed=true].d{border-color:var(--bad);background:var(--bad-bg)}
+dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}dl.sum dt{color:var(--mu)}dl.sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.dk aside dl.sum{grid-template-columns:1fr;gap:0}.dk aside dl.sum dt{font-size:12px;margin-top:8px}
+.stamp{border:1px solid var(--bd);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13px}
+.ok-box{text-align:center;padding:10px 0}.ok-box .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:34px}
+.tl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.tl li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mu)}.tl li.on{color:var(--ink);font-weight:600}.tl li i{width:12px;height:12px;border-radius:50%;background:var(--bd);flex:none}.tl li.on i{background:var(--ok)}.tl li.now i{background:var(--ac);box-shadow:0 0 0 4px #F7941D33}
+.tour{position:absolute;inset:0;background:rgba(8,20,34,.55);display:grid;align-items:end;z-index:5;padding:14px}
+.tour .tc{background:var(--sf);border-radius:var(--rl);padding:16px;border:1px solid var(--bd)}
+.tour h2{margin:0 0 4px;font-size:16px}.tour p{margin:0 0 12px;color:var(--mu)}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+.tour .acts{display:flex;gap:8px;justify-content:space-between}
+.note{font-size:12.5px;color:var(--mu);padding:8px 16px;text-align:center}
+.draf{font-size:12px;color:#fff;opacity:.85}
+.dmg{border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:8px;background:var(--sf2)}
+.dmg b{display:inline-block;min-width:28px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:#FFF1DC;color:#8a4b00}
+:root[data-theme=dark] .tag{background:#3b2a10;color:#FFC773}
+.vid{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.vid .vi{flex:1;min-width:0}.vid .vi b,.vid .vi span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vid .bar{height:5px;border-radius:3px;background:var(--bd);margin-top:4px;overflow:hidden}.vid .bar i{display:block;height:100%;background:var(--ac,#f57c00)}.vid .st{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap}.vbtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.vlink{display:flex;gap:6px;margin-top:6px}.vlink input{flex:1;min-width:0}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.thumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--bd)}
+.info{border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.btn.sm{min-height:44px;padding:0 12px}
+@media (prefers-reduced-motion:no-preference){.card,.qi{transition:border-color .15s}}
+@media (max-width:640px){.stage{padding:0}.frame.hp,.frame.dk{border-radius:0;border-left:0;border-right:0;max-width:none;height:auto;min-height:calc(100vh - 110px)}}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1><span data-t="judul"></span><small data-t="sub"></small></h1>
+  <div class="seg" role="group" aria-label="Layar / Screen"><button data-dev="hp">HP</button><button data-dev="dk">Desktop</button></div>
+  <div class="seg" role="group" aria-label="Bahasa"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
+  <div class="seg" role="group" aria-label="Tema"><button data-th="light" data-t="terang"></button><button data-th="dark" data-t="gelap"></button></div>
+  <button class="btn" id="tourAgain" data-t="tourLagi"></button>
+</div>
+<div class="stage"><div class="frame hp" id="frame"></div></div>
+<p class="note" data-t="catatan"></p>
+
+<script>
+const T={id:{
+judul:'Prototipe DEPO ISL: Penerimaan oleh Krani',sub:'Data fiktif. Hanya untuk menyepakati alur dan tampilan.',terang:'Terang',gelap:'Gelap',tourLagi:'Lihat tur lagi',
+catatan:'Semua nama, nomor kontainer, nomor polisi, dan nomor telepon di halaman ini fiktif. Foto diwakili gambar contoh.',
+app:'DEPO ISL',shift:'Shift',absen:'Sudah absen',draf:'Draf tersimpan otomatis',langkah:'Langkah',
+berandaH:'Selamat bekerja',kpiM:'Menunggu',kpiS:'Susulan',kpiD:'Selesai',target:'Target',berandaP:'Periksa kontainer sebelum diturunkan dari sasis.',mulai:'Mulai penerimaan',antrean:'Penerimaan hari ini',kosong:'Belum ada penerimaan di shift ini.',
+menunggu:'Menunggu cetak admin',diKunci:'Terkunci',
+s1:'Data fisik',s2:'Foto & kondisi',s3:'Tinjau',
+s1h:'Data fisik di lapangan',s1p:'Nomor kontainer, nomor seal, dan lokasi penerimaan wajib diisi. Isian lain boleh kosong; admin depo yang melengkapi.',
+sopir:'Nama sopir',nopol:'Nomor polisi',nopolH:'Huruf kapital dan spasi diatur otomatis. Contoh: B 1234 XYZ',telp:'Nomor telepon / WhatsApp sopir',telpH:'Dipakai bila ada masalah pada kontainer.',
+noCt:'Nomor kontainer',noCtH:'4 huruf + 7 angka. Contoh: DEMU 123456 0',contoh:'Isi contoh',valid:'Nomor valid (digit pemeriksa cocok)',invalid:'Digit pemeriksa tidak cocok. Periksa lagi.',format:'Isi 4 huruf dan 7 angka.',
+seal:'Nomor seal',sealH:'Sesuai yang tertera pada segel.',lokPen:'Lokasi penumpukan',lokPenH:'Blok / baris / tier, mis. A-03-2.',opsi:'Boleh kosong',wajib:'Wajib',depo:'Lokasi penerimaan (depo)',depoP:'Pilih lapangan',depoH:'Bawaan HLC (paling sering dipakai); ganti bila diterima di lapangan lain.',adminIsi:'Diisi admin',
+adminNote:'Dokumen impor, forwarder, pemilik, ukuran, dan jenis diisi admin depo.',
+s2h:'Foto kontainer',s2p:'Foto 6 sisi. Ketuk kotak untuk memotret atau memilih dari galeri.',ulang:'Ulangi',
+sisi:['Depan','Belakang','Kiri','Kanan','Truk depan (nopol)','Truk samping'],fotoCnt:'foto',minimal:'Minimal 6 foto sisi',maks:'Maksimal 10 foto',
+kompres:'Foto dikecilkan otomatis hingga di bawah 1 MB dan tetap tajam saat diperbesar.',
+kondH:'Kondisi kontainer',kondP:'Pilih hasil pemeriksaan.',lulus:'Lulus',lulusH:'Tidak ada kerusakan',rusak:'Ada kerusakan',rusakH:'Catat dan foto kerusakannya',
+baInfo:'Kerusakan dan fotonya diteruskan ke admin depo sebagai bahan Berita Acara. Anda tidak perlu membuat Berita Acara.',
+tambahRusak:'Tambah kerusakan',kode:'Kode kerusakan',lokasi:'Posisi kerusakan',pilihKetik:'Pilih atau ketik posisi',lokH:'Pilih dari saran atau ketik sendiri, mis. "pojok kiri atas pintu".',ket:'Keterangan',fotoRusak:'Foto kerusakan (minimal 1)',vidH:'Video bukti (opsional)',vidP:'Maks. 30 detik dan 2 video per kerusakan, 4 per kontainer. Video dikecilkan otomatis.',vRek:'Rekam video',vGal:'Pilih dari galeri',vSrv:'Gagal diperkecil di HP? Kirim asli ke server',vLink:'Tempel tautan Google Drive',vLinkP:'https://drive.google.com/…',vLinkOk:'Tambah tautan',vLinkBad:'Hanya tautan drive.google.com yang diterima.',vLinkW:'Atur akses Drive ke “Dibatasi” dan pakai Drive kantor. Tautan luar ditandai belum terverifikasi dan tidak ikut dikirim otomatis ke customer.',vKecil:'Memperkecil video…',vCut:'Dipotong ke 30 detik pertama',vSiap:'Siap',vProses:'Diproses server',vLuar:'Tautan luar, belum terverifikasi',vMaks:'Batas video tercapai',vHapus:'Hapus video',vCnt:'video',ambilF:'Ambil foto kerusakan',simpanRusak:'Simpan kerusakan',hapus:'Hapus',pilih:'Pilih dari daftar',
+lok:['Depan','Belakang','Kiri','Kanan','Atap','Lantai','Pintu'],
+kd:{B:'Bengkok',M:'Hilang',Br:'Pecah',S:'Tergores',H:'Berlobang',T:'Robek',C:'Terpotong',L:'Bocor',D:'Penyok',F:'Ringsek',O:'Menggelembung'},
+s3h:'Tinjau dan kunci',legenda:'Daftar arti kode',tipAwal:'Tahan atau arahkan kursor pada kode untuk melihat artinya.',cetakKode:'Kode kerusakan dan artinya dicetak di formulir pemeriksaan dan checklist.',s3p:'Setelah dikunci, hanya Kepala Depo yang bisa mengoreksi (dengan alasan dan riwayat).',
+ringkas:'Ringkasan',stempel:'Cap otomatis',oleh:'Oleh',waktu:'Waktu (WIB)',kunci:'Kunci dan terbitkan checklist',lanjut:'Lanjut',kembali:'Kembali',
+selesaiH:'Checklist terbit',selesaiP:'Serahkan ke admin: dokumen dicek dulu, lalu form checklist dan karcis bongkar diterbitkan, dicetak, dan ditandatangani.',nomor:'Nomor checklist',baru:'Penerimaan baru',
+adminAkan:'Admin depo akan melengkapi',semuaTerisi:'Semua data fisik sudah terisi. Admin tinggal mendata dokumen.',
+tl:['Foto diunggah','Checklist terbit','Admin cek dokumen fisik dan nomor dokumen','Admin terbitkan form checklist dan karcis bongkar','Cetak dan TTD: depo, sopir, operator alat berat (ACC bongkar)','Diturunkan'],tlBA:'Berita Acara disusun dari temuan dan foto Anda (admin)',
+syarat:'Lengkapi dulu',kurang1:'nomor kontainer yang benar',kurang4:'nomor seal',kurang5:'lokasi penerimaan',kurang2:'6 foto sisi',kurang3:'minimal 1 catatan kerusakan',
+tour:[['Selamat datang','Alur baru: isi data fisik yang terlihat (boleh kosong, admin melengkapi), foto dan kondisi, lalu kunci. Bila admin sudah mencatat di loket, pakai catatan itu agar tidak ganda.'],['Tiga langkah','Data fisik, Foto & kondisi, Tinjau. Kemajuan terlihat di atas, draf tersimpan otomatis.'],['Kerusakan','Bila ada kerusakan, catat dan foto. Admin depo menyusun Berita Acara dari temuan Anda.'],['Siap','Tekan Mulai penerimaan saat kontainer tiba di atas sasis. Cap nama dan jam server tercatat otomatis.']],
+lewati:'Lewati',berikut:'Berikut',selesaiTur:'Mengerti',
+susH:'Perlu diperiksa susulan',susP:'Kontainer sudah diturunkan tanpa pemeriksaan. Kerjakan sebelum shift berikutnya berakhir.',susBtn:'Periksa sekarang',susAlasan:'Alasan',susBatas:'Batas: akhir shift berikutnya',susBanner:'Pemeriksaan susulan: kontainer sudah diturunkan. Data sudah diisi admin depo di loket; Anda memverifikasi dan memeriksa kondisi fisik. Hasilnya ditandai "diperiksa setelah diturunkan" dan dicatat di Berita Acara bila ada kerusakan.',susTag:'Diperiksa setelah diturunkan',
+loketH:'Sudah dicatat admin di loket',loketP:'Pilih salah satu agar data tidak ganda.',periksa:'Periksa dan lanjut',
+baseInfo:'Data awal dari catatan admin loket. Cocokkan dengan kenyataan; ubah bila berbeda.',dariAdmin:'Dari admin loket',adminCatat:'Admin mencatat',
+dup:'Sudah dicatat admin di loket. Gunakan datanya agar tidak ganda.',pakai:'Gunakan data admin',
+bedaH:'Berbeda dari catatan admin',bedaN:'Kedua nilai tersimpan. Nilai yang dipakai sementara mengikuti kategori data, lalu Kepala Depo memverifikasi.',pakaiAdmin:'dipakai sementara: catatan admin',pakaiKrani:'dipakai sementara: temuan Anda',tulisKrani:'Temuan Anda',verifK:'Menunggu verifikasi Kepala Depo.',
+gabung:'Digabung dengan catatan admin loket: satu data, tidak ganda.',cocok:'Cocok dengan catatan admin.',notifOk:'Pemberitahuan terkirim ke admin depo dan Kepala Depo. Menunggu verifikasi Kepala Depo'},
+en:{
+judul:'DEPO ISL prototype: Receiving by Krani',sub:'Fictitious data. For agreeing on flow and look only.',terang:'Light',gelap:'Dark',tourLagi:'Show tour again',
+catatan:'All names, container numbers, plates and phone numbers on this page are fictitious. Photos are sample images.',
+app:'DEPO ISL',shift:'Shift',absen:'Checked in',draf:'Draft saved automatically',langkah:'Steps',
+berandaH:'Have a good shift',kpiM:'Pending',kpiS:'Follow-up',kpiD:'Done',target:'Target',berandaP:'Inspect the container before it is lowered from the chassis.',mulai:'Start receiving',antrean:'Received today',kosong:'No receipts in this shift yet.',
+menunggu:'Waiting for admin print',diKunci:'Locked',
+s1:'Physical data',s2:'Photos & condition',s3:'Review',
+s1h:'Physical data on site',s1p:'Container number, seal number and receiving location are required. Other fields may be left empty; depo admin completes them.',
+sopir:'Driver name',nopol:'Plate number',nopolH:'Capital letters and spaces are automatic. Example: B 1234 XYZ',telp:'Driver phone / WhatsApp',telpH:'Used if there is a problem with the container.',
+noCt:'Container number',noCtH:'4 letters + 7 digits. Example: DEMU 123456 0',contoh:'Fill example',valid:'Valid number (check digit matches)',invalid:'Check digit does not match. Please re-check.',format:'Enter 4 letters and 7 digits.',
+seal:'Seal number',sealH:'As printed on the seal.',lokPen:'Stacking location',lokPenH:'Block / row / tier, e.g. A-03-2.',opsi:'May be left empty',wajib:'Required',depo:'Receiving location (depo)',depoP:'Choose yard',depoH:'Defaults to HLC (most used); change if received at another yard.',adminIsi:'Filled by admin',
+adminNote:'Import documents, forwarder, owner, size and type are filled by depo admin.',
+s2h:'Container photos',s2p:'Photograph all 6 sides. Tap a box to take a photo or pick from the gallery.',ulang:'Retake',
+sisi:['Front','Rear','Left','Right','Truck front (plate)','Truck side'],fotoCnt:'photos',minimal:'At least 6 side photos',maks:'Maximum 10 photos',
+kompres:'Photos are shrunk automatically to under 1 MB and stay sharp when zoomed.',
+kondH:'Container condition',kondP:'Choose the inspection result.',lulus:'Pass',lulusH:'No damage',rusak:'Damaged',rusakH:'Record and photograph the damage',
+baInfo:'Damage and its photos go to depo admin as the basis for the Damage Report (Berita Acara). You do not write the report.',
+tambahRusak:'Add damage',kode:'Damage code',lokasi:'Damage position',pilihKetik:'Choose or type a position',lokH:'Pick a suggestion or type your own, e.g. "top left corner of door".',ket:'Notes',fotoRusak:'Damage photos (at least 1)',vidH:'Video evidence (optional)',vidP:'Max 30 seconds and 2 videos per damage, 4 per container. Videos are shrunk automatically.',vRek:'Record video',vGal:'Choose from gallery',vSrv:'Could not shrink on phone? Send original to server',vLink:'Paste Google Drive link',vLinkP:'https://drive.google.com/…',vLinkOk:'Add link',vLinkBad:'Only drive.google.com links are accepted.',vLinkW:'Set Drive access to “Restricted” and use the company Drive. External links are marked unverified and are not sent to customers automatically.',vKecil:'Shrinking video…',vCut:'Trimmed to the first 30 seconds',vSiap:'Ready',vProses:'Processing on server',vLuar:'External link, unverified',vMaks:'Video limit reached',vHapus:'Remove video',vCnt:'videos',ambilF:'Take damage photo',simpanRusak:'Save damage',hapus:'Remove',pilih:'Choose from list',
+lok:['Front','Rear','Left','Right','Roof','Floor','Door'],
+kd:{B:'Bent',M:'Missing',Br:'Broken',S:'Scraped',H:'Hole',T:'Torn',C:'Cut',L:'Leaking',D:'Dented',F:'Flat',O:'Bruised'},
+s3h:'Review and lock',legenda:'Meaning of codes',tipAwal:'Press and hold, or hover, a code to see its meaning.',cetakKode:'Damage codes and their meanings are printed on the inspection form and checklist.',s3p:'Once locked, only the Depo Head can correct it (with a reason and history).',
+ringkas:'Summary',stempel:'Automatic stamp',oleh:'By',waktu:'Time (WIB)',kunci:'Lock and issue checklist',lanjut:'Continue',kembali:'Back',
+selesaiH:'Checklist issued',selesaiP:'Hand over to admin: documents are checked first, then the checklist form and unloading ticket are issued, printed and signed.',nomor:'Checklist number',baru:'New receipt',
+adminAkan:'Depo admin will complete',semuaTerisi:'All physical data is filled. Admin only needs to enter the documents.',
+tl:['Photos uploaded','Checklist issued','Admin checks physical documents and document numbers','Admin issues checklist form and unloading ticket','Print and sign: depot, driver, heavy-equipment operator (unloading approval)','Lowered'],tlBA:'Damage Report drafted from your findings and photos (admin)',
+syarat:'Complete first',kurang1:'a correct container number',kurang4:'seal number',kurang5:'receiving location',kurang2:'6 side photos',kurang3:'at least 1 damage entry',
+tour:[['Welcome','New flow: enter the physical data you can see (may be empty, admin completes it), photos and condition, then lock. If admin already recorded it at the counter, use that record to avoid duplicates.'],['Three steps','Physical data, Photos & condition, Review. Progress shows at the top; drafts save automatically.'],['Damage','If there is damage, record and photograph it. Depo admin drafts the Damage Report from your findings.'],['Ready','Tap Start receiving when the container arrives on the chassis. Your name and server time are stamped automatically.']],
+lewati:'Skip',berikut:'Next',selesaiTur:'Got it',
+susH:'Needs follow-up inspection',susP:'The container was unloaded without inspection. Complete it before the end of the next shift.',susBtn:'Inspect now',susAlasan:'Reason',susBatas:'Deadline: end of next shift',susBanner:'Follow-up inspection: the container has already been unloaded. Depo admin already entered the data at the counter; you verify it and inspect the physical condition. The result is marked "inspected after unloading" and noted in the Damage Report if there is damage.',susTag:'Inspected after unloading',
+loketH:'Already recorded by admin at the counter',loketP:'Pick one so the data is not duplicated.',periksa:'Check and continue',
+baseInfo:'Starting data comes from the counter admin\'s record. Compare with reality; change it if different.',dariAdmin:'From counter admin',adminCatat:'Admin recorded',
+dup:'Already recorded by admin at the counter. Use that data to avoid duplicates.',pakai:'Use admin data',
+bedaH:'Different from admin record',bedaN:'Both values are saved. The value used for now follows the data category, then the Depo Head verifies.',pakaiAdmin:'used for now: admin record',pakaiKrani:'used for now: your finding',tulisKrani:'Your finding',verifK:'Waiting for Depo Head verification.',
+gabung:'Merged with the counter admin\'s record: one entry, no duplicate.',cocok:'Matches the admin record.',notifOk:'Notification sent to depo admin and Depo Head. Waiting for Depo Head verification'}};
+const SMPL0={sopir:'Budi Contoh',nopol:'B 1234 XYZ',telp:'081200000000',noCt:'DEMU1234560',seal:'SL000123'};
+const LOKET=()=>[{id:'L1',sopir:'Sopir Contoh',nopol:'B 5678 ABC',telp:'081200000001',noCt:'TEMU9876540',seal:'SL000456',t:'10:05'}];
+const SMPL=SMPL0;
+const EMPTY=()=>({sopir:'',nopol:'',telp:'',noCt:'',seal:'',lokPen:''});
+const FLD=['noCt','seal','nopol','sopir','telp','lokPen'];
+const WAJIB=['noCt','seal'];const DEPOS=['HLC','Pasoso','Karem'];
+const S={susul:null,sus:[],depo:'HLC',loket:LOKET(),base:null,src:null,lang:'id',theme:'light',dev:'hp',view:'home',step:1,tour:0,showTour:true,seq:1,
+ fisik:EMPTY(),photos:[],hasil:'lulus',dmg:[],form:null,done:null,list:[{no:'DEMU6543214',t:'09:42',st:'menunggu'}]};
+function mk6(){const b='DEMU200001';let x=0;for(let i=0;i<10;i++){x+=(VAL2[b[i]]??+b[i])*2**i}return b+(x%11%10)}
+const t=k=>(T[S.lang][k]);
+const VAL={};let n=10;for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(n%11==0)n++;VAL[c]=n++}
+const VAL2=VAL;
+function cd(s){let x=0;for(let i=0;i<10;i++){const c=s[i];x+=(VAL[c]??+c)*2**i}return x%11%10}
+S.sus.push({id:'S1',noCt:mk6(),sopir:'Sopir Contoh Dua',nopol:'B 4321 DEF',telp:'081200000002',seal:'SL000888',depo:'HLC',t:'10:20',alasan:{id:'Krani ditugaskan ke lokasi lain',en:'Krani assigned to another location'}});
+// nopol: huruf kapital + spasi otomatis (wilayah 1-2 huruf, angka 1-4, seri 0-3 huruf)
+function fmtPlat(v){v=String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^\d+/,'');const m=/^([A-Z]{1,2})(\d{0,4})([A-Z]{0,3})/.exec(v);if(!m)return '';return [m[1],m[2],m[3]].filter(Boolean).join(' ')}
+function ctState(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z]{4}\d{7}$/.test(v))return v.length?'format':'empty';return cd(v)==+v[10]?'valid':'invalid'}
+function fmtCt(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return (v.slice(0,4)+' '+v.slice(4,10)+' '+v.slice(10)).trim()}
+const wib=()=>new Intl.DateTimeFormat(S.lang=='id'?'id-ID':'en-GB',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(new Date());
+const wibH=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}).format(new Date());
+const shiftLb=()=>wibH()>=9&&wibH()<21?'1 · 09.00–21.00':'2 · 21.00–09.00';
+const svg=h=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},35%,38%)"/><stop offset="1" stop-color="hsl(${h},30%,22%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><rect x="18" y="34" width="84" height="52" rx="3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M30 34v52M44 34v52M58 34v52M72 34v52M86 34v52" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stdCnt=()=>S.photos.filter(Boolean).length;
+const extCnt=()=>S.dmg.reduce((a,d)=>a+d.fotos.length,0)+(S.form?S.form.fotos.length:0);
+function reqOk(){return ctState(S.fisik.noCt)=='valid'&&!!S.fisik.seal.trim()&&!!S.depo}
+function missing(){const m=[],cs=ctState(S.fisik.noCt);if(cs!='valid')m.push(t('kurang1'));if(!S.fisik.seal.trim())m.push(t('kurang4'));if(!S.depo)m.push(t('kurang5'));if(stdCnt()<6)m.push(t('kurang2'));if(S.hasil=='rusak'&&!S.dmg.length)m.push(t('kurang3'));return m}
+function stepDone(i){const f=S.fisik,cs=ctState(f.noCt);if(i==1)return reqOk();if(i==2)return stdCnt()>=6&&(S.hasil=='lulus'||S.dmg.length>0);return false}
+function canNext(s){if(s==1)return reqOk();if(s==2)return stdCnt()>=6&&!S.form&&(S.hasil=='lulus'||S.dmg.length>0);return true}
+const val=k=>S.fisik[k].trim()?esc(k=='noCt'?fmtCt(S.fisik[k]):S.fisik[k]):`<span class="tag">${t('adminIsi')}</span>`;
+const OTO={noCt:'admin',seal:'admin',sopir:'krani',nopol:'krani',telp:'krani',lokPen:'krani'};// kategori: siapa yang lebih dipercaya sementara
+const pakai=k=>OTO[k]=='admin'?t('pakaiAdmin'):t('pakaiKrani');
+const fv=(k,v)=>esc(k=='noCt'?fmtCt(v):v);
+const snap=()=>beda().map(k=>({k,a:S.base[k],b:S.fisik[k]}));
+const bedaRows=l=>l.map(({k,a,b})=>`<br>• ${t(k)}: ${t('adminCatat')} <b>${fv(k,a)}</b> · ${t('tulisKrani')} <b>${fv(k,b)}</b> → ${pakai(k)}`).join('');
+const nz=(k,v)=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const beda=()=>S.base?FLD.filter(k=>S.base[k]&&S.fisik[k].trim()&&nz(k,S.base[k])!=nz(k,S.fisik[k])):[];
+const dupMatch=()=>S.base?null:S.loket.find(l=>(nz('',S.fisik.noCt).length>=11&&nz('',l.noCt)==nz('',S.fisik.noCt))||(nz('',S.fisik.nopol).length>=4&&nz('',l.nopol)==nz('',S.fisik.nopol)));
+function useBase(l){S.base=l;S.src=l.id;FLD.forEach(k=>{if(!S.fisik[k].trim())S.fisik[k]=l[k]||''})}
+const kosongList=()=>FLD.filter(k=>!WAJIB.includes(k)&&!S.fisik[k].trim()).map(k=>t(k));
+
+function render(){
+ document.documentElement.lang=S.lang;document.documentElement.dataset.theme=S.theme;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev==S.dev));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==S.lang));
+ document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th==S.theme));
+ const fr=document.getElementById('frame');fr.className='frame '+S.dev;
+ const top=`<div class="topbar"><b>${t('app')}</b><span class="chip">${t('shift')} ${shiftLb()}</span><span class="chip">✓ ${t('absen')}</span><span class="sp draf">${S.view=='form'?'● '+t('draf'):''}</span></div>`;
+ let main='',bar='';
+ if(S.view=='home'){main=home()}
+ else if(S.view=='form'){const [m,b]=formView();main=m;bar=b}
+ else if(S.view=='done'){main=doneView()}
+ const wrap=S.dev=='dk'&&S.view=='form'?main:`<div class="body">${main}</div>`;
+ fr.innerHTML=top+wrap+bar+(S.showTour?tourView():'');
+ bind();
+}
+const ART=w=>`<svg width="${w}" height="${Math.round(w*.45)}" viewBox="0 0 200 90" aria-hidden="true"><ellipse cx="100" cy="82" rx="92" ry="4" fill="#000" opacity=".28"/><rect x="6" y="10" width="188" height="62" rx="4" fill="#E8670C"/><path d="M22 16v50M36 16v50M50 16v50M64 16v50M78 16v50M92 16v50M106 16v50M120 16v50M134 16v50M148 16v50M162 16v50" stroke="#B84E06" stroke-width="3"/><rect x="6" y="10" width="188" height="6" fill="#B84E06"/><rect x="6" y="66" width="188" height="6" fill="#B84E06"/><rect x="172" y="10" width="22" height="62" fill="#B84E06" opacity=".55"/><text x="94" y="47" text-anchor="middle" font-size="19" font-weight="800" letter-spacing="4" fill="#12234A">ISL</text></svg>`;
+function home(){
+ const q=S.list.map(x=>`<div class="qi"><div class="qw"><span class="qa">${ART(40)}</span><div><b>${fmtCt(x.no)}</b><small>${x.t} WIB</small></div></div><span class="chip ${x.st=='menunggu'?'ac':'ok'}">${x.st=='menunggu'?t('menunggu'):t('diKunci')}</span></div>`).join('');
+ return `<div class="hm"><h2 style="font-size:19px;margin:2px 0 10px">${t('berandaH')}, Krani 1</h2>
+ <div class="kpis"><div><b>${S.list.filter(x=>x.st=='menunggu').length+S.loket.length}</b><small>${t('kpiM')}</small></div><div><b>${S.sus.length}</b><small>${t('kpiS')}</small></div><div><b>${S.list.filter(x=>x.st!='menunggu').length}</b><small>${t('kpiD')}</small></div></div>
+ <button class="hero" id="start" style="margin-bottom:14px"><span class="tg">${t('target')}</span><span class="hart">${ART(190)}</span><span class="hl"><b>${t('mulai')}</b><small>${t('berandaP')}</small></span><span class="cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4V8z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></span></button>
+ ${S.loket.length?`<h3>${t('loketH')}</h3><p class="hint" style="margin:0 0 8px">${t('loketP')}</p><div class="q" style="margin-bottom:14px">${S.loket.map(l=>`<div class="qi"><div><b>${fmtCt(l.noCt)}</b><small>${esc(l.nopol)} · ${esc(l.sopir)} · ${l.t} WIB</small></div><button class="btn nav sm" data-use="${l.id}">${t('periksa')}</button></div>`).join('')}</div>`:''}${S.sus.length?`<h3>${t('susH')}</h3><p class="hint" style="margin:0 0 8px">${t('susP')}</p><div class="q" style="margin-bottom:14px">${S.sus.map((x,i)=>`<div class="qi"><div><b>${fmtCt(x.noCt)}</b><small>${t('susAlasan')}: ${x.alasan[S.lang]} · ${t('susBatas')}</small></div><button class="btn nav sm" data-sus="${i}">${t('susBtn')}</button></div>`).join('')}</div>`:''}<h3>${t('antrean')}</h3><div class="q">${q||`<p class="hint">${t('kosong')}</p>`}</div></div>`}
+const STEPS=[1,2,3];
+function stepper(){return STEPS.map(i=>`<i class="${i<S.step?'done':i==S.step?'on':''}"></i>`).join('')}
+function formView(){
+ const s=S.step;let c=s==1?step1():s==2?step2():step3();
+ const miss=missing();
+ const next=s<3?`<button class="btn nav" id="next" ${canNext(s)?'':'disabled'}>${t('lanjut')} →</button>`:`<button class="btn pri" id="lock" ${miss.length?'disabled':''}>🔒 ${t('kunci')}</button>`;
+ const bar=`<div class="bar">${s>1?`<button class="btn ghost" id="back">← ${t('kembali')}</button>`:`<button class="btn ghost" id="cancel" aria-label="${t('kembali')}">✕</button>`}${next}</div>`;
+ const side=`<nav class="side" aria-label="${t('langkah')}"><ol>${STEPS.map(i=>`<li><button data-go="${i}" ${i==S.step?'aria-current="step"':''}><span class="num ${stepDone(i)?'done':''}">${stepDone(i)?'✓':i}</span>${t('s'+i)}</button></li>`).join('')}</ol></nav>`;
+ const summary=`<aside class="card" style="margin:0"><h2>${t('ringkas')}</h2>${sumHtml()}${stampHtml()}</aside>`;
+ if(S.dev=='dk')return [`<div class="body">${side}<div>${c}${bar}</div>${summary}</div>`,''];
+ return [`<div class="prog">${stepper()}</div>${c}`,bar];
+}
+function inp(k,label,hint,extra=''){const f=S.fisik,b=beda().includes(k);if(b)hint=`<span class="err">⚠ ${t('adminCatat')}: ${fv(k,S.base[k])} · ${pakai(k)}</span>`;return `<div class="f"><label for="${k}">${t(label)}${WAJIB.includes(k)?' *':''} <small>(${S.base&&S.base[k]&&!b?t('dariAdmin'):WAJIB.includes(k)?t('wajib'):t('opsi')})</small></label><input id="${k}" class="${extra}" value="${esc(k=='noCt'?fmtCt(f[k]):f[k])}" autocomplete="off" ${k=='telp'?'type="tel" inputmode="tel"':''}><small>${hint}</small></div>`}
+function step1(){const f=S.fisik,cs=ctState(f.noCt);
+ const msg=cs=='valid'?`<span class="okk">✓ ${t('valid')}</span>`:cs=='invalid'?`<span class="err">${t('invalid')}</span>`:cs=='format'?`<span class="err">${t('format')}</span>`:'';
+ const sb=S.susul?`<div class="info">${t('susBanner')}</div>`:'';const dm=dupMatch(),ban=sb+(S.base?`<div class="info">${t('baseInfo')}</div>`:dm?`<div class="info">${t('dup')} <b>${fmtCt(dm.noCt)}</b><br><button class="btn pri sm" style="margin-top:8px" data-use="${dm.id}">${t('pakai')}</button></div>`:'');
+ return `<div class="card"><h2>${t('s1h')}</h2><p class="hint">${t('s1p')}</p>${ban}
+ <div class="f"><label for="depo">${t('depo')} * <small>(${t('wajib')})</small></label><select id="depo"><option value="">${t('depoP')}</option>${DEPOS.map(d=>`<option ${S.depo==d?'selected':''}>${d}</option>`).join('')}</select><small>${t('depoH')}</small></div>
+ ${inp('noCt','noCt',t('noCtH')+` · <a href="#" id="sample">${t('contoh')}</a>`,'up').replace('</small></div>','</small>'+msg+'</div>')}
+ ${inp('seal','seal',t('sealH'),'up')}
+ ${inp('nopol','nopol',t('nopolH'),'up')}
+ ${inp('sopir','sopir','')}
+ ${inp('telp','telp',t('telpH'))}
+ ${inp('lokPen','lokPen',t('lokPenH'),'up')}
+ <div class="info" style="margin:0">${t('adminNote')}</div></div>`}
+function step2(){const ph=S.photos,cnt=stdCnt(),ext=extCnt();
+ const slots=t('sisi').map((lab,i)=>{const p=ph[i];return `<button class="ph ${p?'has':''}" data-ph="${i}" aria-label="${lab}">${p?`<img alt="${lab}" src="${p}"><span class="lb">${lab} ✓</span>`:`<span><span class="plus">📷</span>${lab}</span>`}</button>`}).join('');
+ return `<div class="card"><h2>${t('s2h')}</h2><p class="hint">${t('s2p')}</p>
+ <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,cnt/6*100)}%"></i></div>
+ <p class="hint" style="margin-top:6px"><b>${cnt+ext}</b> / 10 ${t('fotoCnt')} · ${cnt<6?t('minimal'):t('maks')}</p>
+ <div class="photos">${slots}</div><p class="hint" style="margin-top:10px">ⓘ ${t('kompres')}</p></div>`+kondisi()}
+const vidCnt=()=>S.dmg.reduce((a,d)=>a+(d.vids||[]).length,0)+(S.form?S.form.vids.length:0);
+function vidRow(v,i,del){const st=v.k=='link'?t('vLuar'):v.k=='srv'?t('vProses'):v.pr<100?'':t('vSiap');const mid=v.k=='link'?`<b>🔗 Google Drive</b><span>${esc(v.url)}</span>`:`<b>🎬 ${esc(v.nm)}</b><span>${v.pr<100?t('vKecil')+' '+v.pr+'%':v.k=='srv'?v.orig:(v.cut?t('vCut')+' · ':'')+v.dur+' s · '+v.mb+' MB'}</span>${v.pr<100?`<div class="bar"><i style="width:${v.pr}%"></i></div>`:''}`;return `<div class="vid"><div class="vi">${mid}</div>${st?`<span class="st">${st}</span>`:''}${del?`<button class="btn ghost sm" data-vdel="${i}" aria-label="${t('vHapus')}">✕</button>`:''}</div>`}
+const thumbs=a=>a.length?`<div class="thumbs">${a.map(x=>`<img alt="" src="${x}">`).join('')}</div>`:'';
+function kondisi(){
+ const dm=S.dmg.map((d,i)=>`<div class="dmg"><b>${d.k}</b> ${t('kd')[d.k]} · ${esc(d.l)}${d.n?' · '+esc(d.n):''} <button class="btn ghost sm" style="float:right" data-del="${i}">${t('hapus')}</button>${thumbs(d.fotos)}${(d.vids||[]).map(v=>vidRow(v,0,false)).join('')}</div>`).join('');
+ const F=S.form,full=stdCnt()+extCnt()>=10,vfull=F&&(F.vids.length>=2||vidCnt()>=4);
+ const fm=F?`<div class="card" style="background:var(--sf2)"><div class="f"><label>${t('kode')}</label><div class="codes">${Object.keys(t('kd')).map(k=>`<button class="cd" data-k="${k}" title="${k} = ${t('kd')[k]}" aria-label="${k}: ${t('kd')[k]}" aria-pressed="${F.k==k}">${k}</button>`).join('')}</div><div class="tipline" id="tipline" aria-live="polite">${F.k?`${F.k} = ${t('kd')[F.k]}`:t('tipAwal')}</div><details class="leg"><summary>${t('legenda')}</summary><dl>${Object.entries(t('kd')).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details></div>
+ <div class="f"><label for="dl">${t('lokasi')}</label><input id="dl" list="lokList" value="${esc(F.l)}" autocomplete="off" placeholder="${t('pilihKetik')}"><datalist id="lokList">${t('lok').map(a=>`<option value="${a}">`).join('')}</datalist><small>${t('lokH')}</small></div>
+ <div class="f"><label for="dn">${t('ket')}</label><textarea id="dn" rows="2">${esc(F.n||'')}</textarea></div>
+ <div class="f"><label>${t('fotoRusak')}</label>${thumbs(F.fotos)}<button class="btn sm" id="addF" ${full?'disabled':''}>📷 ${t('ambilF')}</button></div>
+ <div class="f"><label>${t('vidH')}</label><p class="hint" style="margin:0 0 4px">${t('vidP')}</p>${F.vids.map((v,i)=>vidRow(v,i,true)).join('')}${vfull?`<p class="hint">${t('vMaks')}</p>`:`<div class="vbtns"><button class="btn sm" data-vadd="rec">🎥 ${t('vRek')}</button><button class="btn sm" data-vadd="gal">🖼 ${t('vGal')}</button></div><button class="btn ghost sm" data-vadd="srv">${t('vSrv')}</button><details class="leg"><summary>${t('vLink')}</summary><div class="vlink"><input id="vl" inputmode="url" autocomplete="off" placeholder="${t('vLinkP')}" value="${esc(F.lk||'')}"><button class="btn sm" id="vlOk">${t('vLinkOk')}</button></div><small id="vlErr" style="color:var(--rd,#d33)"></small><small>${t('vLinkW')}</small></details>`}</div>
+ <button class="btn nav" id="saveDmg" ${F.k&&F.l.trim()&&F.fotos.length?'':'disabled'}>${t('simpanRusak')}</button></div>`:'';
+ return `<div class="card"><h2>${t('kondH')}</h2><p class="hint">${t('kondP')}</p>
+ <div class="pick"><button class="l" data-h="lulus" aria-pressed="${S.hasil=='lulus'}">✓ ${t('lulus')}<small>${t('lulusH')}</small></button><button class="d" data-h="rusak" aria-pressed="${S.hasil=='rusak'}">⚠ ${t('rusak')}<small>${t('rusakH')}</small></button></div></div>
+ ${S.hasil=='rusak'?`<div class="card"><div class="info">${t('baInfo')}</div>${dm}${fm}${F?'':`<button class="btn" id="addDmg">＋ ${t('tambahRusak')}</button>`}</div>`:''}`}
+function sumHtml(){const rows=FLD.map(k=>`<dt>${t(k)}</dt><dd>${val(k)}</dd>`).join('');
+ return `<dl class="sum"><dt>${t('depo')}</dt><dd>${S.depo||'—'}</dd>${rows}<dt>${t('s2h')}</dt><dd>${stdCnt()+extCnt()} ${t('fotoCnt')}${vidCnt()?' · '+vidCnt()+' '+t('vCnt'):''}</dd><dt>${t('kondH')}</dt><dd>${S.hasil=='lulus'?'✓ '+t('lulus'):'⚠ '+S.dmg.length+' '+t('rusak').toLowerCase()}</dd></dl>`}
+function stampHtml(){return `<div class="stamp" style="margin-top:10px"><b>${t('stempel')}</b><br>${t('oleh')}: Krani 1 (contoh)<br>${t('waktu')}: ${wib()}<br>${t('shift')}: ${shiftLb()}</div>`}
+function step3(){const m=missing(),k=kosongList();return `<div class="card"><h2>${t('s3h')}</h2><p class="hint">${t('s3p')}</p>${S.susul?`<div class="info">⏱ ${t('susTag')}</div>`:''}${sumHtml()}${S.dmg.length?`<ul class="tl" style="margin:10px 0 0">${S.dmg.map(d=>`<li class="on"><i></i><b>${d.k}</b> = ${t('kd')[d.k]} · ${esc(d.l)}</li>`).join('')}</ul><p class="hint" style="margin:6px 0 0">${t('cetakKode')}</p>`:''}${stampHtml()}
+ <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
+ ${beda().length?`<div class="info" style="border-left-color:var(--bad);margin:10px 0 0"><b>⚠ ${t('bedaH')}:</b>${bedaRows(snap())}<br>${t('bedaN')} ${t('verifK')}</div>`:S.base?`<div class="info" style="margin:10px 0 0">✓ ${t('cocok')}</div>`:''}
+ ${m.length?`<p class="err" style="color:var(--bad);margin:10px 0 0">${t('syarat')}: ${m.join(', ')}</p>`:''}</div>`}
+function doneView(){const k=S.doneKosong||[],rusak=S.doneRusak,bd=S.doneBeda||[];
+ const tl=t('tl').slice();if(rusak)tl.splice(3,0,t('tlBA'));
+ return `<div class="card ok-box"><div class="tick">✓</div><h2>${t('selesaiH')}</h2><p class="hint">${t('selesaiP')}</p>
+ <p style="margin:0"><small style="color:var(--mu)">${t('nomor')}</small><br><b style="font-size:20px;letter-spacing:.04em">${S.done}</b></p></div>
+ <div class="card"><dl class="sum"><dt>${t('noCt')}</dt><dd>${val('noCt')}</dd></dl>
+ ${S.doneGabung?`<div class="info" style="margin:10px 0 0">✓ ${t('gabung')}${bd.length?`<br><b>⚠ ${t('bedaH')}:</b>${bedaRows(bd)}<br>${t('notifOk')}.`:''}</div>`:''}
+ <div class="info" style="margin:10px 0 0">${k.length?t('adminAkan')+': '+k.join(', ').toLowerCase():t('semuaTerisi')}</div>
+ <ul class="tl">${tl.map((x,i)=>`<li class="${i<2?'on':i==2?'now':''}"><i></i>${x}</li>`).join('')}</ul></div>
+ <button class="btn pri big" id="again">＋ ${t('baru')}</button>`}
+function tourView(){const [h,p]=t('tour')[S.tour],last=S.tour==3;return `<div class="tour" role="dialog" aria-modal="true" aria-label="${h}"><div class="tc"><div class="dots">${[0,1,2,3].map(i=>`<i class="${i==S.tour?'on':''}"></i>`).join('')}</div><h2>${h}</h2><p>${p}</p><div class="acts"><button class="btn ghost" id="skipTour">${t('lewati')}</button><button class="btn nav" id="nextTour">${last?t('selesaiTur'):t('berikut')+' →'}</button></div></div></div>`}
+
+function bind(){
+ const $=id=>document.getElementById(id),on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const l=S.loket.find(x=>x.id==b.dataset.use);useBase(l);S.view='form';S.step=1;render()});
+ document.querySelectorAll('[data-sus]').forEach(b=>b.onclick=()=>{const x=S.sus[+b.dataset.sus];S.fisik=EMPTY();S.base=null;S.susul=x;S.depo=x.depo;useBase(x);S.view='form';S.step=1;render()});
+ on('start',()=>{S.view='form';S.step=1;render()});
+ on('cancel',()=>{S.susul=null;S.base=null;S.src=null;S.depo='HLC';S.fisik=EMPTY();S.view='home';render()});
+ on('back',()=>{S.step--;render()});on('next',()=>{S.step++;render()});
+ on('sample',e=>{e.preventDefault();Object.assign(S.fisik,SMPL);render()});
+ const dp=$('depo');if(dp)dp.onchange=()=>{S.depo=dp.value;render()};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;render()});
+ FLD.forEach(k=>{const e=$(k);if(e)e.oninput=()=>{S.fisik[k]=k=='nopol'?fmtPlat(e.value):/^(noCt|seal|lokPen)$/.test(k)?e.value.toUpperCase():e.value;render();const n=$(k);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
+ document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;S.photos[i]=svg((i*47+190)%360);render()});
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hasil=b.dataset.h;if(S.hasil=='lulus'){S.dmg=[];S.form=null}render()});
+ on('addDmg',()=>{S.form={k:'',l:'',n:'',fotos:[],vids:[]};render()});
+ on('addF',()=>{if(stdCnt()+extCnt()<10)S.form.fotos.push(svg((S.form.fotos.length*61+20+S.dmg.length*90)%360));render()});
+ document.querySelectorAll('[data-k]').forEach(b=>{const tip=()=>{const e=$('tipline');if(e)e.textContent=`${b.dataset.k} = ${t('kd')[b.dataset.k]}`};let h;b.onmouseenter=tip;b.onfocus=tip;b.oncontextmenu=e=>e.preventDefault();b.addEventListener('touchstart',()=>{h=setTimeout(()=>{b.dataset.lp=1;tip()},350)},{passive:true});['touchend','touchcancel','touchmove'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(h),{passive:true}));b.onclick=()=>{if(b.dataset.lp){delete b.dataset.lp;return}S.form.k=b.dataset.k;render()}});
+ const dl=$('dl');if(dl)dl.oninput=()=>{S.form.l=dl.value;const b=$('saveDmg');if(b)b.disabled=!(S.form.k&&S.form.l.trim()&&S.form.fotos.length)};const dn=$('dn');if(dn)dn.oninput=()=>S.form.n=dn.value;
+ document.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{const m=b.dataset.vadd,F=S.form;if(!F||F.vids.length>=2||vidCnt()>=4)return;const n=F.vids.length+1;const v=m=='rec'?{k:'sys',nm:'VID-'+n+'.mp4',dur:24,mb:3.9,pr:100}:m=='gal'?{k:'sys',nm:'galeri-'+n+'.mp4',dur:30,mb:4.6,cut:true,pr:0}:{k:'srv',nm:'galeri-'+n+'.mov',orig:'187 MB · 2:10',pr:100};F.vids.push(v);render();if(v.pr<100){const iv=setInterval(()=>{if(!S.form||!S.form.vids.includes(v)){clearInterval(iv);return}v.pr=Math.min(100,v.pr+20);render();if(v.pr>=100)clearInterval(iv)},350)}});
+ document.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>{S.form.vids.splice(+b.dataset.vdel,1);render()});
+ const vl=$('vl');if(vl){vl.oninput=()=>{S.form.lk=vl.value;$('vlErr').textContent=''};if(S.form.lk)vl.closest('details').open=true}
+ on('vlOk',()=>{const u=(S.form.lk||'').trim();if(!/^https:\/\/(drive|docs)\.google\.com\/[\w\-./?=&%#]+$/.test(u)){$('vlErr').textContent=t('vLinkBad');return}S.form.vids.push({k:'link',url:u,pr:100});S.form.lk='';render()});
+ on('saveDmg',()=>{S.dmg.push({...S.form});S.form=null;render()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.dmg.splice(+b.dataset.del,1);render()});
+ on('lock',()=>{const d=new Date();const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d).replace(/-/g,'').slice(2);S.done='CK-'+ymd+'-'+String(S.seq++).padStart(4,'0');S.doneKosong=kosongList();S.doneRusak=S.hasil=='rusak';if(S.susul){S.sus=S.sus.filter(x=>x!==S.susul);S.susul=null}S.doneGabung=!!S.src;S.doneBeda=snap();if(S.src)S.loket=S.loket.filter(x=>x.id!=S.src);S.list.unshift({no:S.fisik.noCt,t:new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d),st:'menunggu'});S.view='done';render()});
+ on('again',()=>{S.fisik=EMPTY();S.photos=[];S.dmg=[];S.hasil='lulus';S.form=null;S.base=null;S.src=null;S.depo='HLC';S.view='home';render()});
+ on('skipTour',()=>{S.showTour=false;render()});
+ on('nextTour',()=>{if(S.tour==3){S.showTour=false}else S.tour++;render()});
+}
+document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{S.dev=b.dataset.dev;render()});
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;render()});
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;render()});
+document.getElementById('tourAgain').onclick=()=>{S.tour=0;S.showTour=true;render()};
+window.S=S;window.render=render;
+render();
+</script>
+</body>
+</html>

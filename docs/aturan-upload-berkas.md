@@ -15,13 +15,13 @@ Disalin dari aturan ISL Hub (foto dikecilkan otomatis agar penyimpanan tidak mem
 
 | | Aturan |
 |---|---|
-| Standar | **6 foto**: 4 sisi (depan, belakang, kiri, kanan) + atas + bawah |
+| Standar | **6 foto**: 4 sisi kontainer (depan, belakang, kiri, kanan) + truk depan (nopol terlihat) + truk samping (keseluruhan kendaraan). Foto atas/bawah tidak dipakai karena sulit diambil dengan kamera HP (keputusan Ega, 17 Des 2026) |
 | Maksimum | **10 foto** per arah (masuk dan keluar masing-masing): 6 standar + 4 tambahan (mis. kerusakan, seal, plat, detail) |
 | Kurang dari 6 | Boleh disimpan, tetapi UI menampilkan daftar sisi yang belum ada dan meminta alasan singkat (usulan: tersimpan di dokumen sebagai `alasanFotoKurang`) |
 | Lebih dari 10 | Ditolak di UI **dan** di server |
 | Penegakan server | `photos.in.size() <= 10` dan `photos.out.size() <= 10` di Firestore Rules; Storage Rules membatasi ukuran dan tipe per file (Storage Rules tidak bisa menghitung jumlah berkas, jadi hitungannya dijaga di dokumen) |
 
-Tiap foto diberi label sisi (`depan`, `belakang`, `kiri`, `kanan`, `atas`, `bawah`, `tambahan`) di dokumen.
+Tiap foto diberi label sisi (`depan`, `belakang`, `kiri`, `kanan`, `trukDepan`, `trukSamping`, `tambahan`) di dokumen.
 
 ## 3. Cara memperkecil ukuran tanpa merusak detail
 
