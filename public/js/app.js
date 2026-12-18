@@ -18,12 +18,16 @@ function gambar() {
 document.addEventListener("bahasa-berubah", gambar);
 
 const { auth, db } = await mulai();
-document.getElementById("keluar").addEventListener("click", async () => { await signOut(auth); location.href = ALAMAT_MASUK(); });
+// replace (bukan href): halaman terlindung keluar dari riwayat, jadi tombol kembali tidak membukanya lagi
+const kePintu = () => { halo.textContent = peran.textContent = akun.textContent = ""; location.replace(ALAMAT_MASUK()); };
+document.getElementById("keluar").addEventListener("click", async () => { try { await signOut(auth); } finally { kePintu(); } });
+// halaman yang dipulihkan dari cache tombol kembali (bfcache) diperiksa ulang ke server
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { location.href = ALAMAT_MASUK(); return; }
+  if (!user) { kePintu(); return; }
   try {
     const s = await getDoc(doc(db, "users", user.uid));
     if (!s.exists() || s.data().aktif !== true) throw new Error("nonaktif");
     profil = s.data(); surel = user.email || ""; gambar(); document.getElementById("segera").classList.remove("hidden");
-  } catch (e) { await signOut(auth); location.href = ALAMAT_MASUK(); }
+  } catch (e) { try { await signOut(auth); } finally { kePintu(); } }
 });
