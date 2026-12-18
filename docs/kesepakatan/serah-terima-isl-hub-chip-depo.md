@@ -16,3 +16,10 @@ Di portal login ISL HUB (`public/index.html`, `js/login-portal.js`), ganti chip 
 - Daftarkan alamat portal ISL HUB pada parameter `ASAL_PORTAL` fungsi depo (CORS).
 - Keadaan galat: akun nonaktif, kode gagal, jaringan. Teks ID dan English di kamus.
 - Aturan ISL HUB berlaku (ID/EN, HP dan desktop, tema).
+
+## Tambahan (18 Des 2026): perpindahan chip tanpa perubahan terlihat
+Keputusan pemilik: saat pindah antara chip ISL HUB dan DEPO ISL, kartu login **tidak boleh terlihat berubah**; hanya chip yang menyala berpindah.
+- Sisi DEPO sudah disamakan dengan ISL HUB: judul, subjudul, label ("Email, username, atau nomor telepon", "Password"), tombol, tautan ("Belum punya akun? Daftar akun", "Lupa kata sandi?"), ikon mata, teks portal ("Pilih modul…"), EN mengikuti kamus ISL HUB, dan tanpa sakelar bahasa di halaman login. Ukuran dan posisi kartu terukur sama di HP dan desktop.
+- Sisi ISL HUB: baris chip harus **ISL HUB, DEPO ISL, Modul 3, Modul 4, Modul 5** (urutan dan warna sama dengan DEPO: biru, oranye, hijau, merah, kuning). Jangan mengubah tata letak kartu, label, atau teks di atas; bila ISL HUB mengubahnya, ubah DEPO ISL juga di repo ini.
+- Beda yang tetap: tulisan merek pojok kiri atas ("ISL HUB" vs "DEPO ISL"), sesuai pilihan pemilik.
+- Batas teknis: dua aplikasi berbeda alamat, jadi pindah chip berarti memuat halaman baru. Karena tampilan identik, yang tampak hanya kedipan singkat bila koneksi lambat.
