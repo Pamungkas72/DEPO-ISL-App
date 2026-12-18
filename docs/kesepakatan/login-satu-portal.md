@@ -61,6 +61,6 @@ Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak 
 ## Status penerapan
 | Sisi | Keadaan (18 Des 2026) |
 |---|---|
-| DEPO ISL (repo ini) | Form identik; uji kontrak ditambahkan; `LOGIN_DI_PORTAL` masih false menunggu chip DEPO di ISL HUB |
-| ISL HUB | Belum: hapus tombol "lanjut ke aplikasi DEPO", chip menukar form di tempat, login DEPO otomatis lanjut setelah Masuk, salin uji kontrak |
+| DEPO ISL (repo ini) | Form identik; uji kontrak ada; `LOGIN_DI_PORTAL` **true** (login DEPO hanya di portal) |
+| ISL HUB | Selesai (PR #231): chip menukar form di tempat, login DEPO otomatis ke serah-terima. Periksa bahwa uji kontrak sudah disalin ke repo itu |
 | Sidik jari | Dicadangkan; fitur terpisah |
