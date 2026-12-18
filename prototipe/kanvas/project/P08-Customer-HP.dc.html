@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Customer & forwarder - HP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EFFB}
+button,a{font-family:'DM Sans',system-ui,sans-serif}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+.nav:hover{filter:brightness(1.25)}
+.row:hover{border-color:#5B3DF5 !important}
+.btn:hover{filter:brightness(1.08)}
+.ghost:hover{background:#EEE9FC !important}
+.fld:focus{border-color:#5B3DF5 !important;outline:none}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.sheet{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3EFFB;color:#1B1033;font-family:'DM Sans',system-ui,sans-serif;font-size:14px">
+
+<header style="position:absolute;left:0;right:0;top:0;height:84px;padding:14px 16px 0;box-sizing:border-box;display:flex;align-items:flex-start;gap:10px;z-index:2">
+  <div style="flex:1;min-width:0">
+    <h1 style="margin:0;font:700 26px/1.15 'Outfit',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Customer & forwarder</h1>
+    <div style="color:#5E5280;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kamis, 17 Desember 2026 · induk dan TOP</div>
+  </div>
+  <button aria-label="Notifikasi" onClick="{{ toggleBell }}" style="position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;display:flex;align-items:center;justify-content:center;color:#1B1033;cursor:pointer;flex:none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4"/></svg>
+    <span style="position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF5D4D;border:2px solid #fff"></span>
+  </button>
+</header>
+
+<div class="rise" style="position:absolute;left:0;right:0;top:84px;bottom:0;overflow:auto;padding:8px 16px 112px;box-sizing:border-box">
+<sc-if value="{{ hasWarn }}" hint-placeholder-val="{{ true }}"><section style="border-radius:24px;background:#FFE1DA;border:1px solid #F3BDB2;padding:12px 14px;box-sizing:border-box;margin-bottom:16px;color:#9A2A1E">
+  <div style="font:700 15px 'Outfit',sans-serif">Pemilik tak terdaftar</div><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">{{ warnCount }}. Daftarkan agar tagihan dan akses customer benar.</div>
+  <sc-for list="{{ warns }}" as="w" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #F3BDB2"><div style="flex:1;min-width:0"><div style="font:500 13px 'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.no }}</div><div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.owner }}</div></div><button class="btn" onClick="{{ w.reg }}" style="height:44px;padding:0 16px;border-radius:14px;border:0;background:#9A2A1E;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;flex:none">Daftarkan</button></div></sc-for>
+</section></sc-if>
+<button class="btn" onClick="{{ openForm }}" style="height:44px;padding:0 20px;border-radius:14px;border:0;background:#5B3DF5;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;width:100%;margin-bottom:12px">Tambah customer</button>
+<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button class="ghost" onClick="{{ f.pick }}" style="flex:none;height:44px;padding:0 16px;border-radius:999px;border:1.5px solid {{ f.bd }};background: {{ f.bg }};color: {{ f.fg }};font-weight:600;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap">{{ f.label }}<span style="font-family:'DM Mono',monospace;font-size:12px;opacity:.8">{{ f.n }}</span></button></sc-for></div>
+<label for="q" style="position:absolute;left:-9999px">Cari customer</label>
+<input id="q" class="fld" value="{{ q }}" onInput="{{ setQ }}" placeholder="Cari nama, kode, PIC" style="width:100%;height:44px;box-sizing:border-box;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;padding:0 18px;font:400 14px 'DM Sans',sans-serif;color:#1B1033;margin-bottom:12px">
+<sc-if value="{{ hasList }}" hint-placeholder-val="{{ true }}">
+  <sc-for list="{{ list }}" as="c" hint-placeholder-count="7">
+    <button onClick="{{ c.pick }}" style="display:block;width:100%;height:84px;box-sizing:border-box;padding:12px 16px;border-radius:22px;border:1.5px solid {{ c.bd }};background:#fff;cursor:pointer;text-align:left;margin-bottom:10px;color:#1B1033">
+      <div style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.n }}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:none;height:26px;padding:0 10px;border-radius:999px;background: {{ c.tbg }};color: {{ c.tink }};font-weight:700;font-size:12px;display:flex;align-items:center">{{ c.tipeL }}</span><span style="font:500 12px 'DM Mono',monospace;color:#5E5280;flex:none">{{ c.kode }}</span><span style="flex:1;min-width:0;text-align:right;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">TOP {{ c.top }} · {{ c.dep }}</span></div>
+    </button>
+  </sc-for>
+</sc-if>
+<sc-if value="{{ noList }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;padding:32px 12px"><div style="font:700 19px 'Outfit',sans-serif">Tidak ada customer yang cocok</div><div style="color:#5E5280;margin:6px 0 14px">Coba ubah kata kunci atau tipe.</div><button class="btn" onClick="{{ clearFilter }}" style="height:44px;padding:0 20px;border-radius:14px;border:0;background:#5B3DF5;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap">Hapus filter</button></div></sc-if>
+</div>
+
+<nav aria-label="Navigasi utama" style="position:absolute;left:20px;right:20px;bottom:18px;height:66px;border-radius:33px;background:#1B1033;display:flex;align-items:center;justify-content:space-between;padding:0 9px;z-index:3">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+    <a aria-label="{{ t.label }}" aria-current="{{ t.cur }}" href="{{ t.href }}" style="position:relative;width:52px;height:52px;border-radius:50%;background: {{ t.bg }};color: {{ t.fg }};display:flex;align-items:center;justify-content:center;text-decoration:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>
+      <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#FF5D4D;color:#fff;font:700 11px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid #1B1033">{{ t.badge }}</span></sc-if>
+    </a>
+  </sc-for>
+  <button aria-label="Lainnya, buka semua halaman" aria-current="{{ moreCur }}" onClick="{{ openMore }}" style="width:52px;height:52px;border-radius:50%;border:0;background: {{ moreBg }};color: {{ moreFg }};display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg></button>
+</nav>
+
+<sc-if value="{{ hasDet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:5">
+  <div class="sheet" role="dialog" aria-label="Detail customer" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px"><div style="font:700 20px 'Outfit',sans-serif">Detail customer</div><button onClick="{{ closeSel }}" aria-label="Tutup" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:4px 20px 28px">
+<div style="display:flex;align-items:center;gap:10px"><span style="font:500 12.5px 'DM Mono',monospace;color:#5E5280;flex:1">{{ det.kode }}</span><span style="height:26px;padding:0 12px;border-radius:999px;background: {{ det.tbg }};color: {{ det.tink }};font-weight:700;font-size:12px;display:flex;align-items:center">{{ det.tipeL }}</span></div>
+<div style="font:700 21px/1.2 'Outfit',sans-serif;margin-top:10px">{{ det.n }}</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px">
+  <div style="border-radius:16px;background:#F3EFFB;padding:10px 12px"><div style="font-size:12px;color:#5E5280;font-weight:600">TOP</div><div style="font:700 17px 'Outfit',sans-serif">{{ det.top }}</div></div>
+  <div style="border-radius:16px;background:#F3EFFB;padding:10px 12px"><div style="font-size:12px;color:#5E5280;font-weight:600">Kontainer di depo</div><div style="font:700 17px 'Outfit',sans-serif">{{ det.dep }}</div></div>
+</div>
+<div style="margin-top:12px;font-size:13.5px"><div style="color:#5E5280;font-weight:600;font-size:12px">PIC</div><div style="font-weight:600">{{ det.pic }}</div><div style="font-family:'DM Mono',monospace;font-size:13px">{{ det.wa }}</div></div>
+<sc-if value="{{ isFw }}" hint-placeholder-val="{{ true }}"><div style="margin-top:14px"><div style="font:600 13px 'DM Sans',sans-serif;color:#5E5280;margin-bottom:6px">Importir yang dilayani (importirIds)</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ det.imps }}" as="i" hint-placeholder-count="4"><button onClick="{{ i.pick }}" aria-pressed="{{ i.pressed }}" style="height:44px;padding:0 14px;border-radius:999px;border:1.5px solid {{ i.bd }};background: {{ i.bg }};color: {{ i.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">{{ i.n }}</button></sc-for></div></div></sc-if>
+<sc-if value="{{ isImp }}" hint-placeholder-val="{{ false }}"><div style="margin-top:14px"><div style="font:600 13px 'DM Sans',sans-serif;color:#5E5280;margin-bottom:6px">Dilayani forwarder</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ det.via }}" as="v" hint-placeholder-count="2"><span style="height:32px;padding:0 14px;border-radius:999px;background:#D8ECFF;color:#124F8C;font-weight:600;font-size:13px;display:flex;align-items:center">{{ v.n }}</span></sc-for></div></div></sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:5">
+  <div class="sheet" role="dialog" aria-label="Tambah customer" style="position:absolute;left:0;right:0;bottom:0;top:40px;background:#fff;border-radius:28px 28px 0 0;overflow:auto;padding:20px 20px 28px;box-sizing:border-box">
+<div style="font:700 19px 'Outfit',sans-serif;margin-bottom:12px">Tambah customer</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div><label for="f-n" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Nama perusahaan</label><input id="f-n" class="fld" value="{{ fv.n }}" onInput="{{ setN }}" onBlur="{{ blurN }}" placeholder="mis. PT Contoh Tujuh" style="width:100%;height:44px;box-sizing:border-box;border-radius:14px;border:1.5px solid #D8CFF5;padding:0 14px;font:400 15px 'DM Sans',sans-serif;color:#1B1033;background:#fff"><div style="color:#9A2A1E;font-size:12.5px;margin-top:4px">{{ fe.n }}</div></div>
+  <div><div style="font-weight:600;font-size:13px;margin-bottom:5px">Tipe</div><div style="display:flex;gap:8px"><sc-for list="{{ tipeOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="flex:1;height:44px;border-radius:14px;border:1.5px solid {{ o.bd }};background: {{ o.bg }};color: {{ o.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ o.l }}</button></sc-for></div></div>
+  <div><div style="font-weight:600;font-size:13px;margin-bottom:5px">TOP</div><div style="display:flex;gap:8px"><sc-for list="{{ topOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="flex:1;height:44px;border-radius:14px;border:1.5px solid {{ o.bd }};background: {{ o.bg }};color: {{ o.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ o.l }}</button></sc-for></div></div>
+<div><label for="f-pic" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Nama PIC</label><input id="f-pic" class="fld" value="{{ fv.pic }}" onInput="{{ setPic }}" onBlur="{{ blurPic }}" placeholder="mis. Contoh PIC Delapan" style="width:100%;height:44px;box-sizing:border-box;border-radius:14px;border:1.5px solid #D8CFF5;padding:0 14px;font:400 15px 'DM Sans',sans-serif;color:#1B1033;background:#fff"><div style="color:#9A2A1E;font-size:12.5px;margin-top:4px">{{ fe.pic }}</div></div><div><label for="f-wa" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">WhatsApp PIC</label><input id="f-wa" class="fld" value="{{ fv.wa }}" onInput="{{ setWa }}" onBlur="{{ blurWa }}" placeholder="0812-0000-0199" style="width:100%;height:44px;box-sizing:border-box;border-radius:14px;border:1.5px solid #D8CFF5;padding:0 14px;font:400 15px 'DM Sans',sans-serif;color:#1B1033;background:#fff"><div style="color:#9A2A1E;font-size:12.5px;margin-top:4px">{{ fe.wa }}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onClick="{{ save }}" style="height:44px;padding:0 20px;border-radius:14px;border:0;background:#5B3DF5;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap">Simpan customer</button><button class="ghost" onClick="{{ fill }}" style="height:44px;padding:0 18px;border-radius:14px;border:1.5px solid #DCD3F5;background:#fff;color:#1B1033;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap">Isi contoh</button><button class="ghost" onClick="{{ closeForm }}" style="height:44px;padding:0 18px;border-radius:14px;border:1.5px solid #DCD3F5;background:#fff;color:#1B1033;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap">Batal</button></div>
+</div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Notifikasi" style="position:absolute;left:16px;right:16px;top:68px;background:#fff;border:1px solid #E4DCF7;border-radius:22px;padding:12px 16px;box-sizing:border-box;z-index:6;box-shadow:0 12px 32px rgba(27,16,51,.18)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font:600 17px 'Outfit',sans-serif">Notifikasi</div><button onClick="{{ toggleBell }}" style="height:44px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#3B24B5;font-weight:700;font-size:13px;cursor:pointer">Tutup</button></div>
+  <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #EEE9FC;font-size:13.5px"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.t }}</span><span style="color:#5E5280;font-family:'DM Mono',monospace;font-size:12px;flex:none">{{ n.j }}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:7">
+  <div class="sheet" role="dialog" aria-label="Semua halaman" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px"><div style="font:700 22px 'Outfit',sans-serif">Semua halaman</div><button onClick="{{ closeMore }}" aria-label="Tutup" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 24px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+        <div style="font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5E5280;padding:14px 6px 6px">{{ g.title }}</div>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+          <a href="{{ n.href }}" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:16px;background: {{ n.tbg }};color: {{ n.tfg }};font-weight:600;font-size:14.5px;text-decoration:none;margin-bottom:4px;box-sizing:border-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ n.d }}"/></svg>
+            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+            <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ true }}"><span style="min-width:20px;height:20px;border-radius:10px;background:#FF5D4D;color:#fff;font:700 11.5px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{ n.badge }}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:350px;background:#1B1033;color:#fff;border-radius:18px;padding:12px 20px 12px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;z-index:8" role="status">
+  <span style="width:26px;height:26px;border-radius:50%;background:#0E9F76;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{ toast }}
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = Object.assign({ bell: false, more: false, toast: '' }, { sel: null, filterT: 'all', q: '', formOpen: false, fv: { n: '', tipe: 'forwarder', top: 14, pic: '', wa: '' }, fe: { n: '', pic: '', wa: '' },
+  warns: [{ no: 'DEMU 205543 3', owner: 'PT Contoh Lima' }, { no: 'TEMU 310041 2', owner: 'PT Contoh Enam' }],
+  custs: [
+    { id: 'c1', kode: 'CU-001', n: 'PT Forwarder Alfa', tipe: 'forwarder', top: 14, pic: 'Contoh PIC Satu', wa: '0812-0000-0101', dep: 7, imp: ['c4', 'c5'] },
+    { id: 'c2', kode: 'CU-002', n: 'PT Forwarder Beta', tipe: 'forwarder', top: 30, pic: 'Contoh PIC Dua', wa: '0812-0000-0102', dep: 12, imp: ['c5', 'c6'] },
+    { id: 'c3', kode: 'CU-003', n: 'PT Forwarder Gama', tipe: 'forwarder', top: 0, pic: 'Contoh PIC Tiga', wa: '0812-0000-0103', dep: 9, imp: ['c7'] },
+    { id: 'c4', kode: 'CU-004', n: 'PT Contoh Satu', tipe: 'importir', top: 14, pic: 'Contoh PIC Empat', wa: '0812-0000-0104', dep: 4, imp: [] },
+    { id: 'c5', kode: 'CU-005', n: 'PT Contoh Dua', tipe: 'importir', top: 30, pic: 'Contoh PIC Lima', wa: '0812-0000-0105', dep: 3, imp: [] },
+    { id: 'c6', kode: 'CU-006', n: 'PT Contoh Tiga', tipe: 'importir', top: 0, pic: 'Contoh PIC Enam', wa: '0812-0000-0106', dep: 4, imp: [] },
+    { id: 'c7', kode: 'CU-007', n: 'PT Contoh Empat', tipe: 'importir', top: 14, pic: 'Contoh PIC Tujuh', wa: '0812-0000-0107', dep: 3, imp: [] }
+  ] });
+
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const toast = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); };
+    const KEY = 'P08-Customer';
+    const IC = {
+  dash: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z', in: 'M12 3v12 M7 10l5 5 5-5 M4 20h16', out: 'M12 15V3 M7 8l5-5 5 5 M4 20h16',
+  stok: 'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8', bon: 'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6',
+  est: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6', tarif: 'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',
+  cust: 'M4 21V5l8-2v18 M12 9h8v12 M7 9h2 M7 13h2 M7 17h2 M15 13h2 M15 17h2', sopir: 'M2 6h11v10H2z M13 10h5l3 3v3h-8z M7 19a1.5 1.5 0 1 0 .01 0 M17 19a1.5 1.5 0 1 0 .01 0',
+  abs: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2', hapus: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',
+  user: 'M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1 M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M20 20v-1a4 4 0 0 0-3-3.8', set: 'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4',
+  more: 'M5 12h.01 M12 12h.01 M19 12h.01', bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4', x: 'M6 6l12 12 M18 6L6 18'
+};
+    const navDef = [
+  ['Operasional', [['P01-Dasbor', 'Dasbor', 'dash'], ['P02-Masuk', 'Kontainer masuk', 'in', 5], ['P03-Keluar', 'Kontainer keluar', 'out', 3], ['P04-Stok', 'Stok depo', 'stok'], ['P05-Bon', 'Bon kegiatan', 'bon']]],
+  ['Keuangan', [['P06-Tagihan', 'Estimasi tagihan', 'est'], ['P07-Tarif', 'Tarif & TOP', 'tarif']]],
+  ['Data induk', [['P08-Customer', 'Customer & forwarder', 'cust'], ['P09-Sopir', 'Sopir & trucking', 'sopir']]],
+  ['Kelola', [['P10-Absensi', 'Absensi & shift', 'abs'], ['P11-Hapus', 'Ajuan hapus', 'hapus', 2], ['P12-Pengguna', 'Pengguna & peran', 'user'], ['P13-Pengaturan', 'Pengaturan', 'set']]]
+];
+    const nav = navDef.map(g => ({ title: g[0], items: g[1].map(n => { const act = n[0] === KEY; return { label: n[1], d: IC[n[2]], badge: n[3] || '', hasBadge: !!n[3], bg: act ? '#5B3DF5' : 'transparent', fg: act ? '#fff' : '#D9D0F2', cur: act ? 'page' : 'false', href: n[0] + '-HP.dc.html', tbg: act ? '#E4DEFF' : '#fff', tfg: act ? '#3B24B5' : '#1B1033' }; }) }));
+    const tabDef = [['P01-Dasbor', 'Dasbor', 'dash'], ['P02-Masuk', 'Kontainer masuk', 'in', 5], ['P03-Keluar', 'Kontainer keluar', 'out', 3], ['P04-Stok', 'Stok depo', 'stok']];
+    const inTabs = tabDef.some(t => t[0] === KEY);
+    const tabs = tabDef.map(t => ({ label: t[1], d: IC[t[2]], badge: t[3] || '', hasBadge: !!t[3], bg: t[0] === KEY ? '#5B3DF5' : 'transparent', fg: t[0] === KEY ? '#fff' : '#D9D0F2', cur: t[0] === KEY ? 'page' : 'false', href: t[0] + '-HP.dc.html' }));
+    const moreBg = inTabs ? 'transparent' : '#5B3DF5', moreFg = inTabs ? '#D9D0F2' : '#fff', moreCur = inTabs ? 'false' : 'page';
+    // ---- halaman
+
+    const TL = (t) => t === 0 ? 'Cash' : t + ' hari';
+    const TP = { forwarder: ['Forwarder', '#D8ECFF', '#124F8C'], importir: ['Importir', '#E4DEFF', '#3B24B5'] };
+    const q = s.q.trim().toLowerCase();
+    const shown = s.custs.filter(c => (s.filterT === 'all' || c.tipe === s.filterT) && (!q || (c.n + ' ' + c.kode + ' ' + c.pic).toLowerCase().indexOf(q) > -1));
+    const list = shown.map(c => ({ n: c.n, kode: c.kode, tipeL: TP[c.tipe][0], tbg: TP[c.tipe][1], tink: TP[c.tipe][2], top: TL(c.top), dep: c.dep + ' di depo', bd: s.sel === c.id && !s.formOpen ? '#5B3DF5' : '#E4DCF7', pick: () => set({ sel: c.id, formOpen: false }) }));
+    const FT = [['all', 'Semua', s.custs.length], ['forwarder', 'Forwarder', s.custs.filter(c => c.tipe === 'forwarder').length], ['importir', 'Importir', s.custs.filter(c => c.tipe === 'importir').length]];
+    const filters = FT.map(f => { const on = s.filterT === f[0]; return { label: f[1], n: f[2], bg: on ? '#1B1033' : '#fff', fg: on ? '#fff' : '#1B1033', bd: on ? '#1B1033' : '#DCD3F5', pick: () => set({ filterT: f[0] }) }; });
+    const cur = s.custs.find(c => c.id === s.sel);
+    const importirs = s.custs.filter(c => c.tipe === 'importir');
+    const toggleImp = (iid) => () => { const has = cur.imp.indexOf(iid) > -1; const nm = importirs.find(i => i.id === iid).n; set({ custs: s.custs.map(c => c.id === cur.id ? Object.assign({}, c, { imp: has ? c.imp.filter(x => x !== iid) : c.imp.concat([iid]) }) : c) }); toast(nm + (has ? ' dilepas dari ' : ' ditautkan ke ') + cur.n + '.'); };
+    let det = { n: '', kode: '', tipeL: '', tbg: '#fff', tink: '#1B1033', top: '', pic: '', wa: '', dep: 0, imps: [], via: [] };
+    if (cur) {
+      const t = TP[cur.tipe];
+      det = { n: cur.n, kode: cur.kode, tipeL: t[0], tbg: t[1], tink: t[2], top: TL(cur.top), pic: cur.pic, wa: cur.wa, dep: cur.dep,
+        imps: importirs.map(i => { const on = cur.imp.indexOf(i.id) > -1; return { n: i.n, bg: on ? '#5B3DF5' : '#fff', fg: on ? '#fff' : '#1B1033', bd: on ? '#5B3DF5' : '#DCD3F5', pressed: on, pick: toggleImp(i.id) }; }),
+        via: s.custs.filter(c => c.tipe === 'forwarder' && c.imp.indexOf(cur.id) > -1).map(c => ({ n: c.n })) };
+    }
+    const isFw = !!cur && cur.tipe === 'forwarder', isImp = !!cur && cur.tipe === 'importir';
+    const fe = s.fe, fv = s.fv;
+    const vN = (v) => v.trim().length >= 3 ? '' : 'Nama minimal 3 huruf.';
+    const vPic = (v) => v.trim().length >= 3 ? '' : 'Isi nama PIC.';
+    const vWa = (v) => /^[0-9][0-9 -]{8,15}$/.test(v.trim()) ? '' : 'Nomor WhatsApp 9–16 angka, mis. 0812-0000-0199.';
+    const setF = (k) => (e) => set({ fv: Object.assign({}, fv, { [k]: e.target.value }) });
+    const blur = (k, fn) => () => set({ fe: Object.assign({}, fe, { [k]: fn(fv[k]) }) });
+    const choice = (k, vals) => vals.map(v => { const on = fv[k] === v[0]; return { l: v[1], bg: on ? '#5B3DF5' : '#fff', fg: on ? '#fff' : '#1B1033', bd: on ? '#5B3DF5' : '#DCD3F5', pick: () => set({ fv: Object.assign({}, fv, { [k]: v[0] }) }) }; });
+    const save = () => {
+      const e = { n: vN(fv.n), pic: vPic(fv.pic), wa: vWa(fv.wa) };
+      if (e.n || e.pic || e.wa) { set({ fe: e }); return; }
+      const id = 'c' + (s.custs.length + 1), nm = fv.n.trim();
+      set({ custs: s.custs.concat([{ id, kode: 'CU-' + String(s.custs.length + 1).padStart(3, '0'), n: nm, tipe: fv.tipe, top: fv.top, pic: fv.pic.trim(), wa: fv.wa.trim(), dep: 0, imp: [] }]), sel: id, formOpen: false, warns: s.warns.filter(w => w.owner !== nm) });
+      toast(nm + ' ditambahkan ke daftar customer.');
+    };
+    const warns = s.warns.map(w => ({ no: w.no, owner: w.owner, reg: () => set({ formOpen: true, fv: { n: w.owner, tipe: 'importir', top: 14, pic: '', wa: '' }, fe: { n: '', pic: '', wa: '' } }) }));
+    const P = { filters, list, hasList: list.length > 0, noList: list.length === 0, shownCount: list.length + ' dari ' + s.custs.length + ' customer', q: s.q, setQ: (e) => set({ q: e.target.value }), clearFilter: () => set({ filterT: 'all', q: '' }),
+      det, hasDet: !!cur && !s.formOpen, noDet: !cur && !s.formOpen, isFw, isImp, closeSel: () => set({ sel: null }),
+      warns, hasWarn: warns.length > 0, warnCount: warns.length + ' kontainer memiliki pemilik yang belum terdaftar',
+      formOpen: s.formOpen, openForm: () => set({ formOpen: true, fv: { n: '', tipe: 'forwarder', top: 14, pic: '', wa: '' }, fe: { n: '', pic: '', wa: '' } }), closeForm: () => set({ formOpen: false }),
+      fv, fe, setN: setF('n'), setPic: setF('pic'), setWa: setF('wa'), blurN: blur('n', vN), blurPic: blur('pic', vPic), blurWa: blur('wa', vWa),
+      tipeOpts: choice('tipe', [['forwarder', 'Forwarder'], ['importir', 'Importir']]), topOpts: choice('top', [[0, 'Cash'], [14, '14 hari'], [30, '30 hari']]), save,
+      fill: () => set({ fv: { n: fv.n.trim() || 'PT Contoh Tujuh', tipe: 'importir', top: 14, pic: 'Contoh PIC Delapan', wa: '0812-0000-0199' }, fe: { n: '', pic: '', wa: '' } }) };
+
+    return Object.assign({ nav, d: IC, bellOpen: s.bell, toggleBell: () => set({ bell: !s.bell }), moreOpen: s.more, openMore: () => set({ more: true }), closeMore: () => set({ more: false }),
+      notifs: [{ t: '2 estimasi tagihan lewat jatuh tempo', j: '09:50' }, { t: '2 karcis menunggu TTD driver', j: '09:31' }, { t: '2 ajuan hapus menunggu Pemilik', j: '08:58' }], hasToast: !!s.toast, toast: s.toast }, P, { tabs, moreBg, moreFg, moreCur });
+  }
+}
+</script>
+</body>
+</html>

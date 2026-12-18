@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ajuan hapus - HP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EFFB}
+button{font-family:'DM Sans',system-ui,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+.nav:hover{filter:brightness(1.25)}
+.row:hover{border-color:#5B3DF5 !important}
+.btn:hover{filter:brightness(1.08)}
+.ghost:hover{background:#EEE9FC !important}
+.fld:focus{border-color:#5B3DF5 !important;outline:none}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.sheet{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3EFFB;color:#1B1033;font-family:'DM Sans',system-ui,sans-serif;font-size:14px">
+
+<header style="position:absolute;left:0;right:0;top:0;height:68px;padding:12px 16px 0;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+  <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Kembali" onClick="{{ goBack }}" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;color:#1B1033;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </sc-if>
+  <sc-if value="{{ noBack }}" hint-placeholder-val="{{ true }}">
+    <div style="width:44px;height:44px;border-radius:15px;background:#1B1033;color:#fff;font:600 16px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;flex:none">KC</div>
+  </sc-if>
+  <div style="flex:1;min-width:0;line-height:1.2">
+    <div style="font:700 21px 'Outfit',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hTitle }}</div>
+    <div style="font-size:12px;color:#3B24B5;font-weight:600;white-space:nowrap">Kepala Depo · Shift 1</div>
+  </div>
+  <button aria-label="Notifikasi" aria-expanded="{{ bellOpen }}" onClick="{{ toggleBell }}" style="position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;display:flex;align-items:center;justify-content:center;color:#1B1033;cursor:pointer;flex:none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4"/></svg>
+    <span style="position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF5D4D;border:2px solid #fff"></span>
+  </button>
+</header>
+<sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Notifikasi" style="position:absolute;left:16px;right:16px;top:64px;background:#fff;color:#1B1033;border:1px solid #E4DCF7;border-radius:22px;padding:14px;box-sizing:border-box;z-index:8;box-shadow:0 12px 32px rgba(27,16,51,.18)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font:600 16px 'Outfit',sans-serif">Notifikasi</b><button onClick="{{ toggleBell }}" style="height:44px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:#3B24B5;font-weight:600;font-size:13px;cursor:pointer">Tutup</button></div>
+  <sc-for list="{{ notifs }}" as="nf" hint-placeholder-count="3">
+    <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEE9FC;font-size:13px"><span style="flex:1;min-width:0">{{ nf.t }}</span><span style="color:#5E5280;font-size:12px;flex:none">{{ nf.w }}</span></div>
+  </sc-for>
+</div>
+</sc-if>
+
+<div class="rise" style="position:absolute;left:0;right:0;top:68px;bottom:0;overflow:auto;padding:8px 16px 112px;box-sizing:border-box">
+
+<div style="color:#5E5280;font-size:13px;margin-bottom:10px">Kamis, 17 Desember 2026 · {{ pendText }}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:#5E5280">Lihat sebagai (demo)
+  <div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#EEE9FC"><sc-for list="{{ roles }}" as="r" hint-placeholder-count="2"><button onClick="{{ r.go }}" aria-pressed="{{ r.on }}" style="height:40px;padding:0 14px;border-radius:999px;border:0;background: {{ r.bg }};color: {{ r.fg }};font-weight:600;font-size:13px;cursor:pointer">{{ r.label }}</button></sc-for></div>
+</div>
+<button onClick="{{ openForm }}" style="width:100%;height:48px;border-radius:999px;border:0;background:#5B3DF5;color:#fff;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:12px">Buat ajuan hapus</button>
+<div style="display:flex;gap:6px;margin-bottom:10px;overflow:auto">
+  <sc-for list="{{ filters }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #DCD3F5;background: {{ t.bg }};color: {{ t.fg }};font-weight:600;font-size:13px;cursor:pointer;flex:none;white-space:nowrap">{{ t.label }}</button></sc-for>
+</div>
+<sc-for list="{{ list }}" as="a" hint-placeholder-count="4">
+  <button onClick="{{ a.openSheet }}" style="display:flex;align-items:center;gap:10px;width:100%;height:80px;padding:0 14px;border-radius:22px;border:1.5px solid #E4DCF7;background:#fff;color:#1B1033;text-align:left;cursor:pointer;margin-bottom:8px;box-sizing:border-box;font-family:'DM Sans',sans-serif">
+    <div style="flex:1;min-width:0;line-height:1.4"><div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.jenis }}</div><div style="font:500 13px 'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.no }}</div><div style="font-size:12px;color:#5E5280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.oleh }} · {{ a.waktu }}</div></div>
+    <span style="height:26px;padding:0 10px;border-radius:999px;background: {{ a.sbg }};color: {{ a.sink }};font-weight:700;font-size:11.5px;display:flex;align-items:center;white-space:nowrap;flex:none">{{ a.slabel }}</span>
+  </button>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding:36px 12px;text-align:center;background:#fff;border:1px solid #E4DCF7;border-radius:26px"><div style="font:600 17px 'Outfit',sans-serif">Tidak ada ajuan di filter ini</div><div style="color:#5E5280;margin:4px 0 14px">Semua ajuan sudah diputuskan.</div><button onClick="{{ showAll }}" style="height:44px;padding:0 22px;border-radius:999px;border:0;background:#5B3DF5;color:#fff;font-weight:600;cursor:pointer">Hapus filter</button></div></sc-if>
+</div>
+
+<nav aria-label="Navigasi utama" style="position:absolute;left:20px;right:20px;bottom:18px;height:66px;border-radius:33px;background:#1B1033;display:flex;align-items:center;justify-content:space-between;padding:0 9px;z-index:3">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+    <a aria-label="{{ t.label }}" href="{{ t.href }}" aria-current="{{ t.cur }}" style="position:relative;width:52px;height:52px;border-radius:50%;background: {{ t.bg }};color: {{ t.fg }};display:flex;align-items:center;justify-content:center;text-decoration:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>
+      <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#FF5D4D;color:#fff;font:700 11px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid #1B1033">{{ t.badge }}</span></sc-if>
+    </a>
+  </sc-for>
+  <button aria-label="Lainnya" onClick="{{ openMenu }}" style="width:52px;height:52px;border-radius:50%;border:0;background: {{ moreBg }};color: {{ moreFg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ moreD }}"/></svg>
+  </button>
+</nav>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:6">
+  <div class="sheet" role="dialog" aria-label="Semua halaman" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;color:#1B1033;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between"><b style="font:600 20px 'Outfit',sans-serif">Semua halaman</b><button aria-label="Tutup menu" onClick="{{ closeMenu }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#EEE9FC;color:#1B1033;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 24px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+        <div style="font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5E5280;padding:12px 4px 6px">{{ g.title }}</div>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+          <a href="{{ n.href }}" aria-current="{{ n.cur }}" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:16px;background: {{ n.bg }};color: {{ n.txt }};font-weight:600;font-size:14.5px;text-decoration:none;margin-bottom:4px;box-sizing:border-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ n.d }}"/></svg>
+            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+            <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:22px;border-radius:11px;background:#FF5D4D;color:#fff;font:700 12px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{ n.badge }}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:6">
+  <div class="sheet" role="dialog" aria-label="Rincian ajuan" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;color:#1B1033;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:14px 16px 10px;display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span style="font:500 12px 'DM Mono',monospace;color:#5E5280">{{ det.id }}</span><div style="font:700 21px/1.2 'Outfit',sans-serif">{{ det.jenis }}</div><div style="font:500 16px 'DM Mono',monospace">{{ det.no }}</div></div><button aria-label="Tutup rincian" onClick="{{ closeSheet }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#EEE9FC;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1033;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 16px">
+      <span style="height:26px;padding:0 12px;border-radius:999px;background: {{ det.sbg }};color: {{ det.sink }};font-weight:700;font-size:12px;display:inline-flex;align-items:center">{{ det.slabel }}</span>
+      <div style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 10px;margin-top:14px;font-size:13.5px"><span style="color:#5E5280">Pengaju</span><b style="font-weight:600">{{ det.oleh }}</b><span style="color:#5E5280">Waktu</span><b style="font-weight:600">{{ det.waktu }}</b></div>
+      <div style="font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5E5280;margin:16px 0 6px">Alasan</div>
+      <div style="background:#F7F5FF;border-radius:16px;padding:12px 14px;line-height:1.45">{{ det.alasan }}</div>
+      <sc-if value="{{ det.hasKet }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;font-size:13px;font-weight:600;color:#5E5280">{{ det.ket }}</div></sc-if>
+    </div>
+    <sc-if value="{{ det.isPend }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:none;padding:12px 16px 22px;border-top:1px solid #EEE9FC">
+      <div style="display:flex;gap:8px">
+        <button onClick="{{ askReject }}" disabled="{{ cant }}" style="flex:1;height:48px;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;color:#1B1033;font-weight:600;cursor: {{ decCur }};opacity: {{ decOp }}">Tolak ajuan</button>
+        <button onClick="{{ askApprove }}" disabled="{{ cant }}" style="flex:1;height:48px;border-radius:999px;border:0;background:#C93B2B;color:#fff;font-weight:600;cursor: {{ decCur }};opacity: {{ decOp }}">Setujui hapus</button>
+      </div>
+      <sc-if value="{{ onlyOwner }}" hint-placeholder-val="{{ true }}"><div style="margin-top:10px;font-size:13px;font-weight:600;color:#9A2A1E;text-align:center">Hanya Pemilik yang memutuskan</div></sc-if>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:7">
+  <div class="sheet" role="dialog" aria-label="Buat ajuan hapus" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;color:#1B1033;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:14px 16px 6px;display:flex;align-items:center;gap:8px"><div style="flex:1;font:700 21px 'Outfit',sans-serif">Buat ajuan hapus</div><button aria-label="Tutup formulir" onClick="{{ closeForm }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#EEE9FC;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1033"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 12px">
+      <div style="color:#5E5280;font-size:13px;margin-bottom:12px">Kepala Depo tidak bisa menghapus langsung. Pemilik yang memutuskan.</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><label for="fj" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Jenis data</label>
+          <select id="fj" class="fld" value="{{ f.jenis }}" onChange="{{ setJenis }}" style="width:100%;height:48px;border-radius:14px;border:1.5px solid #DCD3F5;background:#fff;padding:0 12px;font:400 14px 'DM Sans',sans-serif;color:#1B1033"><option>Kontainer</option><option>Bon kegiatan</option><option>Estimasi tagihan</option><option>Foto kontainer</option><option>Permintaan keluar</option></select></div>
+        <div><label for="fn" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Nomor atau kode</label>
+          <input id="fn" class="fld" value="{{ f.no }}" onInput="{{ setNo }}" onBlur="{{ blurNo }}" placeholder="Contoh: DEMU 200123 9" style="width:100%;height:48px;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdNo }};background:#fff;padding:0 14px;font:400 14px 'DM Sans',sans-serif;color:#1B1033">
+          <sc-if value="{{ shNo }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#9A2A1E;font-size:12.5px;margin-top:4px">{{ errNo }}</div></sc-if></div>
+        <div><label for="fa" style="display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-bottom:4px"><span>Alasan</span><span style="font-weight:500;color:#5E5280">{{ alCount }}</span></label>
+          <textarea id="fa" class="fld" value="{{ f.alasan }}" onInput="{{ setAl }}" onBlur="{{ blurAl }}" rows="4" style="width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid {{ bdAl }};background:#fff;padding:10px 14px;font:400 14px 'DM Sans',sans-serif;color:#1B1033;resize:none"></textarea>
+          <sc-if value="{{ shAl }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#9A2A1E;font-size:12.5px;margin-top:4px">{{ errAl }}</div></sc-if></div>
+      </div>
+    </div>
+    <div style="flex:none;padding:12px 16px 22px;border-top:1px solid #EEE9FC;display:flex;gap:8px">
+      <button onClick="{{ fillForm }}" style="height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;color:#3B24B5;font-weight:600;cursor:pointer">Isi contoh</button>
+      <button onClick="{{ submit }}" style="flex:1;height:48px;border-radius:999px;border:0;background:#5B3DF5;color:#fff;font-weight:600;cursor:pointer">Kirim ajuan</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ hasConf }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:8;display:flex;align-items:flex-end">
+  <div class="sheet" role="alertdialog" aria-label="Konfirmasi keputusan" style="width:100%;background:#fff;color:#1B1033;border-radius:28px 28px 0 0;padding:20px 16px 24px;box-sizing:border-box">
+    <sc-if value="{{ isSetuju }}" hint-placeholder-val="{{ true }}"><div><div style="font:700 20px 'Outfit',sans-serif">Hapus {{ confObj }}?</div><div style="color:#5E5280;margin-top:6px;line-height:1.45">Data ini dihapus permanen dan tidak bisa dikembalikan.</div></div></sc-if>
+    <sc-if value="{{ isTolak }}" hint-placeholder-val="{{ false }}"><div><div style="font:700 20px 'Outfit',sans-serif">Tolak ajuan hapus {{ confObj }}?</div><label for="fc" style="display:block;font-weight:600;font-size:13px;margin:10px 0 4px">Catatan untuk pengaju (boleh kosong)</label><input id="fc" class="fld" value="{{ catatan }}" onInput="{{ setCatatan }}" style="width:100%;height:48px;box-sizing:border-box;border-radius:14px;border:1.5px solid #DCD3F5;padding:0 14px;font:400 14px 'DM Sans',sans-serif"></div></sc-if>
+    <div style="display:flex;gap:8px;margin-top:16px"><button onClick="{{ cancelConf }}" style="flex:1;height:48px;border-radius:999px;border:1.5px solid #DCD3F5;background:#fff;font-weight:600;cursor:pointer">Batal</button><button onClick="{{ doConf }}" style="flex:1;height:48px;border-radius:999px;border:0;background:#C93B2B;color:#fff;font-weight:600;cursor:pointer">Ya, lanjutkan</button></div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:340px;background:#1B1033;color:#fff;border-radius:18px;padding:12px 16px 12px 12px;display:flex;align-items:center;gap:12px;font-weight:600;z-index:9;box-sizing:border-box;font-size:13.5px">
+  <span style="width:26px;height:26px;border-radius:50%;background:#0E9F76;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{ toast }}
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {toast:'',bell:false,menu:false,sheet:false,fil:'menunggu',sel:'AH-261217-001',owner:false,formOpen:false,form:{jenis:'Kontainer',no:'',alasan:''},touched:{},confirm:null,catatan:'',
+ajuan:[{id:'AH-261217-001',jenis:'Kontainer',no:'DEMU 207919 0',oleh:'Admin Depo Satu',waktu:'17 Des 09.50',alasan:'Salah input nomor saat catat kedatangan. Kontainer sebenarnya DEMU 207919 6.',status:'menunggu',ket:''},{id:'AH-261217-002',jenis:'Bon kegiatan',no:'BK-261217-004',oleh:'Admin Depo Dua',waktu:'17 Des 08.35',alasan:'Bon ganda untuk kegiatan yang sama. Sudah ada BK-261217-003.',status:'menunggu',ket:''},{id:'AH-261216-003',jenis:'Estimasi tagihan',no:'EST-261214-002',oleh:'Kepala Depo Contoh',waktu:'16 Des 14.10',alasan:'Estimasi dibuat atas customer yang salah.',status:'disetujui',ket:'Disetujui Pemilik Contoh, 16 Des 15.20'},{id:'AH-261215-004',jenis:'Kontainer',no:'DEMU 205543 3',oleh:'Admin Depo Satu',waktu:'15 Des 11.05',alasan:'Ingin menghapus agar tidak tampil di daftar.',status:'ditolak',ket:'Ditolak Pemilik Contoh: kontainer masih di depo, cukup koreksi data.'},{id:'AH-261214-005',jenis:'Foto kontainer',no:'DEMU 206335 2 (atas)',oleh:'Admin Depo Dua',waktu:'14 Des 16.40',alasan:'Foto sisi atas terunggah dua kali.',status:'disetujui',ket:'Disetujui Pemilik Contoh, 14 Des 17.02'}]};
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const toast = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); };
+    const PAGE = 'hapus', PF = 'HP', TITLE = 'Ajuan hapus';
+    let badgeHapus = 2;
+
+    const ST = { menunggu: ['#FFEFC2', '#7A4B00', 'Menunggu Pemilik'], disetujui: ['#D5F5E8', '#0A6B50', 'Disetujui'], ditolak: ['#FFE1DA', '#9A2A1E', 'Ditolak'] };
+    const pend = s.ajuan.filter(a => a.status === 'menunggu');
+    badgeHapus = pend.length;
+    const cn = (st) => s.ajuan.filter(a => st === 'semua' || a.status === st).length;
+    const filters = [['menunggu', 'Menunggu'], ['disetujui', 'Disetujui'], ['ditolak', 'Ditolak'], ['semua', 'Semua']].map(f => ({ label: f[1] + ' ' + cn(f[0]), bg: s.fil === f[0] ? '#1B1033' : 'transparent', fg: s.fil === f[0] ? '#fff' : '#1B1033', on: s.fil === f[0] ? 'true' : 'false', go: () => set({ fil: f[0] }) }));
+    const shown = s.ajuan.filter(a => s.fil === 'semua' || a.status === s.fil);
+    const list = shown.map(a => { const c = ST[a.status]; return { id: a.id, jenis: a.jenis, no: a.no, oleh: a.oleh, waktu: a.waktu, sbg: c[0], sink: c[1], slabel: c[2], bd: s.sel === a.id ? '#5B3DF5' : '#E4DCF7', pick: () => set({ sel: a.id }), openSheet: () => set({ sel: a.id, sheet: true }) }; });
+    const cur = s.ajuan.filter(a => a.id === s.sel)[0] || null;
+    const cs = cur ? ST[cur.status] : ST.menunggu;
+    const det = cur ? { id: cur.id, jenis: cur.jenis, no: cur.no, oleh: cur.oleh, waktu: cur.waktu, alasan: cur.alasan, ket: cur.ket, hasKet: !!cur.ket, sbg: cs[0], sink: cs[1], slabel: cs[2], isPend: cur.status === 'menunggu', notPend: cur.status !== 'menunggu' } : { id: '', jenis: '', no: '', oleh: '', waktu: '', alasan: '', ket: '', hasKet: false, sbg: '#EEE9FC', sink: '#3B24B5', slabel: '', isPend: false, notPend: true };
+    const cant = !s.owner;
+    const F = s.form, T = s.touched;
+    const errNo = F.no.trim().length < 3 ? 'Isi nomor atau kode objek yang akan dihapus.' : '';
+    const errAl = F.alasan.trim().length < 10 ? 'Alasan minimal 10 karakter (sekarang ' + F.alasan.trim().length + ').' : '';
+    const shNo = !!T.no && !!errNo, shAl = !!T.alasan && !!errAl;
+    const conf = s.confirm;
+    const confObj = conf && cur ? cur.jenis + ' ' + cur.no : '';
+    const closeForm = () => set({ formOpen: false, touched: {} });
+    const page = {
+      owner: s.owner, ownerOff: !s.owner, roles: [{ label: 'Kepala Depo', on: !s.owner ? 'true' : 'false', bg: !s.owner ? '#1B1033' : 'transparent', fg: !s.owner ? '#fff' : '#1B1033', go: () => set({ owner: false }) }, { label: 'Pemilik', on: s.owner ? 'true' : 'false', bg: s.owner ? '#1B1033' : 'transparent', fg: s.owner ? '#fff' : '#1B1033', go: () => set({ owner: true }) }],
+      filters, list, empty: list.length === 0, hasList: list.length > 0, showAll: () => set({ fil: 'semua' }), pendN: pend.length, pendText: pend.length + ' ajuan menunggu keputusan Pemilik',
+      sheetOpen: s.sheet, closeSheet: () => set({ sheet: false }), hasSel: !!cur, noSel: !cur, det, cant, decOp: cant ? 0.45 : 1, decCur: cant ? 'not-allowed' : 'pointer', onlyOwner: cant,
+      askApprove: () => { if (!cant) set({ confirm: 'setuju', catatan: '' }); }, askReject: () => { if (!cant) set({ confirm: 'tolak', catatan: '' }); },
+      hasConf: !!conf, isSetuju: conf === 'setuju', isTolak: conf === 'tolak', confObj, catatan: s.catatan, setCatatan: (e) => set({ catatan: e.target.value }), cancelConf: () => set({ confirm: null }),
+      doConf: () => { const st = conf === 'setuju' ? 'disetujui' : 'ditolak'; const ket = (conf === 'setuju' ? 'Disetujui' : 'Ditolak') + ' Pemilik Contoh, 17 Des 10.05' + (conf === 'tolak' && s.catatan.trim() ? ': ' + s.catatan.trim() : ''); set({ ajuan: s.ajuan.map(a => a.id === cur.id ? Object.assign({}, a, { status: st, ket }) : a), confirm: null }); toast(conf === 'setuju' ? confObj + ' dihapus. Keputusan tercatat.' : 'Ajuan hapus ' + confObj + ' ditolak.'); },
+      openForm: () => set({ formOpen: true, form: { jenis: 'Kontainer', no: '', alasan: '' }, touched: {} }), formOpen: s.formOpen, closeForm,
+      f: F, setJenis: (e) => set({ form: Object.assign({}, F, { jenis: e.target.value }) }), setNo: (e) => set({ form: Object.assign({}, F, { no: e.target.value }) }), setAl: (e) => set({ form: Object.assign({}, F, { alasan: e.target.value }) }),
+      blurNo: () => set({ touched: Object.assign({}, T, { no: true }) }), blurAl: () => set({ touched: Object.assign({}, T, { alasan: true }) }),
+      errNo, errAl, shNo, shAl, bdNo: shNo ? '#FF5D4D' : '#DCD3F5', bdAl: shAl ? '#FF5D4D' : '#DCD3F5', alCount: F.alasan.trim().length + ' / min. 10',
+      fillForm: () => set({ form: { jenis: 'Kontainer', no: 'DEMU 200123 9', alasan: 'Nomor kontainer tertukar saat pencatatan, perlu dihapus dan dicatat ulang.' }, touched: {} }),
+      submit: () => { if (errNo || errAl) { set({ touched: { no: true, alasan: true } }); return; } const n = '00' + (s.ajuan.length + 1); const id = 'AH-261217-' + n.slice(-3); set({ ajuan: [{ id, jenis: F.jenis, no: F.no.trim(), oleh: 'Kepala Depo Contoh', waktu: '17 Des 10.05', alasan: F.alasan.trim(), status: 'menunggu', ket: '' }].concat(s.ajuan), formOpen: false, touched: {}, fil: 'menunggu', sel: id }); toast('Ajuan hapus ' + F.no.trim() + ' dikirim ke Pemilik.'); }
+    };
+
+    const IC={dash:'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',in:'M12 3v12 M7 10l5 5 5-5 M4 20h16',out:'M12 15V3 M7 8l5-5 5 5 M4 20h16',stok:'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',bon:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6',est:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',tarif:'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',cust:'M4 21V5l8-2v18 M12 9h8v12 M7 9h2 M7 13h2 M7 17h2 M15 13h2 M15 17h2',sopir:'M2 6h11v10H2z M13 10h5l3 3v3h-8z M7 19a1.5 1.5 0 1 0 .01 0 M17 19a1.5 1.5 0 1 0 .01 0',abs:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',hapus:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',user:'M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1 M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M20 20v-1a4 4 0 0 0-3-3.8',set:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4',menu:'M4 6h16 M4 12h16 M4 18h16'};
+    const def=[['Operasional',[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok'],['bon','Bon kegiatan','P05-Bon']]],['Keuangan',[['est','Estimasi tagihan','P06-Tagihan'],['tarif','Tarif & TOP','P07-Tarif']]],['Data induk',[['cust','Customer & forwarder','P08-Customer'],['sopir','Sopir & trucking','P09-Sopir']]],['Kelola',[['abs','Absensi & shift','P10-Absensi'],['hapus','Ajuan hapus','P11-Hapus',badgeHapus],['user','Pengguna & peran','P12-Pengguna'],['set','Pengaturan','P13-Pengaturan']]]];
+    const nav=def.map(g=>({title:g[0],items:g[1].map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false',txt:act?'#fff':'#1B1033'}})}));
+    const tabDef=[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok']];
+    const tabs=tabDef.map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false'}});
+    const moreOn=!tabDef.some(n=>n[0]===PAGE);
+    const notifs=[{t:'2 ajuan hapus menunggu keputusan Pemilik',w:'09.50'},{t:'Krani Contoh Dua tercatat telat 18 menit',w:'09.18'},{t:'2 estimasi tagihan lewat jatuh tempo',w:'08.30'}];
+    const hdr={hTitle:page.hTitle||TITLE,hasBack:!!page.hasBack,noBack:!page.hasBack,goBack:page.goBack||(()=>{}),hasToast:!!s.toast,toast:s.toast,bellOpen:s.bell,toggleBell:()=>set({bell:!s.bell}),notifs,menuOpen:s.menu,openMenu:()=>set({menu:true}),closeMenu:()=>set({menu:false}),nav,tabs,moreD:IC.menu,moreBg:moreOn?'#5B3DF5':'transparent',moreFg:moreOn?'#fff':'#D9D0F2'};
+    return Object.assign(hdr,page);
+
+  }
+}
+</script>
+</body>
+</html>

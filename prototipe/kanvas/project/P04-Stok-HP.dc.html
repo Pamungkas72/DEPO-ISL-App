@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>P04 Stok depo - HP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EFFB}
+button{font-family:'DM Sans',system-ui,sans-serif}
+a{color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+.nav:hover{filter:brightness(1.25)}
+.row:hover{border-color:#5B3DF5 !important;background:#FAF8FF !important}
+.btn:hover{filter:brightness(1.08)}
+.ghost:hover{background:#EEE9FC !important}
+.fld:focus{border-color:#5B3DF5 !important;outline:none}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.sheet{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3EFFB;color:#1B1033;font-family:'DM Sans',system-ui,sans-serif;font-size:14px">
+
+<header style="position:absolute;left:0;right:0;top:0;height:68px;padding:12px 16px 0;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+  <div style="width:44px;height:44px;border-radius:15px;background:#1B1033;color:#fff;font:600 16px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;flex:none">KC</div>
+  <div style="flex:1;min-width:0;line-height:1.25">
+    <div style="font:700 21px 'Outfit',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">P04 Stok depo</div>
+    <div style="font-size:12px;color:#3B24B5;font-weight:600;white-space:nowrap">Kepala Depo Contoh · Shift 1</div>
+  </div>
+  <button aria-label="Notifikasi" onClick="{{ toggleBell }}" style="position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;display:flex;align-items:center;justify-content:center;color:#1B1033;cursor:pointer;flex:none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4"/></svg>
+    <span style="position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF5D4D;border:2px solid #fff"></span>
+  </button>
+</header>
+
+<div class="rise" style="position:absolute;left:0;right:0;top:68px;bottom:0;overflow:auto;padding:6px 16px 112px;box-sizing:border-box">
+  <h1 style="margin:0 0 2px;font:700 28px/1.15 'Outfit',sans-serif">Stok depo</h1>
+  <div style="color:#5E5280;font-size:13px;margin-bottom:12px">Kamis, 17 Desember 2026</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div style="border-radius:24px;background:#E4DEFF;border:1px solid #CFC4F7;padding:12px 14px;box-sizing:border-box;height:112px"><div style="font-weight:600;font-size:13px;color:#3B24B5">Total di depo</div><div style="font:700 56px/1 'Outfit',sans-serif;letter-spacing:-.03em;margin-top:2px">42</div></div>
+    <div style="border-radius:24px;background:#fff;border:1px solid #E4DCF7;padding:12px 14px;box-sizing:border-box;min-width:0;height:112px;display:flex;flex-direction:column;gap:5px">
+  <div style="font-weight:600;font-size:13px;color:#5E5280">Per jenis</div>
+  <sc-for list="{{ sumJenis }}" as="b" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600"><span style="width:56px;white-space:nowrap">{{ b.l }}</span><div style="flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.8)"><div style="height:8px;border-radius:4px;width: {{ b.w }}%;background: {{ b.col }}"></div></div><span style="width:24px;text-align:right;font-family:'DM Mono',monospace">{{ b.n }}</span></div></sc-for>
+</div>
+    <div style="border-radius:24px;background:#D5F5E8;border:1px solid #A9E5CD;padding:12px 14px;box-sizing:border-box;min-width:0;height:112px;display:flex;flex-direction:column;gap:5px">
+  <div style="font-weight:600;font-size:13px;color:#0A6B50">Per ukuran</div>
+  <sc-for list="{{ sumUk }}" as="b" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600"><span style="width:56px;white-space:nowrap">{{ b.l }}</span><div style="flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.8)"><div style="height:8px;border-radius:4px;width: {{ b.w }}%;background: {{ b.col }}"></div></div><span style="width:24px;text-align:right;font-family:'DM Mono',monospace">{{ b.n }}</span></div></sc-for>
+</div>
+    <div style="border-radius:24px;background:#FFEFC2;border:1px solid #F0D98A;padding:12px 14px;box-sizing:border-box;min-width:0;height:112px;display:flex;flex-direction:column;gap:5px">
+  <div style="font-weight:600;font-size:13px;color:#7A4B00">Per umur</div>
+  <sc-for list="{{ sumUmur }}" as="b" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600"><span style="width:56px;white-space:nowrap">{{ b.l }}</span><div style="flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.8)"><div style="height:8px;border-radius:4px;width: {{ b.w }}%;background: {{ b.col }}"></div></div><span style="width:24px;text-align:right;font-family:'DM Mono',monospace">{{ b.n }}</span></div></sc-for>
+</div>
+  </div>
+  <div style="font:600 17px 'Outfit',sans-serif;margin:16px 0 8px">Denah blok</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <sc-for list="{{ bloks }}" as="b" hint-placeholder-count="6">
+      <button onClick="{{ b.on }}" aria-pressed="{{ b.pr }}" aria-label="Blok {{ b.l }}" style="height:84px;border-radius:18px;background:#fff;border:{{ b.bw }} solid {{ b.bd }};padding:8px 10px;cursor:pointer;text-align:left;min-width:0;display:flex;flex-direction:column;justify-content:space-between;color:#1B1033;box-sizing:border-box">
+        <span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 18px 'Outfit',sans-serif">{{ b.l }}</span><span style="font:700 12.5px 'DM Sans',sans-serif">{{ b.pct }}%</span></span>
+        <span style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px"><sc-for list="{{ b.cells }}" as="c" hint-placeholder-count="20"><i style="display:block;height:6px;border-radius:2px;background: {{ c.bg }}"></i></sc-for></span>
+        <span style="font-size:11.5px;color:#3B24B5;font-weight:600">{{ b.n }} kontainer</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;margin:18px 0 8px">
+    <div style="flex:1;min-width:0;font:600 17px 'Outfit',sans-serif">Daftar kontainer</div>
+    <button onClick="{{ openFilt }}" style="height:44px;padding:0 16px;border-radius:14px;border:1.5px solid #5B3DF5;background:#fff;color:#3B24B5;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6h16 M7 12h10 M10 18h4"/></svg>Filter</button>
+  </div>
+  <sc-if value="{{ anyFilter }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#3B24B5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ actText }}</span><button onClick="{{ clearAll }}" style="height:44px;padding:0 14px;border-radius:14px;border:1.5px solid #F3BDB2;background:#FFE1DA;color:#9A2A1E;font-weight:700;font-size:13px;cursor:pointer">Hapus filter</button></div></sc-if>
+  <div style="font-size:12.5px;color:#5E5280;margin-bottom:8px">{{ countText }}</div>
+  <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="5"><a class="row" href="{{ r.href }}" style="display:block;height:92px;padding:11px 14px;border-radius:22px;background:#fff;border:1.5px solid #E4DCF7;text-decoration:none;box-sizing:border-box;margin-bottom:10px;min-width:0">
+  <span style="display:flex;align-items:center;gap:6px"><span style="flex:1;min-width:0;font:500 15px 'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.no }}</span><sc-if value="{{ r.hasRf }}" hint-placeholder-val="{{ true }}"><span style="height:22px;padding:0 8px;border-radius:11px;background:#D5F5E8;color:#0A6B50;font-weight:700;font-size:11.5px;display:flex;align-items:center">RF</span></sc-if><sc-if value="{{ r.hasDg }}" hint-placeholder-val="{{ true }}"><span style="height:22px;padding:0 8px;border-radius:11px;background:#FFE1DA;color:#9A2A1E;font-weight:700;font-size:11.5px;display:flex;align-items:center">DG</span></sc-if><span style="display:inline-block;height:22px;line-height:22px;padding:0 9px;border-radius:11px;background: {{ r.fbg }};color: {{ r.ffg }};font-weight:700;font-size:11.5px;white-space:nowrap">{{ r.free }}</span></span>
+  <span style="display:block;margin-top:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.cust }}</span>
+  <span style="display:block;margin-top:3px;font-size:12.5px;color:#5E5280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.tipe }} · Blok {{ r.blok }} · umur {{ r.umur }}</span>
+</a></sc-for></sc-if>
+  <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><div style="padding:30px 12px;text-align:center;background:#fff;border-radius:24px;border:1.5px solid #E4DCF7"><div style="font:600 18px 'Outfit',sans-serif">Tidak ada kontainer yang cocok</div><div style="color:#5E5280;margin-top:4px;font-size:13px">Coba longgarkan filter atau pilih blok lain.</div><button onClick="{{ clearAll }}" style="height:48px;padding:0 22px;border-radius:14px;border:0;background:#5B3DF5;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-top:12px">Hapus filter</button></div></sc-if>
+</div>
+<sc-if value="{{ filtOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:5">
+  <div class="sheet" role="dialog" aria-label="Filter stok" style="position:absolute;left:0;right:0;bottom:0;top:90px;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:10px 16px 8px"><div style="width:40px;height:4px;border-radius:2px;background:rgba(27,16,51,.2);margin:0 auto 10px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font:700 21px 'Outfit',sans-serif">Filter stok</div><button aria-label="Tutup" onClick="{{ closeFilt }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#F3EFFB;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1033;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:4px 16px 12px">
+      <div style="font-weight:600;font-size:13px;margin:8px 0 6px">Jenis</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ jChips }}" as="c" hint-placeholder-count="3"><button class="ghost" onClick="{{ c.on }}" aria-pressed="{{ c.pr }}" style="height:44px;padding:0 13px;border-radius:999px;border:1.5px solid {{ c.bd }};background: {{ c.bg }};color: {{ c.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for></div>
+      <div style="font-weight:600;font-size:13px;margin:14px 0 6px">Ukuran</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ kChips }}" as="c" hint-placeholder-count="3"><button class="ghost" onClick="{{ c.on }}" aria-pressed="{{ c.pr }}" style="height:44px;padding:0 13px;border-radius:999px;border:1.5px solid {{ c.bd }};background: {{ c.bg }};color: {{ c.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for></div>
+      <div style="font-weight:600;font-size:13px;margin:14px 0 6px">Umur tumpukan</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ uChips }}" as="c" hint-placeholder-count="3"><button class="ghost" onClick="{{ c.on }}" aria-pressed="{{ c.pr }}" style="height:44px;padding:0 13px;border-radius:999px;border:1.5px solid {{ c.bd }};background: {{ c.bg }};color: {{ c.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for></div>
+      <div style="font-weight:600;font-size:13px;margin:14px 0 6px">Customer</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ cChips }}" as="c" hint-placeholder-count="3"><button class="ghost" onClick="{{ c.on }}" aria-pressed="{{ c.pr }}" style="height:44px;padding:0 13px;border-radius:999px;border:1.5px solid {{ c.bd }};background: {{ c.bg }};color: {{ c.fg }};font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for></div>
+    </div>
+    <div style="flex:none;padding:12px 16px 22px;border-top:1px solid #EEE9FC;display:flex;gap:10px"><button onClick="{{ clearAll }}" style="flex:none;width:130px;height:56px;border-radius:18px;border:1.5px solid #D8CFF5;background:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer;color:#1B1033">Hapus filter</button><button onClick="{{ closeFilt }}" style="flex:1;height:56px;border-radius:18px;border:0;background:#5B3DF5;color:#fff;font:700 16px 'DM Sans',sans-serif;cursor:pointer">Lihat hasil</button></div>
+  </div>
+</div>
+</sc-if>
+
+<nav aria-label="Navigasi utama" style="position:absolute;left:20px;right:20px;bottom:18px;height:66px;border-radius:33px;background:#1B1033;display:flex;align-items:center;justify-content:space-between;padding:0 9px;z-index:3">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+    <a href="{{ t.href }}" aria-label="{{ t.label }}" aria-current="{{ t.cur }}" style="position:relative;width:52px;height:52px;border-radius:50%;background: {{ t.bg }};color: {{ t.fg }};display:flex;align-items:center;justify-content:center;text-decoration:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>
+      <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#FF5D4D;color:#fff;font:700 11px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid #1B1033">{{ t.badge }}</span></sc-if>
+    </a>
+  </sc-for>
+  <button aria-label="Lainnya" onClick="{{ openMenu }}" style="width:52px;height:52px;border-radius:50%;border:0;background: {{ moreBg }};color: {{ moreFg }};display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg></button>
+</nav>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:6">
+  <div class="sheet" role="dialog" aria-label="Semua halaman" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:10px 16px 6px">
+      <div style="width:40px;height:4px;border-radius:2px;background:rgba(27,16,51,.2);margin:0 auto 10px"></div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font:700 21px 'Outfit',sans-serif">Semua halaman</div>
+      <button aria-label="Tutup" onClick="{{ closeMenu }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#F3EFFB;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1033;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 24px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+        <div style="font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5E5280;padding:12px 4px 6px">{{ g.title }}</div>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+          <a href="{{ n.href }}" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:16px;background: {{ n.bg }};color: {{ n.fg }};font-weight:600;font-size:15px;text-decoration:none;margin-bottom:6px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ n.d }}"/></svg>
+            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+            <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ true }}"><span style="min-width:22px;height:22px;border-radius:11px;background:#FF5D4D;color:#fff;font:700 12px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{ n.badge }}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Notifikasi" style="position:absolute;right:16px;top:68px;width:320px;max-width:calc(100% - 32px);background:#fff;border:1px solid #DCD3F5;border-radius:20px;padding:10px;z-index:8;box-shadow:0 12px 32px rgba(27,16,51,.18)">
+  <div style="font:600 15px 'Outfit',sans-serif;padding:6px 8px">Notifikasi</div>
+  <sc-for list="{{ notifs }}" as="nt" hint-placeholder-count="3"><div style="display:flex;gap:10px;align-items:center;padding:9px 8px;border-top:1px solid #EEE9FC;font-size:13px"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ nt.t }}</span><span style="font:400 12px 'DM Mono',monospace;color:#5E5280">{{ nt.a }}</span></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:16px;right:16px;bottom:96px;background:#1B1033;color:#fff;border-radius:18px;padding:12px 20px 12px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;z-index:9;box-sizing:border-box" role="status">
+  <span style="width:26px;height:26px;border-radius:50%;background:#0E9F76;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="min-width:0">{{ toast }}</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  say(t){ this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  chrome(active) {
+    const s = this.state, IC = {dash:'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',in:'M12 3v12 M7 10l5 5 5-5 M4 20h16',out:'M12 15V3 M7 8l5-5 5 5 M4 20h16',stok:'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',bon:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6',est:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',tarif:'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',cust:'M4 21V5l8-2v18 M12 9h8v12 M7 9h2 M7 13h2 M7 17h2 M15 13h2 M15 17h2',sopir:'M2 6h11v10H2z M13 10h5l3 3v3h-8z M7 19a1.5 1.5 0 1 0 .01 0 M17 19a1.5 1.5 0 1 0 .01 0',abs:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',hapus:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',user:'M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1 M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M20 20v-1a4 4 0 0 0-3-3.8',set:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4'};
+    const tabs = [['dash', 'Dasbor', 'P01-Dasbor'], ['in', 'Kontainer masuk', 'P02-Masuk', 5], ['out', 'Kontainer keluar', 'P03-Keluar', 3], ['stok', 'Stok depo', 'P04-Stok']].map(t => { const act = t[0] === active; return { label: t[1], d: IC[t[0]], href: t[2] + '-HP.dc.html', badge: t[3] || '', hasBadge: !!t[3], bg: act ? '#5B3DF5' : 'transparent', fg: act ? '#fff' : '#D9D0F2', cur: act ? 'page' : 'false' }; });
+    const moreAct = ['dash', 'in', 'out', 'stok'].indexOf(active) < 0;
+    const groups = [['Operasional',[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok'],['bon','Bon kegiatan','P05-Bon']]],['Keuangan',[['est','Estimasi tagihan','P06-Tagihan'],['tarif','Tarif & TOP','P07-Tarif']]],['Data induk',[['cust','Customer & forwarder','P08-Customer'],['sopir','Sopir & trucking','P09-Sopir']]],['Kelola',[['abs','Absensi & shift','P10-Absensi'],['hapus','Ajuan hapus','P11-Hapus',2],['user','Pengguna & peran','P12-Pengguna'],['set','Pengaturan','P13-Pengaturan']]]].map(g => ({ title: g[0], items: g[1].map(n => ({ label: n[1], d: IC[n[0]], href: n[2] + '-HP.dc.html', badge: n[3] || '', hasBadge: !!n[3], bg: n[0] === active ? '#E4DEFF' : '#F3EFFB', fg: n[0] === active ? '#3B24B5' : '#1B1033' })) }));
+    return { tabs, groups, moreBg: moreAct ? '#5B3DF5' : 'transparent', moreFg: moreAct ? '#fff' : '#D9D0F2', menuOpen: !!s.menu, openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }), notifs: [{ t: '2 karcis menunggu TTD driver', a: '09:31' }, { t: '2 estimasi tagihan lewat jatuh tempo', a: '08:50' }, { t: '2 ajuan hapus menunggu Pemilik', a: '08:10' }], bellOpen: !!s.bell, toggleBell: () => this.setState({ bell: !s.bell }), hasToast: !!s.toast, toast: s.toast };
+  }
+
+  state = { jenis: '', uk: '', umur: '', cust: '', blok: '', custOpen: false, filt: false, bell: false, menu: false, toast: '' };
+  data() {
+    return [
+      [1,'DEMU 200000 7','PT Forwarder Beta','DRY',40,'A',3,0,'B 2222 BBB'], [2,'TEMU 310041 2','PT Forwarder Gama','RF',40,'C',1,0,'B 3333 CCC'],
+      [3,'DEMU 200123 9','PT Contoh Empat','TNK',20,'D',5,1,'F 4444 DDD'], [4,'DEMU 203167 6','PT Forwarder Beta','DRY',20,'A',9,0,'B 1111 AAA'],
+      [5,'DEMU 203959 5','PT Forwarder Gama','DRY',40,'B',12,0,'B 2222 BBB'], [6,'DEMU 204751 4','PT Contoh Tiga','DRY',40,'B',16,0,'B 3333 CCC'],
+      [7,'DEMU 205543 3','PT Forwarder Beta','RF',20,'C',18,0,'F 4444 DDD'], [8,'DEMU 206335 2','PT Forwarder Gama','TNK',20,'E',21,1,'B 1111 AAA'],
+      [9,'DEMU 207127 1','PT Contoh Dua','DRY',40,'F',24,0,'B 2222 BBB'], [10,'DEMU 207919 0','PT Forwarder Beta','DRY',40,'A',27,0,'B 3333 CCC'],
+      [11,'DEMU 208710 9','PT Forwarder Gama','DRY',20,'C',31,0,'F 4444 DDD'], [12,'DEMU 209502 8','PT Contoh Satu','RF',20,'C',35,0,'B 1111 AAA'],
+      [13,'DEMU 210114 5','PT Forwarder Alfa','DRY',40,'E',38,0,'B 2222 BBB'], [14,'DEMU 210906 4','PT Forwarder Alfa','TNK',20,'F',42,1,'B 3333 CCC'],
+      [15,'TEMU 311822 1','PT Contoh Dua','RF',40,'D',14,0,'F 4444 DDD'], [16,'DEMU 212490 7','PT Contoh Tiga','DRY',20,'B',45,0,'B 1111 AAA']
+    ];
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const D = this.data().map(r => ({ id: r[0], no: r[1], cust: r[2], jenis: r[3], uk: r[4], blok: r[5], umur: r[6], dg: !!r[7] }));
+    const ub = (u) => u <= 7 ? '0-7' : u <= 14 ? '8-14' : u <= 30 ? '15-30' : '>30';
+    const rowsAll = D.filter(r => (!s.jenis || r.jenis === s.jenis) && (!s.uk || String(r.uk) === s.uk) && (!s.umur || ub(r.umur) === s.umur) && (!s.cust || r.cust === s.cust) && (!s.blok || r.blok === s.blok));
+    const rows = rowsAll.map(r => { const sisa = 14 - r.umur; const f = sisa < 0 ? ['Lewat ' + (-sisa) + ' hari', '#FFE1DA', '#9A2A1E'] : sisa <= 3 ? [sisa + ' hari lagi', '#FFEFC2', '#7A4B00'] : [sisa + ' hari lagi', '#D5F5E8', '#0A6B50'];
+      return { href: 'P14-Detail-HP.dc.html?id=' + r.id, no: r.no, cust: r.cust, tipe: r.uk + "' " + r.jenis, blok: r.blok, umur: r.umur + ' hari', free: f[0], fbg: f[1], ffg: f[2], hasRf: r.jenis === 'RF', hasDg: r.dg }; });
+    const chips = (arr, key) => arr.map(a => { const on = (s[key] || '') === a[0]; return { label: a[1], on: () => set({ [key]: on ? '' : a[0] }), bg: on ? '#5B3DF5' : '#fff', fg: on ? '#fff' : '#1B1033', bd: on ? '#5B3DF5' : '#D8CFF5', pr: on ? 'true' : 'false' }; });
+    const jChips = chips([['DRY', 'DRY'], ['RF', 'RF'], ['TNK', 'TNK']], 'jenis');
+    const kChips = chips([['20', "20'"], ['40', "40'"]], 'uk');
+    const uChips = chips([['0-7', '0–7 hari'], ['8-14', '8–14 hari'], ['15-30', '15–30 hari'], ['>30', '>30 hari']], 'umur');
+    const custs = Array.from(new Set(D.map(r => r.cust)));
+    const cChips = chips(custs.map(c => [c, c]), 'cust').map(c => ({ ...c, on: () => set({ cust: c.pr === 'true' ? '' : c.label, custOpen: false }) }));
+    const occ = [82, 64, 91, 47, 73, 58], cnt = [8, 6, 10, 5, 7, 6], L = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const bloks = L.map((l, i) => {
+      const on = s.blok === l, rf = D.filter(r => r.blok === l && r.jenis === 'RF').length, dg = D.filter(r => r.blok === l && r.dg).length, fill = Math.round(occ[i] * 20 / 100);
+      const cells = Array.from({ length: 20 }, (_, k) => ({ bg: k >= fill ? '#E9E4FA' : k < rf ? '#17B88A' : k < rf + dg ? '#FF5D4D' : '#6F54F7' }));
+      return { l, pct: occ[i], n: cnt[i], cells, bd: on ? '#5B3DF5' : occ[i] >= 90 ? '#FF5D4D' : '#CFC4F7', bw: on ? '3px' : '1.5px', pr: on ? 'true' : 'false', on: () => set({ blok: on ? '' : l }) };
+    });
+    const grp = (a, tot, col) => a.map(x => ({ l: x[0], n: x[1], w: Math.round(x[1] / tot * 100), col }));
+    const sumJenis = grp([['DRY', 28], ['RF', 9], ['TNK', 5]], 28, '#5B3DF5');
+    const sumUk = grp([["20'", 17], ["40'", 25]], 25, '#0E9F76');
+    const sumUmur = grp([['0–7 hari', 7], ['8–14 hari', 5], ['15–30 hari', 16], ['>30 hari', 14]], 16, '#F5A300');
+    const any = !!(s.jenis || s.uk || s.umur || s.cust || s.blok);
+    const act = [s.jenis, s.uk && (s.uk + "'"), s.umur && (s.umur + ' hari'), s.cust, s.blok && ('Blok ' + s.blok)].filter(Boolean);
+    return { ...this.chrome('stok'), rows, hasRows: rows.length > 0, noRows: rows.length === 0, jChips, kChips, uChips, cChips, bloks, sumJenis, sumUk, sumUmur,
+      anyFilter: any, filterCount: act.length, actText: act.join(' · '), countText: rows.length + ' dari ' + D.length + ' baris contoh (total depo 42)',
+      clearAll: () => set({ jenis: '', uk: '', umur: '', cust: '', blok: '', custOpen: false }), custOpen: !!s.custOpen, toggleCust: () => set({ custOpen: !s.custOpen }), custLabel: s.cust || 'Semua customer',
+      filtOpen: !!s.filt, openFilt: () => set({ filt: true }), closeFilt: () => set({ filt: false }),
+      exportList: () => this.say(rows.length + ' baris diekspor ke berkas contoh.') };
+  }
+}
+</script>
+</body>
+</html>

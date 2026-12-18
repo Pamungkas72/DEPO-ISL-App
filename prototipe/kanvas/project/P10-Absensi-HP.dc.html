@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Absensi & shift - HP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EFFB}
+button{font-family:'DM Sans',system-ui,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+.nav:hover{filter:brightness(1.25)}
+.row:hover{border-color:#5B3DF5 !important}
+.btn:hover{filter:brightness(1.08)}
+.ghost:hover{background:#EEE9FC !important}
+.fld:focus{border-color:#5B3DF5 !important;outline:none}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.sheet{animation:up .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F3EFFB;color:#1B1033;font-family:'DM Sans',system-ui,sans-serif;font-size:14px">
+
+<header style="position:absolute;left:0;right:0;top:0;height:68px;padding:12px 16px 0;box-sizing:border-box;display:flex;align-items:center;gap:10px">
+  <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Kembali" onClick="{{ goBack }}" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;color:#1B1033;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </sc-if>
+  <sc-if value="{{ noBack }}" hint-placeholder-val="{{ true }}">
+    <div style="width:44px;height:44px;border-radius:15px;background:#1B1033;color:#fff;font:600 16px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;flex:none">KC</div>
+  </sc-if>
+  <div style="flex:1;min-width:0;line-height:1.2">
+    <div style="font:700 21px 'Outfit',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hTitle }}</div>
+    <div style="font-size:12px;color:#3B24B5;font-weight:600;white-space:nowrap">Kepala Depo · Shift 1</div>
+  </div>
+  <button aria-label="Notifikasi" aria-expanded="{{ bellOpen }}" onClick="{{ toggleBell }}" style="position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid #DCD3F5;background:#fff;display:flex;align-items:center;justify-content:center;color:#1B1033;cursor:pointer;flex:none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4"/></svg>
+    <span style="position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF5D4D;border:2px solid #fff"></span>
+  </button>
+</header>
+<sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Notifikasi" style="position:absolute;left:16px;right:16px;top:64px;background:#fff;color:#1B1033;border:1px solid #E4DCF7;border-radius:22px;padding:14px;box-sizing:border-box;z-index:8;box-shadow:0 12px 32px rgba(27,16,51,.18)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font:600 16px 'Outfit',sans-serif">Notifikasi</b><button onClick="{{ toggleBell }}" style="height:44px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:#3B24B5;font-weight:600;font-size:13px;cursor:pointer">Tutup</button></div>
+  <sc-for list="{{ notifs }}" as="nf" hint-placeholder-count="3">
+    <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEE9FC;font-size:13px"><span style="flex:1;min-width:0">{{ nf.t }}</span><span style="color:#5E5280;font-size:12px;flex:none">{{ nf.w }}</span></div>
+  </sc-for>
+</div>
+</sc-if>
+
+<div class="rise" style="position:absolute;left:0;right:0;top:68px;bottom:0;overflow:auto;padding:8px 16px 112px;box-sizing:border-box">
+
+<div style="color:#5E5280;font-size:13px;margin-bottom:10px">Kamis, 17 Desember 2026 · 10.05 WIB</div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#fff;border:1px solid #E4DCF7;margin-bottom:10px">
+  <sc-for list="{{ tabs2 }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="flex:1;height:44px;border-radius:999px;border:0;background: {{ t.bg }};color: {{ t.fg }};font-weight:600;font-size:13.5px;cursor:pointer">{{ t.label }}</button></sc-for>
+</div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#EEE9FC;margin-bottom:12px">
+  <sc-for list="{{ shifts }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="flex:1;height:40px;border-radius:999px;border:0;background: {{ t.bg }};color: {{ t.fg }};font-weight:600;font-size:13px;cursor:pointer">{{ t.label }}</button></sc-for>
+</div>
+<sc-if value="{{ isHari }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px">
+  <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><div style="height:84px;border-radius:22px;background: {{ k.bg }};border:1px solid {{ k.bd }};padding:12px 14px;box-sizing:border-box;min-width:0"><div style="font-weight:600;font-size:12.5px;color: {{ k.ink }}">{{ k.label }}</div><div style="font:700 34px/1.1 'Outfit',sans-serif;margin-top:2px">{{ k.value }}</div></div></sc-for>
+</div>
+<section style="border-radius:26px;background:#E4DEFF;border:1px solid #CFC4F7;padding:14px;margin-bottom:12px;text-align:center">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;text-align:left"><div style="font:600 17px 'Outfit',sans-serif">Kode absen QR</div><span style="font-size:12px;font-weight:600;color:#3B24B5">{{ qrLabel }}</span></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+    <div style="width:132px;height:132px;background:#fff;border-radius:16px;padding:8px;box-sizing:border-box;flex:none"><svg viewBox="0 0 21 21" width="116" height="116" shape-rendering="crispEdges" role="img" aria-label="Kode QR absen, berganti tiap 30 detik"><path d="{{ qp }}" fill="#1B1033"/></svg></div>
+    <div style="flex:1;min-width:0"><div style="font:500 28px 'DM Mono',monospace">{{ clock }}</div><div style="height:6px;border-radius:3px;background:#fff;margin:8px 0 12px"><div style="height:6px;border-radius:3px;background:#5B3DF5;width: {{ qpct }}%"></div></div><button onClick="{{ newCode }}" style="height:44px;width:100%;border-radius:999px;border:0;background:#1B1033;color:#fff;font-weight:600;font-size:13px;cursor:pointer">Ganti kode</button></div>
+  </div>
+</section>
+<section style="border-radius:26px;background:#FFE1DA;border:1px solid #F3BDB2;padding:14px;margin-bottom:12px;color:#1B1033">
+  <div style="display:flex;align-items:center;justify-content:space-between"><div style="font:600 17px 'Outfit',sans-serif">Anomali</div><span style="font-size:12px;font-weight:700;color:#9A2A1E">{{ anomCount }}</span></div>
+  <sc-if value="{{ noAnom }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;font-size:13px">Tidak ada anomali hari ini.</div></sc-if>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+    <sc-for list="{{ anoms }}" as="a" hint-placeholder-count="2">
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border-radius:16px;padding:6px 6px 6px 12px;min-height:56px;box-sizing:border-box">
+        <div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.nama }}</div><div style="font-size:12px;color:#9A2A1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.ket }}</div></div>
+        <sc-if value="{{ a.open }}" hint-placeholder-val="{{ true }}"><button onClick="{{ a.tinjau }}" style="height:44px;padding:0 14px;border-radius:14px;border:0;background:#1B1033;color:#fff;font-weight:600;font-size:12.5px;cursor:pointer">Tinjau</button></sc-if>
+        <sc-if value="{{ a.rev }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:700;color:#0A6B50;padding-right:8px">Ditinjau</span></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<div style="display:flex;gap:6px;margin-bottom:10px;overflow:auto">
+  <sc-for list="{{ perans }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #DCD3F5;background: {{ t.bg }};color: {{ t.fg }};font-weight:600;font-size:13px;cursor:pointer;flex:none">{{ t.label }}</button></sc-for>
+</div>
+<sc-if value="{{ hasList }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ list }}" as="r" hint-placeholder-count="5">
+  <div style="height:76px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border:1px solid #E4DCF7;border-radius:20px;margin-bottom:8px;box-sizing:border-box">
+    <div style="width:38px;height:38px;border-radius:50%;background:#E4DEFF;color:#3B24B5;font:600 14px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;flex:none">{{ r.ini }}</div>
+    <div style="flex:1;min-width:0;line-height:1.35"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.nama }}</div><div style="font-size:12px;color:#5E5280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.peranL }} · {{ r.jam }} · {{ r.zona }}</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none">
+      <span style="height:24px;padding:0 10px;border-radius:999px;background: {{ r.sbg }};color: {{ r.sink }};font-weight:700;font-size:11.5px;display:flex;align-items:center;white-space:nowrap">{{ r.slabel }}</span>
+      <sc-if value="{{ r.hasAct }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.doAct }}" style="height:28px;padding:0 8px;border:0;background:transparent;color:#3B24B5;font-weight:700;font-size:12px;cursor:pointer;text-decoration:underline">{{ r.act }}</button></sc-if>
+    </div>
+  </div>
+</sc-for>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 12px;text-align:center;color:#5E5280"><div style="font:600 17px 'Outfit',sans-serif;color:#1B1033">Tidak ada petugas untuk filter ini</div><div style="margin:4px 0 14px">Coba pilih peran lain.</div><button onClick="{{ clearFilter }}" style="height:44px;padding:0 22px;border-radius:999px;border:0;background:#5B3DF5;color:#fff;font-weight:600;cursor:pointer">Hapus filter</button></div></sc-if>
+</sc-if>
+<sc-if value="{{ isJadwal }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12.5px;color:#5E5280;margin-bottom:10px">Ketuk sel untuk mengganti Shift 1, Shift 2, atau Libur. Kamis ditandai.</div>
+<sc-for list="{{ jrows }}" as="r" hint-placeholder-count="4">
+  <div style="background:#fff;border:1px solid #E4DCF7;border-radius:20px;padding:10px 12px;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ r.nama }}</b><span style="font-size:12px;color:#5E5280;flex:none;margin-left:8px">{{ r.peranL }}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
+      <sc-for list="{{ dh }}" as="d" hint-placeholder-count="7"><span style="text-align:center;font-size:11px;font-weight:700;color:#5E5280">{{ d.d }}</span></sc-for>
+      <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.go }}" aria-label="{{ c.lbl }}" style="height:44px;padding:0;border-radius:10px;border:2px solid {{ c.today }};background: {{ c.bg }};color: {{ c.ink }};font-weight:700;font-size:12px;cursor:pointer">{{ c.t }}</button></sc-for>
+    </div>
+  </div>
+</sc-for>
+</sc-if>
+</div>
+
+<nav aria-label="Navigasi utama" style="position:absolute;left:20px;right:20px;bottom:18px;height:66px;border-radius:33px;background:#1B1033;display:flex;align-items:center;justify-content:space-between;padding:0 9px;z-index:3">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+    <a aria-label="{{ t.label }}" href="{{ t.href }}" aria-current="{{ t.cur }}" style="position:relative;width:52px;height:52px;border-radius:50%;background: {{ t.bg }};color: {{ t.fg }};display:flex;align-items:center;justify-content:center;text-decoration:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>
+      <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#FF5D4D;color:#fff;font:700 11px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid #1B1033">{{ t.badge }}</span></sc-if>
+    </a>
+  </sc-for>
+  <button aria-label="Lainnya" onClick="{{ openMenu }}" style="width:52px;height:52px;border-radius:50%;border:0;background: {{ moreBg }};color: {{ moreFg }};display:flex;align-items:center;justify-content:center;cursor:pointer">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ moreD }}"/></svg>
+  </button>
+</nav>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(27,16,51,.5);z-index:6">
+  <div class="sheet" role="dialog" aria-label="Semua halaman" style="position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;color:#1B1033;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between"><b style="font:600 20px 'Outfit',sans-serif">Semua halaman</b><button aria-label="Tutup menu" onClick="{{ closeMenu }}" style="width:44px;height:44px;border-radius:50%;border:0;background:#EEE9FC;color:#1B1033;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 16px 24px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+        <div style="font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5E5280;padding:12px 4px 6px">{{ g.title }}</div>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+          <a href="{{ n.href }}" aria-current="{{ n.cur }}" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:16px;background: {{ n.bg }};color: {{ n.txt }};font-weight:600;font-size:14.5px;text-decoration:none;margin-bottom:4px;box-sizing:border-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ n.d }}"/></svg>
+            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+            <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:22px;border-radius:11px;background:#FF5D4D;color:#fff;font:700 12px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box">{{ n.badge }}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:340px;background:#1B1033;color:#fff;border-radius:18px;padding:12px 16px 12px 12px;display:flex;align-items:center;gap:12px;font-weight:600;z-index:9;box-sizing:border-box;font-size:13.5px">
+  <span style="width:26px;height:26px;border-radius:50%;background:#0E9F76;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{ toast }}
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {toast:'',bell:false,menu:false,tab:'hari',shift:1,peran:'semua',seed:7,sec:30,jad:{a1:['S1','S1','S1','S1','S1','L','L'],a2:['S1','S1','L','S1','S1','S1','L'],a3:['S1','L','S1','S1','S1','S1','L'],a4:['S1','S1','S1','S1','L','L','S1'],a5:['L','S1','S1','S1','S1','S1','L'],b1:['S2','S2','S2','S2','L','L','S2'],b2:['S2','L','S2','S2','S2','S2','L'],b3:['S2','S2','L','S2','S2','L','S2'],b4:['S2','S2','S2','L','S2','S2','L']},
+staff:[{id:'a1',nama:'Krani Contoh Satu',peran:'krani',shift:1,status:'hadir',jam:'08.52',zona:'Dalam zona',ket:'',rev:false},{id:'a2',nama:'Krani Contoh Dua',peran:'krani',shift:1,status:'telat',jam:'09.18',zona:'Dalam zona',ket:'Telat 18 menit',rev:false},{id:'a3',nama:'Krani Contoh Tiga',peran:'krani',shift:1,status:'luar',jam:'08.58',zona:'Di luar zona (240 m)',ket:'Absen di luar zona 240 m',rev:false},{id:'a4',nama:'Admin Depo Satu',peran:'admin',shift:1,status:'hadir',jam:'08.45',zona:'Dalam zona',ket:'',rev:false},{id:'a5',nama:'Sekuriti Contoh Satu',peran:'sekuriti',shift:1,status:'belum',jam:'',zona:'-',ket:'',rev:false},{id:'b1',nama:'Krani Contoh Empat',peran:'krani',shift:2,status:'jadwal',jam:'',zona:'-',ket:'',rev:false},{id:'b2',nama:'Krani Contoh Lima',peran:'krani',shift:2,status:'jadwal',jam:'',zona:'-',ket:'',rev:false},{id:'b3',nama:'Admin Depo Dua',peran:'admin',shift:2,status:'jadwal',jam:'',zona:'-',ket:'',rev:false},{id:'b4',nama:'Sekuriti Contoh Dua',peran:'sekuriti',shift:2,status:'jadwal',jam:'',zona:'-',ket:'',rev:false}]};
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const toast = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); };
+    const PAGE = 'abs', PF = 'HP', TITLE = 'Absensi & shift';
+    let badgeHapus = 2;
+
+    if (!this._tk) { this._tk = setInterval(() => { const x = this.state; if (x.sec <= 1) this.setState({ sec: 30, seed: x.seed + 1 }); else this.setState({ sec: x.sec - 1 }); }, 1000); }
+    const ST = { hadir: ['#D5F5E8', '#0A6B50', 'Hadir'], telat: ['#FFEFC2', '#7A4B00', 'Telat'], luar: ['#FFE1DA', '#9A2A1E', 'Di luar zona'], belum: ['#FFE1DA', '#9A2A1E', 'Belum hadir'], jadwal: ['#EEE9FC', '#3B24B5', 'Belum mulai'] };
+    const PR = { krani: 'Krani', admin: 'Admin Depo', sekuriti: 'Sekuriti' };
+    const patch = (id, o) => set({ staff: s.staff.map(x => x.id === id ? Object.assign({}, x, o) : x) });
+    const inSh = s.staff.filter(x => x.shift === s.shift);
+    const ini = (n) => { const w = n.split(' '); return w[0][0] + w[w.length - 1][0]; };
+    const list = inSh.filter(x => s.peran === 'semua' || x.peran === s.peran).map(x => {
+      const c = ST[x.status]; const anom = x.status === 'telat' || x.status === 'luar';
+      const act = x.status === 'belum' ? 'Catat hadir manual' : (anom && !x.rev ? 'Tandai ditinjau' : '');
+      return { id: x.id, nama: x.nama, peranL: PR[x.peran], ini: ini(x.nama), sbg: c[0], sink: c[1], slabel: c[2], jam: x.jam || '-', zona: x.zona, hasAct: !!act, act, noAct: !act, reviewed: anom && x.rev,
+        doAct: () => { if (x.status === 'belum') { patch(x.id, { status: 'hadir', jam: '10.05', zona: 'Dicatat manual oleh admin' }); toast(x.nama + ' dicatat hadir secara manual.'); } else { patch(x.id, { rev: true }); toast('Anomali ' + x.nama + ' ditandai sudah ditinjau.'); } } };
+    });
+    const cnt = (f) => inSh.filter(f).length;
+    const kpis = [
+      { label: 'Hadir', value: cnt(x => x.status === 'hadir' || x.status === 'telat' || x.status === 'luar') + '/' + inSh.length, bg: '#D5F5E8', bd: '#A9E5CD', ink: '#0A6B50' },
+      { label: 'Telat', value: String(cnt(x => x.status === 'telat')), bg: '#FFEFC2', bd: '#F0D98A', ink: '#7A4B00' },
+      { label: 'Di luar zona', value: String(cnt(x => x.status === 'luar')), bg: '#FFE1DA', bd: '#F3BDB2', ink: '#9A2A1E' },
+      { label: 'Belum hadir', value: String(cnt(x => x.status === 'belum')), bg: '#E4DEFF', bd: '#CFC4F7', ink: '#3B24B5' }
+    ];
+    const anoms = s.staff.filter(x => x.status === 'telat' || x.status === 'luar').map(x => ({ nama: x.nama, ket: x.ket, rev: x.rev, open: !x.rev, tinjau: () => { patch(x.id, { rev: true }); toast('Anomali ' + x.nama + ' ditandai sudah ditinjau.'); } }));
+    const anomOpen = anoms.filter(a => !a.rev).length;
+    // QR tiruan: pola dari benih yang berganti tiap 30 detik
+    let qp = '';
+    const fnd = (a, b) => (a === 0 || a === 6 || b === 0 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5));
+    for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) {
+      let on;
+      if (i < 7 && j < 7) on = fnd(i, j); else if (i < 7 && j > 13) on = fnd(i, j - 14); else if (i > 13 && j < 7) on = fnd(i - 14, j);
+      else if (i < 8 && (j < 8 || j > 12)) on = false; else if (i > 12 && j < 8) on = false;
+      else on = ((i * 31 + j * 17 + s.seed * 13 + i * j * 7) % 5) < 2;
+      if (on) qp += 'M' + j + ' ' + i + 'h1v1h-1z';
+    }
+    const qrLabel = 'Kode ' + (4821 + s.seed * 137);
+    const clock = '00:' + (s.sec < 10 ? '0' : '') + s.sec;
+    const pins = inSh.filter(x => x.status === 'hadir' || x.status === 'telat' || x.status === 'luar').map((x, i) => { const out = x.status === 'luar'; const r = out ? 96 : 14 + (i % 3) * 14; const a = i * 1.7 + (out ? 0.4 : 0); return { x: 150 + r * Math.cos(a), y: 80 + r * 0.8 * Math.sin(a), col: out ? '#FF5D4D' : '#0E9F76', l: ini(x.nama) }; });
+    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], dfull = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const CD = { S1: ['#E4DEFF', '#3B24B5', 'Shift 1'], S2: ['#FFEFC2', '#7A4B00', 'Shift 2'], L: ['#F1ECFB', '#5E5280', 'Libur'] };
+    const NX = { S1: 'S2', S2: 'L', L: 'S1' };
+    const dh = days.map((d, i) => ({ d, bg: i === 3 ? '#5B3DF5' : 'transparent', fg: i === 3 ? '#fff' : '#5E5280' }));
+    const jrows = inSh.map(x => ({ nama: x.nama, peranL: PR[x.peran], cells: s.jad[x.id].map((c, i) => ({ t: CD[c][2].replace('Shift ', 'S'), bg: CD[c][0], ink: CD[c][1], lbl: x.nama + ', ' + dfull[i] + ': ' + CD[c][2] + '. Ketuk untuk mengubah.', today: i === 3 ? '#5B3DF5' : 'transparent', go: () => { const n = NX[c]; set({ jad: Object.assign({}, s.jad, { [x.id]: s.jad[x.id].map((v, k) => k === i ? n : v) }) }); toast('Jadwal ' + x.nama + ' hari ' + dfull[i] + ' diubah ke ' + CD[n][2] + '.'); } })) }));
+    const cover = days.map((d, i) => { const a = s.staff.filter(x => s.jad[x.id][i] === 'S1').length, b = s.staff.filter(x => s.jad[x.id][i] === 'S2').length; return { t: 'S1·' + a + ' S2·' + b, bg: a && b ? '#D5F5E8' : '#FFE1DA', ink: a && b ? '#0A6B50' : '#9A2A1E' }; });
+    const mk = (arr, key, val) => arr.map(o => ({ label: o[1], bg: val === o[0] ? '#1B1033' : 'transparent', fg: val === o[0] ? '#fff' : '#1B1033', on: val === o[0] ? 'true' : 'false', go: () => set({ [key]: o[0] }) }));
+    const page = {
+      tabs2: mk([['hari', 'Roster hari ini'], ['jadwal', 'Jadwal minggu ini']], 'tab', s.tab), isHari: s.tab === 'hari', isJadwal: s.tab === 'jadwal',
+      shifts: mk([[1, 'Shift 1 · 09–21'], [2, 'Shift 2 · 21–09']], 'shift', s.shift), perans: mk([['semua', 'Semua'], ['krani', 'Krani'], ['admin', 'Admin'], ['sekuriti', 'Sekuriti']], 'peran', s.peran),
+      list, empty: list.length === 0, hasList: list.length > 0, clearFilter: () => set({ peran: 'semua' }), kpis, anoms, anomOpen, anomCount: anomOpen + ' belum ditinjau', noAnom: anoms.length === 0,
+      qp, qrLabel, clock, qpct: Math.round(s.sec / 30 * 100), newCode: () => { set({ seed: s.seed + 1, sec: 30 }); toast('Kode QR baru dibuat. Kode lama langsung tidak berlaku.'); },
+      pins, dh, jrows, cover, shiftName: s.shift === 1 ? 'Shift 1' : 'Shift 2'
+    };
+
+    const IC={dash:'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',in:'M12 3v12 M7 10l5 5 5-5 M4 20h16',out:'M12 15V3 M7 8l5-5 5 5 M4 20h16',stok:'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',bon:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6',est:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',tarif:'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',cust:'M4 21V5l8-2v18 M12 9h8v12 M7 9h2 M7 13h2 M7 17h2 M15 13h2 M15 17h2',sopir:'M2 6h11v10H2z M13 10h5l3 3v3h-8z M7 19a1.5 1.5 0 1 0 .01 0 M17 19a1.5 1.5 0 1 0 .01 0',abs:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',hapus:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',user:'M16 20v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1 M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M20 20v-1a4 4 0 0 0-3-3.8',set:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4',menu:'M4 6h16 M4 12h16 M4 18h16'};
+    const def=[['Operasional',[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok'],['bon','Bon kegiatan','P05-Bon']]],['Keuangan',[['est','Estimasi tagihan','P06-Tagihan'],['tarif','Tarif & TOP','P07-Tarif']]],['Data induk',[['cust','Customer & forwarder','P08-Customer'],['sopir','Sopir & trucking','P09-Sopir']]],['Kelola',[['abs','Absensi & shift','P10-Absensi'],['hapus','Ajuan hapus','P11-Hapus',badgeHapus],['user','Pengguna & peran','P12-Pengguna'],['set','Pengaturan','P13-Pengaturan']]]];
+    const nav=def.map(g=>({title:g[0],items:g[1].map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false',txt:act?'#fff':'#1B1033'}})}));
+    const tabDef=[['dash','Dasbor','P01-Dasbor'],['in','Kontainer masuk','P02-Masuk',5],['out','Kontainer keluar','P03-Keluar',3],['stok','Stok depo','P04-Stok']];
+    const tabs=tabDef.map(n=>{const act=n[0]===PAGE;return{label:n[1],d:IC[n[0]],href:n[2]+'-'+PF+'.dc.html',badge:n[3]||'',hasBadge:!!n[3],bg:act?'#5B3DF5':'transparent',fg:act?'#fff':'#D9D0F2',cur:act?'page':'false'}});
+    const moreOn=!tabDef.some(n=>n[0]===PAGE);
+    const notifs=[{t:'2 ajuan hapus menunggu keputusan Pemilik',w:'09.50'},{t:'Krani Contoh Dua tercatat telat 18 menit',w:'09.18'},{t:'2 estimasi tagihan lewat jatuh tempo',w:'08.30'}];
+    const hdr={hTitle:page.hTitle||TITLE,hasBack:!!page.hasBack,noBack:!page.hasBack,goBack:page.goBack||(()=>{}),hasToast:!!s.toast,toast:s.toast,bellOpen:s.bell,toggleBell:()=>set({bell:!s.bell}),notifs,menuOpen:s.menu,openMenu:()=>set({menu:true}),closeMenu:()=>set({menu:false}),nav,tabs,moreD:IC.menu,moreBg:moreOn?'#5B3DF5':'transparent',moreFg:moreOn?'#fff':'#D9D0F2'};
+    return Object.assign(hdr,page);
+
+  }
+}
+</script>
+</body>
+</html>
