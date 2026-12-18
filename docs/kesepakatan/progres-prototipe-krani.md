@@ -1,5 +1,7 @@
 # Serah terima: tinjauan prototipe krani (PR #4)
 
+> **Diperbarui 18 Des 2026:** PR #4 sudah digabung. Posisi terkini seluruh proyek: `docs/kesepakatan/progres-depo-isl.md`. Isi di bawah adalah riwayat.
+
 Untuk sesi baru yang khusus membahas PR #4. Baca berkas ini, `CLAUDE.md`, dan `docs/prototipe/README.md` lebih dulu. Tanpa data nyata di berkas ini.
 
 ## Tujuan sesi
