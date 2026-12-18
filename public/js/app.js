@@ -29,5 +29,5 @@ onAuthStateChanged(auth, async (user) => {
     const s = await getDoc(doc(db, "users", user.uid));
     if (!s.exists() || s.data().aktif !== true) throw new Error("nonaktif");
     profil = s.data(); surel = user.email || ""; gambar(); document.getElementById("segera").classList.remove("hidden");
-  } catch (e) { await signOut(auth); kePintu(); }
+  } catch (e) { try { await signOut(auth); } finally { kePintu(); } }
 });

@@ -71,7 +71,7 @@
         ]
       },
       {
-        "source": "/app.html",
+        "source": "/app{,.html}",
         "headers": [
           {
             "key": "Cache-Control",

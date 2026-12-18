@@ -13,6 +13,6 @@ test('app.js: halaman dari bfcache dimuat ulang', () => {
   assert.match(app, /pageshow[\s\S]*persisted[\s\S]*location\.reload\(\)/);
 });
 test('firebase.json: app.html Cache-Control no-store', () => {
-  const h = fb.hosting.headers.find((x) => x.source === '/app.html');
+  const h = fb.hosting.headers.find((x) => x.source === '/app{,.html}');
   assert.ok(h && h.headers.some((x) => x.key === 'Cache-Control' && x.value === 'no-store'));
 });
