@@ -1,6 +1,6 @@
 # Serah terima: chip DEPO ISL di portal ISL HUB (tahap 2)
 
-Untuk sesi di repo `Pamungkas72/ISL-HUB-App`. Baca `docs/kesepakatan/login-portal.md` di repo DEPO-ISL-App lebih dulu. Tanpa data nyata di berkas ini.
+Untuk sesi di repo `Pamungkas72/ISL-HUB-App`. Baca `docs/kesepakatan/login-portal.md` di repo DEPO-ISL-App lebih dulu. Tanpa data nyata di berkas ini. **Baca juga `docs/kesepakatan/login-satu-portal.md` (kontrak form tunggal, mengikat kedua repo).**
 
 ## Tujuan
 Di portal login ISL HUB (`public/index.html`, `js/login-portal.js`), ganti chip placeholder "Modul 2" dengan chip **DEPO ISL** (aktif); chip Modul 3 sampai 5 tetap "segera hadir" (urutan dan warna sama dengan portal depo). Memilih chip DEPO ISL menampilkan form login depo di panel yang sama; chip ISL HUB tetap seperti sekarang.
@@ -29,5 +29,7 @@ Pemilik ingin pindah chip **tidak terasa seperti pindah aplikasi**: satu klik ch
 - **Chip aktif bisa dipilih lewat alamat:** `…/index.html#depo` membuka portal dengan chip DEPO ISL menyala (dan `#isl` untuk ISL HUB). Dipakai saat keluar dari DEPO atau sesi habis.
 - **Pilihan chip diingat** di perangkat itu (localStorage), jadi pembukaan berikutnya langsung di chip terakhir.
 - **Sisi DEPO** (repo ini) sudah siap: `LOGIN_DI_PORTAL` di `public/js/konfigurasi.js`. Bila `true`, halaman login DEPO langsung mengalihkan ke portal (`#depo`), dan tombol Keluar mengarah ke sana. Nilainya `false` sampai chip DEPO ISL di ISL HUB berjalan; ubah lewat PR kecil.
+- **Status 18 Des 2026:** `LOGIN_DI_PORTAL` sudah **true** (login owner dari portal sampai masuk aplikasi DEPO diuji pemilik). Halaman login DEPO mengalihkan ke `<portal>/index.html#depo`; Keluar di `app.html` ke alamat yang sama.
+- **Konfigurasi web Firebase depo ditanam di `public/js/pintu-depo.js` repo ISL HUB** (`KONFIG_DEPO`), bukan diambil dari `/__/firebase/init.json`, karena Hosting depo tidak memberi header CORS. Bila proyek, `apiKey`, atau `authDomain` depo berubah, sesi ISL HUB wajib memperbarui berkas itu; sebaliknya, bila alamat portal ISL HUB berubah, ubah `ALAMAT_ISL_HUB` dan `ASAL_PORTAL` di repo ini.
 - Tidak ada lagi baris "pindah ke aplikasi lain" saat ganti chip: chip ISL HUB di sisi DEPO tidak muncul karena halaman login DEPO tidak ditampilkan lagi.
 - Batas teknis: pindah ke aplikasi DEPO setelah login tetap memuat halaman baru (beda alamat); itu terjadi sekali, setelah Masuk, seperti login biasa.

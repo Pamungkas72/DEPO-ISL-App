@@ -9,6 +9,9 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 - Tumpukan target: Firebase (Authentication, Firestore, Storage). Sistem lama (Laravel + FastAPI + MariaDB) sedang dipetakan untuk migrasi: `docs/pemetaan-data-legacy-ke-firestore.md`.
 - Beda dengan ISL Hub (alat internal): di sini ada **akun customer**, jadi aturan akses dan privasi lebih ketat.
 
+## Kontrak login satu portal (wajib dibaca)
+- Sebelum menyentuh login, portal, chip, atau modul baru, baca `docs/kesepakatan/login-satu-portal.md`: satu portal, satu form, isian sama di ISL HUB dan DEPO ISL, tanpa tombol "lanjut ke aplikasi". Berlaku juga untuk chip modul berikutnya. Uji: `tests/tampilan/kontrak-login.test.mjs`.
+
 ## Repo ini publik: tidak boleh ada rahasia dan data nyata
 - **Jangan pernah menulis** ke repo, issue, PR, komentar, atau berkas `.md`: data customer (nama, alamat, PIC, harga/tarif nyata), nomor kontainer atau nomor dokumen nyata, password atau hash, token, isi `.env` / `config.json`, kunci akun layanan, atau contoh baris dari database lama.
 - Cukup **struktur dan nama kolom**, angka agregat, dan data tiruan yang jelas fiktif (mis. `ABCD1234567`, "PT Contoh").

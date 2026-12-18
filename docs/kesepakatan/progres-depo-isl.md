@@ -14,15 +14,16 @@ Untuk sesi berikutnya (repo `Pamungkas72/DEPO-ISL-App`). Baca berkas ini, `CLAUD
 | PR | #1 sampai #11 semuanya digabung; tidak ada PR terbuka |
 
 ## 2. Kontrak dengan repo ISL HUB (jangan dilanggar)
+Kontrak form tunggal: `docs/kesepakatan/login-satu-portal.md` (18 Des 2026), dengan uji otomatis.
 Rinci di `docs/kesepakatan/serah-terima-isl-hub-chip-depo.md`. Ringkas:
 - Portal ISL HUB adalah **satu-satunya pintu login**; chip menukar form di tempat tanpa muat halaman baru; `#depo` / `#isl` memilih chip; chip terakhir diingat.
 - Baris chip: ISL HUB, DEPO ISL, Modul 3, 4, 5. Kartu login tidak boleh berubah di satu sisi saja.
-- DEPO menunggu sesi ISL HUB. Sakelar `LOGIN_DI_PORTAL` di `public/js/konfigurasi.js` masih **false**. Setelah Ega menguji chip DEPO di ISL HUB (login owner sampai masuk aplikasi DEPO) dan mengabari, ubah ke **true** lewat PR kecil.
+- Sakelar `LOGIN_DI_PORTAL` di `public/js/konfigurasi.js` sudah **true** (18 Des 2026, PR ISL HUB #231 digabung dan login owner dari portal diuji Ega). Konfigurasi web depo ditanam di `pintu-depo.js` ISL HUB; ubah bersama bila proyek depo berubah.
 - Alamat ISL HUB sementara sudah dipasang (`ALAMAT_ISL_HUB`, `ASAL_PORTAL`); ganti bila domain final ditetapkan.
 
 ## 3. Tugas pemilik yang masih terbuka
 1. Atur kata sandi Admin Pusat dan Kepala Depo (Firebase Console, Authentication, Reset password).
-2. Uji login owner di https://depo-isl-1.web.app (HP dan desktop) dan setelah chip ISL HUB jadi, uji dari portal.
+2. ~~Uji login owner dari portal~~ selesai (18 Des 2026). Tinggal uji di HP dan desktop untuk peran lain setelah kata sandi diatur.
 3. Anggaran dan peringatan penagihan Blaze; rotasi kredensial legacy setelah migrasi (`docs/keamanan/tugas-pemilik.md`).
 
 ## 4. Prototipe: apa yang sudah disepakati dan apa yang belum
