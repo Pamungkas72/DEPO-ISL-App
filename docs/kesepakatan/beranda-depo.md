@@ -1,0 +1,33 @@
+# Kesepakatan: Beranda sistem depo (peran owner, admin pusat, kepala depo, admin depo)
+
+Disepakati Ega, 20 Des 2026. Acuan desain: kanvas "DEPO ISL: desain tampilan sistem depo", halaman Putaran 3, **2C palet C (Navy dan Oranye ISL)**, mode gelap dan terang. Prototipe: `docs/prototipe/beranda-depo.html`. Krani dan customer tidak termasuk.
+
+## Ringkasan
+1. **Tujuan:** satu beranda depo yang menjawab "apa yang perlu saya kerjakan sekarang dan bagaimana kondisi depo".
+2. **Pengguna:** Owner, Admin Pusat, Kepala Depo, Admin Depo. Isi sama; menu, tombol aksi, dan peringatan menyesuaikan peran.
+3. **Isi beranda:** empat kartu angka (di depo, masuk, keluar, perlu tindakan Anda), peta penumpukan blok A/B/C/R, peringatan, customer terbanyak, tren 14 hari (masuk, keluar, lebih dari 14 hari).
+4. **Sumber angka (prototipe):** data fiktif. Versi nyata: agregat dari kontainer di depo, per hari.
+5. **Tidak termasuk:** halaman lain di menu (Kontainer, Keluar, Dokumen, Ajuan hapus, Jadwal, Akun, Tarif dan TOP), tampilan krani dan customer, cetak dokumen.
+6. **Aturan lintas halaman:** HP dan desktop, gelap dan terang per akun, Indonesia dan English, warna lewat variabel tema, kartu sejenis sama ukuran.
+7. **Status** selalu ikon + teks (▲ kritis, ◆ peringatan, ● baik, ○ info), tidak hanya warna.
+
+## Tabel logika
+| Jika | Maka |
+|---|---|
+| Peran Admin Depo | Melihat peringatan operasional; aksi: Cocokkan karcis. Menu tanpa Jadwal, Akun, Tarif dan TOP. |
+| Peran Kepala Depo | Menambah Jadwal dan Akun; aksi: Verifikasi beda data, Tetapkan susulan, Setujui absen. |
+| Peran Admin Pusat | Menambah Tarif dan TOP, pilihan depo, kartu depo lain; aksi: Isi tarif. |
+| Peran Owner | Semua; satu-satunya yang boleh **Putuskan ajuan hapus**. |
+| Peringatan di luar wewenang aksi | Tampil tanpa tombol, bertulis "Menunggu" dan nama peran yang berwenang. |
+| Kartu "Perlu tindakan Anda" | Jumlah peringatan yang boleh diaksi peran itu. |
+| Slot kontainer > 14 hari | Warna amber + tanda ◆ pada peta; dihitung pada tren "Lebih dari 14 hari". |
+| Klik slot | Panel menampilkan blok, baris, kolom, kontainer, customer, umur (atau "Kosong"). |
+| Klik baris customer | Ringkasan: jumlah, persen dari depo, jumlah > 14 hari. |
+| Sentuh tren | Garis penanda di hari yang sama pada tiga grafik; tombol Tabel menampilkan angka. |
+| Tidak ada peringatan | Keadaan kosong: "Semua beres". |
+| Tombol aksi di prototipe | Hanya memunculkan pemberitahuan "belum aktif". |
+
+## Keputusan
+- Palet: Navy dan Oranye ISL (identitas perusahaan). Oranye = aksi utama.
+- Customer hanya dilihat staf; isi beranda tidak pernah tampil ke customer.
+- Perubahan lain saat membangun: berhenti dan tanya.

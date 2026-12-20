@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Beranda Depo</title>
+<meta name="claude:search" content="Prototipe beranda sistem depo kontainer untuk owner, admin pusat, kepala depo, dan admin depo: peta penumpukan, peringatan, customer terbanyak, tren 14 hari. Data fiktif.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE ruang kendali depo: tenang, padat, tegas
+   COLOUR Navy dan Oranye ISL (kesepakatan beranda-depo.md); gelap dan terang lewat variabel
+   LAYOUT HP = satu kolom + dok bawah; desktop = rel ikon + grid */
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--fl:#338ced;--oth:#55688F;--top:#050B18;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--oldd:#081226;--s1:#338ced;--s2:#e76624;--s3:#00a888}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--fl:#1F6FD1;--oth:#A8B5D0;--top:#E2E8F3;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--oldd:#3A2A00;--s1:#2370cd;--s2:#c4501a;--s3:#00806a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.45 Sora,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(14px,2vw);background:var(--sf);border-bottom:1px solid var(--bd)}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;min-height:36px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.stage{padding:16px max(8px,2vw) 40px;display:flex;justify-content:center}
+.frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;position:relative}
+.frame.hp{max-width:390px;height:800px;display:flex;flex-direction:column}
+.frame.dk{max-width:1240px;display:flex;min-height:900px}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:14px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.s-bad{color:var(--bad)}.s-wn{color:var(--wn)}.s-ok{color:var(--ok)}.s-nt{color:var(--mu)}
+.bt{min-height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--rs);color:var(--ink);padding:0 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.bt.p{background:var(--ac);border-color:var(--ac);color:var(--acd)}
+.bt.s{min-height:34px}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{margin:0;font-size:15px;font-weight:700}
+.sub{font-size:12px;color:var(--mu)}
+.rail{width:68px;flex:none;background:var(--sf);border-right:1px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--ac);color:var(--acd);display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:8px;flex:none}
+.nv{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--mu);display:grid;place-items:center}
+.nv[aria-current=page]{background:var(--rs);color:var(--ac)}
+.main{flex:1;display:flex;flex-direction:column}
+.hdr{display:flex;align-items:center;gap:14px;padding:0 18px;height:56px;background:var(--sf);border-bottom:1px solid var(--bd);flex:none}
+.hdr input{width:220px;min-height:36px;border:1px solid var(--bd);border-radius:10px;background:var(--rs);padding:0 12px}
+.badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.body{padding:16px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hp .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{height:92px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center}
+.hp .kpi{height:76px;padding:10px 14px}
+.kpi .n{font-size:34px;font-weight:800;line-height:1.1}.hp .kpi .n{font-size:26px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.hp .row2{grid-template-columns:1fr}
+.al{border-top:1px solid var(--bd);padding:10px 0;display:flex;flex-direction:column;gap:4px;height:100px}.al>*{flex:none}.al>div:last-child{margin-top:auto}
+.hp .al{height:112px;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-top:8px;background:var(--sf)}
+.rk{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;align-items:center;gap:12px;height:40px;width:100%;border:0;background:none;text-align:left;padding:0 6px;border-radius:8px;font-weight:600;font-size:13px}
+.hp .rk{grid-template-columns:104px minmax(0,1fr) 28px;height:44px;font-size:12.5px}
+.rk[aria-pressed=true]{background:var(--rs)}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:4px;background:var(--rs);border:1px solid var(--bd);border-radius:20px;padding:6px}
+.dock button{flex:1;min-height:52px;border:0;background:none;color:var(--mu);border-radius:14px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dock button[aria-current=page]{background:var(--sf);color:var(--ac)}
+.scroll{flex:1;overflow:auto;padding:12px 12px 96px;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
+.empty{padding:28px 12px;text-align:center;color:var(--mu)}
+.slotbox{background:var(--rs);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;height:132px;overflow:hidden}
+.hit{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--mu);padding:5px 4px}td{padding:5px 4px;border-top:1px solid var(--bd)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1><span data-i="app.title"></span><small data-i="app.sub"></small></h1>
+  <span class="seg" role="group" data-aria="ctl.screen"><button data-act="screen" data-v="hp" data-i="ctl.hp"></button><button data-act="screen" data-v="dk" data-i="ctl.dk"></button></span>
+  <span class="seg" role="group" data-aria="ctl.role"><button data-act="role" data-v="owner" data-i="role.owner"></button><button data-act="role" data-v="hq" data-i="role.hq"></button><button data-act="role" data-v="head" data-i="role.head"></button><button data-act="role" data-v="admin" data-i="role.admin"></button></span>
+  <span class="seg" role="group" data-aria="ctl.lang"><button data-act="lang" data-v="id">ID</button><button data-act="lang" data-v="en">EN</button></span>
+  <span class="seg" role="group" data-aria="ctl.theme"><button data-act="theme" data-v="light" data-i="ctl.light"></button><button data-act="theme" data-v="dark" data-i="ctl.dark"></button></span>
+</div>
+<div class="stage"><div class="frame dk" id="frame"></div></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+const D={
+id:{'app.title':'Prototipe DEPO ISL: Beranda Depo','app.sub':'Data fiktif. Klik peran, bahasa, dan tema di bawah untuk mencoba.','ctl.hp':'HP','ctl.dk':'Desktop','ctl.screen':'Layar','ctl.role':'Lihat sebagai peran','ctl.lang':'Bahasa','ctl.theme':'Tema','ctl.light':'Terang','ctl.dark':'Gelap',
+'role.owner':'Owner','role.hq':'Admin Pusat','role.head':'Kepala Depo','role.admin':'Admin Depo',
+'nav.home':'Beranda','nav.cont':'Kontainer','nav.out':'Keluar','nav.docs':'Dokumen','nav.del':'Ajuan hapus','nav.sched':'Jadwal','nav.acc':'Akun','nav.tarif':'Tarif dan TOP','nav.search':'Cari','nav.more':'Lainnya','nav.menu':'Menu utama',
+'hdr.depo':'Depo ISL','hdr.shift':'Shift 1','hdr.search':'Cari kontainer, customer, nopol','hdr.crit':'kritis','hdr.warn':'peringatan',
+'kpi.depot':'Kontainer di depo','kpi.in':'Masuk hari ini','kpi.out':'Keluar hari ini','kpi.mine':'Perlu tindakan Anda','kpi.dy':'+3 dari kemarin','kpi.iy':'+4 dari kemarin','kpi.oy':'+2 dari kemarin','kpi.wait':'{n} menunggu orang lain','kpi.depotS':'Di depo','kpi.mineS':'Tindakan Anda',
+'map.title':'Peta penumpukan','map.hint':'Klik slot untuk melihat isinya','map.used':'{n} dari 160 slot terisi','map.block':'Blok {b}','map.sel':'Slot terpilih','map.pos':'Blok {b} · baris {r} · kolom {c}','map.empty':'Slot kosong','map.ready':'Siap menerima kontainer','map.day':'Hari ke-{n}','map.free':'Kosong','map.fill':'Terisi (14 hari atau kurang)','map.fillS':'Terisi','map.old':'Lebih dari 14 hari','map.other':'Depo lain','map.slots':'{d} {n} dari {t} slot','map.aria':'Peta blok penumpukan A, B, C, dan R',
+'al.title':'Peringatan','al.items':'{n} item','al.none':'Semua beres. Tidak ada peringatan untuk peran ini.','al.wait':'Menunggu','lv.bad':'KRITIS','lv.wn':'PERINGATAN','lv.nt':'INFO',
+'al.seal':'Beda data nomor seal {n}','al.karcis':'Karcis ditahan: dokumen tidak cocok','al.hapus':'Ajuan hapus: kontainer salah input','al.susulan':'Pemeriksaan susulan {n}','al.absen':'Krani 1 hadir, belum absen','al.tarif':'Customer baru belum punya tarif dan TOP',
+'cta.verify':'Verifikasi','cta.match':'Cocokkan','cta.decide':'Putuskan','cta.set':'Tetapkan','cta.approve':'Setujui','cta.tarif':'Isi tarif','toast.cta':'Prototipe: aksi "{a}" belum aktif.',
+'rk.title':'Customer terbanyak di depo','rk.sub':'Jumlah kontainer di penumpukan, dari 84','rk.other':'Customer lain','rk.sel':'{c} · {n} kontainer, {p}% dari depo, {o} lebih dari 14 hari',
+'tr.title':'Tren 14 hari','tr.sub':'Tiap grafik punya skala sendiri','tr.in':'Masuk','tr.out':'Keluar','tr.old':'Lebih dari 14 hari','tr.sel':'Dipilih: {d} Des','tr.date':'Tanggal','tr.tbl':'Tabel','tr.chart':'Diagram','tr.aria':'Tiga grafik garis 14 hari: masuk, keluar, lebih dari 14 hari',
+'pg.soon':'Halaman "{p}" dibahas pada tahap berikutnya.','pg.back':'Kembali ke Beranda','dep.all':'Semua depo'},
+en:{'app.title':'DEPO ISL Prototype: Depot Home','app.sub':'Fictional data. Use role, language and theme below to try it.','ctl.hp':'Phone','ctl.dk':'Desktop','ctl.screen':'Screen','ctl.role':'View as role','ctl.lang':'Language','ctl.theme':'Theme','ctl.light':'Light','ctl.dark':'Dark',
+'role.owner':'Owner','role.hq':'HQ Admin','role.head':'Depot Head','role.admin':'Depot Admin',
+'nav.home':'Home','nav.cont':'Containers','nav.out':'Out','nav.docs':'Documents','nav.del':'Delete requests','nav.sched':'Schedule','nav.acc':'Accounts','nav.tarif':'Tariffs and terms','nav.search':'Search','nav.more':'More','nav.menu':'Main menu',
+'hdr.depo':'ISL Depot','hdr.shift':'Shift 1','hdr.search':'Search container, customer, plate','hdr.crit':'critical','hdr.warn':'warnings',
+'kpi.depot':'Containers in depot','kpi.in':'In today','kpi.out':'Out today','kpi.mine':'Needs your action','kpi.dy':'+3 vs yesterday','kpi.iy':'+4 vs yesterday','kpi.oy':'+2 vs yesterday','kpi.wait':'{n} waiting on others','kpi.depotS':'In depot','kpi.mineS':'Your actions',
+'map.title':'Yard map','map.hint':'Click a slot to see what is in it','map.used':'{n} of 160 slots used','map.block':'Block {b}','map.sel':'Selected slot','map.pos':'Block {b} · row {r} · column {c}','map.empty':'Empty slot','map.ready':'Ready to receive a container','map.day':'Day {n}','map.free':'Empty','map.fill':'Occupied (14 days or less)','map.fillS':'Occupied','map.old':'Over 14 days','map.other':'Other depots','map.slots':'{d} {n} of {t} slots','map.aria':'Yard map of blocks A, B, C and R',
+'al.title':'Alerts','al.items':'{n} items','al.none':'All clear. No alerts for this role.','al.wait':'Waiting','lv.bad':'CRITICAL','lv.wn':'WARNING','lv.nt':'INFO',
+'al.seal':'Seal number mismatch {n}','al.karcis':'Gate pass on hold: documents do not match','al.hapus':'Delete request: container entered by mistake','al.susulan':'Follow-up inspection {n}','al.absen':'Inspector 1 is present, not yet checked in','al.tarif':'New customer has no tariff and terms',
+'cta.verify':'Verify','cta.match':'Match','cta.decide':'Decide','cta.set':'Assign','cta.approve':'Approve','cta.tarif':'Set tariff','toast.cta':'Prototype: action "{a}" is not active yet.',
+'rk.title':'Top customers in the depot','rk.sub':'Containers in the yard, out of 84','rk.other':'Other customers','rk.sel':'{c} · {n} containers, {p}% of depot, {o} over 14 days',
+'tr.title':'14-day trend','tr.sub':'Each chart has its own scale','tr.in':'In','tr.out':'Out','tr.old':'Over 14 days','tr.sel':'Selected: Dec {d}','tr.date':'Date','tr.tbl':'Table','tr.chart':'Chart','tr.aria':'Three 14-day line charts: in, out, over 14 days',
+'pg.soon':'The "{p}" page comes in the next stage.','pg.back':'Back to Home','dep.all':'All depots'}};
+const S={screen:matchMedia('(max-width:700px)').matches?'hp':'dk',lang:'id',theme:'dark',role:'head',page:'home',tbl:false,slot:{b:0,i:10},hov:13,rk:0};
+const t=(k,p)=>{let s=(D[S.lang][k]??k);for(const x in p||{})s=s.replace('{'+x+'}',p[x]);return s};
+const R={owner:4,hq:3,head:2,admin:1},rank=()=>R[S.role];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',cont:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',out:'M2 6h12v10H2zM14 9h4l3 3v4h-7zM6 17.5a1.5 1.5 0 1 0 .01 0M17 17.5a1.5 1.5 0 1 0 .01 0',docs:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',sched:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',acc:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M18 14c2.2.5 3.5 2.4 3.5 6',tarif:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',more:'M4 7h16M4 12h16M4 17h16'};
+const ic=(n,s=21)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const NAV=[['home',1],['cont',1],['out',1],['docs',1],['del',1],['sched',2],['acc',2],['tarif',3]];
+const ALERTS=[{id:'seal',sev:'bad',k:'al.seal',n:'ABCU 100003 1',tm:'10:12',see:1,act:2,who:'role.head',cta:'cta.verify'},{id:'karcis',sev:'bad',k:'al.karcis',tm:'10:12',see:1,act:1,who:'role.admin',cta:'cta.match'},{id:'hapus',sev:'bad',k:'al.hapus',tm:'09:30',see:2,act:4,who:'role.owner',cta:'cta.decide'},{id:'susulan',sev:'wn',k:'al.susulan',n:'DEMU 200001 5',tm:'08:10',see:1,act:2,who:'role.head',cta:'cta.set'},{id:'absen',sev:'wn',k:'al.absen',tm:'09:20',see:2,act:2,who:'role.head',cta:'cta.approve'},{id:'tarif',sev:'nt',k:'al.tarif',tm:'-',see:3,act:3,who:'role.hq',cta:'cta.tarif'}];
+const SY={bad:'▲',wn:'◆',nt:'○',ok:'●'};
+// peta: blok A,B,C,R @ 40 slot; terisi 24+21+27+12=84; lebih dari 14 hari 2+1+3+2=8
+const BL=[['A',24,[3,17]],['B',21,[9]],['C',27,[2,11,20]],['R',12,[1,8]]],CUS=['PT Contoh','PT Contoh Dua','CV Contoh Tiga'];
+const RK=[['PT Contoh',22,3],['PT Contoh Dua',17,2],['CV Contoh Tiga',12,1],['PT Contoh Empat',9,1],['PT Contoh Lima',7,1],['rk.other',17,0]];
+const D14=[7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+const SR=[['tr.in','--s1',[12,15,11,14,9,13,10,14,11,16,9,13,8,12]],['tr.out','--s2',[9,11,10,12,8,10,7,10,12,11,13,9,7,9]],['tr.old','--s3',[5,5,6,6,6,7,7,7,7,8,8,8,8,8]]];
+const slotInfo=(b,i)=>({filled:i<BL[b][1],old:BL[b][2].includes(i),seed:b*40+i});
+
+function alerts(){const v=ALERTS.filter(a=>rank()>=a.see);return{v,mine:v.filter(a=>rank()>=a.act)}}
+function mapSvg(hp){const st=hp?20:29,cs=hp?17:26,ox=hp?[0,180,0,180]:[0,256,0,256],oy=hp?[0,0,140,140]:[0,0,190,190],top=hp?18:22,vb=hp?'0 0 340 272':'0 0 500 360';let g='',m='',h='';
+BL.forEach((bl,b)=>{g+=`<text x="${ox[b]}" y="${oy[b]+(hp?11:12)}" font-size="${hp?11.5:12.5}" font-weight="700" fill="var(--ink)">${t('map.block',{b:bl[0]})} · ${bl[1]}/40</text>`;
+for(let i=0;i<40;i++){const q=slotInfo(b,i),x=ox[b]+(i%8)*st,y=oy[b]+top+Math.floor(i/8)*st,on=S.slot.b===b&&S.slot.i===i;
+g+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="${hp?4:5}" fill="${!q.filled?'var(--rs)':q.old?'#fbb315':'var(--fl)'}" stroke="${on?'var(--ink)':q.filled?'none':'var(--bd)'}" stroke-width="${on?2.5:1}"/>`;
+if(q.filled&&q.old){const c=cs/2;m+=`<path d="M${x+c},${y+c-4.5}l4.5,4.5-4.5,4.5-4.5-4.5z" fill="var(--oldd)"/>`}
+const lb=slotLabel(b,i);h+=`<rect class="hit" tabindex="0" role="button" aria-label="${esc(lb)}" data-act="slot" data-b="${b}" data-i="${i}" x="${x}" y="${y}" width="${st}" height="${st}" fill="transparent"/>`}});
+return `<svg viewBox="${vb}" width="100%" role="group" aria-label="${t('map.aria')}" style="display:block">${g}${m}${h}</svg>`}
+function slotLabel(b,i){const q=slotInfo(b,i);return t('map.pos',{b:BL[b][0],r:Math.floor(i/8)+1,c:i%8+1})+' · '+(q.filled?'ABCU '+(100100+q.seed*7)+' '+q.seed%10:t('map.empty'))}
+function slotPanel(){const{b,i}=S.slot,q=slotInfo(b,i);let cc,sy,lbl;if(!q.filled){cc='s-nt';sy='○';lbl=t('map.free')}else if(q.old){cc='s-wn';sy='◆';lbl=t('map.day',{n:15+q.seed%6})}else{cc='s-ok';sy='●';lbl=t('map.day',{n:1+q.seed%12})}
+return `<div class="slotbox" aria-live="polite"><div class="sub" style="font-weight:700">${t('map.sel')}</div><div class="el" style="font-weight:800;margin-top:4px">${t('map.pos',{b:BL[b][0],r:Math.floor(i/8)+1,c:i%8+1})}</div><div class="el" style="font-weight:700;margin-top:6px">${q.filled?'ABCU '+(100100+q.seed*7)+' '+q.seed%10:t('map.empty')}</div><div class="el sub">${q.filled?CUS[q.seed%3]:t('map.ready')}</div><div class="st ${cc}" style="margin-top:6px">${sy} ${lbl}</div></div>`}
+function legend(){return `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu)"><span><span class="sw" style="background:var(--rs);border:1px solid var(--bd)"></span> ${t('map.free')}</span><span><span class="sw" style="background:var(--fl)"></span> ${t(S.screen==='hp'?'map.fillS':'map.fill')}</span><span><span class="sw" style="background:#fbb315"></span> ◆ ${t('map.old')}</span></div>`}
+function alertsHtml(hp){const{v}=alerts();if(!v.length)return `<div class="empty">${t('al.none')}</div>`;
+return v.slice(0,hp?3:4).map(a=>{const can=rank()>=a.act;return `<div class="al"><div style="display:flex"><span class="st s-${a.sev}">${SY[a.sev]} ${t('lv.'+(a.sev==='bad'?'bad':a.sev))}</span><span class="sub" style="margin-left:auto">${a.tm==='-'?'':a.tm}</span></div><div class="el" style="font-weight:700;font-size:13px">${esc(t(a.k,{n:a.n}))}</div><div style="display:flex;align-items:center;gap:8px;margin-top:auto"><span class="el sub" style="flex:1">${t(a.who)}</span>${can?`<button class="bt p s" data-act="cta" data-v="${a.cta}">${t(a.cta)}</button>`:`<span class="sub">${t('al.wait')}</span>`}</div></div>`}).join('')}
+function rankHtml(){const sel=RK[S.rk];const rows=RK.map((r,i)=>{const l=r[0].startsWith('rk.')?t(r[0]):r[0];return `<button class="rk" aria-pressed="${S.rk===i}" data-act="rk" data-v="${i}"><span class="el">${esc(l)}</span><span style="height:14px;border-radius:0 7px 7px 0;background:${i===5?'var(--oth)':'var(--fl)'};width:${r[1]/22*100}%;display:block;min-width:4px"></span><span style="text-align:right">${r[1]}</span></button>`}).join('');
+const l=sel[0].startsWith('rk.')?t(sel[0]):sel[0];return `<h2>${t('rk.title')}</h2><div class="sub" style="margin-bottom:6px">${t('rk.sub')}</div>${rows}<div class="sub" style="margin-top:8px;padding:10px 12px;background:var(--rs);border-radius:10px"><b style="color:var(--ink)">${esc(l)}</b> · ${t('rk.sel',{c:'',n:sel[1],p:Math.round(sel[1]/84*100),o:sel[2]}).replace(/^ · /,'')}</div>`}
+function trendHtml(hp){const W=hp?312:304,L0=4,step=(W-L0)/13;let body='';
+if(S.tbl){return `<table><thead><tr><th>${t('tr.date')}</th><th>${t('tr.in')}</th><th>${t('tr.out')}</th><th>${t('tr.old')}</th></tr></thead><tbody>${D14.slice(7).map((d,i)=>`<tr><td>${d} Des</td><td>${SR[0][2][7+i]}</td><td>${SR[1][2][7+i]}</td><td>${SR[2][2][7+i]}</td></tr>`).join('')}</tbody></table>`.replace(/Des/g,S.lang==='en'?'Dec':'Des')}
+SR.forEach((s,k)=>{const y0=k*80,top=y0+26,bot=y0+66,v=s[2],lo=Math.min(...v),hi=Math.max(...v),sy=x=>bot-(bot-top)*(x-lo)/Math.max(1,hi-lo),sx=i=>L0+step*i;
+body+=`<rect x="0" y="${y0+3}" width="10" height="10" rx="2" fill="var(${s[1]})"/><text x="16" y="${y0+12}" font-size="12" font-weight="700" fill="var(--ink)">${t(s[0])}</text><text x="${W}" y="${y0+12}" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">${v[S.hov]}</text>`+
+`<path d="${v.map((x,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(x).toFixed(1)).join('')}" fill="none" stroke="var(${s[1]})" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><line x1="${sx(S.hov)}" x2="${sx(S.hov)}" y1="${top-2}" y2="${bot+2}" stroke="var(--mu)" stroke-dasharray="3 3"/><circle cx="${sx(S.hov)}" cy="${sy(v[S.hov])}" r="4.5" fill="var(${s[1]})" stroke="var(--sf)" stroke-width="2.5"/>`;
+v.forEach((x,i)=>{body+=`<rect class="hit" data-act="hov" data-v="${i}" x="${sx(i)-step/2}" y="${y0+18}" width="${step}" height="58" fill="transparent"/>`})});
+const d=D14[S.hov]+' '+(S.lang==='en'?'Dec':'Des');
+body+=`<text x="0" y="248" font-size="10.5" fill="var(--mu)">7 ${S.lang==='en'?'Dec':'Des'}</text><text x="${W/2}" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t('tr.sel',{d:D14[S.hov]}).replace(/Des/g,S.lang==='en'?'Dec':'Des')}</text><text x="${W}" y="248" text-anchor="end" font-size="10.5" fill="var(--mu)">20 ${S.lang==='en'?'Dec':'Des'}</text>`;
+return `<svg viewBox="0 0 ${W} 252" width="100%" role="img" aria-label="${t('tr.aria')}" style="display:block">${body}</svg>`}
+function trendCard(hp){return `<section class="pn" style="padding:16px 18px 10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="flex:1"><h2>${t('tr.title')}</h2><div class="sub">${t('tr.sub')}</div></div><button class="bt s" aria-pressed="${S.tbl}" data-act="tbl">${t(S.tbl?'tr.chart':'tr.tbl')}</button></div>${trendHtml(hp)}</section>`}
+function kpis(){const{v,mine}=alerts(),hp=S.screen==='hp';const k=[[hp?'kpi.depotS':'kpi.depot',84,'kpi.dy'],['kpi.in',12,'kpi.iy'],['kpi.out',9,'kpi.oy'],[hp?'kpi.mineS':'kpi.mine',mine.length,null,t('kpi.wait',{n:v.length-mine.length})]];
+return `<div class="kpis">${k.map(x=>`<div class="pn kpi"><div class="el sub" style="font-weight:600">${t(x[0])}</div><div style="display:flex;align-items:baseline;gap:10px"><span class="n">${x[1]}</span>${hp?'':`<span class="el sub">${x[2]?t(x[2]):x[3]}</span>`}</div></div>`).join('')}</div>`}
+function homeHtml(){const hp=S.screen==='hp',{v}=alerts();
+const map=`<section class="pn" style="padding:16px 18px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1"><h2>${t('map.title')} · HLC</h2><div class="sub">${t('map.hint')}</div></div><span class="st s-nt">${hp?'84 / 160':t('map.used',{n:84})}</span></div>${hp?mapSvg(true)+'<div style="margin-top:8px">'+slotPanel().replace('height:132px','height:auto')+'</div><div style="margin-top:8px">'+legend()+'</div>':`<div style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px">${mapSvg(false)}<div style="display:flex;flex-direction:column;gap:12px">${slotPanel()}${legend()}${rank()>=3?`<div style="border-top:1px solid var(--bd);padding-top:10px" class="sub"><b style="color:var(--ink)">${t('map.other')}</b><br>${t('map.slots',{d:'Pasoso',n:61,t:100})}<br>${t('map.slots',{d:'Karem',n:37,t:80})}</div>`:''}</div></div>`}</section>`;
+const al=`<section class="pn" style="padding:14px 16px 6px" aria-label="${t('al.title')}"><div style="display:flex;align-items:center"><h2 style="flex:1">${t('al.title')}</h2><span class="st s-nt">${t('al.items',{n:v.length})}</span></div>${alertsHtml(false)}</section>`;
+const alHp=`<section><div style="display:flex;align-items:center"><h2 style="flex:1">${t('al.title')}</h2><span class="st s-nt">${t('al.items',{n:v.length})}</span></div>${alertsHtml(true)}</section>`;
+const rkc=`<section class="pn" style="padding:16px 18px 14px">${rankHtml()}</section>`;
+if(hp)return kpis()+map+alHp+rkc+trendCard(true);
+return kpis()+`<div class="row2">${map}${al}</div><div class="row2">${rkc}${trendCard(false)}</div>`}
+function pageHtml(){if(S.page==='home')return homeHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
+function render(){const hp=S.screen==='hp',{v}=alerts(),nb=v.filter(a=>a.sev==='bad').length,nw=v.filter(a=>a.sev==='wn').length;
+document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;
+const f=document.getElementById('frame');f.className='frame '+S.screen;
+const nav=NAV.filter(n=>rank()>=n[1]);
+if(hp){const dock=[['home','nav.home',1],['search','nav.search',0],['cont','nav.cont',0],['more','nav.more',0]];
+f.innerHTML=`<header class="hdr" style="padding:0 14px;height:auto;padding-block:10px"><span class="logo" style="margin:0;width:36px;height:36px;border-radius:10px;font-size:13px">ISL</span><div style="flex:1"><div style="font-weight:800">${t('hdr.depo')} · HLC</div><div class="sub"><b style="color:var(--ink)">10:55</b> · ${t('hdr.shift')} · ${t('role.'+S.role)}</div></div><span class="st s-bad">▲${nb}</span><span class="st s-wn">◆${nw}</span></header><div class="scroll">${pageHtml()}</div><nav class="dock" aria-label="${t('nav.menu')}">${dock.map(d=>`<button ${S.page==='home'&&d[2]?'aria-current="page"':''} data-act="page" data-v="${d[2]?'home':d[0]==='more'?'acc':d[0]==='cont'?'cont':'home'}">${ic(d[0])}<span>${t(d[1])}</span></button>`).join('')}</nav>`}
+else f.innerHTML=`<nav class="rail" aria-label="${t('nav.menu')}"><div class="logo">ISL</div>${nav.map(n=>`<button class="nv" ${S.page===n[0]?'aria-current="page"':''} aria-label="${t('nav.'+n[0])}" title="${t('nav.'+n[0])}" data-act="page" data-v="${n[0]}">${ic(n[0])}</button>`).join('')}</nav><div class="main"><header class="hdr"><b style="font-size:15px">${t('hdr.depo')} · HLC${rank()>=3?' ▾':''}</b><span class="sub"><b style="color:var(--ink)">10:55</b> · ${t('hdr.shift')} · 09.00–21.00</span><span style="flex:1"></span><span class="st s-bad">▲ ${nb} ${t('hdr.crit')}</span><span class="st s-wn">◆ ${nw} ${t('hdr.warn')}</span><input aria-label="${t('nav.search')}" placeholder="${t('hdr.search')}"><span class="badge">${t('role.'+S.role)}</span></header><div class="body">${pageHtml()}</div></div>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.aria)));
+document.title=t('app.title');
+document.querySelectorAll('.ctl [data-act]').forEach(b=>{const m={screen:S.screen,role:S.role,lang:S.lang,theme:S.theme}[b.dataset.act];b.setAttribute('aria-pressed',m===b.dataset.v)})}
+let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+function act(el){const a=el.dataset.act,v=el.dataset.v;
+if(a==='screen')S.screen=v;else if(a==='role'){S.role=v;if(S.page!=='home'&&!NAV.some(n=>n[0]===S.page&&rank()>=n[1]))S.page='home'}else if(a==='lang')S.lang=v;else if(a==='theme')S.theme=v;
+else if(a==='tbl')S.tbl=!S.tbl;else if(a==='slot')S.slot={b:+el.dataset.b,i:+el.dataset.i};else if(a==='hov')S.hov=+v;else if(a==='rk')S.rk=+v;else if(a==='page')S.page=v;
+else if(a==='cta'){toast(t('toast.cta',{a:t(v)}));return}
+render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button]')){e.preventDefault();act(e.target)}});
+render();
+</script>
+</body>
+</html>
