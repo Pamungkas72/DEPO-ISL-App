@@ -13,8 +13,8 @@ Jika gh ditolak, minta saya menambahkan repo itu lewat add_repo. Salin login-sat
 
 PEKERJAAN SISI ISL HUB
 1. Daily Job: tambah kelompok "Tim DEPO" (hanya baca) berisi hasil kerja tim depo dan absensinya. Peran lain hanya melihat; tidak ada penulisan.
-2. Absensi: HRD (dan master) mengelola zona dan template jadwal untuk krani DEPO; Kepala Depo hanya baca, kecuali pemegang izin tukar shift (hanya shift timnya). Tentukan tempat izin itu bersama saya.
-3. Jalur data DEPO ke ISL HUB: ISL HUB tidak membaca Firestore DEPO. Rancang konsumsi fungsi hanya-baca dari DEPO (kontrak input/output, peran, batas laju), dan sinkron satu arah zona/template ISL HUB ke DEPO. Tulis kontraknya di docs/kesepakatan, jangan membangun sebelum disepakati kedua sisi.
+2. Absensi: HRD (dan master) mengelola zona dan template jadwal untuk krani DEPO; Kepala Depo hanya baca, kecuali menukar shift anggota timnya sendiri (izin ada pada Kepala Depo, bukan HRD). Data absen tim DEPO harus tampil REAL TIME di ISL HUB dan untuk akun HRD diperlakukan sama dengan karyawan ISL HUB (kolom, periode, laporan, persetujuan dinas luar), tim DEPO sebagai kelompok.
+3. Jalur data DEPO ke ISL HUB: ISL HUB tidak membaca Firestore DEPO. Usulan real time: DEPO mendorong tiap kejadian absen ke fungsi penerima ISL HUB (terautentikasi, bertanda tangan, idempoten) yang menulis salinan hanya-baca; rancang kontrak data, peran, batas laju, dan sinkron satu arah zona/template ISL HUB ke DEPO. Tulis kontraknya di docs/kesepakatan, jangan membangun sebelum disepakati kedua sisi.
 4. Pastikan desain tombol sidik jari (#btn-bio) dan "Absen hari ini" (#btn-absen) tetap persis sama; bila diubah, kabari lebih dulu agar DEPO ikut berubah.
 5. Aturan ISL HUB berlaku: ID/EN, HP dan desktop, tema, uji, tinjauan keamanan. PR hanya bila saya minta.
 

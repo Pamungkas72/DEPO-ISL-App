@@ -39,9 +39,14 @@ Keputusan pemilik lewat pop-up 20 Des 2026. Melengkapi `login-satu-portal.md` (k
 - Foto selfie mengikuti `docs/aturan-upload-berkas.md` (≤ 1 MB, tidak pernah publik). Aturan Firestore/Storage baru wajib diuji (akun nonaktif, peran lain, customer).
 - Tombol kembali dan keluar mengikuti `login-satu-portal.md`.
 
+## Tambahan keputusan (20 Des 2026, jawaban pemilik)
+- **Izin tukar shift dipegang Kepala Depo.** Ia yang mengizinkan/melakukan pertukaran shift anggota timnya sendiri; tidak ada pemberian izin oleh HRD atau Owner. Ia tetap tidak boleh mengubah zona, template, atau data absen.
+- **Data absen tim DEPO tampil real time di ISL HUB.** Kolom dan periode sama dengan absensi karyawan ISL HUB (hari ini, riwayat, laporan, persetujuan dinas luar), tanpa batas periode khusus. Untuk akun HRD, **tim DEPO diperlakukan sama dengan karyawan ISL HUB**: bisa dilihat dan dikelola lewat halaman Absensi yang sama, dengan tim DEPO sebagai kelompok.
+- **Prototipe layar absen DEPO** diakses oleh Owner, Admin Pusat, Admin Depo, dan Kepala Depo (hak tiap peran: Kepala Depo tukar shift timnya; peran lain sesuai kesepakatan di atas). Belum dibuat; dibangun di sesi baru, dikomentari pemilik dulu.
+
 ## Belum diputuskan (tanya sebelum dibangun)
-- Siapa memegang izin tukar shift dan cara memberikannya (dipilih HRD atau Owner?).
-- Nama dan isi ringkasan absen yang dikirim ke ISL HUB (kolom, periode).
+- **Cara real time lintas proyek.** Usulan: tiap absen/perubahan di DEPO langsung didorong oleh fungsi DEPO ke fungsi penerima ISL HUB (terautentikasi, bertanda tangan, idempoten) yang menulis salinan hanya-baca; bukan polling. Perlu disepakati kontrak data kedua sisi.
+- Hak persis tiap peran DEPO (Owner, Admin Pusat, Admin Depo, Kepala Depo) di layar absen: lihat saja, ubah, atau setujui.
 - Prototipe layar absen DEPO HP dan desktop (belum ada).
 
 ## Tidak termasuk
