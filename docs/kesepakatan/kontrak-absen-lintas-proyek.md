@@ -40,3 +40,6 @@ Kode galat dan bentuk respons **sama persis** di dua layar, supaya pesan di laya
 
 ## Belum diputuskan
 **Terjawab 20 Des 2026:** IP depo + PIN opsional; Krani/Admin Depo/Kepala Depo absen sendiri, hanya Kepala Depo melihat tim, Owner dan Admin Pusat tidak absen; tanpa antrean offline; push pengingat dari ISL HUB; bentuk fungsi final di `kontrak-fungsi-absen-depo.md` (acuan). Terbuka: ringkasan kerja Tim DEPO (fitur terpisah).
+
+## Serah terima login ke layar absen (DEPO, 20 Des 2026)
+Portal ISL HUB: bila pengguna menekan "Absen hari ini" pada chip DEPO ISL, tujuan serah terima menjadi `/serah-terima#k=<kode>&ke=absen`. Halaman serah-terima DEPO membuka `absen.html` bila `ke=absen`, selain itu `app.html`. Parameter lain diabaikan. Sidik jari (`#btn-bio`) di sisi DEPO tetap tersembunyi; kredensialnya dikelola portal ISL HUB.

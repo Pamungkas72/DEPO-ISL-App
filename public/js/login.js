@@ -4,7 +4,7 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { mulai } from "./firebase.js";
 import { t, terapkan, pasangSakelar } from "./bahasa.js";
-import { ALAMAT_ISL_HUB, LOGIN_DI_PORTAL, ALAMAT_MASUK } from "./konfigurasi.js";
+import { ALAMAT_ISL_HUB, LOGIN_DI_PORTAL, ALAMAT_MASUK, ABSEN_AKTIF } from "./konfigurasi.js";
 import "./login-portal.js";
 import { pasangMataSandi } from "./mata-sandi.js";
 
@@ -12,6 +12,8 @@ if (LOGIN_DI_PORTAL) location.replace(ALAMAT_MASUK()); // satu pintu: login hany
 terapkan(); pasangSakelar(); pasangMataSandi("password");
 const $ = (id) => document.getElementById(id);
 const fLogin = $("login-form"), fMinta = $("minta-form"), kotakGalat = $("login-error"), info = $("lupa-info");
+// Tombol "Absen hari ini" tampil hanya bila absensi aktif untuk modul ini (kontrak login baris 7). Setelah Masuk membuka layar absen.
+const btnAbsen = $("btn-absen"); if (ABSEN_AKTIF) btnAbsen.classList.remove("hidden");
 let galatKunci = ""; // galat ditampilkan ulang saat bahasa berubah
 
 function tampilGalat(kunci) { galatKunci = kunci; kotakGalat.textContent = kunci ? t(kunci) : ""; kotakGalat.classList.toggle("hidden", !kunci); }
@@ -32,14 +34,15 @@ async function profilAktif(db, uid) {
 
 fLogin.addEventListener("submit", async (ev) => {
   ev.preventDefault(); tampilGalat(""); info.classList.add("hidden");
-  const tombol = $("btn-submit"); tombol.disabled = true; tombol.textContent = t("masuk.proses");
+  const keAbsen = ev.submitter && ev.submitter.id === "btn-absen";
+  const tombol = $("btn-submit"); tombol.disabled = true; btnAbsen.disabled = true; tombol.textContent = t("masuk.proses");
   try {
     const { auth, db } = await mulai();
     const cred = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
     if (!(await profilAktif(db, cred.user.uid))) { await signOut(auth); tampilGalat("galat.nonaktif"); return; }
-    location.href = "app.html";
+    location.href = keAbsen ? "absen.html" : "app.html";
   } catch (e) { tampilGalat(pesanGalat(e)); }
-  finally { tombol.disabled = false; tombol.textContent = t("masuk.tombol"); }
+  finally { tombol.disabled = false; btnAbsen.disabled = false; tombol.textContent = t("masuk.tombol"); }
 });
 
 $("lupa-sandi").addEventListener("click", async (ev) => {
