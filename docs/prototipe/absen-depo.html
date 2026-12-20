@@ -37,8 +37,8 @@ button,select{font:inherit;color:inherit}button{cursor:pointer}
 .btn{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:44px;padding:0 14px;font-weight:700}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}.btn.nv{background:var(--navy);border-color:var(--navy);color:#fff}:root[data-theme=dark] .btn.nv{color:#0e1622}
 .btn.w{width:100%}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn.sm{min-height:38px;font-size:13.5px}
-.cam{aspect-ratio:4/3;border-radius:var(--rl);background:linear-gradient(135deg,var(--sf2),var(--bd));display:grid;place-items:center;color:var(--mu);font-size:13px;text-align:center;position:relative;overflow:hidden}
-.cam .face{width:84px;height:84px;border-radius:50%;border:3px dashed var(--mu);display:grid;place-items:center;font-size:34px}
+.cam{aspect-ratio:3/4;max-height:420px;margin:0 auto;width:100%;border-radius:var(--rl);background:linear-gradient(160deg,#3a4a5e,#1c2736);display:grid;place-items:center;color:var(--mu);font-size:13px;text-align:center;position:relative;overflow:hidden}
+.cam .guide{position:absolute;inset:0;width:100%;height:100%}.cam .guide *{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}.cam .hintc{position:absolute;left:0;right:0;top:10px;padding:0 10px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}.cam .face{width:84px;height:84px;border-radius:50%;border:3px dashed var(--mu);display:grid;place-items:center;font-size:34px}
 .cam.done{background:linear-gradient(135deg,var(--ok-bg),var(--sf2));color:var(--ok)}
 .map{height:130px;border-radius:var(--r);border:1px solid var(--bd);background:repeating-linear-gradient(0deg,transparent 0 24px,var(--bd) 24px 25px),repeating-linear-gradient(90deg,transparent 0 24px,var(--bd) 24px 25px),var(--sf2);position:relative;overflow:hidden}
 .zone{position:absolute;left:22%;top:18%;width:56%;height:64%;border:2px dashed var(--ok);border-radius:14px;background:var(--ok-bg);opacity:.8}
@@ -79,7 +79,7 @@ outT:"Anda di luar zona depo",outSub:"Absen di luar zona harus lewat dinas luar 
 alasan:"Alasan",lokasiT:"Tujuan",kirimAju:"Kirim pengajuan",batal:"Batal",tepat:"Tepat waktu",telat:"Terlambat",menunggu:"Menunggu HRD",
 hadir:"Hadir",terlambat:"Terlambat",dl:"Dinas luar",riw:"Riwayat bulan ini",timT:"Absensi tim hari ini",timH:"Hanya baca. Pengaturan zona dan aturan oleh HRD di ISL HUB.",
 tukar:"Tukar shift",tukarH:"Tukar shift anggota tim Anda",pilih:"Pilih anggota",sudah:"Belum absen",masukJ:"Masuk",adm:"Anda melihat absen dalam mode hanya baca.",
-foot:"Prototipe. Selfie diwakili gambar; peta diwakili sketsa. Zona dan aturan absen diatur HRD di ISL HUB.",mine:"Saya",
+bingkai:"Kamera depan terbuka otomatis. Posisikan wajah dan bahu di dalam garis",foot:"Prototipe. Selfie diwakili gambar; peta diwakili sketsa. Zona dan aturan absen diatur HRD di ISL HUB.",mine:"Saya",
 sel:["Normal: belum absen","Sudah absen masuk","Selesai (masuk dan pulang)","Di luar zona","Sudah absen di shift ini","ISL HUB tidak terjangkau","Akun belum ditautkan","Tanpa shift hari ini"]},
 en:{app:"Attendance",hi:"Hello",shift:"Shift",today:"Today",absen:"Check in",saya:"My attendance",tim:"Team",dinas:"Off-site",
 masuk:"Check in",pulang:"Check out",selfie:"Take selfie",ulang:"Retake",selfieOk:"Selfie saved",gps:"Your location",zonaIn:"Inside depot zone",zonaOut:"Outside depot zone",
@@ -90,7 +90,7 @@ outT:"You are outside the depot zone",outSub:"Off-zone attendance must go throug
 alasan:"Reason",lokasiT:"Destination",kirimAju:"Send request",batal:"Cancel",tepat:"On time",telat:"Late",menunggu:"Awaiting HR",
 hadir:"Present",terlambat:"Late",dl:"Off-site",riw:"This month",timT:"Team attendance today",timH:"Read-only. Zones and rules are managed by HR in ISL HUB.",
 tukar:"Swap shift",tukarH:"Swap a shift for your team member",pilih:"Choose member",sudah:"Not yet in",masukJ:"In",adm:"You are viewing attendance in read-only mode.",
-foot:"Prototype. Selfie is a placeholder; map is a sketch. Zones and rules are managed by HR in ISL HUB.",mine:"Me",
+bingkai:"Front camera opens automatically. Fit your face and shoulders inside the outline",foot:"Prototype. Selfie is a placeholder; map is a sketch. Zones and rules are managed by HR in ISL HUB.",mine:"Me",
 sel:["Normal: not checked in","Checked in","Done (in and out)","Outside zone","Already checked in this shift","ISL HUB unreachable","Account not linked","No shift today"]}};
 const TEAM=[["Andi Contoh","1","07:02","ok"],["Budi Contoh","1","07:21","telat"],["Citra Contoh","1","",""],["Dedi Contoh","2","","–"]];
 const S={v:"hp",l:"id",t:"light",role:"krani",st:0,tab:"absen",selfie:false,modal:null,busy:false};
@@ -112,7 +112,8 @@ function absenView(){
  if(st==5)h+=`<div class="alert bad"><b>${t("hub")}</b><br>${t("hubSub")}</div>`;
  return h+`<button class="btn pri w" ${S.selfie&&!S.busy?"":"disabled"} data-a="masuk">${S.busy?t("kirim"):st==5?t("coba"):t("masuk")}</button>`;
 }
-function cam(){return `<div class="card"><div class="cam ${S.selfie?"done":""}">${S.selfie?`<div><div class="face">✓</div><br>${t("selfieOk")}</div>`:`<div class="face">🙂</div>`}</div>
+function cam(){const g=`<svg class="guide" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="150" cy="140" rx="64" ry="82"/><path d="M28 392 C34 300 80 262 150 262 C220 262 266 300 272 392"/></svg>`;
+ return `<div class="card"><div class="cam ${S.selfie?"done":""}">${S.selfie?`<div><div class="face">✓</div><br>${t("selfieOk")}</div>`:`${g}<div class="hintc">${t("bingkai")}</div>`}</div>
  <button class="btn w sm" style="margin-top:10px" data-a="selfie">${S.selfie?t("ulang"):t("selfie")}</button></div>`;}
 function sayaView(){
  const rows=[["18 Des","07:02","15:03","ok"],["17 Des","07:24","15:01","telat"],["16 Des","–","–","dl"],["15 Des","07:00","15:00","ok"]];
