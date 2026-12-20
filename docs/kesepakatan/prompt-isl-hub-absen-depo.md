@@ -5,9 +5,9 @@ Tempel blok di bawah ke sesi Claude Code di repo `Pamungkas72/ISL-HUB-App`. Tanp
 ```text
 Siapkan sisi ISL HUB untuk absen dan sidik jari DEPO ISL. Balas dalam Bahasa Indonesia. Ikuti alur "sepakati dulu": tampilkan ringkasan, gambar HP+desktop, tabel logika, minta persetujuan lewat pop-up sebelum menulis kode.
 
-BACA DULU (repo DEPO publik; berkas ada di cabang claude/kesepakatan-absen-sidik-jari sampai digabung ke main):
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-sidik-jari-absen-depo.md?ref=claude/kesepakatan-absen-sidik-jari" --jq .content | base64 -d
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-satu-portal.md?ref=claude/kesepakatan-absen-sidik-jari" --jq .content | base64 -d
+BACA DULU (repo DEPO publik, cabang utama):
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-sidik-jari-absen-depo.md" --jq .content | base64 -d
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-satu-portal.md" --jq .content | base64 -d
   gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/jadwal-shift-krani.md" --jq .content | base64 -d
 Jika gh ditolak, minta saya menambahkan repo itu lewat add_repo. Salin login-satu-portal.md terbaru dan login-sidik-jari-absen-depo.md ke docs/kesepakatan/ repo ini.
 
