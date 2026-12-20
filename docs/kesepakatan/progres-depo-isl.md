@@ -34,6 +34,7 @@ Rinci di `docs/kesepakatan/serah-terima-isl-hub-chip-depo.md`. Ringkas:
 | Meja admin depo (checklist, karcis, dua tanda tangan sopir) | **Belum ada prototipe** dan belum dikomentari |
 | Tampilan kepala depo (papan, panel detail, verifikasi beda data) | **Belum ada prototipe** |
 | Customer (permintaan keluar, estimasi tagihan, kode pengambilan) | **Belum ada prototipe** |
+| Absensi DEPO (sidik jari + "Absen hari ini" di login, tim DEPO di ISL HUB) | **Disepakati arahnya** (20 Des 2026): `docs/kesepakatan/login-sidik-jari-absen-depo.md`. **Belum ada prototipe**; langkah berikut: sesi baru membuat prototipe layar absen DEPO (HP + desktop) untuk Owner, Admin Pusat, Admin Depo, Kepala Depo, lalu minta komentar Ega |
 | Gate-out (pintu keluar), absensi (QR, GPS, selfie) | Rancangan teks di `docs/rancangan-peran-dan-dokumen-penerimaan.md`; belum ada prototipe |
 | Pemindai nomor kontainer lewat kamera ("Tangkap") | Ide; perlu alur "Sepakati dulu" sendiri |
 

@@ -12,12 +12,13 @@ Keputusan pemilik, 18 Des 2026. **Berlaku untuk repo `ISL-HUB-App` dan `DEPO-ISL
 ## Isian form (urutan tetap)
 | No | Bidang | Keterangan |
 |---|---|---|
-| 1 | Masuk dengan sidik jari | **Dicadangkan** (belum dibangun). Tombol sekunder di bawah tombol Masuk, tampil hanya bila perangkat mendukung dan sudah didaftarkan. Dibangun sebagai fitur sendiri dengan alur "sepakati dulu"; sampai itu, tidak tampil di kedua sisi |
+| 1 | Masuk dengan sidik jari | Ikon (`id="btn-bio"`) di samping tombol Masuk, tersembunyi bawaan; tampil hanya bila perangkat mendukung dan sudah didaftarkan. **Sudah jalan di ISL HUB; di DEPO dibangun** sesuai `login-sidik-jari-absen-depo.md` |
 | 2 | Email, username, atau nomor telepon | satu kolom teks (`id="email"`) |
 | 3 | Password | dengan ikon mata (tampil/sembunyi) |
 | 4 | Tombol **Masuk** | satu tombol utama, status "Memeriksa…" |
 | 5 | Tautan "Belum punya akun? Daftar akun" | membuka form minta akun di kartu yang sama |
 | 6 | Tautan "Lupa kata sandi?" | |
+| 7 | Tombol "Absen hari ini" | `id="btn-absen"` di bawah isian, tersembunyi bawaan; muncul hanya bila absensi aktif untuk modul itu. Setelah Masuk membuka layar absen, bukan beranda. **Sudah jalan di ISL HUB; di DEPO dibangun** sesuai `login-sidik-jari-absen-depo.md` |
 Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak ini.
 
 ## Alur setelah Masuk
@@ -69,4 +70,4 @@ Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak 
 |---|---|
 | DEPO ISL (repo ini) | Form identik; uji kontrak ada; `LOGIN_DI_PORTAL` **true** (login DEPO hanya di portal) |
 | ISL HUB | Selesai (PR #231): chip menukar form di tempat, login DEPO otomatis ke serah-terima. Periksa bahwa uji kontrak sudah disalin ke repo itu |
-| Sidik jari | Dicadangkan; fitur terpisah |
+| Sidik jari dan Absen | ISL HUB sudah punya; DEPO: kesepakatan `login-sidik-jari-absen-depo.md` (20 Des 2026), belum dibangun |

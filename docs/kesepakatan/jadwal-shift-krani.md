@@ -1,5 +1,7 @@
 # Kesepakatan: Jadwal shift krani, login perangkat depo, dan absensi (DISETUJUI Ega, 17 Des 2026)
 
+> Catatan 20 Des 2026: tampilan absen, sidik jari, dan jalur data ke ISL HUB diatur lebih lanjut di `login-sidik-jari-absen-depo.md`. Dua hal masih menunggu keputusan (IP+PIN sebagai syarat; penyusun jadwal); sampai itu, berkas ini yang berlaku.
+
 Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 
 ## Ringkasan
