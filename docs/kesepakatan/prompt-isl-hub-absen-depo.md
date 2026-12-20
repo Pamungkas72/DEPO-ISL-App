@@ -7,11 +7,11 @@ Balas dalam Bahasa Indonesia. Tugas: siapkan sisi ISL HUB untuk absen akun depo,
 
 PRINSIP UTAMA (keputusan pemilik): akun depo yang absen, dari layar ISL HUB maupun layar DEPO, datanya SELALU masuk ke ISL HUB. DEPO hanya layar. Aturan (zona, jam server, toleransi, dinas luar, satu catatan per shift) diperiksa hanya di fungsi ISL HUB. HRD satu-satunya pengatur.
 
-BACA DULU (repo DEPO publik, cabang utama; bila gh ditolak minta saya menambahkan repo lewat add_repo):
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/kontrak-absen-lintas-proyek.md" --jq .content | base64 -d
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-sidik-jari-absen-depo.md" --jq .content | base64 -d
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-satu-portal.md" --jq .content | base64 -d
-  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/jadwal-shift-krani.md" --jq .content | base64 -d
+BACA DULU (repo DEPO publik, branch claude/stoic-albattani-x9gjox karena belum digabung ke cabang utama; bila gh ditolak minta saya menambahkan repo lewat add_repo):
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/kontrak-absen-lintas-proyek.md?ref=claude/stoic-albattani-x9gjox" --jq .content | base64 -d
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-sidik-jari-absen-depo.md?ref=claude/stoic-albattani-x9gjox" --jq .content | base64 -d
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/login-satu-portal.md?ref=claude/stoic-albattani-x9gjox" --jq .content | base64 -d
+  gh api "repos/Pamungkas72/DEPO-ISL-App/contents/docs/kesepakatan/jadwal-shift-krani.md?ref=claude/stoic-albattani-x9gjox" --jq .content | base64 -d
 Salin kontrak-absen-lintas-proyek.md, login-sidik-jari-absen-depo.md, dan login-satu-portal.md terbaru ke docs/kesepakatan/ repo ini. Kontrak itu adalah acuan bersama; jangan menyimpang diam-diam.
 
 PEKERJAAN ISL HUB
