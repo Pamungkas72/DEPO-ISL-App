@@ -78,9 +78,9 @@ masuk:"Absen masuk",pulang:"Absen pulang",selfie:"Ambil selfie",ulang:"Ambil ula
 cek:"Memeriksa lokasi…",kirim:"Mengirim…",ok:"Absen tercatat",okSub:"Jam server",jadwal:"Jadwal",s1:"Shift 1 · 07:00–15:00",s2:"Shift 2 · 15:00–23:00",
 none:"Tidak ada shift hari ini",noneSub:"Tombol absen hanya tampil pada hari Anda terjadwal.",hub:"Absen belum terkirim",hubSub:"Server absensi tidak terjangkau. Periksa sinyal lalu coba lagi.",coba:"Coba lagi",
 unl:"Akun belum ditautkan",unlSub:"Hubungi HRD agar akun depo Anda ditautkan ke data pegawai.",dup:"Anda sudah absen masuk pada shift ini",
-outT:"Anda di luar zona depo",outSub:"Absen di luar zona harus lewat dinas luar dan menunggu persetujuan HRD.",ajukan:"Ajukan dinas luar",
+outT:"Anda di luar zona depo",outSub:"Absen hanya bisa dilakukan di dalam zona depo. Dinas luar jarang dipakai dan hanya untuk penugasan proyek; pengajuannya menunggu persetujuan HRD.",ajukan:"Ada penugasan proyek? Ajukan dinas luar",
 alasan:"Alasan",lokasiT:"Tujuan",kirimAju:"Kirim pengajuan",batal:"Batal",tepat:"Tepat waktu",telat:"Terlambat",menunggu:"Menunggu HRD",
-hadir:"Hadir",terlambat:"Terlambat",dl:"Dinas luar",komp:"Komposisi kehadiran",tren:"14 hari terakhir (tinggi = selisih dari jadwal)",hari:"hari",libur:"Tanpa shift",progres:"Ringkasan kehadiran",riw:"Riwayat bulan ini",timT:"Absensi tim hari ini",timH:"Hanya baca. Pengaturan zona dan aturan oleh HRD di ISL HUB.",
+hadir:"Hadir",terlambat:"Terlambat",dl:"Dinas luar",tdk:"Tidak hadir",komp:"Komposisi kehadiran",tren:"14 hari terakhir (tinggi = selisih dari jadwal)",hari:"hari",libur:"Tanpa shift",progres:"Ringkasan kehadiran",riw:"Riwayat bulan ini",timT:"Absensi tim hari ini",timH:"Hanya baca. Pengaturan zona dan aturan oleh HRD di ISL HUB.",
 tukar:"Tukar shift",tukarH:"Tukar shift anggota tim Anda",pilih:"Pilih anggota",sudah:"Belum absen",masukJ:"Masuk",adm:"Anda melihat absen dalam mode hanya baca.",
 bingkai:"Kamera depan terbuka otomatis. Posisikan wajah dan bahu di dalam garis",foot:"Prototipe. Selfie diwakili gambar; peta diwakili sketsa. Zona dan aturan absen diatur HRD di ISL HUB.",mine:"Saya",
 sel:["Normal: belum absen","Sudah absen masuk","Selesai (masuk dan pulang)","Di luar zona","Sudah absen di shift ini","ISL HUB tidak terjangkau","Akun belum ditautkan","Tanpa shift hari ini"]},
@@ -89,9 +89,9 @@ masuk:"Check in",pulang:"Check out",selfie:"Take selfie",ulang:"Retake",selfieOk
 cek:"Checking location…",kirim:"Sending…",ok:"Attendance recorded",okSub:"Server time",jadwal:"Schedule",s1:"Shift 1 · 07:00–15:00",s2:"Shift 2 · 15:00–23:00",
 none:"No shift today",noneSub:"The check-in button only shows on days you are scheduled.",hub:"Attendance not sent",hubSub:"The attendance server is unreachable. Check your signal and try again.",coba:"Try again",
 unl:"Account not linked",unlSub:"Ask HR to link your depot account to your employee record.",dup:"You already checked in for this shift",
-outT:"You are outside the depot zone",outSub:"Off-zone attendance must go through off-site request and wait for HR approval.",ajukan:"Request off-site",
+outT:"You are outside the depot zone",outSub:"Attendance can only be recorded inside the depot zone. Off-site duty is rarely used and only for project assignments; requests wait for HR approval.",ajukan:"Project assignment? Request off-site duty",
 alasan:"Reason",lokasiT:"Destination",kirimAju:"Send request",batal:"Cancel",tepat:"On time",telat:"Late",menunggu:"Awaiting HR",
-hadir:"Present",terlambat:"Late",dl:"Off-site",komp:"Attendance mix",tren:"Last 14 days (height = offset from schedule)",hari:"days",libur:"No shift",progres:"Attendance summary",riw:"This month",timT:"Team attendance today",timH:"Read-only. Zones and rules are managed by HR in ISL HUB.",
+hadir:"Present",terlambat:"Late",dl:"Off-site",tdk:"Absent",komp:"Attendance mix",tren:"Last 14 days (height = offset from schedule)",hari:"days",libur:"No shift",progres:"Attendance summary",riw:"This month",timT:"Team attendance today",timH:"Read-only. Zones and rules are managed by HR in ISL HUB.",
 tukar:"Swap shift",tukarH:"Swap a shift for your team member",pilih:"Choose member",sudah:"Not yet in",masukJ:"In",adm:"You are viewing attendance in read-only mode.",
 bingkai:"Front camera opens automatically. Fit your face and shoulders inside the outline",foot:"Prototype. Selfie is a placeholder; map is a sketch. Zones and rules are managed by HR in ISL HUB.",mine:"Me",
 sel:["Normal: not checked in","Checked in","Done (in and out)","Outside zone","Already checked in this shift","ISL HUB unreachable","Account not linked","No shift today"]}};
@@ -110,7 +110,7 @@ function absenView(){
  const out=st==3;
  h+=`<div class="card"><h2>${t("gps")}</h2><div class="map"><div class="zone"></div><span class="pin" style="left:${out?"88%":"50%"};top:${out?"60%":"60%"}">📍</span></div>
  <p class="hint" style="margin:8px 0 0"><span class="tag ${out?"bad":"ok"}">${out?t("zonaOut"):t("zonaIn")}</span></p></div>`;
- if(out)return h+`<div class="alert bad"><b>${t("outT")}</b><br>${t("outSub")}</div><button class="btn nv w" data-a="dinas">${t("ajukan")}</button>`;
+ if(out)return h+`<div class="alert bad"><b>${t("outT")}</b><br>${t("outSub")}</div><button class="btn w sm" data-a="dinas">${t("ajukan")}</button>`;
  h+=cam();
  if(st==5)h+=`<div class="alert bad"><b>${t("hub")}</b><br>${t("hubSub")}</div>`;
  return h+`<button class="btn pri w" ${S.selfie&&!S.busy?"":"disabled"} data-a="masuk">${S.busy?t("kirim"):st==5?t("coba"):t("masuk")}</button>`;
@@ -123,12 +123,12 @@ function donut(seg){const R=40,C=2*Math.PI*R,n=seg.reduce((a,x)=>a+x[0],0);let o
  seg.map(x=>{const l=x[0]/n*C,e=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${x[1]}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=l;return e}).join("")+
  `<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${n}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mu)">${t("hari")}</text></svg>`}
 function sayaView(){
- const seg=[[14,"var(--ok)",t("tepat")],[2,"var(--bad)",t("terlambat")],[1,"var(--ac)",t("dl")]];
- const days=[["o",0],["o",0],["t",18],["t",14],["t",20],["l",48],["t",10],["o",0],["o",0],["t",16],["l",30],["d",50],["t",12],["t",18]];
+ const seg=[[15,"var(--ok)",t("tepat")],[2,"var(--bad)",t("terlambat")],[0,"var(--mu)",t("tdk")]];
+ const days=[["o",0],["o",0],["t",18],["t",14],["t",20],["l",48],["t",10],["o",0],["o",0],["t",16],["l",30],["t",15],["t",12],["t",18]];
  const col={t:"var(--ok)",l:"var(--bad)",d:"var(--ac)"};
  const bars=days.map(d=>d[0]=="o"?`<span class="off" title="${t("libur")}"></span>`:`<span style="height:${d[0]=="t"?d[1]:d[1]+40}%;background:${col[d[0]]}" title="${d[1]}"></span>`).join("");
  const lab=days.map((d,i)=>`<span>${i+7}</span>`).join("");
- const rows=[["18 Des","07:02","15:03","ok"],["17 Des","07:24","15:01","telat"],["16 Des","–","–","dl"],["15 Des","07:00","15:00","ok"]];
+ const rows=[["18 Des","07:02","15:03","ok"],["17 Des","07:24","15:01","telat"],["16 Des","07:05","15:02","ok"],["15 Des","07:00","15:00","ok"]];
  return `<div class="kpi">${seg.map(x=>`<div><b>${x[0]}</b><small>${x[2]}</small></div>`).join("")}</div>
  <div class="card"><h2>${t("komp")}</h2><div class="inf">${donut(seg)}<div class="lg">${seg.map((x,i)=>`<div><i style="background:${x[1]}"></i>${x[2]}<b>${x[0]}</b></div>`).join("")}</div></div></div>
  <div class="card"><h2>${t("tren")}</h2><div class="bars" role="img" aria-label="${t("tren")}">${bars}</div><div class="bx">${lab}</div></div><h2 style="font-size:15px">${t("riw")}</h2>`+
@@ -141,7 +141,7 @@ function teamView(){
  (S.role==="kepala"?`<button class="btn nv w" data-a="tukar">${t("tukar")}</button>`:"");
 }
 function modal(){
- if(S.modal=="dinas")return `<div class="modal"><div class="card"><h2>${t("ajukan")}</h2><div class="f"><label>${t("lokasiT")}</label><select><option>Kantor pusat (contoh)</option><option>Depo lain (contoh)</option></select></div><div class="f"><label>${t("alasan")}</label><select><option>Rapat</option><option>Antar dokumen</option></select></div><button class="btn pri w" data-a="x">${t("kirimAju")}</button><button class="btn w" style="margin-top:8px" data-a="x">${t("batal")}</button></div></div>`;
+ if(S.modal=="dinas")return `<div class="modal"><div class="card"><h2>${t("ajukan")}</h2><div class="f"><label>${t("lokasiT")}</label><select><option>Kantor pusat (contoh)</option><option>Depo lain (contoh)</option></select></div><div class="f"><label>${t("alasan")}</label><select><option>Penugasan proyek</option></select></div><button class="btn pri w" data-a="x">${t("kirimAju")}</button><button class="btn w" style="margin-top:8px" data-a="x">${t("batal")}</button></div></div>`;
  if(S.modal=="tukar")return `<div class="modal"><div class="card"><h2>${t("tukar")}</h2><p class="hint">${t("tukarH")}</p><div class="f"><label>${t("pilih")}</label><select>${TEAM.map(m=>`<option>${esc(m[0])} · ${t("shift")} ${m[1]}</option>`).join("")}</select></div><div class="f"><label>${t("shift")}</label><select><option>${t("s1")}</option><option>${t("s2")}</option></select></div><button class="btn pri w" data-a="x">${t("tukar")}</button><button class="btn w" style="margin-top:8px" data-a="x">${t("batal")}</button></div></div>`;
  return "";
 }

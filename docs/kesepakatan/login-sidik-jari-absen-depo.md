@@ -29,7 +29,7 @@ Keputusan pemilik lewat pop-up 20 Des 2026. Melengkapi `login-satu-portal.md` (k
 | Akun krani terjadwal, absensi aktif | Tombol "Absen hari ini" tampil; setelah Masuk membuka layar absen |
 | Akun tanpa shift terjadwal pada hari itu | Tombol absen tidak tampil. Wajib absen: Krani, Admin Depo, Kepala Depo (`rancangan-peran-dan-dokumen-penerimaan.md`). Depo jalan bergantian shift, jadi tidak ada aturan Sabtu/Minggu ala kantor |
 | Absen di dalam zona depo pada shift terjadwal | Diterima, dicatat jam server, foto, koordinat, zona |
-| Di luar zona | Dinas luar mengikuti aturan ISL HUB |
+| Di luar zona | Absen ditolak. Tim DEPO **tidak memakai dinas luar sehari-hari**; pengajuan tetap tersedia tetapi jarang, hanya untuk penugasan proyek, dan perlu persetujuan HRD. Tombolnya sekunder, tidak menonjol |
 | Absen masuk kedua pada shift yang sama | Ditolak (satu catatan = satu shift; Shift 2 bisa lewat tengah malam) |
 | HRD mengubah zona/aturan absen di ISL HUB | Langsung berlaku; ISL HUB yang memeriksa saat absen |
 | ISL HUB tidak terjangkau | Absen gagal dengan pesan jelas dan bisa dicoba lagi; tanpa antrean offline di tahap pertama |

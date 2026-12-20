@@ -20,7 +20,7 @@ Keputusan pemilik, 20 Des 2026. **Salinan identik di repo `ISL-HUB-App` dan `DEP
 |---|---|---|
 | `absenCatat` | ISL HUB dan DEPO | masuk/pulang, selfie, koordinat; jam diambil server. Respons seragam: `{status, jam, zona, terlambat}` atau kode galat |
 | `absenRiwayatSaya` | ISL HUB dan DEPO | riwayat dan ringkasan bulan berjalan milik pemanggil saja |
-| `absenDinasLuarAjukan` | ISL HUB dan DEPO | tujuan, alasan; status menunggu HRD |
+| `absenDinasLuarAjukan` | ISL HUB dan DEPO | tujuan, alasan (tim DEPO: hanya penugasan proyek, jarang); status menunggu HRD. Di layar DEPO tombolnya sekunder dan tidak masuk ringkasan/grafik kehadiran |
 | `absenTimDepo` | DEPO (Kepala Depo, Admin Depo) | hari ini dan riwayat tim depo pemanggil; hanya baca; foto lewat tautan bertoken pendek |
 | `jadwalDepoTerima` | dari fungsi DEPO | jadwal shift satu arah; bertanda tangan, idempoten, versi naik |
 
