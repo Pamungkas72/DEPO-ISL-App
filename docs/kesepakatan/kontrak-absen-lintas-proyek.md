@@ -39,4 +39,4 @@ Kode galat dan bentuk respons **sama persis** di dua layar, supaya pesan di laya
 4. Perubahan kontrak: ubah dokumen ini dulu, di kedua repo, baru kode.
 
 ## Belum diputuskan
-IP depo + PIN (kesepakatan 17 Des) syarat atau opsional; hak persis tiap peran DEPO di layar absen; antrean offline (tahap pertama: tidak ada).
+**Terjawab 20 Des 2026:** IP depo + PIN opsional; Krani/Admin Depo/Kepala Depo absen sendiri, hanya Kepala Depo melihat tim, Owner dan Admin Pusat tidak absen; tanpa antrean offline; push pengingat dari ISL HUB; bentuk fungsi final di `kontrak-fungsi-absen-depo.md` (acuan). Terbuka: ringkasan kerja Tim DEPO (fitur terpisah).

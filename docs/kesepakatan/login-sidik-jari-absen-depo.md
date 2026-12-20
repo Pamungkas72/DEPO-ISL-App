@@ -17,7 +17,11 @@ Keputusan pemilik lewat pop-up 20 Des 2026. Melengkapi `login-satu-portal.md` (k
 | Letak data absen | **Seluruhnya di proyek ISL HUB** (absen, selfie, zona, aturan, persetujuan dinas luar). DEPO tidak menyimpan data absen. Layar absen DEPO memanggil satu fungsi ISL HUB (CORS ketat, batas laju); tidak ada akses Firestore/Storage langsung lintas proyek |
 | Identitas pegawai depo | **Token akun DEPO**: fungsi ISL HUB memverifikasi ID token DEPO (kunci publik, tanpa berbagi rahasia). HRD menautkan tiap pegawai depo ke uid DEPO-nya di data pegawai ISL HUB; akun belum ditautkan tidak bisa absen. Status aktif dan peran diperiksa di kedua sisi |
 | Jadwal shift | **Tetap di DEPO** (Kepala Depo/Owner). DEPO mengirim jadwal satu arah ke ISL HUB tiap berubah (ISL HUB perlu tahu siapa terjadwal); tidak ada arah sebaliknya |
-| Aturan verifikasi | **Desain ISL HUB**: selfie, GPS, zona. Lokasi depo = zona yang diatur HRD. IP depo dan PIN dari kesepakatan 17 Des: status (syarat atau opsional) **belum diputuskan**, lihat bawah |
+| Aturan verifikasi | **Desain ISL HUB**: selfie, GPS, zona. Lokasi depo = zona yang diatur HRD. **IP depo + PIN opsional (20 Des):** absen cukup selfie + GPS; PIN tetap untuk buka kunci layar dan tanda tangan checklist |
+| Hak peran | Krani, Admin Depo, Kepala Depo absen sendiri. **Hanya Kepala Depo** melihat absensi tim (`absenTimDepo`; Admin Depo = `PERAN_DITOLAK`). Owner dan Admin Pusat tidak punya tombol absen |
+| Offline | Tanpa antrean offline di tahap 1: gagal = pesan jelas + tombol coba lagi (`idKlien` sama saat mengulang) |
+| Push pengingat | Dikirim ISL HUB. Layar DEPO membuat aplikasi Firebase kedua khusus messaging (konfigurasi proyek ISL HUB), service worker di origin DEPO, `getToken`, lalu `absenTokenDaftar`; saat keluar `hapus:true`. Izin notifikasi baru diminta setelah pengguna menyalakannya |
+| Dinas luar | Lampiran opsional, maks 3 × 1 MB. Fungsi dan kode galat di `kontrak-fungsi-absen-depo.md` (acuan utama) |
 | Siapa mengatur apa | **Jadwal shift krani tetap disusun Kepala Depo/Owner** (`jadwal-shift-krani.md`, tidak berubah). **HRD mengatur zona lokasi depo dan aturan absen** (toleransi, dinas luar) di ISL HUB; DEPO tidak menyimpan salinan; ISL HUB yang memeriksa. Krani dan Kepala Depo tidak mengubah zona/aturan. Menandai mana yang menggantikan kesepakatan 17 Des: lihat "Belum diputuskan" |
 | Pembagian pekerjaan | DEPO dikerjakan di repo ini; ISL HUB di repo ISL HUB lewat sesi terpisah dengan prompt `prompt-isl-hub-absen-depo.md`. Sesi ini tidak menulis ke repo ISL HUB |
 
@@ -50,9 +54,8 @@ Keputusan pemilik lewat pop-up 20 Des 2026. Melengkapi `login-satu-portal.md` (k
 - **Prototipe layar absen DEPO** diakses oleh Owner, Admin Pusat, Admin Depo, dan Kepala Depo (hak tiap peran: Kepala Depo tukar shift timnya; peran lain sesuai kesepakatan di atas). Belum dibuat; dibangun di sesi baru, dikomentari pemilik dulu.
 
 ## Belum diputuskan (tanya sebelum dibangun)
-- **Pertentangan dengan `jadwal-shift-krani.md` (17 Des):** apakah IP depo + PIN tetap **syarat** absen atau menjadi opsional, dan apakah template HRD menggantikan penyusunan jadwal 30 hari oleh Kepala Depo/Owner. Sampai diputuskan, `jadwal-shift-krani.md` yang berlaku untuk keduanya.
-- **Kontrak fungsi ISL HUB** (absen, riwayat saya, absensi tim untuk Kepala Depo) dan **kontrak kirim jadwal DEPO→ISL HUB**: bentuk data dan galat disepakati bersama sesi ISL HUB sebelum dibangun.
-- Hak persis tiap peran DEPO (Owner, Admin Pusat, Admin Depo, Kepala Depo) di layar absen: lihat saja, ubah, atau setujui.
+- ~~Pertentangan dengan `jadwal-shift-krani.md` (IP+PIN)~~ **Terjawab 20 Des:** IP+PIN opsional; jadwal 30 hari tetap disusun Kepala Depo/Owner di DEPO (template HRD hanya jam shift dan zona).
+- ~~Kontrak fungsi~~ **Terjawab:** `kontrak-fungsi-absen-depo.md` (disetujui 20 Des). Terbuka: ringkasan kerja Tim DEPO untuk Daily Job (lihat `ringkasan-kerja-depo.md` di repo ISL HUB; jawaban sisi DEPO di laporan sesi).
 - Prototipe layar absen DEPO HP dan desktop (belum ada).
 
 ## Tidak termasuk

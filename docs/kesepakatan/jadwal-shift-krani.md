@@ -1,6 +1,6 @@
 # Kesepakatan: Jadwal shift krani, login perangkat depo, dan absensi (DISETUJUI Ega, 17 Des 2026)
 
-> Catatan 20 Des 2026: tampilan absen, sidik jari, dan jalur data ke ISL HUB diatur lebih lanjut di `login-sidik-jari-absen-depo.md`. Dua hal masih menunggu keputusan (IP+PIN sebagai syarat; penyusun jadwal); sampai itu, berkas ini yang berlaku.
+> **Catatan 20 Des 2026 (jawaban pemilik): absen tidak lagi memakai IP depo dan PIN sebagai syarat.** Absen diatur di `login-sidik-jari-absen-depo.md` dan `kontrak-fungsi-absen-depo.md`: selfie + GPS di zona, dicatat di ISL HUB. Yang masih berlaku dari berkas ini: penyusunan jadwal oleh Kepala Depo/Owner (dikirim satu arah ke ISL HUB), tukar shift, PIN untuk buka kunci layar dan tanda tangan checklist, serah terima shift. Baris yang digantikan ditandai ~~dicoret~~ di bawah.
 
 Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 
@@ -26,13 +26,13 @@ Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 | 9 | PIN salah berulang | Dikunci sementara (batas percobaan); Kepala Depo/Owner dapat reset. |
 | 10 | Login akun yang sedang aktif di perangkat lain | Sesi lama berakhir; tercatat. |
 | 11 | Tanpa aktivitas 5 menit | Layar terkunci; buka lagi dengan PIN. |
-| 12 | Selfie belum diambil di shift ini, atau di luar area depo | Tombol Masuk tidak aktif. Selfie diperbarui tiap shift. |
+| ~~12~~ | ~~Selfie belum diambil di shift ini, atau di luar area depo~~ | **Digantikan 20 Des 2026:** selfie + GPS diambil saat absen dan diperiksa fungsi ISL HUB. Login perangkat tidak lagi bergantung pada selfie/area. |
 | 13 | Sidik jari | Dipakai sebagai faktor tambahan; di HP depo bersama tidak membuktikan identitas per akun, sehingga PIN + selfie tetap wajib. |
 | 14 | Krani mengunci checklist kontainer | Minta PIN; tersimpan sebagai tanda tangan digital + nama krani + waktu + shift. |
 | 15 | Customer | Tidak melihat jadwal, selfie, atau log login pegawai. |
 
 ## Keputusan Ega (17 Des 2026)
-- Area depo: **lokasi dalam radius depo DAN tersambung Wi-Fi depo**.
+- ~~Area depo: lokasi dalam radius depo DAN tersambung Wi-Fi depo.~~ **Digantikan 20 Des 2026:** area absen = zona yang diatur HRD di ISL HUB (GPS); IP depo opsional dan tidak diperiksa.
 - Masa simpan selfie: **30 hari**, lalu dihapus otomatis; kebijakan privasi perlu memuatnya.
 - Sensor sidik jari gagal (3 kali): **PIN + selfie cukup**, ditandai di log; Kepala Depo melihat tandanya. (Catatan: ini melemahkan lapis sidik jari; pantau jumlah tandanya.)
 - Serah terima shift: **ya, sederhana** (catatan singkat + daftar kontainer berjalan, dikonfirmasi PIN kedua krani).
@@ -44,13 +44,13 @@ Prototipe acuan: `docs/prototipe/jadwal-shift-krani.html`. Semua data tiruan.
 | 17 | Sidik jari gagal 3 kali | Lanjut dengan PIN + selfie; ditandai "tanpa sidik jari" di log dan dilihat Kepala Depo. |
 
 ## Revisi: absensi setengah otomatis (Ega, 17 Des 2026)
-Menggantikan baris 12 (selfie/area depo). Aplikasi web tidak bisa membaca nama Wi-Fi, jadi "area depo" = **alamat IP publik jaringan depo** (dicek server) + lokasi sebagai pendukung.
+~~Menggantikan baris 12 (selfie/area depo).~~ **Baris 18–20 digantikan 20 Des 2026** (IP + PIN tidak lagi syarat absen; lihat catatan di atas). Aplikasi web tidak bisa membaca nama Wi-Fi, jadi "area depo" = **alamat IP publik jaringan depo** (dicek server) + lokasi sebagai pendukung.
 
 | # | Jika | Maka |
 |---|------|------|
-| 18 | Krani membuka aplikasi di jaringan depo (IP cocok) dan mengetuk "Mulai shift" | Perlu PIN; selfie diambil sekali di awal shift; absen masuk tercatat dengan waktu, shift, perangkat. |
-| 19 | Krani mengetuk "Selesai shift" di jaringan depo | Absen pulang tercatat (tanpa selfie). |
-| 20 | Krani di luar jaringan depo mencoba absen | Ditolak dengan pesan ramah; bisa meminta absen susulan. |
+| ~~18~~ | ~~Krani membuka aplikasi di jaringan depo (IP cocok) dan mengetuk "Mulai shift"~~ | ~~Perlu PIN; selfie sekali di awal shift...~~ Kini: tombol "Absen hari ini" → selfie + GPS di zona; tanpa PIN dan tanpa cek IP. |
+| ~~19~~ | ~~Krani mengetuk "Selesai shift" di jaringan depo~~ | Kini: absen pulang lewat layar absen (selfie + GPS, aturan ISL HUB; pulang awal perlu konfirmasi). |
+| ~~20~~ | ~~Krani di luar jaringan depo mencoba absen~~ | Kini: di luar zona = `DI_LUAR_ZONA`; dinas luar hanya untuk penugasan proyek (jarang). |
 | 21 | Krani melakukan aksi (kunci checklist, unggah foto) di jaringan depo tanpa absen | Tercatat sebagai bukti hadir pasif; status "hadir, belum absen". |
 | 22 | Krani terjadwal belum absen 15 menit setelah shift mulai | Notifikasi ke krani, lalu ke Kepala Depo. |
 | 23 | Absen susulan | Krani meminta + alasan; Kepala Depo menyetujui; tercatat. |
