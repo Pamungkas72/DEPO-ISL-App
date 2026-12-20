@@ -9,6 +9,7 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 | Berkas | Isi | Status |
 |---|---|---|
 | `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
+| `absen-depo.html` | Layar absen DEPO (selfie, zona, Kehadiran saya, dinas luar, tim, tukar shift) sebagai tampilan; data absen di ISL HUB. Keadaan dipilih dari bilah atas (di luar zona, ISL HUB tidak terjangkau, akun belum ditautkan, tanpa shift, dll.) | Draf 1 (20 Des 2026) |
 
 Tangkapan layar ada di `tangkapan/`.
 

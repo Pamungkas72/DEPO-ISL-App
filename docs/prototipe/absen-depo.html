@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Absen</title>
+<style>
+/* Draf untuk disepakati. Data fiktif. Data absen sebenarnya disimpan di ISL HUB; layar ini hanya tampilan. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F7FB,#0e1622);--sf:light-dark(#fff,#162131);--sf2:light-dark(#EEF3F9,#1b2839);--bd:light-dark(#DCE5EF,#263449);
+--ink:light-dark(#13283D,#E8EFF7);--mu:light-dark(#5D7085,#9DB0C4);--navy:light-dark(#12234A,#7FA6E8);
+--ac:#F7941D;--ac-ink:#1b1200;--ok:light-dark(#2E9E6D,#4CC38F);--ok-bg:light-dark(#E6F5EE,#12302a);--bad:light-dark(#C73A3A,#FF7B7B);--bad-bg:light-dark(#FCEAEA,#3a1c1f);--warn-bg:light-dark(#FFEBD6,#3b2a10);--warn:light-dark(#9A4A00,#FFB066);--r:10px;--rl:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(16px,3vw);border-bottom:1px solid var(--bd);background:var(--sf)}
+.ctl h1{font-size:18px;margin:0 auto 0 0}.ctl h1 small{display:block;color:var(--mu);font-weight:400;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}:root[data-theme=dark] .seg button[aria-pressed=true]{color:#0e1622}
+.ctl label{font-size:13px;color:var(--mu);display:flex;gap:6px;align-items:center}.ctl select{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:36px;padding:0 8px}
+.stage{padding:18px max(10px,3vw) 30px;display:flex;justify-content:center}
+.frame{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,70,.10);display:flex;flex-direction:column}
+.frame.hp{max-width:390px;height:800px}.frame.dk{max-width:1180px;height:740px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 18px;background:var(--navy);color:#fff;border-radius:0 0 26px 26px}:root[data-theme=dark] .top{background:#0f2a44}
+.top b{font-size:15px}.sp{margin-left:auto}.chip{border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16)}
+.main{flex:1;display:flex;min-height:0}.col{flex:1;overflow:auto;padding:14px}
+.rail{display:flex;flex-direction:column;gap:6px;padding:14px 10px;border-right:1px solid var(--bd);background:var(--sf);width:96px;align-items:center}
+.nav{display:flex;border-top:1px solid var(--bd);background:var(--sf)}
+.tabb{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:11.5px;font-weight:700;color:var(--mu);padding:6px 4px}
+.tabb[aria-current=page]{color:var(--ac)}.rail .tabb{width:78px;flex:none}.tabb span{font-size:20px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 6px}.hint{margin:0 0 10px;color:var(--mu);font-size:13px}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);min-height:44px;padding:0 14px;font-weight:700}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}.btn.nv{background:var(--navy);border-color:var(--navy);color:#fff}:root[data-theme=dark] .btn.nv{color:#0e1622}
+.btn.w{width:100%}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn.sm{min-height:38px;font-size:13.5px}
+.cam{aspect-ratio:4/3;border-radius:var(--rl);background:linear-gradient(135deg,var(--sf2),var(--bd));display:grid;place-items:center;color:var(--mu);font-size:13px;text-align:center;position:relative;overflow:hidden}
+.cam .face{width:84px;height:84px;border-radius:50%;border:3px dashed var(--mu);display:grid;place-items:center;font-size:34px}
+.cam.done{background:linear-gradient(135deg,var(--ok-bg),var(--sf2));color:var(--ok)}
+.map{height:130px;border-radius:var(--r);border:1px solid var(--bd);background:repeating-linear-gradient(0deg,transparent 0 24px,var(--bd) 24px 25px),repeating-linear-gradient(90deg,transparent 0 24px,var(--bd) 24px 25px),var(--sf2);position:relative;overflow:hidden}
+.zone{position:absolute;left:22%;top:18%;width:56%;height:64%;border:2px dashed var(--ok);border-radius:14px;background:var(--ok-bg);opacity:.8}
+.pin{position:absolute;font-size:22px;transform:translate(-50%,-100%)}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.row>div:first-child{flex:1;overflow:hidden}.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row small{color:var(--mu)}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--warn-bg);color:var(--warn);white-space:nowrap}.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.alert{border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:var(--r);background:var(--sf2);padding:10px 12px;font-size:13px;margin-bottom:10px}
+.alert.bad{border-left-color:var(--bad)}.alert.ok{border-left-color:var(--ok)}
+.big{text-align:center;padding:10px 0}.big .t{font-size:34px;font-weight:800;letter-spacing:1px}.big .d{color:var(--mu);font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpi div{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:8px;text-align:center}.kpi b{display:block;font-size:20px}.kpi small{color:var(--mu);font-size:12px}
+.f{display:grid;gap:4px;margin-bottom:10px}.f label{font-weight:700;font-size:13px}.f select,.f textarea,.f input{border:1px solid var(--bd);background:var(--sf);border-radius:var(--r);padding:9px 10px;min-height:44px;width:100%;font:inherit;color:inherit}
+.cols{display:grid;gap:14px}.dk .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:5}.modal .card{max-width:340px;width:100%;margin:0}
+.frame{position:relative}.note{font-size:12.5px;color:var(--mu);padding:8px 16px;text-align:center}
+@media (max-width:640px){.stage{padding:0}.frame.hp,.frame.dk{border-radius:0;border-left:0;border-right:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="ctl">
+ <h1>Prototipe: Absen DEPO <small>Draf 1 · data fiktif · data absen disimpan di ISL HUB</small></h1>
+ <div class="seg" id="sgV"><button data-v="hp" aria-pressed="true">HP</button><button data-v="dk" aria-pressed="false">Desktop</button></div>
+ <div class="seg" id="sgL"><button data-l="id" aria-pressed="true">ID</button><button data-l="en" aria-pressed="false">EN</button></div>
+ <div class="seg" id="sgT"><button data-t="light" aria-pressed="true">Terang</button><button data-t="dark" aria-pressed="false">Gelap</button></div>
+ <label id="lbP">Peran <select id="role"><option value="krani">Krani</option><option value="kepala">Kepala Depo</option><option value="admin">Admin Depo</option></select></label>
+ <label>Keadaan <select id="st"></select></label>
+</div>
+<div class="stage"><div class="frame hp" id="fr"></div></div>
+<div class="note" id="foot"></div>
+<script>
+const D={
+id:{app:"Absen",hi:"Halo",shift:"Shift",today:"Hari ini",absen:"Absen",saya:"Kehadiran saya",tim:"Tim",dinas:"Dinas luar",
+masuk:"Absen masuk",pulang:"Absen pulang",selfie:"Ambil selfie",ulang:"Ambil ulang",selfieOk:"Selfie tersimpan",gps:"Lokasi Anda",zonaIn:"Di dalam zona depo",zonaOut:"Di luar zona depo",
+cek:"Memeriksa lokasi…",kirim:"Mengirim…",ok:"Absen tercatat",okSub:"Jam server",jadwal:"Jadwal",s1:"Shift 1 · 07:00–15:00",s2:"Shift 2 · 15:00–23:00",
+none:"Tidak ada shift hari ini",noneSub:"Tombol absen hanya tampil pada hari Anda terjadwal.",hub:"Absen belum terkirim",hubSub:"Server absensi tidak terjangkau. Periksa sinyal lalu coba lagi.",coba:"Coba lagi",
+unl:"Akun belum ditautkan",unlSub:"Hubungi HRD agar akun depo Anda ditautkan ke data pegawai.",dup:"Anda sudah absen masuk pada shift ini",
+outT:"Anda di luar zona depo",outSub:"Absen di luar zona harus lewat dinas luar dan menunggu persetujuan HRD.",ajukan:"Ajukan dinas luar",
+alasan:"Alasan",lokasiT:"Tujuan",kirimAju:"Kirim pengajuan",batal:"Batal",tepat:"Tepat waktu",telat:"Terlambat",menunggu:"Menunggu HRD",
+hadir:"Hadir",terlambat:"Terlambat",dl:"Dinas luar",riw:"Riwayat bulan ini",timT:"Absensi tim hari ini",timH:"Hanya baca. Pengaturan zona dan aturan oleh HRD di ISL HUB.",
+tukar:"Tukar shift",tukarH:"Tukar shift anggota tim Anda",pilih:"Pilih anggota",sudah:"Belum absen",masukJ:"Masuk",adm:"Anda melihat absen dalam mode hanya baca.",
+foot:"Prototipe. Selfie diwakili gambar; peta diwakili sketsa. Zona dan aturan absen diatur HRD di ISL HUB.",mine:"Saya",
+sel:["Normal: belum absen","Sudah absen masuk","Selesai (masuk dan pulang)","Di luar zona","Sudah absen di shift ini","ISL HUB tidak terjangkau","Akun belum ditautkan","Tanpa shift hari ini"]},
+en:{app:"Attendance",hi:"Hello",shift:"Shift",today:"Today",absen:"Check in",saya:"My attendance",tim:"Team",dinas:"Off-site",
+masuk:"Check in",pulang:"Check out",selfie:"Take selfie",ulang:"Retake",selfieOk:"Selfie saved",gps:"Your location",zonaIn:"Inside depot zone",zonaOut:"Outside depot zone",
+cek:"Checking location…",kirim:"Sending…",ok:"Attendance recorded",okSub:"Server time",jadwal:"Schedule",s1:"Shift 1 · 07:00–15:00",s2:"Shift 2 · 15:00–23:00",
+none:"No shift today",noneSub:"The check-in button only shows on days you are scheduled.",hub:"Attendance not sent",hubSub:"The attendance server is unreachable. Check your signal and try again.",coba:"Try again",
+unl:"Account not linked",unlSub:"Ask HR to link your depot account to your employee record.",dup:"You already checked in for this shift",
+outT:"You are outside the depot zone",outSub:"Off-zone attendance must go through off-site request and wait for HR approval.",ajukan:"Request off-site",
+alasan:"Reason",lokasiT:"Destination",kirimAju:"Send request",batal:"Cancel",tepat:"On time",telat:"Late",menunggu:"Awaiting HR",
+hadir:"Present",terlambat:"Late",dl:"Off-site",riw:"This month",timT:"Team attendance today",timH:"Read-only. Zones and rules are managed by HR in ISL HUB.",
+tukar:"Swap shift",tukarH:"Swap a shift for your team member",pilih:"Choose member",sudah:"Not yet in",masukJ:"In",adm:"You are viewing attendance in read-only mode.",
+foot:"Prototype. Selfie is a placeholder; map is a sketch. Zones and rules are managed by HR in ISL HUB.",mine:"Me",
+sel:["Normal: not checked in","Checked in","Done (in and out)","Outside zone","Already checked in this shift","ISL HUB unreachable","Account not linked","No shift today"]}};
+const TEAM=[["Andi Contoh","1","07:02","ok"],["Budi Contoh","1","07:21","telat"],["Citra Contoh","1","",""],["Dedi Contoh","2","","–"]];
+const S={v:"hp",l:"id",t:"light",role:"krani",st:0,tab:"absen",selfie:false,modal:null,busy:false};
+const t=k=>D[S.l][k],$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function absenView(){
+ const st=S.st;
+ if(S.role==="admin")return `<div class="alert">${t("adm")}</div>`+teamView();
+ if(st==7)return `<div class="card"><h2>${t("none")}</h2><p class="hint">${t("noneSub")}</p></div>`;
+ if(st==6)return `<div class="alert bad"><b>${t("unl")}</b><br>${t("unlSub")}</div>`;
+ let h=`<div class="card"><div class="hint">${t("jadwal")}</div><b>${t("s1")}</b></div>`;
+ if(st==2)return h+`<div class="alert ok"><b>${t("ok")}</b><br>${t("masuk")} 07:02 · ${t("pulang")} 15:04</div>`;
+ if(st==1||st==4){h+=st==4?`<div class="alert bad">${t("dup")}</div>`:"";return h+`<div class="big"><div class="t">07:02</div><div class="d">${t("masuk")} · <span class="tag ok">${t("tepat")}</span></div></div>`+cam()+`<button class="btn pri w" ${S.selfie?"":"disabled"} data-a="pulang">${t("pulang")}</button>`;}
+ const out=st==3;
+ h+=`<div class="card"><h2>${t("gps")}</h2><div class="map"><div class="zone"></div><span class="pin" style="left:${out?"88%":"50%"};top:${out?"60%":"60%"}">📍</span></div>
+ <p class="hint" style="margin:8px 0 0"><span class="tag ${out?"bad":"ok"}">${out?t("zonaOut"):t("zonaIn")}</span></p></div>`;
+ if(out)return h+`<div class="alert bad"><b>${t("outT")}</b><br>${t("outSub")}</div><button class="btn nv w" data-a="dinas">${t("ajukan")}</button>`;
+ h+=cam();
+ if(st==5)h+=`<div class="alert bad"><b>${t("hub")}</b><br>${t("hubSub")}</div>`;
+ return h+`<button class="btn pri w" ${S.selfie&&!S.busy?"":"disabled"} data-a="masuk">${S.busy?t("kirim"):st==5?t("coba"):t("masuk")}</button>`;
+}
+function cam(){return `<div class="card"><div class="cam ${S.selfie?"done":""}">${S.selfie?`<div><div class="face">✓</div><br>${t("selfieOk")}</div>`:`<div class="face">🙂</div>`}</div>
+ <button class="btn w sm" style="margin-top:10px" data-a="selfie">${S.selfie?t("ulang"):t("selfie")}</button></div>`;}
+function sayaView(){
+ const rows=[["18 Des","07:02","15:03","ok"],["17 Des","07:24","15:01","telat"],["16 Des","–","–","dl"],["15 Des","07:00","15:00","ok"]];
+ return `<div class="kpi"><div><b>16</b><small>${t("hadir")}</small></div><div><b>2</b><small>${t("terlambat")}</small></div><div><b>1</b><small>${t("dl")}</small></div></div><h2 style="font-size:15px">${t("riw")}</h2>`+
+ rows.map(r=>`<div class="row"><div><b>${r[0]}</b><small>${t("masuk")} ${r[1]} · ${t("pulang")} ${r[2]}</small></div><span class="tag ${r[3]=="ok"?"ok":r[3]=="dl"?"":"bad"}">${r[3]=="ok"?t("tepat"):r[3]=="dl"?t("menunggu"):t("telat")}</span></div>`).join("");
+}
+function teamView(){
+ return `<div class="alert">${t("timH")}</div><h2 style="font-size:15px">${t("timT")}</h2>`+TEAM.map(m=>`<div class="row"><div><b>${esc(m[0])}</b><small>${t("shift")} ${m[1]}${m[2]?" · "+t("masukJ")+" "+m[2]:""}</small></div>
+ <span class="tag ${m[3]=="ok"?"ok":m[3]=="telat"?"bad":""}">${m[3]=="ok"?t("tepat"):m[3]=="telat"?t("telat"):t("sudah")}</span></div>`).join("")+
+ (S.role==="kepala"?`<button class="btn nv w" data-a="tukar">${t("tukar")}</button>`:"");
+}
+function modal(){
+ if(S.modal=="dinas")return `<div class="modal"><div class="card"><h2>${t("ajukan")}</h2><div class="f"><label>${t("lokasiT")}</label><select><option>Kantor pusat (contoh)</option><option>Depo lain (contoh)</option></select></div><div class="f"><label>${t("alasan")}</label><select><option>Rapat</option><option>Antar dokumen</option></select></div><button class="btn pri w" data-a="x">${t("kirimAju")}</button><button class="btn w" style="margin-top:8px" data-a="x">${t("batal")}</button></div></div>`;
+ if(S.modal=="tukar")return `<div class="modal"><div class="card"><h2>${t("tukar")}</h2><p class="hint">${t("tukarH")}</p><div class="f"><label>${t("pilih")}</label><select>${TEAM.map(m=>`<option>${esc(m[0])} · ${t("shift")} ${m[1]}</option>`).join("")}</select></div><div class="f"><label>${t("shift")}</label><select><option>${t("s1")}</option><option>${t("s2")}</option></select></div><button class="btn pri w" data-a="x">${t("tukar")}</button><button class="btn w" style="margin-top:8px" data-a="x">${t("batal")}</button></div></div>`;
+ return "";
+}
+function tabs(){return S.role==="krani"?[["absen","🕘",t("absen")],["saya","📋",t("saya")]]:S.role==="kepala"?[["absen","🕘",t("absen")],["saya","📋",t("saya")],["tim","👥",t("tim")]]:[["tim","👥",t("tim")]];}
+function render(){
+ const r=document.documentElement;r.dataset.theme=S.t;r.lang=S.l;
+ const T=tabs();if(!T.some(x=>x[0]==S.tab))S.tab=T[0][0];
+ const nav=T.map(x=>`<button class="tabb" data-tab="${x[0]}" ${S.tab==x[0]?'aria-current="page"':""}><span>${x[1]}</span>${x[2]}</button>`).join("");
+ const body=S.tab=="absen"?absenView():S.tab=="saya"?sayaView():teamView();
+ const dk=S.v=="dk";
+ $("#fr").className="frame "+S.v;
+ $("#fr").innerHTML=`<div class="top"><b>${t("app")}</b><span class="sp chip">${t("today")} · ${S.role=="krani"?t("s1"):"DEPO"}</span></div>
+ <div class="main">${dk?`<nav class="rail">${nav}</nav>`:""}<div class="col"><div class="cols">${dk&&S.tab=="absen"&&S.role!="admin"?`<div>${body}</div><div>${sayaView()}</div>`:`<div>${body}</div>`}</div></div></div>${dk?"":`<nav class="nav">${nav}</nav>`}${modal()}`;
+ $("#foot").textContent=t("foot");
+ $("#st").innerHTML=D[S.l].sel.map((s,i)=>`<option value="${i}" ${S.st==i?"selected":""}>${s}</option>`).join("");
+ $("#lbP").firstChild.textContent=S.l=="id"?"Peran ":"Role ";
+ document.querySelectorAll("#sgV button,#sgL button,#sgT button").forEach(b=>{const k=b.dataset.v||b.dataset.l||b.dataset.t;b.setAttribute("aria-pressed",String(k==S.v||k==S.l||k==S.t))});
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.v)S.v=d.v;else if(d.l)S.l=d.l;else if(d.t)S.t=d.t;else if(d.tab){S.tab=d.tab}
+ else if(d.a=="selfie")S.selfie=true;
+ else if(d.a=="dinas"||d.a=="tukar")S.modal=d.a;else if(d.a=="x")S.modal=null;
+ else if(d.a=="masuk"){if(S.st==5){S.st=0}S.busy=true;render();setTimeout(()=>{S.busy=false;S.st=1;S.selfie=false;render()},900);return}
+ else if(d.a=="pulang"){S.st=2;S.selfie=false}
+ render();
+});
+$("#role").onchange=e=>{S.role=e.target.value;S.tab=S.role=="admin"?"tim":"absen";render()};
+$("#st").onchange=e=>{S.st=+e.target.value;S.tab="absen";S.selfie=S.st==1||S.st==4;render()};
+render();
+</script>
+</body>
+</html>
