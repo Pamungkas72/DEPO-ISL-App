@@ -24,13 +24,13 @@ Status: **desain dipilih pemilik (Ega), 21 Des 2026**. Belum dibangun. Prototipe
 | Excel | Kontainer tahun lalu itu sudah keluar | Dihitung di periode tahun berjalan (keluar tahun ini); awal periode kembali ke 1 Januari. |
 | Keduanya | Lama (hari) | Tanggal masuk sampai hari ini (di depo) atau tanggal keluar; hari masuk dihitung 1; tidak dipotong awal periode. |
 
-## 4. Belum diputuskan
-- Kolom kunci Excel (usulan: No. Container, Status, Tgl masuk, Consignee/Shipper).
-- Batas 14 hari tetap untuk semua customer, atau diatur per customer (free time pelayaran).
-- Isu kondisi: cukup kolom kode dan sisi berwarna merah, atau perlu kolom nomor IR.
-- Sheet "Sudah keluar" ikut dikelompokkan per pemilik (usulan: ya).
-- Grafik volume per bulan dari awal periode (bisa lebih dari 12 bulan bila periode mundur).
-- Pengiriman: lampiran email terjadwal dan portal customer; batas ukuran lampiran dan masa tautan (lihat `halaman-kontainer.md` §7).
+## 4. Keputusan lanjutan (pemilik, 22 Des 2026)
+- **Kolom kunci Excel disetujui:** No. Container, Status, Tgl masuk, Consignee/Shipper.
+- **Batas 14 hari = aturan bawaan**, bisa diatur **per customer** (field pengaturan customer; bawaan 14).
+- **Isu kondisi memakai nomor IR** (kolom "No. IR" ikut di Excel; sel merah tetap menandai kondisi).
+- **Sheet "Sudah keluar" ikut dikelompokkan per pemilik B/L** (seragam dengan "Di depo").
+- **Grafik volume** per bulan dari awal periode: disetujui sesuai usulan.
+- **Portal customer tanpa login:** customer **tidak perlu akun**. Cukup **tautan bertoken** (pendek, kedaluwarsa, tanpa nama project/Firestore/Storage) untuk melihat dan menarik data miliknya sendiri. Ini menggantikan gagasan "customer ikut ekosistem dan membuat akun" untuk kebutuhan tarik data. Tampilan khusus untuk customer ini dibahas di **sesi berikutnya**, bersama **batas ukuran lampiran email dan masa berlaku tautan** (keputusan masih terbuka). Fondasinya sudah ada di halaman Kontainer: fungsi `tautanBuat`/`tautanBaca`/`tautanKomentar`/`tautanFoto` dan halaman publik `lihat.html`.
 
 ## 5. Catatan teknis
 - Grafik garis asli dan format kondisional Excel paling baik dibuat dengan **XlsxWriter (Python) di Cloud Function**; ExcelJS (Node) lemah pada grafik.
