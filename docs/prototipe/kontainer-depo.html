@@ -77,7 +77,7 @@ const L={
 'v.h2':['Perlu perhatian','Needs attention'],'v.lama':['⏱ Lebih dari 14 hari','⏱ Over 14 days'],'v.foto':['📷 Foto belum lengkap','📷 Photos incomplete'],'v.rusak':['✖ Rusak','✖ Damaged'],'v.diff':['≠ Beda data','≠ Data differs'],
 'v.h3':['Laporan','Reports'],'v.rep':['📊 Pusat laporan','📊 Report center'],'v.daily':['📨 Laporan harian customer','📨 Customer daily report'],
 's.in':['● Di depo','● In depot'],'s.out':['◆ Keluar, belum ditagih','◆ Out, not yet billed'],'s.inv':['✔ Sudah ditagih','✔ Billed'],'s.batal':['⊘ Dibatalkan','⊘ Cancelled'],
-'f.cu':['Semua customer','All customers'],'f.sz':['Semua ukuran','All sizes'],'f.tp':['Semua tipe','All types'],'f.ei':['Semua arah','All directions'],'f.br':['Semua barang','All goods'],'f.st':['Semua status','All statuses'],
+'f.cu':['Semua customer','All customers'],'f.cond':['Semua kondisi','All conditions'],'f.sz':['Semua ukuran','All sizes'],'f.tp':['Semua tipe','All types'],'f.ei':['Semua arah','All directions'],'f.br':['Semua barang','All goods'],'f.st':['Semua status','All statuses'],
 'ei.imp':['Impor (I)','Import (I)'],'ei.exp':['Ekspor (E)','Export (E)'],'ei.dom':['Domestik (D)','Domestic (D)'],'cs.FCL':['Isi (FCL)','Full (FCL)'],'cs.MTY':['Kosong (MTY)','Empty (MTY)'],
 'col.no':['No. kontainer','Container no.'],'col.cu':['Customer','Customer'],'col.sz':['Ukuran','Size'],'col.st':['Status','Status'],'col.in':['Masuk','In'],'col.d':['Hari','Days'],'col.fl':['Berkas','Files'],
 'n':['{n} kontainer','{n} containers'],'empty':['Tidak ada kontainer yang cocok. Ubah atau atur ulang filter.','No containers match. Change or reset the filters.'],'reset':['Atur ulang','Reset'],'filter':['Filter','Filters'],'view':['Tampilan','Views'],
@@ -166,7 +166,7 @@ return `<div class="fr" style="justify-content:space-between"><b style="font-siz
 <div><h5>${t('fg.who')}</h5>${sl2('cu',CU.map((c,i)=>[i,c]),'f.cu')}${sl2('br',BR.map((c,i)=>[i,c]),'f.br')}</div>
 <div><h5>${t('fg.ctn')}</h5>${sl2('sz',[20,40,45].map(x=>[x,x+"'"]),'f.sz')}${sl2('tp',T.map(x=>[x,x]),'f.tp')}${sl2('ei',['imp','exp','dom'].map(x=>[x,t('ei.'+x)]),'f.ei')}${o==='rp'?sl2('st',['in','out','inv','batal'].map(x=>[x,t('s.'+x)]),'f.st'):''}</div>
 <div><h5>${t('fg.time')}</h5><label class="fl">${t('rp.when')}<select data-f="df" data-o="${o}"><option value="in" ${f.df==='in'?'selected':''}>${t('df.in')}</option><option value="out" ${f.df==='out'?'selected':''}>${t('df.out')}</option></select></label><label class="fl">${t('from')}<input type="date" data-f="from" data-o="${o}" value="${f.from}"></label><label class="fl">${t('to')}<input type="date" data-f="to" data-o="${o}" value="${f.to}"></label></div></div>
-<div class="fr"><span class="sub">${t('rp.cond')}:</span>${['lama','rusak','dg'].map(k=>`<button type="button" class="bt s ${f.c[k]?'p':''}" aria-pressed="${!!f.c[k]}" data-act="fc" data-o="${o}" data-v="${k}">${t('c.'+k)}</button>`).join('')}</div>
+<label class="fl" style="max-width:340px">${t('rp.cond')}<select data-f="cond" data-o="${o}"><option value="">${t('f.cond')}</option>${['lama','rusak','dg'].map(k=>`<option value="${k}" ${f.c[k]?'selected':''}>${t('c.'+k)}</option>`).join('')}</select></label>
 <div class="fr" style="justify-content:flex-end"><button type="button" class="bt" data-act="freset" data-o="${o}">${t('reset')}</button><button type="button" class="bt p" data-act="fpclose">${t('fres',{n:cnt2(o)})}</button></div>`}
 const fpDsk=o=>S.fp===o&&S.screen!=='hp'?`<div class="fpanel" role="dialog" aria-label="${t('fpt')}">${fpBody(o)}</div>`:'';
 const fpSheet=o=>`<div class="mdl" style="place-items:stretch;padding:0"><div class="dlg" data-stop role="dialog" aria-modal="true" aria-label="${t('fpt')}" style="width:100%;max-height:100vh;border-radius:0;border-width:0">${fpBody(o)}</div></div>`;
@@ -291,7 +291,7 @@ render()}
 document.addEventListener('click',e=>{if(S.fp&&S.screen!=='hp'&&!e.target.closest('.fpanel,[data-act=fp]')){S.fp=null;if(!e.target.closest('[data-act]'))render()}if(e.target.closest('[data-stop]')&&!e.target.closest('[data-act]'))return;const el=e.target.closest('[data-act]');if(el)act(el)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('md').innerHTML){closeM();render();return}if(S.drawer){S.drawer=false;render()}}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button],[data-act][role=checkbox],tr[data-act]')){e.preventDefault();act(e.target)}});
 document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k==='q'){S[e.target.dataset.o==='rp'?'rp':'f'].q=e.target.value;S.pg=1;render()}});
-document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k&&k!=='q'){S[e.target.dataset.o==='rp'?'rp':'f'][k]=e.target.value;S.pg=1;render()}if(e.target.id==='by')MS.by=e.target.value;if(e.target.dataset.d!==undefined)toast(t('soon',{p:e.target.value}))});
+document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k==='cond'){const f=S[e.target.dataset.o==='rp'?'rp':'f'];f.c={dg:0,rusak:0,lama:0};if(e.target.value)f.c[e.target.value]=1;S.pg=1;render()}else if(k&&k!=='q'){S[e.target.dataset.o==='rp'?'rp':'f'][k]=e.target.value;S.pg=1;render()}if(e.target.id==='by')MS.by=e.target.value;if(e.target.dataset.d!==undefined)toast(t('soon',{p:e.target.value}))});
 render();
 </script>
 </body>
