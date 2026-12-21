@@ -90,3 +90,22 @@ Beranda lama (Laravel, `DashboardController`/`ChartController`) hanya memuat: (1
 | Grafik masuk/keluar 30 hari | Ada (Tren, chip 30 hari) |
 | Grafik invoiced 30 hari | **Belum**: usul seri "Ditagih" di Tren atau kartu terpisah, setelah alur Finance disepakati |
 Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan baru.
+
+## Kartu bisa diklik sebagai filter cepat (21 Des 2026)
+- Permintaan pemilik: kartu di beranda diklik, langsung ke halaman Kontainer dengan filter otomatis sesuai kartu.
+- Sekarang (data contoh): klik membuka halaman Kontainer berisi chip "Filter dari kartu: …" dan tombol Hapus filter. Halaman Kontainer sendiri belum dibangun (sesi terpisah); chip ini diganti filter sungguhan di sana.
+
+| Kartu | Klik | Filter di Kontainer |
+|---|---|---|
+| Masuk bulan ini / Masuk hari ini / Keluar hari ini | seluruh kartu | arah masuk/keluar + rentang tanggal |
+| Perlu tindakanmu | seluruh kartu | kontainer dengan peringatan milik pengguna |
+| Keluar belum ditagih | kartu atau baris umur | status keluar belum ditagih (+ umur) |
+| Lama tinggal | kartu atau batang | di depo (+ rentang hari) |
+| Kargo DG / Tipe kontainer / Porsi customer | kartu atau baris | DG atau tipe atau customer, periode ikut kartu |
+| Customer terbanyak di depo | tiap baris | customer tersebut (menggantikan aksi pilih baris) |
+| Tidak diklik | Tren masuk/keluar 14 hari (informasi saja, bukan data yang bisa difilter), Peta, Berita acara; Stripping/Stuffing ke daftar sendiri | tidak berubah |
+
+## Shift dan jam istirahat di bar atas (21 Des 2026)
+- Bar atas menampilkan "Shift 1 / Shift 2 · jam sekarang (WIB)"; rentang 09.00–21.00 dihapus. Saat jam istirahat tampil "Istirahat · jam".
+- Sementara: istirahat 12.00–13.00, Shift 2 mulai 15.00 (angka asumsi, belum disepakati).
+- Nanti di Pengaturan aplikasi (belum dibangun): jam istirahat bisa diatur dan ditambah (lebih dari satu per hari), begitu juga jam mulai Shift 2.
