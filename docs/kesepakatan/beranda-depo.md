@@ -78,4 +78,4 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - Dibangun di `public/js/beranda.js` + `public/css/beranda.css` (diturunkan dari prototipe), dimuat `app.js` untuk peran owner, admin_pusat, head, admin. Krani dan customer tetap melihat halaman "sedang disiapkan".
 - **Data masih contoh** (keputusan pemilik: data tiruan dulu); lencana "Data contoh" selalu terlihat. Sambungan ke Firestore menyusul setelah migrasi/struktur data disepakati.
 - Menu "Akun dan pengaturan": bahasa, tema, keluar. Halaman lain (Kontainer dll.) masih "segera".
-- Belum dibawa dari prototipe: pilihan tanggal bebas pada Tren (kalender pop-up) dan Porsi customer "Sesuai periode tren" mengikuti pilihan preset saja bila kalender belum ada. Belum diuji peninjau/keamanan; belum di-deploy.
+- Seluruh isi prototipe ikut terbawa (termasuk pilihan tanggal Tren dan jadwal stripping/stuffing). Belum ditinjau agent `peninjau` dan belum di-deploy.
