@@ -91,3 +91,4 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Pencarian:** kotak cari di header dihapus; pencarian ada di bilah daftar bersama tombol Filter (21 Des 2026).
 - **Judul halaman:** "Pusat pencarian data kontainer" (21 Des 2026).
 - **Header:** jam dan shift (mis. 10:55 · Shift 1) selalu tampil di desktop, seperti beranda; tanpa rentang jam (21 Des 2026).
+- **Header:** hitungan kritis/peringatan dihapus; diganti tombol ikon tema terang/gelap (☀/🌙) di samping menu akun (21 Des 2026).
