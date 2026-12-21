@@ -51,6 +51,6 @@ Opsional per kerusakan: maks. 30 detik, 2 video per kerusakan, 4 per kontainer. 
 Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontainer, kartu angka, daftar bergambar). Tangkapan: `tangkapan/15-desain-b3-beranda-*.png`, gelap: `tangkapan/16-desain-b3-gelap-*.png`. Arah lengkap: `docs/kesepakatan/desain-tampilan-krani.md`.
 | `beranda-depo-usulan-tata-letak.html` | 3 usulan tata letak ulang beranda (desktop + HP): Fokus Hari Ini, Tab Topik, Dua Kolom |
 | `beranda-depo-usulan-tata-letak-v2.html` | Usulan v2: informasi tetap, 3 penempatan baru (Zona Bertema, Utama + Rel Tindakan, Bento) desktop + HP |
-| `kontainer-depo.html` | Halaman Kontainer pegawai: daftar (halaman), filter, detail, aksi (terima, keluarkan, bon muat, BA, jadwal, batalkan), ekspor. Acuan: `docs/kesepakatan/halaman-kontainer.md` |
+| `kontainer-depo.html` | Halaman Kontainer pegawai: desain C (dipilih Ega 21 Des 2026), bisa diklik: daftar masuk+keluar gabungan, keranjang unduhan, catat masuk/keluar dengan foto dan dokumen, pusat laporan. Acuan: `docs/kesepakatan/halaman-kontainer.md` |
 | `kontainer-depo-usulan-desain.html` | 3 usulan desain halaman Kontainer (Tabel + panel detail, Papan status, Buku besar), desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
 | `kontainer-depo-usulan-desain-v2.html` | Desain v2: catat masuk + keluar gabungan, foto/dokumen, pusat laporan (Excel, PDF, ZIP, kirim customer); 3 desain desktop + HP | Menunggu pilihan Ega (21 Des 2026) |

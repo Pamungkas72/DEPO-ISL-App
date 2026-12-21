@@ -79,3 +79,6 @@ Halaman ini menggabungkan **Container In dan Container Out** sistem lama. Fungsi
 
 **Ide tambahan:** pindai nomor kontainer lewat kamera, tampilan filter tersimpan, antrean "foto belum lengkap", ringkasan ukuran unduhan sebelum ZIP dibuat.
 **Perlu diputuskan:** desain pilihan (A, B, atau C); peran yang boleh mengirim ke customer; batas ukuran paket ZIP (pembuatan di server, fungsi Cloud); masa berlaku tautan (usul 7 hari); apakah PDF laporan operasional (tanpa kop) atau formal (kop penuh).
+
+## 8. Keputusan desain (21 Des 2026)
+Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontainer-depo.html` diganti menjadi prototipe yang bisa diklik berdasarkan desain C: tampilan tersimpan di kiri, tabel dengan kotak centang dan kolom Berkas, keranjang unduhan, dok ringkasan baris, laci detail (Data, Foto, Dokumen, Riwayat), Catat masuk dan Catat keluar (unggah foto dan dokumen, pemotret dicatat), Batal keluar, pusat laporan (Excel, PDF, ZIP, kirim ke customer, laporan harian). Desain A dan B tidak dipakai. Menunggu revisi pemilik lewat komentar.

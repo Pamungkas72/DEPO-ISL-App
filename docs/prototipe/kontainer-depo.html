@@ -3,206 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prototipe DEPO ISL: Halaman Kontainer</title>
-<meta name="claude:search" content="Prototipe halaman Kontainer pegawai depo: daftar, filter, detail, aksi (terima, keluarkan, bon muat, berita acara, jadwal stripping). Data fiktif.">
+<title>Prototipe DEPO ISL: Halaman Kontainer (desain C)</title>
+<meta name="claude:search" content="Prototipe yang bisa diklik untuk halaman Kontainer depo, desain buku besar: daftar masuk dan keluar gabungan, tampilan tersimpan, keranjang unduhan, catat masuk dan keluar dengan unggah foto dan dokumen, pusat laporan (Excel, PDF, ZIP, kirim ke customer). Desktop dan HP, ID dan EN. Data fiktif.">
 <style>
-:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#a98bff;--c5:#6b7ea6}
-:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--top:#E2E8F3;--c1:#1F6FD1;--c2:#C2410C;--c3:#007A66;--c4:#6D4FD6;--c5:#50628A}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--top:#E2E8F3}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
 body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
-.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
-.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
-.seg button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px}
-.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
-.intro{max-width:1240px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}
-.intro b{color:var(--ink)}.intro ul{margin:6px 0 0;padding-left:18px}
-.wrap{padding:18px 20px 60px;display:flex;flex-direction:column;gap:44px;align-items:center}
-.opt{width:100%;max-width:1240px}
-.opt>h2{font-size:19px;margin:0 0 2px}.opt>p{margin:0 0 12px;color:var(--mu);font-size:13px}
-.pair{display:flex;gap:26px;flex-direction:column}.hpw{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
-.lbl{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.dsk{width:100%}.hp{width:370px;max-width:100%}
-.frame{background:var(--bg);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
-.hdr{display:flex;align-items:center;gap:12px;padding:0 16px;height:50px;background:var(--sf);border-bottom:1px solid var(--bd)}
-.logo{width:32px;height:32px;border-radius:9px;background:#fff;color:#12234A;display:grid;place-items:center;font-weight:800;font-size:11px}
-.badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}
-.shell{display:flex}.rail{width:56px;background:var(--sf);border-right:1px solid var(--bd);padding:12px 0;display:flex;flex-direction:column;gap:12px;align-items:center}
-.rail i{width:28px;height:28px;border-radius:8px;background:var(--rs);display:block}.rail i.on{background:var(--ac)}
-.main{flex:1;padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px}.zn{display:flex;flex-direction:column;gap:14px}.zh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:0;display:flex;align-items:center;gap:10px}.zh:after{content:"";flex:1;height:1px;background:var(--bd)}.hp .main{gap:18px}.hp .zn{gap:10px}.strip{display:grid;grid-template-columns:repeat(4,1fr)}.strip>div{padding:2px 20px;border-left:1px solid var(--bd)}.strip>div:first-child{border-left:0;padding-left:0}.hp .strip{grid-template-columns:1fr 1fr;row-gap:14px}.hp .strip>div:nth-child(odd){border-left:0;padding-left:0}.car{display:flex;gap:10px;overflow:hidden}.car>.pn{flex:0 0 78%}.chip{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap;background:var(--rs)}.bn{display:grid;gap:20px;grid-template-columns:repeat(12,1fr)}
-.hp .main{padding:14px 14px 16px;gap:14px}
-.pn{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px}
-.hp .pn{padding:14px}
-.pn h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.sub{font-size:12px;color:var(--mu);font-weight:400}
-.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.g{display:grid;gap:22px}.hp .g{gap:12px}
-.big{font-size:40px;font-weight:800;line-height:1.05}.hp .big{font-size:32px}
-.mid{font-size:26px;font-weight:800;line-height:1.1}
-.up{color:var(--ok);font-size:12px;font-weight:700}.dn{color:var(--bad);font-size:12px;font-weight:700}
-.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}.row:first-of-type{border-top:0}
-.row b{margin-left:auto}
-.dot{width:10px;height:10px;border-radius:3px;flex:none}
-.pill{white-space:nowrap;flex:none;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}
-.pill.w{color:var(--wn);border-color:var(--wn)}.pill.b{color:var(--bad);border-color:var(--bad)}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);overflow:hidden}
-.tabs span{padding:9px 14px;font-size:13px;color:var(--mu);white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ac)}
-.more{color:var(--ac);font-size:12px;font-weight:700;white-space:nowrap}
-.bnav{display:flex;justify-content:space-around;padding:10px 0;background:var(--sf);border-top:1px solid var(--bd)}
-.bnav i{width:24px;height:24px;border-radius:7px;background:var(--rs)}.bnav i.on{background:var(--ac)}
-.acc{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--bd);font-weight:700}
-.note{margin-top:10px;font-size:13px;color:var(--mu)}.note b{color:var(--ink)}
-.src{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mu);font-size:12px}.src a{color:var(--ac)}
-
-.ctl .seg{margin:0}.app{max-width:1280px;margin:18px auto 60px;padding:0 16px}
-.frame.hpf{width:390px;margin:0 auto}
-.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{text-align:left;color:var(--mu);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
-.tb td{padding:11px 10px;border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.tb tr[data-id]{cursor:pointer}.tb tr[data-id]:hover,.tb tr.sel{background:var(--rs)}
-.fr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sc{white-space:nowrap;flex:none;display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--sf);font-size:13px}.sc[aria-pressed=true]{border-color:var(--ac);color:var(--ac);font-weight:700}
-select,input[type=text],input[type=date]{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:38px}
-.bt{border:1px solid var(--bd);background:var(--rs);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600}.bt.p{background:var(--ac);color:var(--acd);border-color:var(--ac)}.bt[disabled]{opacity:.45;cursor:not-allowed}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
-.card{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--sf)}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word}
-.cc{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;background:var(--sf);display:flex;flex-direction:column;gap:6px;cursor:pointer}
-.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph i{aspect-ratio:4/3;border-radius:8px;background:var(--rs);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu)}
-.tabs span{cursor:pointer}.ab .bt{width:100%;text-align:left}
-.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}.dlg{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px}.dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600}
-.sheet{position:absolute;inset:0;background:var(--bg);z-index:5;overflow:auto;display:flex;flex-direction:column}
-.frame{position:relative}
-.hp .main{padding:14px}.bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 14px;background:var(--sf);border-top:1px solid var(--bd)}.bar .bt{flex:1}
+.ctl h1{font-size:16px;margin:0 auto 0 0}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.app{max-width:1300px;margin:18px auto 60px;padding:0 16px}
+.frame{border:1px solid var(--bd);border-radius:16px;overflow:hidden;position:relative;background:var(--sf);font-size:13px}.frame.hpf{width:390px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-bottom:1px solid var(--bd);background:var(--bg)}.logo{width:30px;height:30px;border-radius:8px;background:#fff;color:#12234A;display:grid;place-items:center;font-weight:800;font-size:10px}
+.badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:auto}
+.row{display:flex}.col{display:flex;flex-direction:column}.fr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.views{width:204px;flex:none;border-right:1px solid var(--bd);padding:12px 10px;display:flex;flex-direction:column;gap:2px;background:var(--bg)}
+.views .vi{border:0;background:none;text-align:left;padding:7px 10px;border-radius:4px;display:flex;justify-content:space-between;gap:6px;width:100%}.views .vi[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.views h4{margin:12px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.sub{color:var(--mu);font-size:12px}.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{white-space:nowrap;flex:none;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}.pill.w{color:var(--wn);border-color:var(--wn)}.pill.o{color:var(--ok);border-color:var(--ok)}.pill.b{color:var(--bad);border-color:var(--bad)}.pill.a{color:var(--ac);border-color:var(--ac)}
+.bt{border:1px solid var(--bd);background:var(--rs);border-radius:4px;padding:8px 14px;min-height:40px;font-weight:600;white-space:nowrap}.bt.p{background:var(--ac);color:var(--acd);border-color:var(--ac)}.bt.s{min-height:32px;padding:4px 10px;font-size:12px}.bt[disabled]{opacity:.45;cursor:not-allowed}
+select,input[type=text],input[type=date],textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--bd);border-radius:4px;padding:8px 10px;min-height:40px;width:100%}
+.tb{width:100%;border-collapse:collapse}.tb th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:left;padding:7px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}.tb td{padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.tb tr[data-id]{cursor:pointer}.tb tr:nth-child(even) td{background:var(--bg)}.tb tr.sel td{background:var(--rs)}
+.cb{display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid var(--bd);border-radius:5px;font-size:12px;flex:none;background:var(--sf)}.cb.on{background:var(--ac);border-color:var(--ac);color:var(--acd);font-weight:800}
+.cart,.dock{border-top:2px solid var(--ink);background:var(--bg);padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph i{aspect-ratio:4/3;border-radius:6px;background:var(--rs);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu);border:1px dashed var(--bd)}.ph i.f{border:1px solid var(--bd);background:linear-gradient(135deg,var(--rs),var(--bd));color:var(--ink)}
+.dz{border:2px dashed var(--bd);border-radius:6px;padding:12px;text-align:center;color:var(--mu);font-size:12px}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--bd);overflow:auto}.tabs span{padding:8px 0;color:var(--mu);cursor:pointer;white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ac)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:5px 10px}.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.fl .er{color:var(--bad);min-height:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:12px}
+.dlg{background:var(--sf);border:2px solid var(--ink);border-radius:6px;padding:18px;width:min(640px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--sf);border-left:2px solid var(--ink);z-index:15;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:-10px 0 40px rgba(0,0,0,.4)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:40;font-weight:600;max-width:92vw}
+.hp .views{display:none}.hp .tb{display:none}.hp .rows{display:flex;flex-direction:column}
+.li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.bar{display:flex;gap:8px;padding:10px 14px;border-top:2px solid var(--ink);background:var(--bg)}.bar .bt{flex:1}
+.fr select,.fr input[type=date]{width:auto;flex:1 1 130px}.dlg .ph{grid-template-columns:repeat(6,1fr)}.dlg .ph i{aspect-ratio:1}
+.note{padding:10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);font-size:12px;color:var(--mu)}
 </style>
 </head>
 <body>
-<div class="ctl"><h1 data-i="app.t">Prototipe</h1><div class="seg" role="group"><button data-act="screen" data-v="dsk">Desktop</button><button data-act="screen" data-v="hp">HP</button></div>
-<div class="seg" role="group" aria-label="Peran"><button data-act="role" data-v="1" data-i="r.1"></button><button data-act="role" data-v="2" data-i="r.2"></button><button data-act="role" data-v="3" data-i="r.3"></button><button data-act="role" data-v="4" data-i="r.4"></button></div>
+<div class="ctl"><h1 data-i="app.t"></h1><div class="seg"><button data-act="screen" data-v="dsk">Desktop</button><button data-act="screen" data-v="hp">HP</button></div>
+<div class="seg" aria-label="Peran"><button data-act="role" data-v="1" data-i="r.1"></button><button data-act="role" data-v="2" data-i="r.2"></button><button data-act="role" data-v="3" data-i="r.3"></button><button data-act="role" data-v="4" data-i="r.4"></button></div>
 <div class="seg"><button data-act="lang" data-v="id">ID</button><button data-act="lang" data-v="en">EN</button></div>
 <div class="seg"><button data-act="theme" data-v="light" data-i="th.l"></button><button data-act="theme" data-v="dark" data-i="th.d"></button></div></div>
-<div class="app"><div id="frame"></div></div><div id="toast" hidden></div><div id="md"></div>
+<div class="app"><div id="frame"></div></div><div id="toast" hidden></div><div id="md"></div><div id="dr"></div>
 <script>
 const L={
-'app.t':['Prototipe DEPO ISL: Halaman Kontainer','DEPO ISL prototype: Containers page'],'th.l':['Terang','Light'],'th.d':['Gelap','Dark'],
+'app.t':['Prototipe DEPO ISL: Halaman Kontainer (desain C)','DEPO ISL prototype: Containers page (design C)'],'th.l':['Terang','Light'],'th.d':['Gelap','Dark'],
 'r.1':['Krani','Clerk'],'r.2':['Admin Depo','Depot Admin'],'r.3':['Kepala Depo','Depot Head'],'r.4':['Owner','Owner'],
-'pg':['Kontainer','Containers'],'n':['{n} kontainer','{n} containers'],'recv':['+ Terima kontainer','+ Receive container'],
-'srch':['Cari nomor kontainer, seal, DO, B/L, nopol','Search container no., seal, DO, B/L, plate'],
-'s.all':['Semua','All'],'s.in':['● Di depo','● In depot'],'s.out':['◆ Keluar, belum ditagih','◆ Out, not yet billed'],'s.inv':['✔ Sudah ditagih','✔ Billed'],
-'f.cu':['Semua customer','All customers'],'f.sz':['Semua ukuran','All sizes'],'f.tp':['Semua tipe','All types'],'f.ei':['Impor dan ekspor','Import and export'],'f.cs':['Isi dan kosong','Full and empty'],'f.tk':['Semua trucking','All truckers'],
-'ei.imp':['Impor','Import'],'ei.exp':['Ekspor','Export'],'cs.FCL':['Isi (FCL)','Full (FCL)'],'cs.MTY':['Kosong (MTY)','Empty (MTY)'],
-'c.dg':['⚠ Barang berbahaya','⚠ Dangerous goods'],'c.rusak':['✖ Rusak','✖ Damaged'],'c.lama':['⏱ Lebih dari 14 hari','⏱ Over 14 days'],'c.ub':['◆ Belum ditagih','◆ Not yet billed'],
-'df.in':['Tanggal masuk','Entry date'],'df.out':['Tanggal keluar','Exit date'],'from':['Dari','From'],'to':['Sampai','To'],'reset':['Atur ulang','Reset'],'apply':['Terapkan','Apply'],'filter':['Filter','Filters'],
-'col.no':['No. kontainer','Container no.'],'col.cu':['Customer','Customer'],'col.sz':['Ukuran / tipe','Size / type'],'col.ei':['Arah','Direction'],'col.st':['Status','Status'],'col.in':['Masuk','In'],'col.out':['Keluar','Out'],'col.d':['Lama (hari)','Days'],
-'empty':['Tidak ada kontainer yang cocok. Ubah atau atur ulang filter.','No containers match. Change or reset the filters.'],
-'pick':['Pilih kontainer di daftar untuk melihat detailnya.','Select a container in the list to see details.'],
+'depo':['Depo ISL · HLC','ISL Depot · HLC'],'recv':['+ Catat masuk','+ Record entry'],'out':['Catat keluar','Record exit'],'srch':['Cari nomor kontainer, seal, DO, B/L, nopol','Search container no., seal, DO, B/L, plate'],
+'v.h':['Tampilan','Views'],'v.all':['Semua','All'],'v.in':['● Di depo','● In depot'],'v.out':['◆ Belum ditagih','◆ Not yet billed'],'v.inv':['✔ Sudah ditagih','✔ Billed'],'v.batal':['⊘ Dibatalkan','⊘ Cancelled'],
+'v.h2':['Perlu perhatian','Needs attention'],'v.lama':['⏱ Lebih dari 14 hari','⏱ Over 14 days'],'v.foto':['📷 Foto belum lengkap','📷 Photos incomplete'],'v.rusak':['✖ Rusak','✖ Damaged'],'v.diff':['≠ Beda data','≠ Data differs'],
+'v.h3':['Laporan','Reports'],'v.rep':['📊 Pusat laporan','📊 Report center'],'v.daily':['📨 Laporan harian customer','📨 Customer daily report'],
+'s.in':['● Di depo','● In depot'],'s.out':['◆ Keluar, belum ditagih','◆ Out, not yet billed'],'s.inv':['✔ Sudah ditagih','✔ Billed'],'s.batal':['⊘ Dibatalkan','⊘ Cancelled'],
+'f.cu':['Semua customer','All customers'],'f.sz':['Semua ukuran','All sizes'],'f.tp':['Semua tipe','All types'],'f.ei':['Semua arah','All directions'],'f.br':['Semua barang','All goods'],'f.st':['Semua status','All statuses'],
+'ei.imp':['Impor (I)','Import (I)'],'ei.exp':['Ekspor (E)','Export (E)'],'ei.dom':['Domestik (D)','Domestic (D)'],'cs.FCL':['Isi (FCL)','Full (FCL)'],'cs.MTY':['Kosong (MTY)','Empty (MTY)'],
+'col.no':['No. kontainer','Container no.'],'col.cu':['Customer','Customer'],'col.sz':['Ukuran','Size'],'col.st':['Status','Status'],'col.in':['Masuk','In'],'col.d':['Hari','Days'],'col.fl':['Berkas','Files'],
+'n':['{n} kontainer','{n} containers'],'empty':['Tidak ada kontainer yang cocok. Ubah atau atur ulang filter.','No containers match. Change or reset the filters.'],'reset':['Atur ulang','Reset'],'filter':['Filter','Filters'],'view':['Tampilan','Views'],
+'pg.info':['{a}–{b} dari {n}','{a}–{b} of {n}'],'pg.of':['Halaman {p} dari {m}','Page {p} of {m}'],'pg.prev':['← Sebelumnya','← Previous'],'pg.next':['Berikutnya →','Next →'],'pg.note':['Prototipe: 6 baris per halaman; di aplikasi 50, cari dan filter di server.','Prototype: 6 rows per page; the app uses 50, with search and filters on the server.'],
+'cart':['{n} dipilih','{n} selected'],'cart.i':['{p} foto · {d} dokumen · ±{m} MB','{p} photos · {d} documents · ±{m} MB'],'xl':['📊 Excel','📊 Excel'],'pdf':['📑 PDF','📑 PDF'],'zip':['⬇ Paket ZIP','⬇ ZIP package'],'send':['✉ Kirim ke customer','✉ Send to customer'],'clear':['Kosongkan','Clear'],
+'dock.sel':['Pilih satu baris untuk melihat ringkasan dan aksi.','Select a row to see its summary and actions.'],'det':['Detail ▸','Details ▸'],
 't.data':['Data','Data'],'t.foto':['Foto','Photos'],'t.dok':['Dokumen','Documents'],'t.riw':['Riwayat','History'],
-'k.cu':['Customer','Customer'],'k.sz':['Ukuran / tipe','Size / type'],'k.cs':['Isi / kosong','Full / empty'],'k.ei':['Arah','Direction'],'k.dg':['Barang berbahaya','Dangerous goods'],'k.seal':['No. seal','Seal no.'],'k.do':['No. DO','DO no.'],'k.bl':['No. B/L','B/L no.'],'k.tk':['Trucking','Trucker'],'k.np':['Nopol masuk','Plate in'],'k.no':['Nopol keluar','Plate out'],'k.depo':['Asal TPS/depo','Origin TPS/depot'],'k.rusak':['Kondisi','Condition'],'k.bm':['Bon muat','Load slip'],
-'yes':['Ya','Yes'],'no':['Tidak','No'],'ok':['Baik','Good'],'dmg':['✖ Rusak','✖ Damaged'],'bm.y':['Sudah dibuat','Created'],'diff':['⚠ Data berbeda antara krani dan admin','⚠ Data differs between clerk and admin'],
-'fin':['Status "ditagih" diisi oleh Finance, bukan di halaman ini.','The "billed" status is set by Finance, not on this page.'],
-'a.out':['Keluarkan kontainer','Release container'],'a.bm':['Cetak bon muat','Print load slip'],'a.ba':['Buat berita acara','Create damage report'],'a.sj':['Jadwalkan stripping/stuffing','Schedule stripping/stuffing'],'a.ed':['Lengkapi data','Complete data'],'a.vf':['Verifikasi beda data','Verify data difference'],
-'need2':['Hanya Admin Depo ke atas.','Depot Admin and above only.'],'need3':['Hanya Kepala Depo ke atas.','Depot Head and above only.'],'needin':['Hanya untuk kontainer yang masih di depo.','Only for containers still in the depot.'],
-'ph.in':['Foto masuk (standar 6)','Entry photos (standard 6)'],'ph.out':['Foto keluar','Exit photos'],'ph.none':['Belum ada foto keluar.','No exit photos yet.'],
-'p.1':['Depan','Front'],'p.2':['Belakang','Back'],'p.3':['Kiri','Left'],'p.4':['Kanan','Right'],'p.5':['Atas','Top'],'p.6':['Bawah','Bottom'],
-'dk.bm':['Bon muat','Load slip'],'dk.do':['Delivery order','Delivery order'],'dk.pl':['Daftar muatan','Packing list'],'dk.ba':['Berita acara kerusakan','Damage report'],
-'h.in':['Masuk depo, nopol {p}','Entered depot, plate {p}'],'h.bm':['Bon muat dibuat','Load slip created'],'h.ba':['Berita acara kerusakan dibuat','Damage report created'],'h.out':['Keluar depo, nopol {p}','Left depot, plate {p}'],'h.inv':['Ditagih oleh Finance','Billed by Finance'],
+'k.cu':['Customer','Customer'],'k.sz':['Ukuran / tipe','Size / type'],'k.cs':['Isi / kosong','Full / empty'],'k.ei':['Arah','Direction'],'k.br':['Jenis barang','Goods'],'k.dg':['Barang berbahaya','Dangerous goods'],'k.seal':['No. seal','Seal no.'],'k.do':['No. DO','DO no.'],'k.bl':['No. B/L','B/L no.'],'k.tk':['Trucking','Trucker'],'k.np':['Nopol masuk','Plate in'],'k.no':['Nopol keluar','Plate out'],'k.in':['Tanggal masuk','Entry date'],'k.out':['Tanggal keluar','Exit date'],'k.d':['Lama tinggal','Length of stay'],'k.day':['{n} hari','{n} days'],
+'yes':['Ya','Yes'],'no':['Tidak','No'],'diffb':['⚠ Data berbeda antara krani dan admin','⚠ Data differs between clerk and admin'],
+'ph.in':['Foto masuk','Entry photos'],'ph.out':['Foto keluar','Exit photos'],'ph.n':['{n} dari 6 foto standar','{n} of 6 standard photos'],'ph.add':['📷 Potret','📷 Take photo'],'ph.gal':['🖼 Dari galeri','🖼 From gallery'],'ph.dl':['⬇ Unduh foto (ZIP)','⬇ Download photos (ZIP)'],
+'p.1':['Depan','Front'],'p.2':['Belakang','Back'],'p.3':['Kiri','Left'],'p.4':['Kanan','Right'],'p.5':['Atas','Top'],'p.6':['Bawah','Bottom'],'p.x':['Tambahan','Extra'],
+'dk.h':['Dokumen','Documents'],'dk.add':['＋ Tambah dokumen','＋ Add document'],'dk.dz':['Tarik beberapa berkas ke sini atau pilih · PDF, JPG, PNG','Drop several files here or choose · PDF, JPG, PNG'],'dk.none':['Belum ada dokumen.','No documents yet.'],'dk.all':['⬇ Unduh semua dokumen','⬇ Download all documents'],'dk.1':['DO','Delivery order'],'dk.2':['B/L','B/L'],'dk.3':['Packing list','Packing list'],'dk.4':['Surat jalan','Waybill'],
+'by':['Dipotret oleh','Photographed by'],'by.k':['Krani','Clerk'],'by.a':['Admin Depo (krani belum memotret)','Depot Admin (clerk has not shot yet)'],
+'h.in':['Masuk depo, nopol {p}','Entered depot, plate {p}'],'h.bm':['Bon muat dibuat','Load slip created'],'h.ba':['Berita acara kerusakan dibuat','Damage report created'],'h.out':['Keluar depo, nopol {p}','Left depot, plate {p}'],'h.inv':['Ditagih oleh Finance','Billed by Finance'],'h.batal':['Dibatalkan oleh Kepala Depo','Cancelled by Depot Head'],'h.back':['Keluar dibatalkan, kembali ke depo','Exit cancelled, back in depot'],'h.photo':['Foto ditambahkan oleh Admin Depo','Photo added by Depot Admin'],'h.doc':['Dokumen ditambahkan','Document added'],
+'a.out':['Catat keluar','Record exit'],'a.bm':['Cetak bon muat','Print load slip'],'a.ba':['Buat berita acara','Create damage report'],'a.sj':['Jadwalkan stripping/stuffing','Schedule stripping/stuffing'],'a.ed':['Lengkapi data','Complete data'],'a.vf':['Verifikasi beda data','Verify data difference'],'a.cancel':['Batalkan kontainer','Cancel container'],'a.undo':['Batal keluar','Cancel exit'],
+'need2':['Hanya Admin Depo ke atas.','Depot Admin and above only.'],'need3':['Hanya Kepala Depo ke atas.','Depot Head and above only.'],'needin':['Hanya untuk kontainer yang masih di depo.','Only for containers still in the depot.'],'needout':['Hanya untuk kontainer yang sudah keluar dan belum ditagih.','Only for containers out and not yet billed.'],
+'krani.note':['Krani melihat dan menambah foto/dokumen; mencatat masuk lewat layar penerimaan krani.','Clerks view and add photos/documents; entries go through the clerk receiving screen.'],
 'back':['← Kembali','← Back'],'close':['Tutup','Close'],'cancel':['Batal','Cancel'],'save':['Simpan','Save'],
-'d.recv':['Terima kontainer','Receive container'],'d.out':['Keluarkan kontainer','Release container'],'d.ba':['Berita acara kerusakan','Damage report'],'d.sj':['Jadwalkan kegiatan','Schedule activity'],'d.ed':['Lengkapi data','Complete data'],
-'f.no':['Nomor kontainer (wajib)','Container number (required)'],'f.seal':['Nomor seal (wajib)','Seal number (required)'],'f.pos':['Lokasi penumpukan','Stacking location'],'f.pl':['Nomor polisi','Plate number'],'f.dr':['Nama sopir','Driver name'],
-'f.jenis':['Jenis kerusakan','Damage type'],'f.ket':['Keterangan','Notes'],'f.act':['Kegiatan','Activity'],'f.tgl':['Tanggal','Date'],'f.bl':['No. B/L','B/L no.'],'f.do':['No. DO','DO no.'],
+'d.in':['Catat kontainer masuk','Record container entry'],'d.out':['Catat kontainer keluar','Record container exit'],'d.ba':['Berita acara kerusakan','Damage report'],'d.sj':['Jadwalkan kegiatan','Schedule activity'],'d.ed':['Lengkapi data','Complete data'],'d.cancel':['Batalkan kontainer (salah input)','Cancel container (entered by mistake)'],'d.undo':['Batal keluar (kembali ke depo)','Cancel exit (back to depot)'],
+'f.no':['No. kontainer *','Container no. *'],'f.seal':['No. seal *','Seal no. *'],'f.cu2':['Customer *','Customer *'],'f.pos':['Lokasi penumpukan','Stacking location'],'f.pl':['Nomor polisi','Plate number'],'f.dr':['Sopir','Driver'],'f.tj':['Tujuan','Destination'],'f.pt':['Petugas','Officer'],'f.jenis':['Jenis kerusakan','Damage type'],'f.ket':['Keterangan','Notes'],'f.act':['Kegiatan','Activity'],'f.tgl':['Tanggal','Date'],'f.alasan':['Alasan (wajib)','Reason (required)'],'f.imp':['Consignee / importir','Consignee / importer'],'f.tps':['Asal TPS / depo','Origin TPS / depot'],'f.str':['Stripping','Stripping'],'f.plout':['Nopol keluar *','Plate out *'],
+'str.0':['Tidak ada','None'],'str.1':['Kontainer ke truk','Container to truck'],'str.2':['Kontainer ke kontainer','Container to container'],
 'dm.1':['Penyok','Dent'],'dm.2':['Berlubang','Hole'],'dm.3':['Karat','Rust'],'dm.4':['Pintu rusak','Door damaged'],'ac.s':['Stripping','Stripping'],'ac.f':['Stuffing','Stuffing'],
-'e.no':['Nomor kontainer harus 4 huruf + 7 angka, mis. ABCU 100003 1.','Container number must be 4 letters + 7 digits, e.g. ABCU 100003 1.'],'e.req':['Wajib diisi.','Required.'],'e.dup':['Nomor ini sudah tercatat di depo.','This number is already in the depot.'],
-'to.recv':['Kontainer {n} diterima. Bon muat dibuat otomatis.','Container {n} received. Load slip created automatically.'],'to.out':['Kontainer {n} dikeluarkan. Masuk daftar belum ditagih.','Container {n} released. Added to the not-yet-billed list.'],'to.ba':['Berita acara untuk {n} dibuat (draf).','Damage report for {n} created (draft).'],'to.sj':['Jadwal untuk {n} tersimpan.','Schedule for {n} saved.'],'to.ed':['Data {n} diperbarui.','Data for {n} updated.'],'to.bm':['Bon muat {n} dikirim ke cetak (A5).','Load slip {n} sent to print (A5).'],'to.vf':['Perbedaan data {n} diverifikasi.','Data difference for {n} verified.'],
-'s.batal':['⊘ Dibatalkan','⊘ Cancelled'],'a.cancel':['Batalkan kontainer','Cancel container'],'d.cancel':['Batalkan kontainer (salah input)','Cancel container (entered by mistake)'],'f.alasan':['Alasan pembatalan (wajib)','Cancellation reason (required)'],'to.cancel':['Kontainer {n} dibatalkan dan dicatat di riwayat.','Container {n} cancelled and logged in history.'],'h.batal':['Dibatalkan oleh Kepala Depo','Cancelled by Depot Head'],
-'exp':['Ekspor Excel','Export Excel'],'to.exp':['{n} baris diekspor sesuai filter (prototipe: berkas belum dibuat).','{n} rows exported per current filters (prototype: no file created).'],
-'pg.info':['{a}–{b} dari {n}','{a}–{b} of {n}'],'pg.prev':['← Sebelumnya','← Previous'],'pg.next':['Berikutnya →','Next →'],'pg.of':['Halaman {p} dari {m}','Page {p} of {m}'],'pg.note':['Prototipe menampilkan 5 baris per halaman; di aplikasi 50 per halaman, cari dan filter dijalankan di server.','The prototype shows 5 rows per page; the app shows 50, with search and filters run on the server.'],
-'krani.note':['Menerima kontainer lewat layar penerimaan krani.','Receive containers through the clerk receiving screen.'],
-'role.note':['Peran: ','Role: '],'cust.note':['Halaman ini hanya untuk pegawai. Customer memakai halaman sendiri.','Staff only. Customers use their own page.']
+'e.no':['Nomor kontainer harus 4 huruf + 7 angka, mis. ABCU 100003 1.','Container number must be 4 letters + 7 digits, e.g. ABCU 100003 1.'],'e.req':['Wajib diisi.','Required.'],'e.dup':['Nomor ini sudah tercatat di depo.','This number is already in the depot.'],'e.pick':['Pilih minimal satu kontainer.','Select at least one container.'],
+'pick.out':['Kontainer yang dikeluarkan','Containers to release'],'pick.note':['Satu bon muat memuat paling banyak 2 kontainer: {n} bon akan dibuat.','One load slip holds at most 2 containers: {n} slip(s) will be created.'],'pick.none':['Tidak ada kontainer di depo.','No containers in the depot.'],
+'save.bm':['Simpan dan cetak bon muat','Save and print load slip'],'out.bm':['Keluarkan dan cetak bon muat','Release and print load slip'],'out.note':['Status menjadi "Keluar, belum ditagih"; lama tinggal = selisih tanggal + 1.','Status becomes "Out, not yet billed"; length of stay = date difference + 1.'],
+'ph.h':['Foto kontainer','Container photos'],'ph.rule':['Kecil otomatis ≤ 1 MB, tetap tajam saat di-zoom; kamera atau galeri; maks 10 per arah.','Auto-shrunk to ≤ 1 MB, stays sharp when zoomed; camera or gallery; max 10 per direction.'],'ph.max':['Maksimal 10 foto per arah.','Maximum 10 photos per direction.'],
+'to.in':['Kontainer {n} dicatat masuk ({p} foto, {d} dokumen).','Container {n} recorded as entered ({p} photos, {d} documents).'],'to.bm':['Bon muat dikirim ke cetak (A5).','Load slip sent to print (A5).'],'to.out':['{n} kontainer dicatat keluar, {b} bon muat.','{n} container(s) recorded as exited, {b} load slip(s).'],'to.ba':['Berita acara untuk {n} dibuat (draf).','Damage report for {n} created (draft).'],'to.sj':['Jadwal untuk {n} tersimpan.','Schedule for {n} saved.'],'to.ed':['Data {n} diperbarui.','Data for {n} updated.'],'to.vf':['Perbedaan data {n} diverifikasi.','Data difference for {n} verified.'],'to.cancel':['Kontainer {n} dibatalkan dan dicatat di riwayat.','Container {n} cancelled and logged.'],'to.undo':['Keluar {n} dibatalkan; kembali ke depo.','Exit of {n} cancelled; back in depot.'],'to.ph':['Foto ditambahkan ke {n}.','Photo added to {n}.'],'to.doc':['Dokumen ditambahkan ke {n}.','Document added to {n}.'],'to.dl':['Mengunduh: {a} (prototipe: berkas belum dibuat).','Downloading: {a} (prototype: no file created).'],
+'dl.photos':['foto {n}','photos {n}'],'dl.docs':['dokumen {n}','documents {n}'],'dl.pack':['paket {n} kontainer','package of {n} containers'],
+'rp.t':['Pusat laporan dan unduhan','Report center and downloads'],'rp.sub':['Filter sama dengan daftar; hasil langsung di bawah.','Same filters as the list; results update below.'],'rp.when':['Berdasarkan tanggal','By date'],'rp.cond':['Kondisi','Conditions'],'df.in':['Masuk','Entry'],'df.out':['Keluar','Exit'],'from':['Dari','From'],'to':['Sampai','To'],
+'c.dg':['⚠ Berbahaya','⚠ Dangerous'],'c.rusak':['✖ Rusak','✖ Damaged'],'c.lama':['⏱ Lebih dari 14 hari','⏱ Over 14 days'],
+'rp.hit':['{n} kontainer cocok · {p} foto · {d} dokumen · ±{m} MB','{n} containers match · {p} photos · {d} documents · ±{m} MB'],'rp.pack':['Isi paket','Package contents'],'pk.d':['Data','Data'],'pk.f':['Foto','Photos'],'pk.k':['Dokumen','Documents'],'pk.b':['Berita acara','Damage reports'],
+'rp.daily':['Jadikan laporan harian untuk customer ini','Make this a daily report for this customer'],'rp.daily.on':['Laporan harian ditambahkan. Jadwal dan penerima diatur di halaman Notifikasi (menyusul).','Daily report added. Schedule and recipients are set on the Notifications page (coming).'],'rp.daily.pick':['Pilih satu customer dulu.','Pick one customer first.'],'rp.none':['Tidak ada hasil untuk dilaporkan.','Nothing to report.'],
+'to.x':['Excel dibuat: {n} baris sesuai filter (prototipe: berkas belum dibuat).','Excel created: {n} rows per filters (prototype: no file created).'],'to.p':['PDF laporan dibuat: {n} baris (A4, prototipe: berkas belum dibuat).','PDF report created: {n} rows (A4, prototype: no file created).'],'to.z':['Paket ZIP: {n} kontainer, ±{m} MB (prototipe: berkas belum dibuat; di aplikasi dibuat di server).','ZIP package: {n} containers, ±{m} MB (prototype: no file; the app builds it on the server).'],
+'sd.t':['Kirim ke customer','Send to customer'],'sd.to':['Customer penerima','Recipient customer'],'sd.em':['Email PIC (contoh)','Contact email (example)'],'sd.ex':['Berlaku','Valid for'],'sd.7':['7 hari','7 days'],'sd.3':['3 hari','3 days'],'sd.30':['30 hari','30 days'],'sd.note':['Tautan pendek bertoken dan kedaluwarsa; tidak menampilkan nama project, Firestore, atau Storage. Customer hanya melihat kontainer miliknya; foto tidak pernah publik.','Short, tokenized, expiring link; never shows project, Firestore or Storage names. The customer only sees its own containers; photos are never public.'],'sd.go':['Buat dan kirim tautan','Create and send link'],'sd.done':['Tautan {l} dikirim ke {e}, berlaku {x}.','Link {l} sent to {e}, valid for {x}.'],'sd.err':['Isi email PIC yang valid (mis. pic@contoh.test).','Enter a valid contact email (e.g. pic@contoh.test).'],
+'for.role':['Peran: Krani tidak mengunduh atau mengirim laporan.','Role: clerks cannot download or send reports.'],'cust.note':['Halaman ini hanya untuk pegawai. Customer memakai halaman sendiri.','Staff only. Customers use their own page.'],
+'nm':['{n} tersimpan','{n} saved'],'saved':['Tampilan tersimpan.','View saved.'],'savev':['Simpan tampilan','Save view'],'by.pick':['Pemotret','Photographer'],'doc.sim':['Dokumen-{n}.pdf','Document-{n}.pdf'],'file':['Berkas {n}','File {n}']
 };
-const CU=['PT Contoh','PT Contoh Dua','CV Contoh Tiga','PT Contoh Empat'],TK=['Trucking Contoh A','Trucking Contoh B','Trucking Contoh C'];
-const T=['DRY','HQ','RF','TNK','FLT'];
+const CU=['PT Contoh','PT Contoh Dua','CV Contoh Tiga','PT Contoh Empat'],TK=['Trucking Contoh A','Trucking Contoh B','Trucking Contoh C'],BR=['Barang contoh A','Barang contoh B','Barang contoh C'];
+const T=['DRY','HQ','RF','TNK','FLT'],PS=6;
+// no,cu,sz,tp,ei,cs,dg,st,din,dout,days,dmg,diff,seal,do,bl,pl,tk,br,ph,po,docs
 let R=[
-['ABCU 100003 1',0,20,'DRY','imp','FCL',0,'in','2026-12-18','',2,0,0,'SL10031','DO-0031','BL-0031','B 1001 XY',1],
-['ABCU 100004 2',1,40,'HQ','imp','FCL',1,'in','2026-12-15','',5,0,0,'SL10042','DO-0042','BL-0042','B 1002 XY',2],
-['ABCU 100005 3',0,40,'DRY','exp','MTY',0,'in','2026-12-02','',18,0,0,'SL10053','DO-0053','BL-0053','B 1003 XY',0],
-['DEMU 200012 6',2,20,'RF','imp','FCL',0,'in','2026-11-28','',22,1,1,'SL20126','DO-1126','BL-1126','B 2004 AB',1],
-['ABCU 100017 5',1,40,'HQ','imp','FCL',0,'out','2026-12-01','2026-12-19',19,1,0,'SL10175','DO-0175','BL-0175','B 1005 XY',2],
-['ABCU 100021 8',0,20,'DRY','exp','FCL',0,'out','2026-12-10','2026-12-18',9,0,0,'SL10218','DO-0218','BL-0218','B 1006 XY',0],
-['ABCU 100030 2',3,40,'TNK','imp','FCL',1,'out','2026-11-20','2026-12-17',28,1,0,'SL10302','DO-0302','BL-0302','B 1007 XY',1],
-['DEMU 200001 5',2,20,'DRY','imp','MTY',0,'inv','2026-11-10','2026-11-25',16,0,0,'SL20015','DO-1015','BL-1015','B 2008 AB',0],
-['ABCU 100044 3',1,40,'DRY','imp','FCL',0,'inv','2026-11-05','2026-11-12',8,0,0,'SL10443','DO-0443','BL-0443','B 1009 XY',2],
-['ABCU 100052 9',3,20,'FLT','exp','FCL',0,'inv','2026-10-29','2026-11-06',9,0,0,'SL10529','DO-0529','BL-0529','B 1010 XY',1],
-['ABCU 100061 0',0,40,'HQ','imp','FCL',0,'in','2026-12-19','',1,0,0,'SL10610','DO-0610','BL-0610','B 1011 XY',0],
-['DEMU 200017 1',2,20,'DRY','imp','FCL',0,'in','2026-12-12','',8,0,0,'SL20171','DO-1171','BL-1171','B 2012 AB',1]
-].map((a,i)=>({id:i,no:a[0],cu:a[1],sz:a[2],tp:a[3],ei:a[4],cs:a[5],dg:a[6],st:a[7],din:a[8],dout:a[9],days:a[10],dmg:a[11],diff:a[12],seal:a[13],do:a[14],bl:a[15],pl:a[16],tk:a[17]}));
-const S={pg:1,screen:'dsk',role:2,lang:'id',theme:'dark',q:'',st:'all',cu:'',sz:'',tp:'',ei:'',cs:'',tk:'',c:{dg:0,rusak:0,lama:0,ub:0},df:'in',from:'',to:'',sel:null,tab:'data',sheet:false,filt:false};
-const t=(k,p)=>{let s=(L[k]||[k,k])[S.lang==='en'?1:0];if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
+['ABCU 100003 1',0,20,'DRY','imp','FCL',0,'in','2026-12-18','',2,0,0,'SL10031','DO-0031','BL-0031','B 1001 XY',1,0,6,0,3],
+['ABCU 100004 2',1,40,'HQ','imp','FCL',1,'in','2026-12-15','',5,0,0,'SL10042','DO-0042','BL-0042','B 1002 XY',2,1,6,0,2],
+['ABCU 100005 3',0,40,'DRY','exp','MTY',0,'in','2026-12-02','',18,0,0,'SL10053','DO-0053','BL-0053','B 1003 XY',0,2,4,0,1],
+['DEMU 200012 6',2,20,'RF','imp','FCL',0,'in','2026-11-28','',22,1,1,'SL20126','DO-1126','BL-1126','B 2004 AB',1,0,6,0,4],
+['ABCU 100017 5',1,40,'HQ','imp','FCL',0,'out','2026-12-01','2026-12-19',19,1,0,'SL10175','DO-0175','BL-0175','B 1005 XY',2,1,6,6,3],
+['ABCU 100021 8',0,20,'DRY','exp','FCL',0,'out','2026-12-10','2026-12-18',9,0,0,'SL10218','DO-0218','BL-0218','B 1006 XY',0,2,6,5,2],
+['ABCU 100030 2',3,40,'TNK','imp','FCL',1,'out','2026-11-20','2026-12-17',28,1,0,'SL10302','DO-0302','BL-0302','B 1007 XY',1,0,6,6,3],
+['DEMU 200001 5',2,20,'DRY','dom','MTY',0,'inv','2026-11-10','2026-11-25',16,0,0,'SL20015','DO-1015','BL-1015','B 2008 AB',0,1,6,6,2],
+['ABCU 100044 3',1,40,'DRY','imp','FCL',0,'inv','2026-11-05','2026-11-12',8,0,0,'SL10443','DO-0443','BL-0443','B 1009 XY',2,2,6,6,3],
+['ABCU 100052 9',3,20,'FLT','exp','FCL',0,'inv','2026-10-29','2026-11-06',9,0,0,'SL10529','DO-0529','BL-0529','B 1010 XY',1,0,6,6,2],
+['ABCU 100061 0',0,40,'HQ','imp','FCL',0,'in','2026-12-19','',1,0,0,'SL10610','DO-0610','BL-0610','B 1011 XY',0,1,3,0,1],
+['DEMU 200017 1',2,20,'DRY','imp','FCL',0,'in','2026-12-12','',8,0,0,'SL20171','DO-1171','BL-1171','B 2012 AB',1,2,6,0,2]
+].map((a,i)=>({id:i,no:a[0],cu:a[1],sz:a[2],tp:a[3],ei:a[4],cs:a[5],dg:a[6],st:a[7],din:a[8],dout:a[9],days:a[10],dmg:a[11],diff:a[12],seal:a[13],do:a[14],bl:a[15],pl:a[16],tk:a[17],br:a[18],ph:a[19],po:a[20],docs:['dk.1','dk.2','dk.3','dk.4'].slice(0,a[21]).map(k=>({k})),hx:[]}));
+const nf0=()=>({q:'',cu:'',sz:'',tp:'',ei:'',br:'',st:'',df:'in',from:'',to:'',c:{dg:0,rusak:0,lama:0}});
+const S={screen:'dsk',role:2,lang:'id',theme:'dark',page:'list',view:'all',f:nf0(),rp:nf0(),pk:{d:1,f:1,k:1,b:1},daily:0,pg:1,sel:null,tab:'data',chk:new Set(),drawer:false,vsheet:false,fsheet:false,dg:1};
+const t=(k,p)=>{let s=(L[k]||[k,k])[S.lang==='en'?1:0];if(p)for(const x in p)s=s.split('{'+x+'}').join(p[x]);return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>{if(!s)return '–';const d=new Date(s+'T00:00:00Z'),m=S.lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return d.getUTCDate()+' '+m[d.getUTCMonth()]};
-const stl=s=>t('s.'+s);
-function list(){const q=S.q.trim().toLowerCase();return R.filter(r=>(!q||[r.no,r.seal,r.do,r.bl,r.pl].some(x=>x.toLowerCase().includes(q)))&&(S.st==='all'||r.st===S.st)&&(S.cu===''||r.cu==S.cu)&&(S.sz===''||r.sz==S.sz)&&(S.tp===''||r.tp===S.tp)&&(S.ei===''||r.ei===S.ei)&&(S.cs===''||r.cs===S.cs)&&(S.tk===''||r.tk==S.tk)&&(!S.c.dg||r.dg)&&(!S.c.rusak||r.dmg)&&(!S.c.lama||(r.st==='in'&&r.days>14))&&(!S.c.ub||r.st==='out')&&(!S.from||(S.df==='in'?r.din:r.dout)>=S.from)&&(!S.to||((S.df==='in'?r.din:r.dout)&&(S.df==='in'?r.din:r.dout)<=S.to)))}
-const PS=5;const paged=a=>{const m=Math.max(1,Math.ceil(a.length/PS));S.pg=Math.min(Math.max(1,S.pg),m);return a.slice((S.pg-1)*PS,S.pg*PS)};
-function pager(n){const m=Math.max(1,Math.ceil(n/PS)),a=n?(S.pg-1)*PS+1:0,b=Math.min(n,S.pg*PS);return `<div class="fr" style="justify-content:space-between;margin-top:6px"><span class="sub">${t('pg.info',{a,b,n})} · ${t('pg.of',{p:S.pg,m})}</span><span class="fr"><button class="bt" data-act="pg" data-v="-1" ${S.pg<=1?'disabled':''}>${t('pg.prev')}</button><button class="bt" data-act="pg" data-v="1" ${S.pg>=m?'disabled':''}>${t('pg.next')}</button></span></div><div class="sub">${t('pg.note')}</div>`}
-const cnt=s=>R.filter(r=>s==='all'||r.st===s).length;
-const nf=()=>['cu','sz','tp','ei','cs','tk'].filter(k=>S[k]!=='').length+Object.values(S.c).filter(Boolean).length+(S.from||S.to?1:0);
-const opt=(arr,v,all,fn)=>`<option value="">${t(all)}</option>`+arr.map((a,i)=>{const val=fn?fn(a,i):i;return `<option value="${val}" ${String(v)===String(val)?'selected':''}>${esc(fn?(S.lang&&a[1]?a[1]:a):a)}</option>`}).join('');
-function filters(){const o=(k,arr,all,lab)=>`<select data-f="${k}" aria-label="${t(all)}"><option value="">${t(all)}</option>${arr.map(a=>`<option value="${a[0]}" ${String(S[k])===String(a[0])?'selected':''}>${esc(a[1])}</option>`).join('')}</select>`;
-return `<div class="fr">${o('cu',CU.map((c,i)=>[i,c]),'f.cu')}${o('sz',[20,40,45].map(x=>[x,x+"'"]),'f.sz')}${o('tp',T.map(x=>[x,x]),'f.tp')}${o('ei',[['imp',t('ei.imp')],['exp',t('ei.exp')]],'f.ei')}${o('cs',[['FCL',t('cs.FCL')],['MTY',t('cs.MTY')]],'f.cs')}${o('tk',TK.map((c,i)=>[i,c]),'f.tk')}</div>
-<div class="fr">${['dg','rusak','lama','ub'].map(k=>`<button class="sc" aria-pressed="${!!S.c[k]}" data-act="cond" data-v="${k}">${t('c.'+k)}</button>`).join('')}<span style="flex:1"></span><select data-f="df">${['in','out'].map(x=>`<option value="${x}" ${S.df===x?'selected':''}>${t('df.'+x)}</option>`).join('')}</select><input type="date" data-f="from" value="${S.from}" aria-label="${t('from')}"><input type="date" data-f="to" value="${S.to}" aria-label="${t('to')}"><button class="bt" data-act="reset">${t('reset')}</button></div>`}
-function chips(){return `<div class="fr" style="flex-wrap:${S.screen==='hp'?'nowrap':'wrap'};overflow:auto">${['all','in','out','inv','batal'].map(s=>`<button class="sc" aria-pressed="${S.st===s}" data-act="st" data-v="${s}">${stl(s)} <b>${cnt(s)}</b></button>`).join('')}</div>`}
-const pill=r=>`<span class="pill ${r.st==='out'?'w':r.st==='batal'?'b':''}">${stl(r.st)}</span>`;
-function table(L2){return L2.length?`<div class="card" style="padding:4px 8px;overflow:auto"><table class="tb"><thead><tr><th>${t('col.no')}</th><th>${t('col.cu')}</th><th>${t('col.sz')}</th><th>${t('col.ei')}</th><th>${t('col.st')}</th><th>${t('col.in')}</th><th>${t('col.out')}</th><th>${t('col.d')}</th></tr></thead><tbody>${L2.map(r=>`<tr data-id="${r.id}" class="${S.sel===r.id?'sel':''}" tabindex="0" data-act="sel" data-v="${r.id}"><td><b>${r.no}</b>${r.dg?' ⚠':''}${r.dmg?' ✖':''}</td><td>${CU[r.cu]}</td><td>${r.sz}' ${r.tp}</td><td>${t('ei.'+r.ei)}</td><td>${pill(r)}</td><td>${fd(r.din)}</td><td>${fd(r.dout)}</td><td>${r.days}</td></tr>`).join('')}</tbody></table></div>`:`<div class="card" style="text-align:center;color:var(--mu)">${t('empty')}</div>`}
-function cards(L2){return L2.length?L2.map(r=>`<div class="cc" role="button" tabindex="0" data-act="sel" data-v="${r.id}"><div style="display:flex;gap:8px;align-items:center"><b class="el" style="flex:1">${r.no}${r.dg?' ⚠':''}${r.dmg?' ✖':''}</b>${r.days>14&&r.st==='in'?'<span class="pill w">⏱ '+r.days+'</span>':''}</div><div class="sub el">${CU[r.cu]} · ${r.sz}' ${r.tp} · ${t('ei.'+r.ei)}</div><div style="display:flex;justify-content:space-between;align-items:center">${pill(r)}<span class="sub">${fd(r.din)} → ${fd(r.dout)}</span></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--mu)">${t('empty')}</div>`}
-function actBtn(a,label,ok,why,cls=''){return `<div><button class="bt ${cls}" data-act="do" data-v="${a}" ${ok?'':'disabled'}>${label}</button>${ok?'':`<div class="sub" style="margin-top:3px">${why}</div>`}</div>`}
-function actions(r){const a2=S.role>=2,inn=r.st==='in';return `<div class="ab" style="display:grid;gap:8px">${actBtn('out',t('a.out'),a2&&inn,!a2?t('need2'):t('needin'),'p')}${actBtn('bm',t('a.bm'),a2,t('need2'))}${actBtn('ba',t('a.ba'),a2,t('need2'))}${actBtn('sj',t('a.sj'),inn,t('needin'))}${actBtn('ed',t('a.ed'),a2,t('need2'))}${actBtn('cancel',t('a.cancel'),S.role>=3&&inn,S.role<3?t('need3'):t('needin'))}${r.diff?actBtn('vf',t('a.vf'),S.role>=3,t('need3')):''}</div>`}
+const pill=r=>`<span class="pill ${r.st==='out'?'w':r.st==='batal'?'b':r.st==='inv'?'o':''}">${t('s.'+r.st)}</span>`;
+const fl=r=>(r.dg?' ⚠':'')+(r.dmg?' ✖':'');
+const cbx=(on,act,v)=>`<span class="cb ${on?'on':''}" role="checkbox" aria-checked="${!!on}" tabindex="0" data-act="${act}" data-v="${v}">${on?'✓':''}</span>`;
+const files=r=>`<span class="pill ${r.ph>=6||r.st!=='in'?'o':'w'}">📷 ${r.ph+r.po}</span> <span class="pill">📄 ${r.docs.length}</span>`;
+const mb=a=>Math.round(a.reduce((s,r)=>s+(r.ph+r.po)*.7+r.docs.length*.3,0));
+function match(r,f,view){const q=f.q.trim().toLowerCase(),d=f.df==='in'?r.din:r.dout;
+return(!q||[r.no,r.seal,r.do,r.bl,r.pl].some(x=>x.toLowerCase().includes(q)))&&(f.cu===''||r.cu==f.cu)&&(f.sz===''||r.sz==f.sz)&&(f.tp===''||r.tp===f.tp)&&(f.ei===''||r.ei===f.ei)&&(f.br===''||r.br==f.br)&&(!f.st||r.st===f.st)&&(!f.c.dg||r.dg)&&(!f.c.rusak||r.dmg)&&(!f.c.lama||(r.st==='in'&&r.days>14))&&(!f.from||(d&&d>=f.from))&&(!f.to||(d&&d<=f.to))
+&&(!view||view==='all'||(view==='lama'?r.st==='in'&&r.days>14:view==='foto'?r.st==='in'&&r.ph<6:view==='rusak'?r.dmg:view==='diff'?r.diff:r.st===view))}
+const list=()=>R.filter(r=>match(r,S.f,S.view));
+const vcnt=v=>R.filter(r=>v==='all'||(v==='lama'?r.st==='in'&&r.days>14:v==='foto'?r.st==='in'&&r.ph<6:v==='rusak'?r.dmg:v==='diff'?r.diff:r.st===v)).length;
+const paged=a=>{const m=Math.max(1,Math.ceil(a.length/PS));S.pg=Math.min(Math.max(1,S.pg),m);return a.slice((S.pg-1)*PS,S.pg*PS)};
+function pager(n){const m=Math.max(1,Math.ceil(n/PS)),a=n?(S.pg-1)*PS+1:0,b=Math.min(n,S.pg*PS);return `<div class="fr" style="justify-content:space-between;padding:8px 12px"><span class="sub">${t('pg.info',{a,b,n})} · ${t('pg.of',{p:S.pg,m})}</span><span class="fr"><button class="bt s" data-act="pg" data-v="-1" ${S.pg<=1?'disabled':''}>${t('pg.prev')}</button><button class="bt s" data-act="pg" data-v="1" ${S.pg>=m?'disabled':''}>${t('pg.next')}</button></span></div><div class="sub" style="padding:0 12px 8px">${t('pg.note')}</div>`}
+const sel1=(k,arr,all,f,cur)=>`<select data-f="${k}" data-o="${f}" aria-label="${t(all)}"><option value="">${t(all)}</option>${arr.map(a=>`<option value="${a[0]}" ${String(cur)===String(a[0])?'selected':''}>${esc(a[1])}</option>`).join('')}</select>`;
+function fsel(f,o){return `${sel1('cu',CU.map((c,i)=>[i,c]),'f.cu',o,f.cu)}${sel1('br',BR.map((c,i)=>[i,c]),'f.br',o,f.br)}${sel1('sz',[20,40,45].map(x=>[x,x+"'"]),'f.sz',o,f.sz)}${sel1('tp',T.map(x=>[x,x]),'f.tp',o,f.tp)}${sel1('ei',['imp','exp','dom'].map(x=>[x,t('ei.'+x)]),'f.ei',o,f.ei)}`}
+const dateRow=(f,o)=>`<div class="fr"><select data-f="df" data-o="${o}" style="width:auto"><option value="in" ${f.df==='in'?'selected':''}>${t('df.in')}</option><option value="out" ${f.df==='out'?'selected':''}>${t('df.out')}</option></select><input type="date" data-f="from" data-o="${o}" value="${f.from}" aria-label="${t('from')}" style="width:auto"><input type="date" data-f="to" data-o="${o}" value="${f.to}" aria-label="${t('to')}" style="width:auto"></div>`;
+const staff=()=>S.role>=2;
+
+function viewsCol(){const vi=(v,l)=>`<button class="vi" aria-pressed="${S.page==='list'&&S.view===v}" data-act="view" data-v="${v}"><span>${t(l)}</span><span>${vcnt(v)}</span></button>`;
+return `<div class="views">${staff()?`<button class="bt p" data-act="do" data-v="in" style="margin-bottom:6px">${t('recv')}</button><button class="bt" data-act="do" data-v="out" style="margin-bottom:6px">${t('out')}</button>`:''}<h4>${t('v.h')}</h4>${vi('all','v.all')}${vi('in','v.in')}${vi('out','v.out')}${vi('inv','v.inv')}${vi('batal','v.batal')}<h4>${t('v.h2')}</h4>${vi('lama','v.lama')}${vi('foto','v.foto')}${vi('rusak','v.rusak')}${vi('diff','v.diff')}${staff()?`<h4>${t('v.h3')}</h4><button class="vi" aria-pressed="${S.page==='rep'}" data-act="page" data-v="rep"><span>${t('v.rep')}</span><span>▸</span></button><button class="vi" data-act="daily0"><span>${t('v.daily')}</span><span>▸</span></button>`:''}</div>`}
+function cartBar(sel){const a=R.filter(r=>S.chk.has(r.id));if(!a.length)return '';const p=a.reduce((s,r)=>s+r.ph+r.po,0),d=a.reduce((s,r)=>s+r.docs.length,0);
+return `<div class="cart"><b class="mono">${t('cart',{n:a.length})}</b><span class="sub">· ${t('cart.i',{p,d,m:mb(a)})}</span><span style="flex:1"></span>${staff()?`<button class="bt s" data-act="do" data-v="out">${t('out')}</button><button class="bt s" data-act="dl" data-v="x">${t('xl')}</button><button class="bt s" data-act="dl" data-v="p">${t('pdf')}</button><button class="bt s p" data-act="dl" data-v="z">${t('zip')}</button><button class="bt s" data-act="do" data-v="send">${t('send')}</button>`:`<span class="sub">${t('for.role')}</span>`}<button class="bt s" data-act="clr">${t('clear')}</button></div>`}
+function listDsk(){const L2=list(),P=paged(L2),r=R.find(x=>x.id===S.sel);
+return `<div class="row" style="padding:10px 12px;gap:8px;border-bottom:1px solid var(--bd);flex-wrap:wrap"><div style="flex:1;min-width:240px"><input type="text" data-f="q" data-o="f" value="${esc(S.f.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}"></div>${staff()?`<button class="bt" data-act="dl" data-v="xall">${t('xl')}</button>`:''}<button class="bt" data-act="reset">${t('reset')}</button></div>
+<div class="fr" style="padding:8px 12px">${fsel(S.f,'f')}${dateRow(S.f,'f')}</div>
+${P.length?`<div style="overflow:auto"><table class="tb"><thead><tr><th></th><th>${t('col.no')}</th><th>${t('col.cu')}</th><th>${t('col.sz')}</th><th>${t('col.st')}</th><th>${t('col.in')}</th><th>${t('col.d')}</th><th>${t('col.fl')}</th></tr></thead><tbody>${P.map(r=>`<tr data-id="${r.id}" class="${S.sel===r.id?'sel':''}" tabindex="0" data-act="sel" data-v="${r.id}"><td>${cbx(S.chk.has(r.id),'chk',r.id)}</td><td class="mono">${r.no}${fl(r)}</td><td>${CU[r.cu]}</td><td>${r.sz}' ${r.tp}</td><td>${pill(r)}</td><td>${fd(r.din)}</td><td>${r.days}</td><td>${files(r)}</td></tr>`).join('')}</tbody></table></div>`:`<div style="padding:28px;text-align:center" class="sub">${t('empty')}</div>`}${pager(L2.length)}${cartBar()}
+<div class="dock">${r?`<b class="mono" style="font-size:15px">${r.no}</b>${pill(r)}<span class="sub el" style="flex:1">${CU[r.cu]} · ${r.sz}' ${r.tp} · ${r.seal} · ${r.pl}</span>${staff()&&r.st==='in'?`<button class="bt s p" data-act="do" data-v="out1">${t('a.out')}</button>`:''}<button class="bt s" data-act="drawer">${t('det')}</button>`:`<span class="sub">${t('dock.sel')}</span>`}</div>${S.role<2?`<div class="note" style="margin:10px">${t('krani.note')}</div>`:''}`}
+function listHp(){const L2=list(),P=paged(L2);
+return `<div style="padding:10px 14px;display:flex;gap:8px"><input type="text" data-f="q" data-o="f" value="${esc(S.f.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}"><button class="bt" data-act="vsheet">${t('view')}</button></div>
+<div class="sub" style="padding:0 14px 6px">${t('n',{n:L2.length})} · ${t('v.'+(['all','in','out','inv','batal','lama','foto','rusak','diff'].includes(S.view)?S.view:'all'))}</div>
+<div class="rows">${P.length?P.map(r=>`<div class="li" data-act="sel" data-v="${r.id}">${cbx(S.chk.has(r.id),'chk',r.id)}<div class="col" style="flex:1"><b class="mono el">${r.no}${fl(r)}</b><span class="sub el">${CU[r.cu]} · ${r.sz}' ${r.tp}</span><span class="fr" style="gap:6px;margin-top:3px">${pill(r)}${files(r)}</span></div><span class="sub">${r.st==='in'?r.days+' '+(S.lang==='en'?'d':'hr'):fd(r.dout)}</span></div>`).join(''):`<div style="padding:24px;text-align:center" class="sub">${t('empty')}</div>`}</div>${pager(L2.length)}${S.chk.size?cartBar():''}
+${staff()?`<div class="bar"><button class="bt" data-act="do" data-v="out">${t('out')}</button><button class="bt p" data-act="do" data-v="in">${t('recv')}</button><button class="bt" data-act="page" data-v="rep" aria-label="${t('v.rep')}">📊</button></div>`:`<div class="note" style="margin:10px">${t('krani.note')}</div>`}`}
+
+function repBody(){const A=R.filter(r=>match(r,S.rp,null)),p=A.reduce((s,r)=>s+r.ph+r.po,0),d=A.reduce((s,r)=>s+r.docs.length,0);
+const pk=(k,l)=>`<span class="fr" style="gap:6px">${cbx(S.pk[k],'pk',k)} ${t(l)}</span>`;
+return `<div class="col" style="gap:10px;padding:14px"><div class="fr"><b style="font-size:17px;flex:1">${t('rp.t')}</b><button class="bt s" data-act="page" data-v="list">${t('back')}</button></div><div class="sub">${t('rp.sub')}</div>
+<div class="fr">${fsel(S.rp,'rp')}${sel1('st',['in','out','inv','batal'].map(x=>[x,t('s.'+x)]),'f.st','rp',S.rp.st)}</div>${dateRow(S.rp,'rp')}
+<div class="fr"><span class="sub">${t('rp.cond')}:</span>${['dg','rusak','lama'].map(k=>`<button class="bt s ${S.rp.c[k]?'p':''}" aria-pressed="${!!S.rp.c[k]}" data-act="rc" data-v="${k}">${t('c.'+k)}</button>`).join('')}<button class="bt s" data-act="rreset">${t('reset')}</button></div>
+<div class="fr" style="border-top:2px solid var(--ink);padding-top:8px"><b class="mono">${t('rp.hit',{n:A.length,p,d,m:mb(A)})}</b></div>
+<div style="overflow:auto;max-height:230px"><table class="tb"><thead><tr><th>${t('col.no')}</th><th>${t('col.cu')}</th><th>${t('col.st')}</th><th>${t('col.in')}</th><th>${t('col.fl')}</th></tr></thead><tbody>${A.map(r=>`<tr><td class="mono">${r.no}${fl(r)}</td><td>${CU[r.cu]}</td><td>${pill(r)}</td><td>${fd(r.din)}</td><td>${files(r)}</td></tr>`).join('')||`<tr><td colspan="5" class="sub">${t('rp.none')}</td></tr>`}</tbody></table></div>
+<div class="fr"><b>${t('rp.pack')}</b>${pk('d','pk.d')}${pk('f','pk.f')}${pk('k','pk.k')}${pk('b','pk.b')}</div>
+<div class="fr"><button class="bt" data-act="rdl" data-v="x" ${A.length?'':'disabled'}>${t('xl')}</button><button class="bt" data-act="rdl" data-v="p" ${A.length?'':'disabled'}>${t('pdf')}</button><button class="bt p" data-act="rdl" data-v="z" ${A.length?'':'disabled'}>${t('zip')}</button><button class="bt" data-act="do" data-v="sendr" ${A.length?'':'disabled'}>${t('send')}</button></div>
+<div class="fr">${cbx(S.daily,'daily','1')} <span>${t('rp.daily')}</span></div></div>`}
+
 function detail(r){const tab=S.tab,kv=(k,v)=>`<dt>${t(k)}</dt><dd>${v}</dd>`;
-const tabs=`<div class="tabs">${['data','foto','dok','riw'].map(x=>`<span class="${tab===x?'on':''}" data-act="tab" data-v="${x}" role="button" tabindex="0">${t('t.'+x)}</span>`).join('')}</div>`;
-let b='';if(tab==='data')b=`${r.diff?`<div class="pill w" style="margin:10px 0;white-space:normal">${t('diff')}</div>`:''}<dl class="kv" style="margin:12px 0">${kv('k.cu',CU[r.cu])}${kv('k.sz',r.sz+"' "+r.tp)}${kv('k.cs',t('cs.'+r.cs))}${kv('k.ei',t('ei.'+r.ei))}${kv('k.dg',r.dg?t('yes'):t('no'))}${kv('k.seal',r.seal)}${kv('k.do',r.do)}${kv('k.bl',r.bl)}${kv('k.tk',TK[r.tk])}${kv('k.depo','TPS Contoh')}${kv('k.np',r.pl)}${kv('k.no',r.dout?r.pl:'–')}${kv('k.rusak',r.dmg?t('dmg'):'● '+t('ok'))}${kv('k.bm','● '+t('bm.y'))}</dl><div class="sub">${t('fin')}</div>`;
-else if(tab==='foto')b=`<p class="sub" style="margin:10px 0 6px">${t('ph.in')}</p><div class="ph">${[1,2,3,4,5,6].map(i=>`<i>${t('p.'+i)}</i>`).join('')}</div><p class="sub" style="margin:12px 0 6px">${t('ph.out')}</p>${r.dout?`<div class="ph">${[1,2,3].map(i=>`<i>${t('p.'+i)}</i>`).join('')}</div>`:`<div class="sub">${t('ph.none')}</div>`}`;
-else if(tab==='dok')b=`<div style="margin-top:8px">${['dk.bm','dk.do','dk.pl'].concat(r.dmg?['dk.ba']:[]).map(k=>`<div class="row"><span style="flex:1">${t(k)}</span><span class="more">PDF</span></div>`).join('')}</div>`;
-else b=`<div style="margin-top:8px"><div class="row"><span style="flex:1">${t('h.in',{p:r.pl})}</span><span class="sub">${fd(r.din)}</span></div><div class="row"><span style="flex:1">${t('h.bm')}</span><span class="sub">${fd(r.din)}</span></div>${r.dmg?`<div class="row"><span style="flex:1">${t('h.ba')}</span><span class="sub">${fd(r.din)}</span></div>`:''}${r.st==='batal'?`<div class="row"><span style="flex:1">${t('h.batal')}</span><span class="sub">${fd('2026-12-21')}</span></div>`:''}${r.dout?`<div class="row"><span style="flex:1">${t('h.out',{p:r.pl})}</span><span class="sub">${fd(r.dout)}</span></div>`:''}${r.st==='inv'?`<div class="row"><span style="flex:1">${t('h.inv')}</span><span class="sub">${fd(r.dout)}</span></div>`:''}</div>`;
-return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:17px;flex:1">${r.no}</b>${pill(r)}</div>${tabs}${b}`}
-function pageDsk(){const L2=list(),P=paged(L2),r=R.find(x=>x.id===S.sel);
-return `<div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0;font-size:20px">${t('pg')} <span class="sub">${t('n',{n:L2.length})}</span></h2><span style="flex:1"></span>${S.role>=2?`<button class="bt" data-act="do" data-v="exp">${t('exp')}</button><button class="bt p" data-act="do" data-v="recv">${t('recv')}</button>`:`<span class="sub">${t('krani.note')}</span>`}</div><div class="fr"><input type="text" data-f="q" value="${esc(S.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}" style="flex:1;min-width:260px">${chips()}</div>${filters()}<div class="split"><div>${table(P)}${pager(L2.length)}</div><div class="card" style="position:sticky;top:70px">${r?detail(r)+'<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:14px">'+actions(r)+'</div>':`<div class="sub">${t('pick')}</div>`}</div></div><div class="sub">${t('cust.note')}</div>`}
-function pageHp(){const L2=list(),P=paged(L2),r=R.find(x=>x.id===S.sel);
-let h=`<div style="display:flex;gap:8px"><input type="text" data-f="q" value="${esc(S.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}" style="flex:1"><button class="bt" data-act="filt">${t('filter')}${nf()?' ('+nf()+')':''}</button></div>${chips()}<div class="sub">${t('n',{n:L2.length})}</div><div style="display:flex;flex-direction:column;gap:10px">${cards(P)}</div>${pager(L2.length)}${S.role>=2?`<button class="bt" data-act="do" data-v="exp">${t('exp')}</button>`:`<div class="sub">${t('krani.note')}</div>`}${S.role>=2?`<button class="bt p" data-act="do" data-v="recv">${t('recv')}</button>`:''}`;
-if(S.filt)h+=`<div class="sheet"><div class="main">${`<div style="display:flex;align-items:center"><b style="flex:1;font-size:17px">${t('filter')}</b><button class="bt" data-act="filt">${t('close')}</button></div>`}${filters()}<div class="bar" style="margin:0 -14px -14px"><button class="bt" data-act="reset">${t('reset')}</button><button class="bt p" data-act="filt">${t('apply')}</button></div></div></div>`;
-if(r)h+=`<div class="sheet"><div class="main" style="flex:1"><button class="bt" data-act="back" style="align-self:flex-start">${t('back')}</button>${detail(r)}</div><div class="bar" style="flex-direction:column"><div style="display:grid;gap:8px">${actions(r)}</div></div></div>`;
-return h}
-const hdr=()=>`<div class="hdr"><div class="logo">ISL</div><b>Depo ISL · HLC</b><span class="badge" style="margin-left:auto">${t('r.'+S.role)}</span></div>`;
+const tabs=`<div class="tabs">${[['data',''],['foto',' '+(r.ph+r.po)],['dok',' '+r.docs.length],['riw','']].map(x=>`<span class="${tab===x[0]?'on':''}" data-act="tab" data-v="${x[0]}" role="button" tabindex="0">${t('t.'+x[0])}${x[1]}</span>`).join('')}</div>`;
+const slots=(n,lab)=>`<div class="ph">${Array.from({length:Math.max(6,n)},(_,i)=>i<n?`<i class="f">${t(i<6?'p.'+(i+1):'p.x')}</i>`:`<i>${t(i<6?'p.'+(i+1):'p.x')}</i>`).join('')}</div>`;
+const add=`<div class="fr" style="margin-top:8px"><button class="bt s" data-act="addph">${t('ph.add')}</button><button class="bt s" data-act="addph">${t('ph.gal')}</button><button class="bt s" data-act="dl" data-v="ph1">${t('ph.dl')}</button></div>`;
+let b='';
+if(tab==='data')b=`${r.diff?`<div class="pill w" style="margin:10px 0;white-space:normal">${t('diffb')}</div>`:''}<dl class="kv" style="margin:12px 0">${kv('k.cu',CU[r.cu])}${kv('k.sz',r.sz+"' "+r.tp)}${kv('k.cs',t('cs.'+r.cs))}${kv('k.ei',t('ei.'+r.ei))}${kv('k.br',BR[r.br])}${kv('k.dg',r.dg?t('yes'):t('no'))}${kv('k.seal',r.seal)}${kv('k.do',r.do)}${kv('k.bl',r.bl)}${kv('k.tk',TK[r.tk])}${kv('k.np',r.pl)}${kv('k.in',fd(r.din))}${kv('k.out',fd(r.dout))}${kv('k.d',t('k.day',{n:r.days}))}</dl>`;
+else if(tab==='foto')b=`<p class="sub" style="margin:10px 0 6px">${t('ph.in')} · ${t('ph.n',{n:Math.min(r.ph,6)})}</p>${slots(r.ph)}<p class="sub" style="margin:12px 0 6px">${t('ph.out')}</p>${r.po?slots(r.po):`<div class="sub">–</div>`}${add}<div class="sub" style="margin-top:6px">${t('ph.rule')}</div>`;
+else if(tab==='dok')b=`<div style="margin-top:8px">${r.docs.length?r.docs.map((d,i)=>`<div class="fr" style="padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1">📄 ${d.n||t(d.k)}</span><button class="bt s" data-act="dl" data-v="d${i}">⬇ PDF</button></div>`).join(''):`<div class="sub">${t('dk.none')}</div>`}</div><div class="dz" style="margin-top:8px">${t('dk.dz')}</div><div class="fr" style="margin-top:8px"><button class="bt s" data-act="adddoc">${t('dk.add')}</button>${r.docs.length?`<button class="bt s" data-act="dl" data-v="dall">${t('dk.all')}</button>`:''}</div>`;
+else b=`<div style="margin-top:8px">${[[t('h.in',{p:r.pl}),r.din],[t('h.bm'),r.din]].concat(r.dmg?[[t('h.ba'),r.din]]:[]).concat(r.dout?[[t('h.out',{p:r.pl}),r.dout]]:[]).concat(r.st==='inv'?[[t('h.inv'),r.dout]]:[]).concat(r.hx.map(h=>[t(h[0]),h[1]])).map(h=>`<div class="fr" style="padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1">${h[0]}</span><span class="sub">${fd(h[1])}</span></div>`).join('')}</div>`;
+return `<div class="fr"><b class="mono" style="font-size:17px;flex:1">${r.no}</b>${pill(r)}</div>${tabs}${b}`}
+function actBtn(a,label,ok,why,cls=''){return `<div><button class="bt ${cls}" style="width:100%;text-align:left" data-act="do" data-v="${a}" ${ok?'':'disabled'}>${label}</button>${ok?'':`<div class="sub" style="margin-top:2px">${why}</div>`}</div>`}
+function actions(r){const a2=S.role>=2,inn=r.st==='in';return `<div style="display:grid;gap:8px;margin-top:6px">${actBtn('out1',t('a.out'),a2&&inn,!a2?t('need2'):t('needin'),'p')}${actBtn('bm',t('a.bm'),a2,t('need2'))}${actBtn('ba',t('a.ba'),a2,t('need2'))}${actBtn('sj',t('a.sj'),inn,t('needin'))}${actBtn('ed',t('a.ed'),a2,t('need2'))}${actBtn('undo',t('a.undo'),a2&&r.st==='out',!a2?t('need2'):t('needout'))}${actBtn('cancel',t('a.cancel'),S.role>=3&&inn,S.role<3?t('need3'):t('needin'))}${r.diff?actBtn('vf',t('a.vf'),S.role>=3,t('need3')):''}</div>`}
+function drawer(){const r=R.find(x=>x.id===S.sel);const e=document.getElementById('dr');if(!S.drawer||!r){e.innerHTML='';return}
+e.innerHTML=`<div class="drw" role="dialog" aria-modal="true"><div class="fr"><button class="bt s" data-act="drawer">${t('close')} ✕</button></div>${detail(r)}<div style="border-top:1px solid var(--bd);padding-top:10px">${actions(r)}</div></div>`}
+
+const hdr=()=>`<div class="hd"><div class="logo">ISL</div><b>${t('depo')}</b><span class="badge">${t('r.'+S.role)}</span></div>`;
+function viewSheet(){return `<div class="mdl" data-act="mdx"><div class="dlg" data-stop><b style="font-size:16px">${t('view')}</b>${['all','in','out','inv','batal','lama','foto','rusak','diff'].map(v=>`<button class="bt" style="text-align:left;${S.view===v?'border-color:var(--ac);color:var(--ac)':''}" data-act="view" data-v="${v}">${t('v.'+v)} <b style="float:right">${vcnt(v)}</b></button>`).join('')}<div class="fr">${fsel(S.f,'f')}</div>${dateRow(S.f,'f')}<div class="fr"><button class="bt" data-act="reset">${t('reset')}</button><button class="bt p" data-act="mdx" style="flex:1">${t('close')}</button></div></div></div>`}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;const f=document.getElementById('frame');
-const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f==='q';
-if(S.screen==='hp')f.innerHTML=`<div class="frame hpf hp">${hdr()}<div class="main" style="min-height:760px">${pageHp()}</div><div class="bnav"><i></i><i class="on"></i><i></i><i></i></div></div>`;
-else f.innerHTML=`<div class="frame">${hdr()}<div class="shell">${`<div class="rail"><i></i><i class="on"></i><i></i><i></i><i></i></div>`}<div class="main">${pageDsk()}</div></div></div>`;
-document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-document.title=t('app.t');
+const act=document.activeElement,keep=act&&act.dataset&&act.dataset.f==='q'?act.dataset.o:null;
+const main=S.page==='rep'?repBody():(S.screen==='hp'?listHp():listDsk());
+if(S.screen==='hp')f.innerHTML=`<div class="frame hpf hp">${hdr()}<div>${main}</div></div>`;
+else f.innerHTML=`<div class="frame">${hdr()}<div class="row">${viewsCol()}<div class="col" style="flex:1">${main}</div></div></div>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.title=t('app.t');
 document.querySelectorAll('.ctl [data-act]').forEach(b=>{const m={screen:S.screen,role:String(S.role),lang:S.lang,theme:S.theme}[b.dataset.act];b.setAttribute('aria-pressed',m===b.dataset.v)});
-if(keep){const q=document.querySelector('[data-f=q]');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
-let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
-function dlg(title,fields,onOk,note){const r=R.find(x=>x.id===S.sel);document.getElementById('md').innerHTML=`<div class="mdl" id="mdb"><form class="dlg" role="dialog" aria-modal="true" aria-label="${title}"><b style="font-size:16px">${title}</b>${note?`<div class="sub">${note}</div>`:''}${fields.map(f=>`<label>${f.l}${f.sel?`<select name="${f.n}">${f.sel.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input name="${f.n}" type="${f.type||'text'}" value="${f.v||''}">`}<span class="dn" data-e="${f.n}" style="font-size:12px"></span></label>`).join('')}<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="bt" data-act="mdx">${t('cancel')}</button><button class="bt p">${t('save')}</button></div></form></div>`;
-const fm=document.querySelector('#md form');fm.querySelector('input,select').focus();fm.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fm));const er=onOk(v);fm.querySelectorAll('[data-e]').forEach(x=>x.textContent=er&&er[x.dataset.e]||'');if(!er||!Object.keys(er).length)document.getElementById('md').innerHTML=''}}
+if(S.screen==='hp'&&S.sel!==null&&S.drawerHp)S.drawer=true;
+drawer();document.getElementById('md').innerHTML=S.vsheet&&S.screen==='hp'?viewSheet():document.getElementById('md').innerHTML&&!S.vsheet&&!S.mopen?'':document.getElementById('md').innerHTML;
+if(keep){const q=document.querySelector(`[data-f=q][data-o=${keep}]`);if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
+const F=(l,inner,er)=>`<label class="fl">${l}${inner}<span class="er" data-e="${er||''}"></span></label>`;
+const inp=(n,v,ph,type)=>`<input type="${type||'text'}" name="${n}" value="${esc(v||'')}" placeholder="${esc(ph||'')}">`;
+const sl=(n,opts,v)=>`<select name="${n}">${opts.map(o=>`<option value="${o[0]}" ${String(v)===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+const MS={ph:[],dc:[],by:'a'};
+function mediaBlock(){return `<div class="fr" style="justify-content:space-between"><b>${t('ph.h')}</b><label class="fl" style="flex-direction:row;align-items:center;gap:6px">${t('by.pick')}<select id="by" style="width:auto"><option value="a" ${MS.by==='a'?'selected':''}>${t('by.a')}</option><option value="k" ${MS.by==='k'?'selected':''}>${t('by.k')}</option></select></label></div><div id="phg"></div><div class="fr"><button type="button" class="bt s" data-act="mph">${t('ph.add')}</button><button type="button" class="bt s" data-act="mph">${t('ph.gal')}</button><span class="sub" id="phn"></span></div><div class="sub">${t('ph.rule')}</div><b>${t('dk.h')}</b><div class="dz">${t('dk.dz')}</div><div class="fr"><button type="button" class="bt s" data-act="mdc">${t('dk.add')}</button></div><div class="fr" id="dcl"></div>`}
+function mediaUpd(){const g=document.getElementById('phg');if(!g)return;const n=MS.ph.length;g.innerHTML=`<div class="ph">${Array.from({length:Math.max(6,n)},(_,i)=>i<n?`<i class="f">${t(i<6?'p.'+(i+1):'p.x')}</i>`:`<i>${t(i<6?'p.'+(i+1):'p.x')}</i>`).join('')}</div>`;document.getElementById('phn').textContent=t('ph.n',{n:Math.min(n,6)});document.getElementById('dcl').innerHTML=MS.dc.map((d,i)=>`<span class="pill">📄 ${esc(d)} <span role="button" tabindex="0" data-act="mdr" data-v="${i}">✕</span></span>`).join('')}
+function modal(title,body,onOk,okLabel,wide){MS.ph=[];MS.dc=[];MS.by='a';document.getElementById('md').innerHTML=`<div class="mdl"><form class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}" ${wide?'style="width:min(720px,100%)"':''}><div class="fr"><b style="font-size:16px;flex:1">${title}</b><button type="button" class="bt s" data-act="mdx">${t('close')} ✕</button></div>${body}<div class="fr"><button type="submit" class="bt p" style="flex:1">${okLabel||t('save')}</button><button type="button" class="bt" data-act="mdx">${t('cancel')}</button></div></form></div>`;S.mopen=1;mediaUpd();
+const fm=document.querySelector('#md form'),fi=fm.querySelector('input,select');fi&&fi.focus();fm.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fm));const er=onOk(v)||{};fm.querySelectorAll('[data-e]').forEach(x=>x.textContent=er[x.dataset.e]||'');if(!Object.keys(er).length)closeM()}}
+function closeM(){document.getElementById('md').innerHTML='';S.mopen=0;S.vsheet=false}
 function doAct(a){const r=R.find(x=>x.id===S.sel),n=r?r.no:'';
-if(a==='recv')dlg(t('d.recv'),[{n:'no',l:t('f.no')},{n:'seal',l:t('f.seal')},{n:'pos',l:t('f.pos'),v:'Blok A'},{n:'pl',l:t('f.pl')},{n:'dr',l:t('f.dr')}],v=>{const e={},no=v.no.toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{4}\d{7}$/.test(no))e.no=t('e.no');else if(R.some(x=>x.no.replace(/\s+/g,'')===no&&x.st==='in'))e.no=t('e.dup');if(!v.seal.trim())e.seal=t('e.req');if(Object.keys(e).length)return e;const nn=no.slice(0,4)+' '+no.slice(4,10)+' '+no.slice(10);R.unshift({id:R.length+1,no:nn,cu:0,sz:20,tp:'DRY',ei:'imp',cs:'FCL',dg:0,st:'in',din:'2026-12-20',dout:'',days:1,dmg:0,diff:0,seal:v.seal,do:'–',bl:'–',pl:v.pl||'–',tk:0});S.sel=R[0].id;toast(t('to.recv',{n:nn}));render()});
-else if(a==='out')dlg(t('d.out'),[{n:'pl',l:t('f.pl'),v:r.pl},{n:'dr',l:t('f.dr')}],v=>{if(!v.pl.trim())return{pl:t('e.req')};r.st='out';r.dout='2026-12-20';r.pl=v.pl;toast(t('to.out',{n}));render()});
-else if(a==='ba')dlg(t('d.ba'),[{n:'j',l:t('f.jenis'),sel:[1,2,3,4].map(i=>[i,t('dm.'+i)])},{n:'k',l:t('f.ket')}],v=>{r.dmg=1;toast(t('to.ba',{n}));render()});
-else if(a==='sj')dlg(t('d.sj'),[{n:'a',l:t('f.act'),sel:[['s',t('ac.s')],['f',t('ac.f')]]},{n:'d',l:t('f.tgl'),type:'date',v:'2026-12-21'}],v=>{if(!v.d)return{d:t('e.req')};toast(t('to.sj',{n}));render()});
-else if(a==='ed')dlg(t('d.ed'),[{n:'bl',l:t('f.bl'),v:r.bl},{n:'do',l:t('f.do'),v:r.do},{n:'seal',l:t('f.seal'),v:r.seal}],v=>{if(!v.seal.trim())return{seal:t('e.req')};r.bl=v.bl;r.do=v.do;r.seal=v.seal;toast(t('to.ed',{n}));render()});
-else if(a==='cancel')dlg(t('d.cancel'),[{n:'k',l:t('f.alasan')}],v=>{if(!v.k.trim())return{k:t('e.req')};r.st='batal';toast(t('to.cancel',{n}));render()});
-else if(a==='exp')toast(t('to.exp',{n:list().length}));
-else if(a==='bm')toast(t('to.bm',{n}));
-else if(a==='vf'){r.diff=0;toast(t('to.vf',{n}));render()}}
+if(a==='in')modal(t('d.in'),`${F(t('f.no'),inp('no','','ABCU 100031 4'),'no')}<div class="g2">${F(t('f.seal'),inp('seal','SL10314'),'seal')}${F(t('f.cu2'),sl('cu',CU.map((c,i)=>[i,c]),0))}</div><div class="g3">${F(t('k.sz'),sl('sz',[[20,"20'"],[40,"40'"],[45,"45'"]],20))}${F('Tipe',sl('tp',T.map(x=>[x,x]),'DRY'))}${F(t('k.cs'),sl('cs',[['FCL',t('cs.FCL')],['MTY',t('cs.MTY')]],'FCL'))}</div><div class="g3">${F(t('k.ei'),sl('ei',['imp','exp','dom'].map(x=>[x,t('ei.'+x)]),'imp'))}${F(t('k.br'),sl('br',BR.map((c,i)=>[i,c]),0))}${F(t('f.str'),sl('str',[0,1,2].map(i=>[i,t('str.'+i)]),0))}</div><div class="g2">${F(t('f.imp'),inp('imp','PT Contoh Satu'))}${F(t('f.tps'),inp('tps','TPS Contoh'))}</div><div class="g3">${F(t('k.tk'),sl('tk',TK.map((c,i)=>[i,c]),0))}${F(t('f.pl'),inp('pl','B 1031 XY'))}${F(t('f.dr'),inp('dr','Sopir Contoh'))}</div>${F(t('f.pos'),inp('pos','Blok A-3-2'))}${mediaBlock()}`,
+v=>{const e={},no=v.no.toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{4}\d{7}$/.test(no))e.no=t('e.no');else if(R.some(x=>x.no.replace(/\s+/g,'')===no&&x.st==='in'))e.no=t('e.dup');if(!v.seal.trim())e.seal=t('e.req');if(Object.keys(e).length)return e;
+const nn=no.slice(0,4)+' '+no.slice(4,10)+' '+no.slice(10);R.unshift({id:R.length,no:nn,cu:+v.cu,sz:+v.sz,tp:v.tp,ei:v.ei,cs:v.cs,dg:0,st:'in',din:'2026-12-21',dout:'',days:1,dmg:0,diff:0,seal:v.seal,do:'–',bl:'–',pl:v.pl,tk:+v.tk,br:+v.br,ph:MS.ph.length,po:0,docs:MS.dc.map(n=>({n})),hx:MS.ph.length&&document.getElementById('by').value==='a'?[['h.photo','2026-12-21']]:[]});S.view='all';S.pg=1;toast(t('to.in',{n:nn,p:MS.ph.length,d:MS.dc.length}));setTimeout(render,0)},t('save.bm'),1);
+else if(a==='out'||a==='out1'){const ins=R.filter(x=>x.st==='in'),pre=a==='out1'&&r?[r.id]:[...S.chk].filter(i=>R[i]&&R[i].st==='in');
+modal(t('d.out'),`<b>${t('pick.out')}</b><div style="max-height:170px;overflow:auto;border:1px solid var(--bd);border-radius:4px">${ins.length?ins.map(x=>`<label class="fr" style="padding:6px 10px;border-bottom:1px solid var(--bd);flex-wrap:nowrap"><input type="checkbox" name="c${x.id}" ${pre.includes(x.id)?'checked':''} style="width:auto;min-height:0"><span class="mono">${x.no}</span><span class="sub el">${CU[x.cu]} · ${x.days} ${S.lang==='en'?'d':'hr'}</span></label>`).join(''):`<div class="sub" style="padding:10px">${t('pick.none')}</div>`}</div><span class="er fl" data-e="pick"></span><div class="note" id="bn"></div><div class="g2">${F(t('f.plout'),inp('pl',''),'pl')}${F(t('f.dr'),inp('dr',''))}</div><div class="g2">${F(t('f.tj'),inp('tj','Gudang Contoh'))}${F(t('f.pt'),inp('pt',t('r.'+S.role)))}</div>${mediaBlock()}<div class="sub">${t('out.note')}</div>`,
+v=>{const ids=Object.keys(v).filter(k=>/^c\d+$/.test(k)).map(k=>+k.slice(1)),e={};if(!ids.length)e.pick=t('e.pick');if(!v.pl.trim())e.pl=t('e.req');if(Object.keys(e).length)return e;
+ids.forEach(i=>{const x=R[i];x.st='out';x.dout='2026-12-21';x.pl=v.pl;x.po=MS.ph.length;x.docs=x.docs.concat(MS.dc.map(n=>({n})));if(MS.ph.length&&document.getElementById('by').value==='a')x.hx.push(['h.photo','2026-12-21'])});S.chk.clear();toast(t('to.out',{n:ids.length,b:Math.ceil(ids.length/2)}));setTimeout(render,0)},t('out.bm'),1);
+const upd=()=>{const f=document.querySelector('#md form'),k=f?[...f.querySelectorAll('input[type=checkbox]')].filter(c=>c.checked).length:0,b=document.getElementById('bn');if(b)b.textContent=t('pick.note',{n:Math.max(1,Math.ceil(k/2))})};upd();document.querySelector('#md form').addEventListener('change',upd)}
+else if(a==='ba')modal(t('d.ba'),F(t('f.jenis'),sl('j',[1,2,3,4].map(i=>[i,t('dm.'+i)])))+F(t('f.ket'),inp('k','')),v=>{r.dmg=1;toast(t('to.ba',{n}));setTimeout(render,0)});
+else if(a==='sj')modal(t('d.sj'),F(t('f.act'),sl('a',[['s',t('ac.s')],['f',t('ac.f')]]))+F(t('f.tgl'),inp('d','2026-12-22','','date'),'d'),v=>{if(!v.d)return{d:t('e.req')};toast(t('to.sj',{n}))});
+else if(a==='ed')modal(t('d.ed'),`<div class="g2">${F('No. B/L',inp('bl',r.bl))}${F('No. DO',inp('do',r.do))}</div>${F(t('f.seal'),inp('seal',r.seal),'seal')}`,v=>{if(!v.seal.trim())return{seal:t('e.req')};r.bl=v.bl;r.do=v.do;r.seal=v.seal;toast(t('to.ed',{n}));setTimeout(render,0)});
+else if(a==='cancel')modal(t('d.cancel'),F(t('f.alasan'),inp('k',''),'k'),v=>{if(!v.k.trim())return{k:t('e.req')};r.st='batal';r.hx.push(['h.batal','2026-12-21']);toast(t('to.cancel',{n}));setTimeout(render,0)});
+else if(a==='undo')modal(t('d.undo'),F(t('f.alasan'),inp('k',''),'k'),v=>{if(!v.k.trim())return{k:t('e.req')};r.st='in';r.dout='';r.po=0;r.hx.push(['h.back','2026-12-21']);toast(t('to.undo',{n}));setTimeout(render,0)});
+else if(a==='bm')toast(t('to.bm'));
+else if(a==='vf'){r.diff=0;toast(t('to.vf',{n}));render()}
+else if(a==='send'||a==='sendr'){const ids=a==='send'?[...S.chk]:R.filter(x=>match(x,S.rp,null)).map(x=>x.id),c0=ids.length?R[ids[0]].cu:0;
+modal(t('sd.t'),`<div class="note">${t('cart',{n:ids.length})}</div>${F(t('sd.to'),sl('cu',CU.map((c,i)=>[i,c]),c0))}${F(t('sd.em'),inp('em','pic@contoh.test'),'em')}${F(t('sd.ex'),sl('ex',[['7',t('sd.7')],['3',t('sd.3')],['30',t('sd.30')]],'7'))}<div class="note">${t('sd.note')}</div>`,v=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.em))return{em:t('sd.err')};toast(t('sd.done',{l:'isl.id/r/k7Qx2p',e:v.em,x:t('sd.'+v.ex)}))},t('sd.go'))}}
 function act(el){const a=el.dataset.act,v=el.dataset.v;
-if(a==='screen')S.screen=v;else if(a==='role'){S.role=+v}else if(a==='lang')S.lang=v;else if(a==='theme')S.theme=v;
-else if(a==='pg')S.pg+=+v;else if(a==='st'){S.st=v;S.pg=1}else if(a==='cond'){S.c[v]=S.c[v]?0:1;S.pg=1}else if(a==='reset'){S.pg=1;Object.assign(S,{cu:'',sz:'',tp:'',ei:'',cs:'',tk:'',from:'',to:'',q:''});S.c={dg:0,rusak:0,lama:0,ub:0};S.st='all'}
-else if(a==='sel'){S.sel=+v;S.tab='data'}else if(a==='back')S.sel=null;else if(a==='tab')S.tab=v;else if(a==='filt')S.filt=!S.filt;
-else if(a==='mdx'){document.getElementById('md').innerHTML='';return}else if(a==='do'){doAct(v);return}
+if(a==='screen')S.screen=v;else if(a==='role'){S.role=+v;if(S.role<2)S.page='list'}else if(a==='lang')S.lang=v;else if(a==='theme')S.theme=v;
+else if(a==='view'){S.view=v;S.page='list';S.pg=1;S.vsheet=false;closeM()}else if(a==='page'){S.page=v;S.pg=1}
+else if(a==='reset'){S.f=nf0();S.view='all';S.pg=1}else if(a==='rreset')S.rp=nf0();
+else if(a==='pg')S.pg+=+v;
+else if(a==='sel'){S.sel=+v;S.tab='data';if(S.screen==='hp'){S.drawer=true;S.drawerHp=1}}
+else if(a==='chk'){const i=+v;S.chk.has(i)?S.chk.delete(i):S.chk.add(i)}else if(a==='clr')S.chk.clear();
+else if(a==='drawer'){S.drawer=!S.drawer;S.drawerHp=0}else if(a==='tab')S.tab=v;
+else if(a==='vsheet'){S.vsheet=true;S.mopen=1}else if(a==='mdx'){closeM();return render()}
+else if(a==='rc')S.rp.c[v]=S.rp.c[v]?0:1;else if(a==='pk')S.pk[v]=S.pk[v]?0:1;
+else if(a==='daily'){const cu=S.rp.cu;if(cu===''){toast(t('rp.daily.pick'));return}S.daily=S.daily?0:1;if(S.daily)toast(t('rp.daily.on'))}else if(a==='daily0'){S.page='rep'}
+else if(a==='do'){doAct(v);return}
+else if(a==='addph'){const r=R.find(x=>x.id===S.sel);if((r.st==='out'?r.po:r.ph)>=10){toast(t('ph.max'));return}r.st==='out'?r.po++:r.ph++;r.hx.push(['h.photo','2026-12-21']);toast(t('to.ph',{n:r.no}))}
+else if(a==='adddoc'){const r=R.find(x=>x.id===S.sel);r.docs.push({n:t('doc.sim',{n:r.docs.length+1})});r.hx.push(['h.doc','2026-12-21']);toast(t('to.doc',{n:r.no}))}
+else if(a==='mph'){if(MS.ph.length>=10){toast(t('ph.max'));return}MS.ph.push(1);mediaUpd();return}else if(a==='mdc'){MS.dc.push(t('doc.sim',{n:MS.dc.length+1}));mediaUpd();return}else if(a==='mdr'){MS.dc.splice(+v,1);mediaUpd();return}
+else if(a==='dl'){const r=R.find(x=>x.id===S.sel),sel=R.filter(x=>S.chk.has(x.id));
+if(v==='x'||v==='xall'){const n=v==='xall'?list().length:sel.length;toast(t('to.x',{n}))}else if(v==='p')toast(t('to.p',{n:sel.length}));else if(v==='z')toast(t('to.z',{n:sel.length,m:mb(sel)}));
+else if(v==='ph1')toast(t('to.dl',{a:t('dl.photos',{n:r.ph+r.po})}));else if(v==='dall')toast(t('to.dl',{a:t('dl.docs',{n:r.docs.length})}));else toast(t('to.dl',{a:r.docs[+v.slice(1)].n||t(r.docs[+v.slice(1)].k)}));return}
+else if(a==='rdl'){const A=R.filter(r=>match(r,S.rp,null));if(v==='x')toast(t('to.x',{n:A.length}));else if(v==='p')toast(t('to.p',{n:A.length}));else toast(t('to.z',{n:A.length,m:mb(A)}));return}
 render()}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('md').innerHTML){document.getElementById('md').innerHTML='';return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button],tr[data-act]')){e.preventDefault();act(e.target)}});
-document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k==='q'){S.q=e.target.value;S.pg=1;render()}});
-document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k&&k!=='q'){S[k]=e.target.value;S.pg=1;render()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-stop]')&&!e.target.closest('[data-act]'))return;const el=e.target.closest('[data-act]');if(el)act(el)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('md').innerHTML){closeM();render();return}if(S.drawer){S.drawer=false;render()}}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button],[data-act][role=checkbox],tr[data-act]')){e.preventDefault();act(e.target)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k==='q'){S[e.target.dataset.o==='rp'?'rp':'f'].q=e.target.value;S.pg=1;render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k&&k!=='q'){S[e.target.dataset.o==='rp'?'rp':'f'][k]=e.target.value;S.pg=1;render()}if(e.target.id==='by')MS.by=e.target.value});
 render();
 </script>
-</body></html>
+</body>
+</html>
