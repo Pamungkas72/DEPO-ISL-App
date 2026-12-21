@@ -93,3 +93,4 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Header:** jam dan shift (mis. 10:55 · Shift 1) selalu tampil di desktop, seperti beranda; tanpa rentang jam (21 Des 2026).
 - **Header:** hitungan kritis/peringatan dihapus; diganti tombol ikon tema terang/gelap (☀/🌙) di samping menu akun (21 Des 2026).
 - **Ikon menu:** ikon Kontainer diganti gambar kontainer pelayaran (sisi bergelombang, pintu berpalang, sudut baja); ikon menu lain disamakan menjadi ikon garis agar serasi (21 Des 2026).
+- Tabel daftar: desain G dipilih (21 Des 2026): kotak pilih semua di judul, kolom Hari berupa batang (hijau, kuning, merah di atas 14 hari), kolom Foto dan Dok terpisah (foto kurang dari 6 berwarna kuning), kolom Aksi per baris (Keluar untuk kontainer di depo bagi Admin Depo ke atas, Detail). HP: baris dua susun dengan menu ⋯ ke detail.
