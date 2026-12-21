@@ -108,3 +108,9 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - Customer utamanya mengunduh dan menyaring lewat tautan bertoken; hanya data miliknya. Email otomatis lewat layanan pihak ketiga (mis. Resend) dengan tanda tangan. Pembuatan akun customer di sesi lain.
 - Layout: 4 kartu angka, tabel semua customer (saklar, jadwal, isi, penerima, terakhir, berikut, status, Atur/Riwayat), "Setel beberapa sekaligus", daftar kiriman terakhir.
 - **Tambahan (komentar pemilik):** kelompok customer dengan pengaturan laporan sendiri (berlaku untuk anggota; pengaturan customer menimpa kelompok); beberapa jam kirim per hari (maks 6); hari kirim: setiap hari, hari tertentu, atau rentang tanggal; syarat kirim: selalu, hanya bila ada kontainer masuk, keluar, atau masuk/keluar.
+
+## Rencana masuk dan karcis bongkar 3 rangkap (keputusan pemilik, 21 Des 2026)
+- **Catat masuk banyak kontainer sekaligus** (desain P): data bersama diisi sekali; per kontainer: nomor, ukuran, tipe, isi, arah, barang berbahaya, seal. Satu B/L = satu partai (urut masuk, tampil "n/N").
+- **Rencana masuk:** admin boleh menginput sebelum kontainer tiba (status `plan`, tampil "⏳ Rencana masuk", tidak dihitung stok dan lama inap, jam masuk kosong). Krani mencari nomor kontainer/B/L yang sudah tercatat, lalu **Konfirmasi tiba**: cukup unggah foto, dokumen, dan temuan pemeriksaan fisik; status menjadi Di depo dan jam masuk terisi otomatis.
+- **Karcis bongkar:** standar 3 rangkap per kontainer (ISL arsip, driver, alat/operator); partai 10 = 30 lembar. Admin menyesuaikan rangkap saat mencetak (menggantikan keputusan 2 rangkap). Admin memilih sendiri: cetak sebelum tiba atau setelah tiba dan diperiksa Krani. Cetak massal bisa menyertakan semua kontainer satu B/L.
+- **Belum dibangun (hanya prototipe):** PDF karcis A5 sebenarnya, aturan Firestore untuk status `plan`, hak akses Krani hanya pada foto, dokumen, dan temuan.
