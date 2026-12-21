@@ -3,7 +3,8 @@ import { susunEntri, pecahBagian, hashIsi, badan } from "./jadwal.js";
 
 export async function kirimJadwal({ db, kirim, depoId, dari, tulisLog = () => {} }) {
   const snap = await db.collection("jadwalShift").where("__name__", ">=", dari).get();
-  const bagian = pecahBagian(susunEntri(snap.docs.map((d) => ({ id: d.id, shifts: d.data().shifts }))));
+  const docs = snap.docs.map((d) => ({ id: d.id, shifts: d.data().shifts }));
+  const bagian = pecahBagian(susunEntri(docs), docs.map((d) => d.id));
   if (!bagian.length) return { dikirim: 0 };
   const hash = hashIsi(depoId, bagian), ref = db.doc("jadwalHub/status");
   // Isi sama dengan kiriman terakhir: pakai versi yang sama (idempoten); isi berubah: versi naik sebanyak jumlah bagian.

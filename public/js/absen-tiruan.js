@@ -29,7 +29,7 @@ export function buatFetchTiruan(skenario = "normal") {
     }
     if (nama === "absenDinasLuarAjukan") return ok({ id: "dl-contoh", status: "menunggu", otomatis: false });
     if (nama === "absenTimDepo") return ok({ depoId: "depo-hlc", tanggal: tgl, anggota: [
-      { pegawaiId: "p1", nama: "Andi Contoh", peran: "Krani", shift: 1, status: "tepat", telatMenit: 0, masuk: { jamWib: "09:02", zona: "Zona Contoh", foto: "tokencontoh0123456789" }, pulang: null },
+      { pegawaiId: "p1", nama: "Andi Contoh", peran: "Krani", shift: 1, status: "tepat", telatMenit: 0, masuk: { jamWib: "09:02", zona: "Zona Contoh", foto: { t: "tokencontoh0123456789", kedaluwarsaDetik: 300 } }, pulang: null },
       { pegawaiId: "p2", nama: "Budi Contoh", peran: "Krani", shift: 2, status: "belum", telatMenit: 0, masuk: null, pulang: null }], ringkasan: { tepat: 1, terlambat: 0, dinas: 0, belum: 1, tidakHadir: 0 } });
     return gal("DATA_TIDAK_VALID", {}, 400);
   };

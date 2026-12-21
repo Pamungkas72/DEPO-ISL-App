@@ -38,8 +38,9 @@ async function muat() {
   try { S.data = await api("absenRiwayatSaya", {}); } catch (e) { S.galatMuat = true; if (e instanceof GalatAbsen) galatKe(e); else pesan("galat", t("galat.umum")); }
   gambar();
 }
-async function muatTim() {
-  try { S.tim = await api("absenTimDepo", {}); } catch (e) { S.tim = null; if (e instanceof GalatAbsen) galatKe(e); }
+const hariIniWib = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+async function muatTim() { // foto hanya ada pada permintaan tanggal tunggal (kontrak)
+  try { S.tim = await api("absenTimDepo", { tanggal: hariIniWib() }); } catch (e) { S.tim = null; if (e instanceof GalatAbsen) galatKe(e); }
   gambar();
 }
 
@@ -73,7 +74,7 @@ async function kirim(awal = false) {
     // idKlien sama saat mengulang percobaan yang gagal jaringan/server; baru bila foto atau jenis berganti
     if (!S.percobaan || S.percobaan.jenis !== jenis || S.percobaan.awal !== awal) S.percobaan = { id: idKlien(), jenis, awal };
     const h = await api("absenCatat", { idKlien: S.percobaan.id, jenis, lat: pos.lat, lng: pos.lng, akurasi: pos.akurasi, foto, ...(awal ? { awal: true } : {}) });
-    S.percobaan = null; S.foto = null;
+    S.percobaan = null; S.foto = null; S.kodeGalat = null; S.konfirmasiAwal = false; S.dinas = false;
     pesan("ok", jenis === "pulang" ? t(h.pulangStatus === "awal" ? "absen.ok_pulang_awal" : "absen.ok_pulang")
       : h.status === "dinas" ? t("absen.ok_dinas") : h.terlambat ? t("absen.ok_telat", { menit: h.telatMenit }) : t("absen.ok_tepat"));
     await muat();
@@ -102,7 +103,7 @@ function kartuKamera() {
     const k = el("div", { kelas: "ab-kamera" }); const prev = document.createElement("canvas"); prev.width = S.foto.width; prev.height = S.foto.height; prev.getContext("2d").drawImage(S.foto, 0, 0); k.append(prev);
     c.append(k, el("div", { kelas: "ab-aksi" },
       tombol(S.sibuk ? "absen.mengirim" : S.kodeGalat && S.percobaan ? "absen.coba" : "absen.kirim", "utama", () => kirim(false), { disabled: S.sibuk }),
-      tombol("absen.ulang", "kecil", () => { S.percobaan = null; bukaKamera(); }, { disabled: S.sibuk })));
+      tombol("absen.ulang", "kecil", () => { S.percobaan = null; S.kodeGalat = null; S.konfirmasiAwal = false; bukaKamera(); }, { disabled: S.sibuk })));
   } else c.append(el("div", { kelas: "ab-aksi" }, tombol(jenis === "pulang" ? "absen.btn_pulang" : "absen.btn_masuk", "utama", bukaKamera)));
   return c;
 }
@@ -185,7 +186,7 @@ function viewTim() {
   f.append(el("h2", { style: "font-size:15px" }, t("absen.tim_judul")));
   if (!a.length) f.append(el("p", { kelas: "ab-bantu" }, t("absen.tim_kosong")));
   for (const m of a) {
-    const foto = m.masuk && tautanFoto(m.masuk.foto);
+    const foto = m.masuk && m.masuk.foto && tautanFoto(m.masuk.foto.t);
     f.append(el("div", { kelas: "ab-baris" }, el("div", {}, el("b", {}, m.nama), el("small", {}, `${t("absen.shift", { n: m.shift, mulai: "", selesai: "" }).replace(" · –", "")}${m.masuk ? " · " + t("absen.catat_masuk", { jam: m.masuk.jamWib }) : ""}`)),
       foto ? el("a", { href: foto, target: "_blank", rel: "noopener noreferrer", kelas: "ab-tag" }, t("absen.foto")) : null, el("span", { kelas: "ab-tag " + kelasStatus(m.status) }, t("absen.st." + m.status))));
   }

@@ -19,3 +19,7 @@ Acuan: `kontrak-fungsi-absen-depo.md`, `kontrak-absen-lintas-proyek.md`, `login-
 - Peta zona: kontrak tidak memberi geometri zona; layar menampilkan jarak dari respons `DI_LUAR_ZONA`. Ringkasan `hadir` diasumsikan tidak termasuk `terlambat`/`dinas` di donat; minta ISL HUB memastikan.
 - Layar penyusun jadwal Kepala Depo belum ada (hanya koleksi, aturan, dan pengirim).
 - Ringkasan kerja Tim DEPO: fitur terpisah, belum dikontrakkan.
+
+## Perbaikan setelah tinjauan (21 Des 2026)
+- Foto tim memakai `foto.t`, `absenTimDepo` dipanggil dengan `tanggal`; rentang jadwal dari id dokumen (termasuk yang dikosongkan) dan bagian bersambung; izin kamera/lokasi hanya di `/absen`; CSP tanpa host cloudfunctions ISL HUB; status galat direset setelah sukses.
+- Pertanyaan untuk ISL HUB: `jadwalDepoTerima` perlu menerima `entri: []` (bagian yang seluruh tanggalnya dikosongkan) agar shift lama terhapus.

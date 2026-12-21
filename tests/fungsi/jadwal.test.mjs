@@ -20,3 +20,12 @@ test('hashIsi: isi sama = hash sama, isi berbeda = hash berbeda; badan sesuai ko
   assert.notEqual(hashIsi('depo-hlc', b), hashIsi('depo-lain', b));
   assert.deepEqual(Object.keys(badan('depo-hlc', 3, b[0])), ['depoId', 'versi', 'dari', 'sampai', 'entri']);
 });
+test('pecahBagian: tanggal yang dikosongkan di tepi rentang tetap masuk rentang; bagian bersambung', () => {
+  const e = [{ uidDepo: 'uidA12345', tanggal: '2026-12-22', shift: 1 }];
+  const a = pecahBagian(e, ['2026-12-21', '2026-12-22', '2026-12-25']); // 21 dan 25 dikosongkan
+  assert.equal(a.length, 1); assert.equal(a[0].dari, '2026-12-21'); assert.equal(a[0].sampai, '2026-12-25'); assert.equal(a[0].entri.length, 1);
+  const dua = ['2026-12-01', '2027-01-20', '2027-02-05'].map((tanggal) => ({ uidDepo: 'uidA12345', tanggal, shift: 1 })); // rentang 67 hari: dua bagian
+  const b = pecahBagian(dua, dua.map((x) => x.tanggal));
+  assert.equal(b.length, 2); assert.equal(b[1].dari, '2027-01-21'); assert.equal(b[1].sampai, '2027-02-05'); // bagian kedua mulai sehari setelah bagian pertama berakhir: tanpa celah
+  assert.equal(pecahBagian([], []).length, 0);
+});

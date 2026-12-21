@@ -65,9 +65,11 @@ test('tiruan: absen masuk, masuk kedua ditolak, DI_LUAR_ZONA, hub mati', async (
 test('hosting: izin kamera/lokasi hanya origin sendiri; CSP mengizinkan ISL HUB; layar absen no-store', () => {
   const fb = JSON.parse(readFileSync('firebase.json', 'utf8')), h = fb.hosting.headers;
   const semua = Object.fromEntries(h.find((x) => x.source === '**').headers.map((x) => [x.key, x.value]));
-  assert.match(semua['Permissions-Policy'], /camera=\(self\)/); assert.match(semua['Permissions-Policy'], /geolocation=\(self\)/); assert.match(semua['Permissions-Policy'], /microphone=\(\)/);
+  assert.match(semua['Permissions-Policy'], /camera=\(\)/); assert.match(semua['Permissions-Policy'], /geolocation=\(\)/); assert.match(semua['Permissions-Policy'], /microphone=\(\)/); // semua halaman: tertutup
+  const absen = h.find((x) => x.source === '/absen{,.html}').headers.find((x) => x.key === 'Permissions-Policy').value;
+  assert.match(absen, /camera=\(self\)/); assert.match(absen, /geolocation=\(self\)/); assert.match(absen, /microphone=\(\)/); // hanya /absen
   assert.match(semua['Content-Security-Policy'], /connect-src[^;]*https:\/\/system-marketing-bd-isl-2026\.web\.app/);
-  assert.match(semua['Content-Security-Policy'], /connect-src[^;]*asia-southeast2-system-marketing-bd-isl-2026\.cloudfunctions\.net/);
+  assert.doesNotMatch(semua['Content-Security-Policy'], /asia-southeast2-system-marketing-bd-isl-2026\.cloudfunctions\.net/); // klien hanya memanggil web.app/api/absen; jadwal dikirim dari server
   assert.doesNotMatch(semua['Content-Security-Policy'], /unsafe-inline.*script|script-src[^;]*unsafe-inline/);
   assert.ok(h.find((x) => x.source === '/absen{,.html}').headers.some((x) => x.value === 'no-store'));
 });

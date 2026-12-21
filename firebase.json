@@ -37,7 +37,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://asia-southeast2-depo-isl-1.cloudfunctions.net https://system-marketing-bd-isl-2026.web.app https://asia-southeast2-system-marketing-bd-isl-2026.cloudfunctions.net; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+            "value": "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://asia-southeast2-depo-isl-1.cloudfunctions.net https://system-marketing-bd-isl-2026.web.app; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
           },
           {
             "key": "X-Content-Type-Options",
@@ -49,7 +49,7 @@
           },
           {
             "key": "Permissions-Policy",
-            "value": "camera=(self), microphone=(), geolocation=(self)"
+            "value": "camera=(), microphone=(), geolocation=()"
           },
           {
             "key": "Strict-Transport-Security",
@@ -85,6 +85,10 @@
           {
             "key": "Cache-Control",
             "value": "no-store"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self), microphone=(), geolocation=(self)"
           }
         ]
       },

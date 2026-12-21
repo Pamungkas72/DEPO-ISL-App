@@ -36,3 +36,8 @@ test('VERSI_LAMA dari ISL HUB: versi berikutnya melewati yang tersimpan di sana'
   const dikirim = []; await jalan(async (b) => { dikirim.push(b); return {}; });
   assert.equal(dikirim[0].versi, 41);
 });
+test('tanggal dikosongkan di tepi rentang tetap dikirim (rentang dari id dokumen)', async () => {
+  await db.doc('jadwalShift/2026-12-30').set({ shifts: {} });
+  const dikirim = []; await jalan(async (b) => { dikirim.push(b); return {}; });
+  assert.equal(dikirim.at(-1).sampai, '2026-12-30');
+});
