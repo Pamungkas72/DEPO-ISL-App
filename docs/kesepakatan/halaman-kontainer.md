@@ -101,3 +101,9 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Kepala Depo ke atas**: "Hapus kontainer" (alasan wajib, tercatat di log audit). **Admin Depo**: hanya "Ajukan hapus" (alasan wajib) lalu menunggu Kepala Depo menyetujui atau menolak. **Krani**: tidak ada akses.
 - Kontainer berstatus Ditagih tidak bisa dihapus. Ajuan tampil sebagai tag 🗑 dan filter "Ajuan hapus".
 - Mengubah keputusan lama "tanpa hapus di klien": versi nyata wajib soft delete + log audit; Firestore Rules membatasi ke peran Kepala Depo ke atas.
+
+## Pusat laporan dan pemberitahuan (desain L dipilih pemilik)
+- Fungsi: pengaturan jadwal kirim email laporan per customer dan riwayat kiriman. Bukan lagi halaman unduhan.
+- Per customer: frekuensi (harian, mingguan, bulanan, tiap kontainer keluar), jam, isi data, lampiran (Excel/PDF/ZIP berisi foto dan dokumen), penerima (maks 5), masa berlaku tautan (maks 7 hari). Selalu hanya **data baru sejak kiriman terakhir**.
+- Customer utamanya mengunduh dan menyaring lewat tautan bertoken; hanya data miliknya. Email otomatis lewat layanan pihak ketiga (mis. Resend) dengan tanda tangan. Pembuatan akun customer di sesi lain.
+- Layout: 4 kartu angka, tabel semua customer (saklar, jadwal, isi, penerima, terakhir, berikut, status, Atur/Riwayat), "Setel beberapa sekaligus", daftar kiriman terakhir.
