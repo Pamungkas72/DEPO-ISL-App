@@ -12,7 +12,7 @@ export function mulai() {
   if (siap) return siap;
   siap = (async () => {
     const cfg = lokal
-      ? { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-depo-isl", appId: "demo" }
+      ? { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-depo-isl", storageBucket: "demo-depo-isl.appspot.com", appId: "demo" }
       : await (await fetch("/__/firebase/init.json")).json();
     const app = initializeApp(cfg);
     const auth = getAuth(app), db = getFirestore(app), fungsi = getFunctions(app, REGION_FUNGSI), storage = getStorage(app);

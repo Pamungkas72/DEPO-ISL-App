@@ -262,3 +262,4 @@ body.beranda-aktif .tb td:last-child,body.beranda-aktif .tb th:last-child{paddin
 body.beranda-aktif .tb .bt.s{padding:4px 8px}
 body.beranda-aktif .hd{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:48px;border-bottom:1px solid var(--bd);background:var(--bg)}
 body.beranda-aktif .hps{position:sticky;top:0;z-index:12;background:var(--bg);border-radius:0}
+body.beranda-aktif .drw>*{flex-shrink:0}

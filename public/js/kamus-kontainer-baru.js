@@ -69,6 +69,11 @@ export const KAMUS_KONTAINER_BARU = {
     "k.rw.ba": "Berita acara kerusakan dibuat",
     "k.rw.komentar": "Komentar customer",
     "k.rw.komentarselesai": "Komentar customer ditindak",
+    "k.soon": "Halaman \"{p}\" belum tersedia.",
+    "k.pg.note": "Daftar mengisi tinggi layar dan bisa digulir; maksimal 50 baris per halaman.",
+    "k.kc.done": "Karcis bongkar disiapkan: {t} lembar.",
+    "k.m.outt": "Keluar dari akun.",
+    "k.app.t": "DEPO ISL: Kontainer",
   },
   en: {
     "k.shiftn": "Shift {n}",
@@ -139,5 +144,10 @@ export const KAMUS_KONTAINER_BARU = {
     "k.rw.ba": "Damage report created",
     "k.rw.komentar": "Customer comment",
     "k.rw.komentarselesai": "Customer comment handled",
+    "k.soon": "The \"{p}\" page is not available yet.",
+    "k.pg.note": "The list fills the screen height and scrolls; up to 50 rows per page.",
+    "k.kc.done": "Unloading tickets ready: {t} sheets.",
+    "k.m.outt": "Sign out.",
+    "k.app.t": "DEPO ISL: Containers",
   },
 };
