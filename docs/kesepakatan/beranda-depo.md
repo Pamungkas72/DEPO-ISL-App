@@ -102,7 +102,8 @@ Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan bar
 | Keluar belum ditagih | kartu atau baris umur | status keluar belum ditagih (+ umur) |
 | Lama tinggal | kartu atau batang | di depo (+ rentang hari) |
 | Kargo DG / Tipe kontainer / Porsi customer | kartu atau baris | DG atau tipe atau customer, periode ikut kartu |
-| Tidak diklik | Ranking customer (sudah punya aksi pilih), Tren, Peta, Jadwal, Berita acara | tidak berubah |
+| Customer terbanyak di depo | tiap baris | customer tersebut (menggantikan aksi pilih baris) |
+| Tidak diklik | Tren masuk/keluar 14 hari (informasi saja, bukan data yang bisa difilter), Peta, Berita acara; Stripping/Stuffing ke daftar sendiri | tidak berubah |
 
 ## Shift dan jam istirahat di bar atas (21 Des 2026)
 - Bar atas menampilkan "Shift 1 / Shift 2 · jam sekarang (WIB)"; rentang 09.00–21.00 dihapus. Saat jam istirahat tampil "Istirahat · jam".
