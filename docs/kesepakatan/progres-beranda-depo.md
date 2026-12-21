@@ -15,3 +15,9 @@
 
 ## Selanjutnya
 Ega merevisi lewat komentar di artefak per halaman; sesi membaca komentar dan memperbarui prototipe.
+
+## Keputusan baru (Ega, 21 Des 2026)
+- Depo HLC dipakai beberapa perusahaan sejenis ISL. **Peta dan angka beranda hanya memuat kargo milik ISL**; area dan kargo perusahaan lain tidak dipetakan (ditandai "tidak dipetakan" di pemeta layout).
+- Kapasitas "slot" pada beranda berarti slot di **area ISL**, bukan seluruh lapangan. Angka 160 pada prototipe masih contoh sampai denah ISL selesai digambar.
+- Denah baru digambar di artefak "Pemeta Layout Depo HLC" (render ulang berpagar, gudang cold storage, ruang B-handle/operator, 1 gerbang IN/OUT). Hasil akhirnya diarsipkan sebagai denah yang bisa dibagikan.
+- Tier maksimal 5, rata-rata lapangan 4.
