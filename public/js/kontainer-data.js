@@ -24,7 +24,7 @@ export function keBaris(fid, d, cuNama) {
   return {
     id: idLokal(fid), fid, gone: d.dihapus ? 1 : 0,
     no: E(formatNomor(d.nomor || "")), cu: d.customerId || "", cuN: E(cuNama(d.customerId)),
-    sz: d.ukuran || 20, tp: d.tipe || "DRY", ei: d.arah || "imp", cs: d.isi || "FCL", dg: d.dg ? 1 : 0,
+    sz: d.ukuran || 20, tp: E(d.tipe || "DRY"), ei: d.arah || "imp", cs: d.isi || "FCL", dg: d.dg ? 1 : 0,
     st: d.status || "in", din: d.tglMasuk || "", tin: d.jamMasuk || "", dout: d.tglKeluar || "", tout: d.jamKeluar || "",
     days: lamaHari(d), dmg: d.dmg ? 1 : 0, diff: d.beda ? 1 : 0, bedaInfo: d.beda || null,
     seal: E(d.seal || "–"), do: E(d.doNo || "–"), bl: E(d.bl || "–"), cn: E(d.consignee || ""), cnSama: !!d.cnSama,
@@ -34,7 +34,7 @@ export function keBaris(fid, d, cuNama) {
     ph: d.nFotoMasuk || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
     docs: Array.from({ length: d.nDokumen || 0 }, () => ({ lazy: 1 })), hx: [], cc: [], kc: d.kc || 0, bon: d.bonMuat ? d.bonMuat.nomor : "",
     lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: E(lap.catatan || "") } : null,
-    del: hapus ? { reason: E(hapus.alasan), by: E(hapus.oleh), at: waktuStr(hapus.at) } : null,
+    del: hapus ? { reason: E(hapus.alasan), by: E(hapus.olehNama || "–"), at: waktuStr(hapus.at) } : null,
     nCc: d.nKomentarBuka || 0, hp: "", hp2: "",
   };
 }

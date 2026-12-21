@@ -46,9 +46,13 @@ test('tanpa login, akun menunggu, dan akun nonaktif ditolak di semua koleksi kon
 test('staf membaca kontainer, riwayat, foto, dokumen, komentar, kegiatan', async () => {
   for (const u of ['krani1', 'admin1', 'head1', 'owner1']) {
     await assertSucceeds(getDoc(doc(db(u), 'containers', 'ct_1')));
-    for (const s of ['riwayat', 'photos', 'docs', 'komentar']) await assertSucceeds(getDoc(ct(u, s, 'x1')));
+    for (const s of ['riwayat', 'photos', 'docs']) await assertSucceeds(getDoc(ct(u, s, 'x1')));
     await assertSucceeds(getDoc(doc(db(u), 'kegiatan', 'k1')));
   }
+});
+test('komentar customer (memuat kontak PIC): krani tidak membaca, admin ke atas ya', async () => {
+  await assertFails(getDoc(ct('krani1', 'komentar', 'x1')));
+  for (const u of ['admin1', 'head1', 'owner1']) await assertSucceeds(getDoc(ct(u, 'komentar', 'x1')));
 });
 test('nomor HP (pribadi), berita acara, dan jadwal laporan: krani tidak membaca, admin ke atas ya', async () => {
   await assertFails(getDoc(ct('krani1', 'pribadi', 'x1')));
@@ -109,12 +113,13 @@ test('tautan tertutup total, termasuk untuk owner', async () => {
 });
 test('tampilan tersimpan: hanya pemilik akun aktif; nama wajib dan <= 60', async () => {
   const t = (u, id = 'i1') => doc(db(u), 'tampilanTersimpan', 'krani1', 'item', id);
-  await assertSucceeds(setDoc(t('krani1'), { nama: 'Di depo > 14 hari', filter: { status: 'in' } }));
+  await assertSucceeds(setDoc(t('krani1'), { nama: 'Di depo > 14 hari', isi: { status: 'in' } }));
   await assertSucceeds(getDoc(t('krani1')));
   await assertSucceeds(updateDoc(t('krani1'), { nama: 'Ganti nama' }));
   await assertFails(getDoc(t('admin1'))); await assertFails(setDoc(t('admin1', 'i2'), { nama: 'x' }));
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'tampilanTersimpan', 'krani1', 'item', 'i1')));
-  await assertFails(setDoc(t('krani1', 'i3'), { filter: {} }));
+  await assertFails(setDoc(t('krani1', 'i3'), { isi: {} }));
+  await assertFails(setDoc(t('krani1', 'i6'), { nama: 'x', lain: 'bebas' })); // hanya nama, isi, diubah
   await assertFails(setDoc(t('krani1', 'i4'), { nama: 'x'.repeat(61) }));
   await assertFails(setDoc(t('krani1', 'i5'), { nama: '' }));
   await assertSucceeds(setDoc(doc(db('fwdA'), 'tampilanTersimpan', 'fwdA', 'item', 'c1'), { nama: 'Milik customer' }));

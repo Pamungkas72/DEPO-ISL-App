@@ -56,7 +56,7 @@ const jam = (nama) => (v) => { const t = bersih(v, { maks: 5, nama }); if (t && 
 export const SKEMA = {
   nomor: (v) => normalisasiNomor(v) || tolak("nomor kontainer harus 4 huruf + 7 angka"),
   ukuran: (v) => (UKURAN.includes(Number(v)) ? Number(v) : tolak("ukuran harus 20, 40, atau 45")),
-  tipe: (v) => { const t = bersih(v, { min: 1, maks: 12, nama: "tipe" }).toUpperCase(); return t; },
+  tipe: (v) => { const t = bersih(v, { min: 1, maks: 12, nama: "tipe" }).toUpperCase(); return /^[A-Z0-9]{1,12}$/.test(t) ? t : tolak("tipe hanya huruf dan angka"); },
   isi: (v) => (ISI.includes(v) ? v : tolak("isi harus FCL atau MTY")),
   arah: (v) => (ARAH.includes(v) ? v : tolak("arah harus imp, exp, atau dom")),
   dg: (v) => bool(v, "dg"), cnSama: (v) => bool(v, "cnSama"), srepo: (v) => bool(v, "srepo"),

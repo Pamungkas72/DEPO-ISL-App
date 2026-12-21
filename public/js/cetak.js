@@ -1,6 +1,6 @@
 // Cetak dokumen lewat jendela cetak peramban: DOM dirender ke #cetak, @page diatur dinamis (tanpa popup, tanpa skrip inline).
 // Bon muat dan karcis bongkar: A5 landscape, operasional (tanpa kop penuh), bingkai U. Laporan: A4 portrait. Teks datang dari pemanggil (kamus).
-const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (s) => String(s == null ? "" : s).replace(/&(?!(?:amp|lt|gt|quot|#39);)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function pasang() {
   let el = document.getElementById("cetak");

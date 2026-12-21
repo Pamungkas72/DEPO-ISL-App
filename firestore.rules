@@ -58,7 +58,8 @@ service cloud.firestore {
         allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
         allow write: if false;
       }
-      match /komentar/{k} { allow read: if staf(); allow write: if false; }
+      // Memuat kontak PIC customer (HP/email): Admin Depo ke atas, sama dengan kontak sopir.
+      match /komentar/{k} { allow read: if adminUp(); allow write: if false; }
       // Nomor HP sopir: data pribadi, Krani tidak membaca.
       match /pribadi/{d} { allow read: if adminUp(); allow write: if false; }
     }
@@ -74,7 +75,8 @@ service cloud.firestore {
     match /tampilanTersimpan/{uid}/item/{id} {
       allow read, delete: if aktif() && request.auth.uid == uid;
       allow create, update: if aktif() && request.auth.uid == uid
-        && request.resource.data.keys().size() <= 12
+        && request.resource.data.keys().hasOnly(['nama', 'isi', 'diubah'])
+        && (!('isi' in request.resource.data) || (request.resource.data.isi is map && request.resource.data.isi.keys().size() <= 20))
         && request.resource.data.nama is string && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60;
     }
 
