@@ -12,6 +12,8 @@ export const lamaHari = (d) => d.status === "plan" || !d.tglMasuk ? 0 : selisihH
 export const formatNomor = (n) => /^[A-Z]{4}\d{7}$/.test(n) ? `${n.slice(0, 4)} ${n.slice(4, 10)} ${n.slice(10)}` : n;
 export const normNomor = (s) => String(s || "").toUpperCase().replace(/\s+/g, "");
 
+// escape HTML sekali di adaptor (idempoten dengan esc di tampilan)
+export const E = (s) => String(s == null ? "" : s).replace(/&(?!(?:amp|lt|gt|quot|#39);)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const waktuStr = (ts) => ts && ts.toDate ? ts.toDate().toLocaleString("sv-SE", { timeZone: WIB }).slice(0, 16) : "";
 
 // Baris tampilan: bentuk sama dengan prototipe (id numerik stabil per dokumen, fid = id Firestore).
@@ -21,18 +23,18 @@ export function keBaris(fid, d, cuNama) {
   const lap = d.lapKrani || null, hapus = d.ajuanHapus || null;
   return {
     id: idLokal(fid), fid, gone: d.dihapus ? 1 : 0,
-    no: formatNomor(d.nomor || ""), cu: d.customerId || "", cuN: cuNama(d.customerId),
+    no: E(formatNomor(d.nomor || "")), cu: d.customerId || "", cuN: E(cuNama(d.customerId)),
     sz: d.ukuran || 20, tp: d.tipe || "DRY", ei: d.arah || "imp", cs: d.isi || "FCL", dg: d.dg ? 1 : 0,
     st: d.status || "in", din: d.tglMasuk || "", tin: d.jamMasuk || "", dout: d.tglKeluar || "", tout: d.jamKeluar || "",
     days: lamaHari(d), dmg: d.dmg ? 1 : 0, diff: d.beda ? 1 : 0, bedaInfo: d.beda || null,
-    seal: d.seal || "–", do: d.doNo || "–", bl: d.bl || "–", cn: d.consignee || "", cnSama: !!d.cnSama,
-    aju: d.aju || "", tps: d.tps || "", note: d.catatan || "", pos: d.lokasi || "",
-    drv: d.sopir || "", pl: d.nopolMasuk || "", plo: d.nopolKeluar || "",
-    tk: d.trucking || "", br: d.barang || "", sr: d.srepo ? 1 : 0,
+    seal: E(d.seal || "–"), do: E(d.doNo || "–"), bl: E(d.bl || "–"), cn: E(d.consignee || ""), cnSama: !!d.cnSama,
+    aju: E(d.aju || ""), tps: E(d.tps || ""), note: E(d.catatan || ""), pos: E(d.lokasi || ""),
+    drv: E(d.sopir || ""), pl: E(d.nopolMasuk || ""), plo: E(d.nopolKeluar || ""),
+    tk: E(d.trucking || ""), br: E(d.barang || ""), sr: d.srepo ? 1 : 0,
     ph: d.nFotoMasuk || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
     docs: Array.from({ length: d.nDokumen || 0 }, () => ({ lazy: 1 })), hx: [], cc: [], kc: d.kc || 0, bon: d.bonMuat ? d.bonMuat.nomor : "",
-    lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: lap.catatan || "" } : null,
-    del: hapus ? { reason: hapus.alasan, by: hapus.oleh, at: waktuStr(hapus.at) } : null,
+    lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: E(lap.catatan || "") } : null,
+    del: hapus ? { reason: E(hapus.alasan), by: E(hapus.oleh), at: waktuStr(hapus.at) } : null,
     nCc: d.nKomentarBuka || 0, hp: "", hp2: "",
   };
 }
@@ -61,7 +63,9 @@ export async function muatDetail(fid, { adminUp }) {
   const { db } = await mulai();
   const ambil = (sub, urut) => getDocs(urut ? query(collection(db, "containers", fid, sub), orderBy(urut, "desc")) : collection(db, "containers", fid, sub)).then((s) => s.docs.map((x) => ({ id: x.id, ...x.data() }))).catch(() => []);
   const [photos, docs, riwayat, komentar, pribadi] = await Promise.all([ambil("photos"), ambil("docs"), ambil("riwayat", "waktu"), ambil("komentar"), adminUp ? ambil("pribadi") : []]);
-  return { photos, docs, riwayat, komentar, kontak: pribadi.find((x) => x.id === "kontak") || null };
+  const es = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? E(v) : v]));
+  const kt = pribadi.find((x) => x.id === "kontak");
+  return { photos: photos.map(es), docs: docs.map(es), riwayat: riwayat.map(es), komentar: komentar.map(es), kontak: kt ? es(kt) : null };
 }
 export const tglWaktu = waktuStr;
 
@@ -72,4 +76,4 @@ async function panggil(nama, data) {
   try { return (await httpsCallable(fn, nama)(data || {})).data; }
   catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; throw x; }
 }
-export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));
+export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));

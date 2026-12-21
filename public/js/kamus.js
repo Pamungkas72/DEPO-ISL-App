@@ -1,5 +1,6 @@
 import { KAMUS_KONTAINER } from "./kamus-kontainer.js";
 import { KAMUS_KONTAINER_BARU } from "./kamus-kontainer-baru.js";
+import { KAMUS_LIHAT } from "./kamus-lihat.js";
 // Kamus teks UI. Setiap teks baru wajib punya pasangan id dan en (diuji otomatis).
 export const KAMUS = {
   id: {
@@ -505,3 +506,4 @@ export const KAMUS = {
 };
 Object.assign(KAMUS.id, KAMUS_KONTAINER.id); Object.assign(KAMUS.en, KAMUS_KONTAINER.en);
 Object.assign(KAMUS.id, KAMUS_KONTAINER_BARU.id); Object.assign(KAMUS.en, KAMUS_KONTAINER_BARU.en);
+Object.assign(KAMUS.id, KAMUS_LIHAT.id); Object.assign(KAMUS.en, KAMUS_LIHAT.en);
