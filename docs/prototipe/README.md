@@ -54,3 +54,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo.html` | Halaman Kontainer pegawai: desain C (dipilih Ega 21 Des 2026), bisa diklik: daftar masuk+keluar gabungan, keranjang unduhan, catat masuk/keluar dengan foto dan dokumen, pusat laporan. Acuan: `docs/kesepakatan/halaman-kontainer.md` |
 | `kontainer-depo-usulan-desain.html` | 3 usulan desain halaman Kontainer (Tabel + panel detail, Papan status, Buku besar), desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
 | `kontainer-depo-usulan-desain-v2.html` | Desain v2: catat masuk + keluar gabungan, foto/dokumen, pusat laporan (Excel, PDF, ZIP, kirim customer); 3 desain desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-filter.html` | 3 usulan tata letak filter Kontainer (tombol Filter + panel, bilah chip, panel samping) desktop + HP | Menunggu pilihan Ega (21 Des 2026) |

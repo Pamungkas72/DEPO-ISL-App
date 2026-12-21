@@ -82,3 +82,7 @@ Halaman ini menggabungkan **Container In dan Container Out** sistem lama. Fungsi
 
 ## 8. Keputusan desain (21 Des 2026)
 Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontainer-depo.html` diganti menjadi prototipe yang bisa diklik berdasarkan desain C: tampilan tersimpan di kiri, tabel dengan kotak centang dan kolom Berkas, keranjang unduhan, dok ringkasan baris, laci detail (Data, Foto, Dokumen, Riwayat), Catat masuk dan Catat keluar (unggah foto dan dokumen, pemotret dicatat), Batal keluar, pusat laporan (Excel, PDF, ZIP, kirim ke customer, laporan harian). Desain A dan B tidak dipakai. Menunggu revisi pemilik lewat komentar.
+
+## 9. Revisi atas komentar (21 Des 2026)
+- **Header dan menu mengikuti beranda:** menu samping (Beranda, Kontainer, Dokumen, Ajuan hapus, Jadwal, Akun, Tarif dan TOP menurut peran; menu "Keluar" lama sudah menyatu di Kontainer), depo dan jam/shift, hitungan kritis/peringatan, pencarian global, ID/EN, terang/gelap, dan menu akun (bahasa, tema, pengaturan, keluar). HP: header ringkas + dok bawah (Beranda, Cari, Kontainer, Lainnya).
+- **Tata letak filter:** dinilai berantakan; 3 usulan gambar di `kontainer-depo-usulan-filter.html`. Menunggu pilihan pemilik sebelum diterapkan ke prototipe.
