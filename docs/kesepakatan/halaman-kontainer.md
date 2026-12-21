@@ -1,6 +1,6 @@
 # Kesepakatan: Halaman Kontainer (pegawai)
 
-Status: **DRAF, menunggu "Sepakat, bangun" dari pemilik.** Prototipe: `docs/prototipe/kontainer-depo.html` (data fiktif). Disusun 21 Des 2026.
+Status: **DISEPAKATI dan DIBANGUN v1 (22 Des 2026); lihat `progres-halaman-kontainer.md` dan `pertanyaan-terbuka-kontainer.md`.** Prototipe: `docs/prototipe/kontainer-depo.html` (data fiktif). Disusun 21 Des 2026.
 
 ## 1. Ringkasan pemahaman
 1. **Tujuan:** satu tempat untuk mencari, melihat, dan menindaklanjuti semua kontainer depo (di depo, keluar belum ditagih, sudah ditagih).
