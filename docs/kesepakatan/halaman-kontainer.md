@@ -90,3 +90,4 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Header:** menu akun selalu di pojok kanan atas satu baris seperti beranda; tombol ID/EN dan terang/gelap cepat disembunyikan di layar sempit (tetap ada di menu akun).
 - **Pencarian:** kotak cari di header dihapus; pencarian ada di bilah daftar bersama tombol Filter (21 Des 2026).
 - **Judul halaman:** "Pusat pencarian data kontainer" (21 Des 2026).
+- **Header:** jam dan shift (mis. 10:55 · Shift 1) selalu tampil di desktop, seperti beranda; tanpa rentang jam (21 Des 2026).
