@@ -1,0 +1,75 @@
+// Data halaman Kontainer: pendengar Firestore, adaptor dokumen → baris tampilan, dan pembungkus fungsi server.
+// Klien hanya MEMBACA containers; semua perubahan lewat callable (docs/kesepakatan/model-data-kontainer.md).
+import { collection, query, where, orderBy, limit, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
+import { mulai } from "./firebase.js";
+
+const WIB = "Asia/Jakarta";
+export const hariIni = () => new Intl.DateTimeFormat("sv-SE", { timeZone: WIB }).format(new Date()); // YYYY-MM-DD
+export const jamKini = () => new Intl.DateTimeFormat("sv-SE", { timeZone: WIB, hour: "2-digit", minute: "2-digit" }).format(new Date());
+const selisihHari = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+export const lamaHari = (d) => d.status === "plan" || !d.tglMasuk ? 0 : selisihHari(d.tglMasuk, d.status === "in" ? hariIni() : (d.tglKeluar || hariIni())) + 1;
+export const formatNomor = (n) => /^[A-Z]{4}\d{7}$/.test(n) ? `${n.slice(0, 4)} ${n.slice(4, 10)} ${n.slice(10)}` : n;
+export const normNomor = (s) => String(s || "").toUpperCase().replace(/\s+/g, "");
+
+const waktuStr = (ts) => ts && ts.toDate ? ts.toDate().toLocaleString("sv-SE", { timeZone: WIB }).slice(0, 16) : "";
+
+// Baris tampilan: bentuk sama dengan prototipe (id numerik stabil per dokumen, fid = id Firestore).
+const NOMOR = new Map(); let urut = 0;
+export const idLokal = (fid) => { if (!NOMOR.has(fid)) NOMOR.set(fid, urut++); return NOMOR.get(fid); };
+export function keBaris(fid, d, cuNama) {
+  const lap = d.lapKrani || null, hapus = d.ajuanHapus || null;
+  return {
+    id: idLokal(fid), fid, gone: d.dihapus ? 1 : 0,
+    no: formatNomor(d.nomor || ""), cu: d.customerId || "", cuN: cuNama(d.customerId),
+    sz: d.ukuran || 20, tp: d.tipe || "DRY", ei: d.arah || "imp", cs: d.isi || "FCL", dg: d.dg ? 1 : 0,
+    st: d.status || "in", din: d.tglMasuk || "", tin: d.jamMasuk || "", dout: d.tglKeluar || "", tout: d.jamKeluar || "",
+    days: lamaHari(d), dmg: d.dmg ? 1 : 0, diff: d.beda ? 1 : 0, bedaInfo: d.beda || null,
+    seal: d.seal || "–", do: d.doNo || "–", bl: d.bl || "–", cn: d.consignee || "", cnSama: !!d.cnSama,
+    aju: d.aju || "", tps: d.tps || "", note: d.catatan || "", pos: d.lokasi || "",
+    drv: d.sopir || "", pl: d.nopolMasuk || "", plo: d.nopolKeluar || "",
+    tk: d.trucking || "", br: d.barang || "", sr: d.srepo ? 1 : 0,
+    ph: d.nFotoMasuk || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
+    docs: Array.from({ length: d.nDokumen || 0 }, () => ({ lazy: 1 })), hx: [], cc: [], kc: d.kc || 0, bon: d.bonMuat ? d.bonMuat.nomor : "",
+    lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: lap.catatan || "" } : null,
+    del: hapus ? { reason: hapus.alasan, by: hapus.oleh, at: waktuStr(hapus.at) } : null,
+    nCc: d.nKomentarBuka || 0, hp: "", hp2: "",
+  };
+}
+
+// Pendengar: kontainer aktif (rencana/di depo) selalu dimuat; yang sudah keluar/ditagih/batal dimuat jendela terbaru.
+export async function bukaData({ onBaris, onGalat, batasKeluar = 400 }) {
+  const { db } = await mulai();
+  let custNama = new Map(), aktif = new Map(), selesai = new Map();
+  const cuNama = (id) => custNama.get(id) || id || "–";
+  const kirim = () => {
+    const semua = [...aktif, ...selesai].map(([fid, d]) => keBaris(fid, d, cuNama));
+    onBaris(semua.sort((a, b) => (b.din || "").localeCompare(a.din || "") || (b.tin || "").localeCompare(a.tin || "") || b.id - a.id), [...custNama].map(([id, nama]) => ({ id, nama })).sort((a, b) => a.nama.localeCompare(b.nama)));
+  };
+  const peta = (m) => (s) => { s.docChanges().forEach((c) => c.type === "removed" ? m.delete(c.doc.id) : m.set(c.doc.id, c.doc.data())); kirim(); };
+  const gal = (e) => onGalat && onGalat(e);
+  const u = [
+    onSnapshot(collection(db, "customers"), (s) => { custNama = new Map(s.docs.map((x) => [x.id, x.data().nama || x.id])); kirim(); }, gal),
+    onSnapshot(query(collection(db, "containers"), where("status", "in", ["plan", "in"])), peta(aktif), gal),
+    onSnapshot(query(collection(db, "containers"), where("status", "in", ["out", "inv", "batal"]), orderBy("diubahAt", "desc"), limit(batasKeluar)), peta(selesai), gal),
+  ];
+  return () => u.forEach((f) => f());
+}
+
+// Muatan malas untuk laci detail: foto, dokumen, riwayat, komentar (+ kontak sopir untuk Admin ke atas).
+export async function muatDetail(fid, { adminUp }) {
+  const { db } = await mulai();
+  const ambil = (sub, urut) => getDocs(urut ? query(collection(db, "containers", fid, sub), orderBy(urut, "desc")) : collection(db, "containers", fid, sub)).then((s) => s.docs.map((x) => ({ id: x.id, ...x.data() }))).catch(() => []);
+  const [photos, docs, riwayat, komentar, pribadi] = await Promise.all([ambil("photos"), ambil("docs"), ambil("riwayat", "waktu"), ambil("komentar"), adminUp ? ambil("pribadi") : []]);
+  return { photos, docs, riwayat, komentar, kontak: pribadi.find((x) => x.id === "kontak") || null };
+}
+export const tglWaktu = waktuStr;
+
+// ---- fungsi server ----
+let fn;
+async function panggil(nama, data) {
+  fn = fn || (await mulai()).fungsi;
+  try { return (await httpsCallable(fn, nama)(data || {})).data; }
+  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; throw x; }
+}
+export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));

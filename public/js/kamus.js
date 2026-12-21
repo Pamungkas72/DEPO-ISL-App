@@ -1,3 +1,4 @@
+import { KAMUS_KONTAINER } from "./kamus-kontainer.js";
 // Kamus teks UI. Setiap teks baru wajib punya pasangan id dan en (diuji otomatis).
 export const KAMUS = {
   id: {
@@ -501,3 +502,4 @@ export const KAMUS = {
     "b.demo.note": "Numbers on this page are samples, not yet from real depot data.",
   },
 };
+Object.assign(KAMUS.id, KAMUS_KONTAINER.id); Object.assign(KAMUS.en, KAMUS_KONTAINER.en);
