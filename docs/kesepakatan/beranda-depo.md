@@ -59,3 +59,8 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - **Customer terbanyak**: sparkline 1 bulan terakhir, selisih dibanding 1 bulan lalu.
 - **Tipe kontainer**: periode 1 tahun terakhir.
 - **Peta penumpukan**: akan digambar ulang dari denah final (disiapkan pemilik di sesi Pemeta Layout); belum dibangun.
+
+## Keputusan pemilik, 21 Des 2026
+- **Penjadwalan stripping/stuffing**: semua pegawai depo boleh membuat jadwal; customer tidak.
+- **Karcis**: ukuran **A5 untuk semua karcis depo** (menggantikan A4 untuk karcis; dokumen lain tetap A4).
+- **Alur Finance "keluar → ditagih"**: belum disepakati, dibahas lagi.
