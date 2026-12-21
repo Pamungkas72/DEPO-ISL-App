@@ -136,7 +136,7 @@ const wib=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-d
 function shiftTxt(){const n=wib();return t(BREAKS.some(b=>n>=b[0]&&n<b[1])?'hdr.break':n>=SHIFT2?'hdr.shift2':'hdr.shift')+' · '+n}
 setInterval(()=>document.querySelectorAll('.shiftlbl').forEach(e=>{e.textContent=shiftTxt()}),30000);
 function pageHtml(){if(S.page==='home')return homeHtml();if(S.page==='sjl'){const n=S.sjk==='strip'?'Stripping':'Stuffing';return `<div class="pn empty"><div class="sub">${t('dx.act.title')}</div><h2>${n}</h2><p>${t('pg.soon',{p:n})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}if(S.page==='acc')return accHtml();if(S.page==='cont'&&S.kf)return `<div class="pn empty"><div class="sub">${t('kf.from')}</div><p><span class="st s-nt" style="font-weight:700">⛃ ${esc(kfL(S.kf))}</span> <button class="bt s" data-act="kfclear">${t('kf.clear')}</button></p><p>${t('pg.soon',{p:t('nav.cont')})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`;return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
-function render(){closeModal();const hp=S.screen==='hp',{v}=alerts(),nb=v.filter(a=>a.sev==='bad').length,nw=v.filter(a=>a.sev==='wn').length;
+function render(){closeModal();const hp=S.screen==='hp';
 const f=document.getElementById('frame');f.className='frame '+S.screen;
 const nav=NAV.filter(n=>rank()>=n[1]);
 if(hp){const dock=[['home','nav.home',1],['search','nav.search',0],['cont','nav.cont',0],['more','nav.more',0]];
