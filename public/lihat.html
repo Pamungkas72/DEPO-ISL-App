@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#0A3D66" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<script src="js/tema.js"></script>
+<title>Kontainer Anda — PT Indo Sukses Logistik</title>
+<link rel="stylesheet" href="css/lihat.css" />
+</head>
+<body class="lihat" data-judul="lihat.judul">
+<header class="lh-atas">
+  <div class="lh-merek"><img src="assets/icon-192.png" alt="" width="28" height="28" /><span>PT Indo Sukses Logistik</span></div>
+  <div class="lh-alat">
+    <div class="sakelar-bahasa" role="group" data-i18n-aria="lihat.aria.bahasa"><button type="button" data-bahasa="id">ID</button><button type="button" data-bahasa="en">EN</button></div>
+    <button type="button" class="lh-tema" id="lh-tema" data-i18n-aria="lihat.tema" aria-label="Ganti tema">◐</button>
+  </div>
+</header>
+<main class="lh-isi">
+  <p class="lh-muat" id="lh-muat" role="status" data-i18n="lihat.memuat">Memuat daftar kontainer Anda…</p>
+
+  <section class="lh-galat hidden" id="lh-galat" role="alert">
+    <h1 data-i18n="lihat.galat.judul">Tautan tidak bisa dibuka</h1>
+    <p id="lh-galat-teks"></p>
+    <button type="button" class="lh-btn hidden" id="lh-coba" data-i18n="lihat.coba">Coba lagi</button>
+  </section>
+
+  <section class="hidden" id="lh-data">
+    <h1 id="lh-sapa"></h1>
+    <p class="lh-sub" id="lh-sub"></p>
+    <p class="lh-sub" id="lh-berlaku"></p>
+    <div class="lh-kpi" id="lh-kpi"></div>
+    <div class="lh-bar">
+      <div class="lh-tab" role="tablist" data-i18n-aria="lihat.aria.tab" aria-label="Daftar kontainer">
+        <button type="button" role="tab" id="tab-depo" data-tab="depo" aria-selected="true"></button>
+        <button type="button" role="tab" id="tab-keluar" data-tab="keluar" aria-selected="false"></button>
+      </div>
+      <input type="search" id="lh-cari" class="lh-cari" data-i18n-ph="lihat.cari" placeholder="Cari nomor kontainer" data-i18n-aria="lihat.cari" aria-label="Cari nomor kontainer" autocomplete="off" maxlength="20" />
+      <button type="button" class="lh-btn" id="lh-unduh"></button>
+    </div>
+    <p class="lh-info" id="lh-info" role="status" aria-live="polite"></p>
+    <div class="lh-daftar" id="lh-daftar" role="tabpanel"></div>
+    <button type="button" class="lh-btn lh-lagi hidden" id="lh-lagi"></button>
+  </section>
+</main>
+<footer class="lh-kaki" data-i18n="lihat.kaki">PT Indo Sukses Logistik. Halaman ini hanya untuk Anda; jangan bagikan tautannya.</footer>
+
+<dialog class="lh-dlg" id="lh-dlg" aria-labelledby="lh-dlg-judul">
+  <form id="lh-form" novalidate>
+    <h2 id="lh-dlg-judul"></h2>
+    <label class="lh-fl"><span data-i18n="lihat.kom.nama">Nama Anda</span><input type="text" name="nama" autocomplete="name" maxlength="80" /><small class="lh-er" data-e="nama"></small></label>
+    <label class="lh-fl"><span data-i18n="lihat.kom.kontak">WhatsApp / telepon</span><input type="tel" name="kontak" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+62 …" /><small class="lh-er" data-e="kontak"></small></label>
+    <label class="lh-fl"><span data-i18n="lihat.kom.teks">Data yang perlu dikoreksi</span><textarea name="teks" rows="4" maxlength="500"></textarea><small class="lh-er" data-e="teks"></small></label>
+    <p class="lh-sub" data-i18n="lihat.kom.alasan">Nama dan kontak diperlukan agar admin depo dapat menghubungi Anda.</p>
+    <p class="lh-er" id="lh-form-galat" role="alert"></p>
+    <div class="lh-aksi">
+      <button type="submit" class="lh-btn lh-utama" id="lh-kirim" data-i18n="lihat.kom.kirim">Kirim komentar</button>
+      <button type="button" class="lh-btn" id="lh-batal" data-i18n="lihat.kom.batal">Batal</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="lh-dlg" id="lh-berkas" aria-labelledby="lh-berkas-judul">
+  <h2 id="lh-berkas-judul"></h2>
+  <p class="lh-sub" id="lh-berkas-info" role="status"></p>
+  <div class="lh-berkas" id="lh-berkas-isi"></div>
+  <div class="lh-aksi"><button type="button" class="lh-btn" id="lh-berkas-tutup" data-i18n="lihat.berkas.tutup">Tutup</button></div>
+</dialog>
+<div class="lh-toast" id="lh-toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/lihat.js"></script>
+</body>
+</html>

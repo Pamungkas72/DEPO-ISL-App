@@ -60,7 +60,7 @@ body.beranda-aktif .rows .li:nth-child(even){background:color-mix(in srgb,var(--
 body.beranda-aktif .tb tr.sel td{background:var(--rs)}
 body.beranda-aktif .cb{display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid var(--bd);border-radius:5px;font-size:12px;flex:none;background:var(--sf)}
 body.beranda-aktif .cb.on{background:var(--ac);border-color:var(--ac);color:var(--acd);font-weight:800}
-body.beranda-aktif .cart,body.beranda-aktif .dock{border-top:2px solid var(--ink);background:var(--bg);padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+body.beranda-aktif .cart,body.beranda-aktif .kdock{border-top:2px solid var(--ink);background:var(--bg);padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 body.beranda-aktif .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 body.beranda-aktif .ph i{aspect-ratio:4/3;border-radius:6px;background:var(--rs);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu);border:1px dashed var(--bd)}
 body.beranda-aktif .ph i.f{border:1px solid var(--bd);background:linear-gradient(135deg,var(--rs),var(--bd));color:var(--ink)}
@@ -242,3 +242,23 @@ body.beranda-aktif .dmw:has(option[value=all]:checked) .dm-wd,body.beranda-aktif
 body.beranda-aktif .grph td{background:var(--rs);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:700}
 body.beranda-aktif .tb input[type=date],body.beranda-aktif .dlg input[type=date]{min-height:40px}
 body.beranda-aktif .fh{margin:8px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);border-top:1px solid var(--bd);padding-top:8px}
+/* Tata letak aplikasi (cangkang bersama Beranda dan Kontainer) */
+body.beranda-aktif .frame{font-size:13px}
+body.beranda-aktif .frame.dk{display:flex;height:100vh;min-height:520px;overflow:hidden}
+body.beranda-aktif .frame.dk>.row{flex:1;min-width:0;min-height:0;width:100%}
+body.beranda-aktif .frame.dk .rail{overflow:auto}
+body.beranda-aktif .frame.dk>.row>.col{min-height:0;min-width:0}
+body.beranda-aktif .frame.dk>.row>.col>.row{flex:1;min-height:0}
+body.beranda-aktif .frame.dk>.row>.col>.row>.col{min-height:0;min-width:0;overflow:hidden}
+body.beranda-aktif .frame.dk>.row>.col>.body{flex:1;overflow:auto}
+body.beranda-aktif .frame.hp{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body.beranda-aktif .hpf{display:flex;flex-direction:column;flex:1;min-height:0}
+body.beranda-aktif .hpf>.scroll{flex:1;min-height:0;overflow:auto}
+body.beranda-aktif .tbw{flex:1 1 auto;min-height:0;overflow:auto}
+body.beranda-aktif .tb thead th{position:sticky;top:0;background:var(--sf);z-index:2}
+body.beranda-aktif .tb th,body.beranda-aktif .tb td{padding-inline:5px!important}
+body.beranda-aktif .tb td:nth-child(3){max-width:108px}
+body.beranda-aktif .tb td:last-child,body.beranda-aktif .tb th:last-child{padding-right:10px!important}
+body.beranda-aktif .tb .bt.s{padding:4px 8px}
+body.beranda-aktif .hd{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:48px;border-bottom:1px solid var(--bd);background:var(--bg)}
+body.beranda-aktif .hps{position:sticky;top:0;z-index:12;background:var(--bg);border-radius:0}
