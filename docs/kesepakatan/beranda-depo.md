@@ -49,3 +49,4 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - Kartu di beranda depo hanya **membaca** status itu; pegawai depo tidak mengubahnya dan tidak melihat nominal.
 - Pertanyaan terbuka: satu invoice untuk banyak kontainer atau per kontainer; perlu notifikasi ke Finance; apakah Finance juga membuka beranda depo. Kode belum ditulis sebelum disepakati.
 - Kartu "Kondisi kontainer" dihapus; diganti **Lama tinggal di depo** dengan diagram kolom (0–7, 8–14, 15–30, >30 hari), rata-rata hari, dan jumlah lebih dari 14 hari (amber ◆).
+- Kartu **Customer terbanyak**: model C (peringkat dengan garis tren 14 hari dan selisih dibanding 7 hari lalu); di HP tanpa garis tren. Baris tetap bisa dipilih untuk melihat rincian.
