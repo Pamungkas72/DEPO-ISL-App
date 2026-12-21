@@ -12,7 +12,7 @@ body.beranda-aktif{margin:0}
 body.beranda-aktif{background:var(--top);color:var(--ink);font:14px/1.45 Sora,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 body.beranda-aktif button,body.beranda-aktif input{font:inherit;color:inherit}body.beranda-aktif button{cursor:pointer}
 body.beranda-aktif :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.frame{width:100%;background:var(--bg);overflow:hidden;position:relative;min-height:100vh}
+.frame{width:100%;background:var(--bg);overflow:clip;position:relative;min-height:100vh}
 .frame.hp{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .frame.dk{display:flex}
 .pn{background:var(--sf);border:1px solid var(--bd);border-radius:14px}
@@ -31,7 +31,7 @@ body.beranda-aktif h2{margin:0;font-size:15px;font-weight:700}
 .nv{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--mu);display:grid;place-items:center}
 .nv[aria-current=page]{background:var(--rs);color:var(--ac)}
 .main{flex:1;display:flex;flex-direction:column}
-.hdr{display:flex;align-items:center;gap:14px;padding:0 18px;height:56px;background:var(--sf);border-bottom:1px solid var(--bd);flex:none}
+.hdr{display:flex;align-items:center;gap:14px;padding:0 18px;height:56px;background:var(--sf);border-bottom:1px solid var(--bd);flex:none;position:sticky;top:0;z-index:30}
 .hdr input{width:220px;min-height:36px;border:1px solid var(--bd);border-radius:10px;background:var(--rs);padding:0 12px}
 .badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .body{padding:16px 18px 24px;display:flex;flex-direction:column;gap:14px}
