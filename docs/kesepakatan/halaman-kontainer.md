@@ -41,8 +41,15 @@ Dari tabel `container` lama ditambahkan: arah (`ct_ei`), isi/kosong (`ct_type_2`
 ## 4. Bahasa dan tampilan
 ID/EN penuh (kamus), tema terang/gelap lewat variabel, status selalu ikon + teks, HP dan desktop diperiksa.
 
-## 5. Yang masih perlu diputuskan pemilik
-1. Pagination atau gulir tak terbatas (31 ribu baris di data lama; usul: 50 per halaman + cari server-side).
-2. Apakah Krani boleh **Terima kontainer** dari halaman ini (usul: tidak; krani memakai layar penerimaannya).
-3. Ekspor (Excel/CSV) daftar: perlu atau tidak, dan peran yang boleh.
-4. Aturan hapus/batal kontainer (sistem baru: tidak ada hapus dari klien; usul: status "dibatalkan" oleh Kepala Depo).
+## 5. Keputusan pemilik atas pertanyaan terbuka (21 Des 2026)
+| # | Pertanyaan | Keputusan |
+|---|---|---|
+| 1 | Pagination | **50 per halaman**, cari dan filter dijalankan di server (prototipe menampilkan 5 per halaman sebagai contoh) |
+| 2 | Krani menerima kontainer di halaman ini | **Tidak.** Krani memakai layar penerimaannya; di sini hanya lihat dan jadwal stripping/stuffing |
+| 3 | Ekspor Excel/CSV | **Ya, Admin Depo ke atas**, mengikuti filter yang aktif; krani tidak punya tombolnya |
+| 4 | Batal kontainer salah input | Status **"Dibatalkan"** oleh **Kepala Depo ke atas**, hanya untuk kontainer yang masih di depo, alasan wajib, tercatat di riwayat; tidak ada hapus dari klien |
+
+Tabel logika tambahan: Krani melihat keterangan "Menerima kontainer lewat layar penerimaan krani" sebagai ganti tombol Terima. Chip status ke-5: Dibatalkan (ikon + teks). Kontainer dibatalkan tidak dihitung di kartu beranda.
+
+## 6. Status
+Prototipe `kontainer-depo.html` sudah memuat keputusan di atas. **Menunggu "Sepakat, bangun"** dari pemilik; belum ada kode aplikasi.
