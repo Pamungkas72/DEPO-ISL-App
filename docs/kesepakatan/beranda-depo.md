@@ -103,3 +103,8 @@ Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan bar
 | Lama tinggal | kartu atau batang | di depo (+ rentang hari) |
 | Kargo DG / Tipe kontainer / Porsi customer | kartu atau baris | DG atau tipe atau customer, periode ikut kartu |
 | Tidak diklik | Ranking customer (sudah punya aksi pilih), Tren, Peta, Jadwal, Berita acara | tidak berubah |
+
+## Shift dan jam istirahat di bar atas (21 Des 2026)
+- Bar atas menampilkan "Shift 1 / Shift 2 · jam sekarang (WIB)"; rentang 09.00–21.00 dihapus. Saat jam istirahat tampil "Istirahat · jam".
+- Sementara: istirahat 12.00–13.00, Shift 2 mulai 15.00 (angka asumsi, belum disepakati).
+- Nanti di Pengaturan aplikasi (belum dibangun): jam istirahat bisa diatur dan ditambah (lebih dari satu per hari), begitu juga jam mulai Shift 2.
