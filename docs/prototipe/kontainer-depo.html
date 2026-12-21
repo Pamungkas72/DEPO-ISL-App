@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe DEPO ISL: Halaman Kontainer</title>
+<meta name="claude:search" content="Prototipe halaman Kontainer pegawai depo: daftar, filter, detail, aksi (terima, keluarkan, bon muat, berita acara, jadwal stripping). Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#a98bff;--c5:#6b7ea6}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--top:#E2E8F3;--c1:#1F6FD1;--c2:#C2410C;--c3:#007A66;--c4:#6D4FD6;--c5:#50628A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.intro{max-width:1240px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}
+.intro b{color:var(--ink)}.intro ul{margin:6px 0 0;padding-left:18px}
+.wrap{padding:18px 20px 60px;display:flex;flex-direction:column;gap:44px;align-items:center}
+.opt{width:100%;max-width:1240px}
+.opt>h2{font-size:19px;margin:0 0 2px}.opt>p{margin:0 0 12px;color:var(--mu);font-size:13px}
+.pair{display:flex;gap:26px;flex-direction:column}.hpw{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.lbl{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.dsk{width:100%}.hp{width:370px;max-width:100%}
+.frame{background:var(--bg);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:12px;padding:0 16px;height:50px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.logo{width:32px;height:32px;border-radius:9px;background:#fff;color:#12234A;display:grid;place-items:center;font-weight:800;font-size:11px}
+.badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}
+.shell{display:flex}.rail{width:56px;background:var(--sf);border-right:1px solid var(--bd);padding:12px 0;display:flex;flex-direction:column;gap:12px;align-items:center}
+.rail i{width:28px;height:28px;border-radius:8px;background:var(--rs);display:block}.rail i.on{background:var(--ac)}
+.main{flex:1;padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px}.zn{display:flex;flex-direction:column;gap:14px}.zh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:0;display:flex;align-items:center;gap:10px}.zh:after{content:"";flex:1;height:1px;background:var(--bd)}.hp .main{gap:18px}.hp .zn{gap:10px}.strip{display:grid;grid-template-columns:repeat(4,1fr)}.strip>div{padding:2px 20px;border-left:1px solid var(--bd)}.strip>div:first-child{border-left:0;padding-left:0}.hp .strip{grid-template-columns:1fr 1fr;row-gap:14px}.hp .strip>div:nth-child(odd){border-left:0;padding-left:0}.car{display:flex;gap:10px;overflow:hidden}.car>.pn{flex:0 0 78%}.chip{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:12px;white-space:nowrap;background:var(--rs)}.bn{display:grid;gap:20px;grid-template-columns:repeat(12,1fr)}
+.hp .main{padding:14px 14px 16px;gap:14px}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px}
+.hp .pn{padding:14px}
+.pn h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sub{font-size:12px;color:var(--mu);font-weight:400}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g{display:grid;gap:22px}.hp .g{gap:12px}
+.big{font-size:40px;font-weight:800;line-height:1.05}.hp .big{font-size:32px}
+.mid{font-size:26px;font-weight:800;line-height:1.1}
+.up{color:var(--ok);font-size:12px;font-weight:700}.dn{color:var(--bad);font-size:12px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}.row:first-of-type{border-top:0}
+.row b{margin-left:auto}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.pill{white-space:nowrap;flex:none;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}
+.pill.w{color:var(--wn);border-color:var(--wn)}.pill.b{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);overflow:hidden}
+.tabs span{padding:9px 14px;font-size:13px;color:var(--mu);white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ac)}
+.more{color:var(--ac);font-size:12px;font-weight:700;white-space:nowrap}
+.bnav{display:flex;justify-content:space-around;padding:10px 0;background:var(--sf);border-top:1px solid var(--bd)}
+.bnav i{width:24px;height:24px;border-radius:7px;background:var(--rs)}.bnav i.on{background:var(--ac)}
+.acc{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--bd);font-weight:700}
+.note{margin-top:10px;font-size:13px;color:var(--mu)}.note b{color:var(--ink)}
+.src{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mu);font-size:12px}.src a{color:var(--ac)}
+
+.ctl .seg{margin:0}.app{max-width:1280px;margin:18px auto 60px;padding:0 16px}
+.frame.hpf{width:390px;margin:0 auto}
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{text-align:left;color:var(--mu);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.tb td{padding:11px 10px;border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.tb tr[data-id]{cursor:pointer}.tb tr[data-id]:hover,.tb tr.sel{background:var(--rs)}
+.fr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sc{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--sf);font-size:13px}.sc[aria-pressed=true]{border-color:var(--ac);color:var(--ac);font-weight:700}
+select,input[type=text],input[type=date]{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:38px}
+.bt{border:1px solid var(--bd);background:var(--rs);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600}.bt.p{background:var(--ac);color:var(--acd);border-color:var(--ac)}.bt[disabled]{opacity:.45;cursor:not-allowed}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.card{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--sf)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word}
+.cc{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;background:var(--sf);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph i{aspect-ratio:4/3;border-radius:8px;background:var(--rs);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu)}
+.tabs span{cursor:pointer}.ab .bt{width:100%;text-align:left}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}.dlg{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px}.dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600}
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:5;overflow:auto;display:flex;flex-direction:column}
+.frame{position:relative}
+.hp .main{padding:14px}.bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 14px;background:var(--sf);border-top:1px solid var(--bd)}.bar .bt{flex:1}
+</style>
+</head>
+<body>
+<div class="ctl"><h1 data-i="app.t">Prototipe</h1><div class="seg" role="group"><button data-act="screen" data-v="dsk">Desktop</button><button data-act="screen" data-v="hp">HP</button></div>
+<div class="seg" role="group" aria-label="Peran"><button data-act="role" data-v="1" data-i="r.1"></button><button data-act="role" data-v="2" data-i="r.2"></button><button data-act="role" data-v="3" data-i="r.3"></button><button data-act="role" data-v="4" data-i="r.4"></button></div>
+<div class="seg"><button data-act="lang" data-v="id">ID</button><button data-act="lang" data-v="en">EN</button></div>
+<div class="seg"><button data-act="theme" data-v="light" data-i="th.l"></button><button data-act="theme" data-v="dark" data-i="th.d"></button></div></div>
+<div class="app"><div id="frame"></div></div><div id="toast" hidden></div><div id="md"></div>
+<script>
+const L={
+'app.t':['Prototipe DEPO ISL: Halaman Kontainer','DEPO ISL prototype: Containers page'],'th.l':['Terang','Light'],'th.d':['Gelap','Dark'],
+'r.1':['Krani','Clerk'],'r.2':['Admin Depo','Depot Admin'],'r.3':['Kepala Depo','Depot Head'],'r.4':['Owner','Owner'],
+'pg':['Kontainer','Containers'],'n':['{n} kontainer','{n} containers'],'recv':['+ Terima kontainer','+ Receive container'],
+'srch':['Cari nomor kontainer, seal, DO, B/L, nopol','Search container no., seal, DO, B/L, plate'],
+'s.all':['Semua','All'],'s.in':['● Di depo','● In depot'],'s.out':['◆ Keluar, belum ditagih','◆ Out, not yet billed'],'s.inv':['✔ Sudah ditagih','✔ Billed'],
+'f.cu':['Semua customer','All customers'],'f.sz':['Semua ukuran','All sizes'],'f.tp':['Semua tipe','All types'],'f.ei':['Impor dan ekspor','Import and export'],'f.cs':['Isi dan kosong','Full and empty'],'f.tk':['Semua trucking','All truckers'],
+'ei.imp':['Impor','Import'],'ei.exp':['Ekspor','Export'],'cs.FCL':['Isi (FCL)','Full (FCL)'],'cs.MTY':['Kosong (MTY)','Empty (MTY)'],
+'c.dg':['⚠ Barang berbahaya','⚠ Dangerous goods'],'c.rusak':['✖ Rusak','✖ Damaged'],'c.lama':['⏱ Lebih dari 14 hari','⏱ Over 14 days'],'c.ub':['◆ Belum ditagih','◆ Not yet billed'],
+'df.in':['Tanggal masuk','Entry date'],'df.out':['Tanggal keluar','Exit date'],'from':['Dari','From'],'to':['Sampai','To'],'reset':['Atur ulang','Reset'],'apply':['Terapkan','Apply'],'filter':['Filter','Filters'],
+'col.no':['No. kontainer','Container no.'],'col.cu':['Customer','Customer'],'col.sz':['Ukuran / tipe','Size / type'],'col.ei':['Arah','Direction'],'col.st':['Status','Status'],'col.in':['Masuk','In'],'col.out':['Keluar','Out'],'col.d':['Lama (hari)','Days'],
+'empty':['Tidak ada kontainer yang cocok. Ubah atau atur ulang filter.','No containers match. Change or reset the filters.'],
+'pick':['Pilih kontainer di daftar untuk melihat detailnya.','Select a container in the list to see details.'],
+'t.data':['Data','Data'],'t.foto':['Foto','Photos'],'t.dok':['Dokumen','Documents'],'t.riw':['Riwayat','History'],
+'k.cu':['Customer','Customer'],'k.sz':['Ukuran / tipe','Size / type'],'k.cs':['Isi / kosong','Full / empty'],'k.ei':['Arah','Direction'],'k.dg':['Barang berbahaya','Dangerous goods'],'k.seal':['No. seal','Seal no.'],'k.do':['No. DO','DO no.'],'k.bl':['No. B/L','B/L no.'],'k.tk':['Trucking','Trucker'],'k.np':['Nopol masuk','Plate in'],'k.no':['Nopol keluar','Plate out'],'k.depo':['Asal TPS/depo','Origin TPS/depot'],'k.rusak':['Kondisi','Condition'],'k.bm':['Bon muat','Load slip'],
+'yes':['Ya','Yes'],'no':['Tidak','No'],'ok':['Baik','Good'],'dmg':['✖ Rusak','✖ Damaged'],'bm.y':['Sudah dibuat','Created'],'diff':['⚠ Data berbeda antara krani dan admin','⚠ Data differs between clerk and admin'],
+'fin':['Status "ditagih" diisi oleh Finance, bukan di halaman ini.','The "billed" status is set by Finance, not on this page.'],
+'a.out':['Keluarkan kontainer','Release container'],'a.bm':['Cetak bon muat','Print load slip'],'a.ba':['Buat berita acara','Create damage report'],'a.sj':['Jadwalkan stripping/stuffing','Schedule stripping/stuffing'],'a.ed':['Lengkapi data','Complete data'],'a.vf':['Verifikasi beda data','Verify data difference'],
+'need2':['Hanya Admin Depo ke atas.','Depot Admin and above only.'],'need3':['Hanya Kepala Depo ke atas.','Depot Head and above only.'],'needin':['Hanya untuk kontainer yang masih di depo.','Only for containers still in the depot.'],
+'ph.in':['Foto masuk (standar 6)','Entry photos (standard 6)'],'ph.out':['Foto keluar','Exit photos'],'ph.none':['Belum ada foto keluar.','No exit photos yet.'],
+'p.1':['Depan','Front'],'p.2':['Belakang','Back'],'p.3':['Kiri','Left'],'p.4':['Kanan','Right'],'p.5':['Atas','Top'],'p.6':['Bawah','Bottom'],
+'dk.bm':['Bon muat','Load slip'],'dk.do':['Delivery order','Delivery order'],'dk.pl':['Daftar muatan','Packing list'],'dk.ba':['Berita acara kerusakan','Damage report'],
+'h.in':['Masuk depo, nopol {p}','Entered depot, plate {p}'],'h.bm':['Bon muat dibuat','Load slip created'],'h.ba':['Berita acara kerusakan dibuat','Damage report created'],'h.out':['Keluar depo, nopol {p}','Left depot, plate {p}'],'h.inv':['Ditagih oleh Finance','Billed by Finance'],
+'back':['← Kembali','← Back'],'close':['Tutup','Close'],'cancel':['Batal','Cancel'],'save':['Simpan','Save'],
+'d.recv':['Terima kontainer','Receive container'],'d.out':['Keluarkan kontainer','Release container'],'d.ba':['Berita acara kerusakan','Damage report'],'d.sj':['Jadwalkan kegiatan','Schedule activity'],'d.ed':['Lengkapi data','Complete data'],
+'f.no':['Nomor kontainer (wajib)','Container number (required)'],'f.seal':['Nomor seal (wajib)','Seal number (required)'],'f.pos':['Lokasi penumpukan','Stacking location'],'f.pl':['Nomor polisi','Plate number'],'f.dr':['Nama sopir','Driver name'],
+'f.jenis':['Jenis kerusakan','Damage type'],'f.ket':['Keterangan','Notes'],'f.act':['Kegiatan','Activity'],'f.tgl':['Tanggal','Date'],'f.bl':['No. B/L','B/L no.'],'f.do':['No. DO','DO no.'],
+'dm.1':['Penyok','Dent'],'dm.2':['Berlubang','Hole'],'dm.3':['Karat','Rust'],'dm.4':['Pintu rusak','Door damaged'],'ac.s':['Stripping','Stripping'],'ac.f':['Stuffing','Stuffing'],
+'e.no':['Nomor kontainer harus 4 huruf + 7 angka, mis. ABCU 100003 1.','Container number must be 4 letters + 7 digits, e.g. ABCU 100003 1.'],'e.req':['Wajib diisi.','Required.'],'e.dup':['Nomor ini sudah tercatat di depo.','This number is already in the depot.'],
+'to.recv':['Kontainer {n} diterima. Bon muat dibuat otomatis.','Container {n} received. Load slip created automatically.'],'to.out':['Kontainer {n} dikeluarkan. Masuk daftar belum ditagih.','Container {n} released. Added to the not-yet-billed list.'],'to.ba':['Berita acara untuk {n} dibuat (draf).','Damage report for {n} created (draft).'],'to.sj':['Jadwal untuk {n} tersimpan.','Schedule for {n} saved.'],'to.ed':['Data {n} diperbarui.','Data for {n} updated.'],'to.bm':['Bon muat {n} dikirim ke cetak (A5).','Load slip {n} sent to print (A5).'],'to.vf':['Perbedaan data {n} diverifikasi.','Data difference for {n} verified.'],
+'role.note':['Peran: ','Role: '],'cust.note':['Halaman ini hanya untuk pegawai. Customer memakai halaman sendiri.','Staff only. Customers use their own page.']
+};
+const CU=['PT Contoh','PT Contoh Dua','CV Contoh Tiga','PT Contoh Empat'],TK=['Trucking Contoh A','Trucking Contoh B','Trucking Contoh C'];
+const T=['DRY','HQ','RF','TNK','FLT'];
+let R=[
+['ABCU 100003 1',0,20,'DRY','imp','FCL',0,'in','2026-12-18','',2,0,0,'SL10031','DO-0031','BL-0031','B 1001 XY',1],
+['ABCU 100004 2',1,40,'HQ','imp','FCL',1,'in','2026-12-15','',5,0,0,'SL10042','DO-0042','BL-0042','B 1002 XY',2],
+['ABCU 100005 3',0,40,'DRY','exp','MTY',0,'in','2026-12-02','',18,0,0,'SL10053','DO-0053','BL-0053','B 1003 XY',0],
+['DEMU 200012 6',2,20,'RF','imp','FCL',0,'in','2026-11-28','',22,1,1,'SL20126','DO-1126','BL-1126','B 2004 AB',1],
+['ABCU 100017 5',1,40,'HQ','imp','FCL',0,'out','2026-12-01','2026-12-19',19,1,0,'SL10175','DO-0175','BL-0175','B 1005 XY',2],
+['ABCU 100021 8',0,20,'DRY','exp','FCL',0,'out','2026-12-10','2026-12-18',9,0,0,'SL10218','DO-0218','BL-0218','B 1006 XY',0],
+['ABCU 100030 2',3,40,'TNK','imp','FCL',1,'out','2026-11-20','2026-12-17',28,1,0,'SL10302','DO-0302','BL-0302','B 1007 XY',1],
+['DEMU 200001 5',2,20,'DRY','imp','MTY',0,'inv','2026-11-10','2026-11-25',16,0,0,'SL20015','DO-1015','BL-1015','B 2008 AB',0],
+['ABCU 100044 3',1,40,'DRY','imp','FCL',0,'inv','2026-11-05','2026-11-12',8,0,0,'SL10443','DO-0443','BL-0443','B 1009 XY',2],
+['ABCU 100052 9',3,20,'FLT','exp','FCL',0,'inv','2026-10-29','2026-11-06',9,0,0,'SL10529','DO-0529','BL-0529','B 1010 XY',1],
+['ABCU 100061 0',0,40,'HQ','imp','FCL',0,'in','2026-12-19','',1,0,0,'SL10610','DO-0610','BL-0610','B 1011 XY',0],
+['DEMU 200017 1',2,20,'DRY','imp','FCL',0,'in','2026-12-12','',8,0,0,'SL20171','DO-1171','BL-1171','B 2012 AB',1]
+].map((a,i)=>({id:i,no:a[0],cu:a[1],sz:a[2],tp:a[3],ei:a[4],cs:a[5],dg:a[6],st:a[7],din:a[8],dout:a[9],days:a[10],dmg:a[11],diff:a[12],seal:a[13],do:a[14],bl:a[15],pl:a[16],tk:a[17]}));
+const S={screen:'dsk',role:2,lang:'id',theme:'dark',q:'',st:'all',cu:'',sz:'',tp:'',ei:'',cs:'',tk:'',c:{dg:0,rusak:0,lama:0,ub:0},df:'in',from:'',to:'',sel:null,tab:'data',sheet:false,filt:false};
+const t=(k,p)=>{let s=(L[k]||[k,k])[S.lang==='en'?1:0];if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=s=>{if(!s)return '–';const d=new Date(s+'T00:00:00Z'),m=S.lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return d.getUTCDate()+' '+m[d.getUTCMonth()]};
+const stl=s=>t('s.'+s);
+function list(){const q=S.q.trim().toLowerCase();return R.filter(r=>(!q||[r.no,r.seal,r.do,r.bl,r.pl].some(x=>x.toLowerCase().includes(q)))&&(S.st==='all'||r.st===S.st)&&(S.cu===''||r.cu==S.cu)&&(S.sz===''||r.sz==S.sz)&&(S.tp===''||r.tp===S.tp)&&(S.ei===''||r.ei===S.ei)&&(S.cs===''||r.cs===S.cs)&&(S.tk===''||r.tk==S.tk)&&(!S.c.dg||r.dg)&&(!S.c.rusak||r.dmg)&&(!S.c.lama||(r.st==='in'&&r.days>14))&&(!S.c.ub||r.st==='out')&&(!S.from||(S.df==='in'?r.din:r.dout)>=S.from)&&(!S.to||((S.df==='in'?r.din:r.dout)&&(S.df==='in'?r.din:r.dout)<=S.to)))}
+const cnt=s=>R.filter(r=>s==='all'||r.st===s).length;
+const nf=()=>['cu','sz','tp','ei','cs','tk'].filter(k=>S[k]!=='').length+Object.values(S.c).filter(Boolean).length+(S.from||S.to?1:0);
+const opt=(arr,v,all,fn)=>`<option value="">${t(all)}</option>`+arr.map((a,i)=>{const val=fn?fn(a,i):i;return `<option value="${val}" ${String(v)===String(val)?'selected':''}>${esc(fn?(S.lang&&a[1]?a[1]:a):a)}</option>`}).join('');
+function filters(){const o=(k,arr,all,lab)=>`<select data-f="${k}" aria-label="${t(all)}"><option value="">${t(all)}</option>${arr.map(a=>`<option value="${a[0]}" ${String(S[k])===String(a[0])?'selected':''}>${esc(a[1])}</option>`).join('')}</select>`;
+return `<div class="fr">${o('cu',CU.map((c,i)=>[i,c]),'f.cu')}${o('sz',[20,40,45].map(x=>[x,x+"'"]),'f.sz')}${o('tp',T.map(x=>[x,x]),'f.tp')}${o('ei',[['imp',t('ei.imp')],['exp',t('ei.exp')]],'f.ei')}${o('cs',[['FCL',t('cs.FCL')],['MTY',t('cs.MTY')]],'f.cs')}${o('tk',TK.map((c,i)=>[i,c]),'f.tk')}</div>
+<div class="fr">${['dg','rusak','lama','ub'].map(k=>`<button class="sc" aria-pressed="${!!S.c[k]}" data-act="cond" data-v="${k}">${t('c.'+k)}</button>`).join('')}<span style="flex:1"></span><select data-f="df">${['in','out'].map(x=>`<option value="${x}" ${S.df===x?'selected':''}>${t('df.'+x)}</option>`).join('')}</select><input type="date" data-f="from" value="${S.from}" aria-label="${t('from')}"><input type="date" data-f="to" value="${S.to}" aria-label="${t('to')}"><button class="bt" data-act="reset">${t('reset')}</button></div>`}
+function chips(){return `<div class="fr" style="flex-wrap:${S.screen==='hp'?'nowrap':'wrap'};overflow:auto">${['all','in','out','inv'].map(s=>`<button class="sc" aria-pressed="${S.st===s}" data-act="st" data-v="${s}">${stl(s)} <b>${cnt(s)}</b></button>`).join('')}</div>`}
+const pill=r=>`<span class="pill ${r.st==='out'?'w':''}">${stl(r.st)}</span>`;
+function table(L2){return L2.length?`<div class="card" style="padding:4px 8px;overflow:auto"><table class="tb"><thead><tr><th>${t('col.no')}</th><th>${t('col.cu')}</th><th>${t('col.sz')}</th><th>${t('col.ei')}</th><th>${t('col.st')}</th><th>${t('col.in')}</th><th>${t('col.out')}</th><th>${t('col.d')}</th></tr></thead><tbody>${L2.map(r=>`<tr data-id="${r.id}" class="${S.sel===r.id?'sel':''}" tabindex="0" data-act="sel" data-v="${r.id}"><td><b>${r.no}</b>${r.dg?' ⚠':''}${r.dmg?' ✖':''}</td><td>${CU[r.cu]}</td><td>${r.sz}' ${r.tp}</td><td>${t('ei.'+r.ei)}</td><td>${pill(r)}</td><td>${fd(r.din)}</td><td>${fd(r.dout)}</td><td>${r.days}</td></tr>`).join('')}</tbody></table></div>`:`<div class="card" style="text-align:center;color:var(--mu)">${t('empty')}</div>`}
+function cards(L2){return L2.length?L2.map(r=>`<div class="cc" role="button" tabindex="0" data-act="sel" data-v="${r.id}"><div style="display:flex;gap:8px;align-items:center"><b class="el" style="flex:1">${r.no}${r.dg?' ⚠':''}${r.dmg?' ✖':''}</b>${r.days>14&&r.st==='in'?'<span class="pill w">⏱ '+r.days+'</span>':''}</div><div class="sub el">${CU[r.cu]} · ${r.sz}' ${r.tp} · ${t('ei.'+r.ei)}</div><div style="display:flex;justify-content:space-between;align-items:center">${pill(r)}<span class="sub">${fd(r.din)} → ${fd(r.dout)}</span></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--mu)">${t('empty')}</div>`}
+function actBtn(a,label,ok,why,cls=''){return `<div><button class="bt ${cls}" data-act="do" data-v="${a}" ${ok?'':'disabled'}>${label}</button>${ok?'':`<div class="sub" style="margin-top:3px">${why}</div>`}</div>`}
+function actions(r){const a2=S.role>=2,inn=r.st==='in';return `<div class="ab" style="display:grid;gap:8px">${actBtn('out',t('a.out'),a2&&inn,!a2?t('need2'):t('needin'),'p')}${actBtn('bm',t('a.bm'),a2,t('need2'))}${actBtn('ba',t('a.ba'),a2,t('need2'))}${actBtn('sj',t('a.sj'),inn,t('needin'))}${actBtn('ed',t('a.ed'),a2,t('need2'))}${r.diff?actBtn('vf',t('a.vf'),S.role>=3,t('need3')):''}</div>`}
+function detail(r){const tab=S.tab,kv=(k,v)=>`<dt>${t(k)}</dt><dd>${v}</dd>`;
+const tabs=`<div class="tabs">${['data','foto','dok','riw'].map(x=>`<span class="${tab===x?'on':''}" data-act="tab" data-v="${x}" role="button" tabindex="0">${t('t.'+x)}</span>`).join('')}</div>`;
+let b='';if(tab==='data')b=`${r.diff?`<div class="pill w" style="margin:10px 0;white-space:normal">${t('diff')}</div>`:''}<dl class="kv" style="margin:12px 0">${kv('k.cu',CU[r.cu])}${kv('k.sz',r.sz+"' "+r.tp)}${kv('k.cs',t('cs.'+r.cs))}${kv('k.ei',t('ei.'+r.ei))}${kv('k.dg',r.dg?t('yes'):t('no'))}${kv('k.seal',r.seal)}${kv('k.do',r.do)}${kv('k.bl',r.bl)}${kv('k.tk',TK[r.tk])}${kv('k.depo','TPS Contoh')}${kv('k.np',r.pl)}${kv('k.no',r.dout?r.pl:'–')}${kv('k.rusak',r.dmg?t('dmg'):'● '+t('ok'))}${kv('k.bm','● '+t('bm.y'))}</dl><div class="sub">${t('fin')}</div>`;
+else if(tab==='foto')b=`<p class="sub" style="margin:10px 0 6px">${t('ph.in')}</p><div class="ph">${[1,2,3,4,5,6].map(i=>`<i>${t('p.'+i)}</i>`).join('')}</div><p class="sub" style="margin:12px 0 6px">${t('ph.out')}</p>${r.dout?`<div class="ph">${[1,2,3].map(i=>`<i>${t('p.'+i)}</i>`).join('')}</div>`:`<div class="sub">${t('ph.none')}</div>`}`;
+else if(tab==='dok')b=`<div style="margin-top:8px">${['dk.bm','dk.do','dk.pl'].concat(r.dmg?['dk.ba']:[]).map(k=>`<div class="row"><span style="flex:1">${t(k)}</span><span class="more">PDF</span></div>`).join('')}</div>`;
+else b=`<div style="margin-top:8px"><div class="row"><span style="flex:1">${t('h.in',{p:r.pl})}</span><span class="sub">${fd(r.din)}</span></div><div class="row"><span style="flex:1">${t('h.bm')}</span><span class="sub">${fd(r.din)}</span></div>${r.dmg?`<div class="row"><span style="flex:1">${t('h.ba')}</span><span class="sub">${fd(r.din)}</span></div>`:''}${r.dout?`<div class="row"><span style="flex:1">${t('h.out',{p:r.pl})}</span><span class="sub">${fd(r.dout)}</span></div>`:''}${r.st==='inv'?`<div class="row"><span style="flex:1">${t('h.inv')}</span><span class="sub">${fd(r.dout)}</span></div>`:''}</div>`;
+return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:17px;flex:1">${r.no}</b>${pill(r)}</div>${tabs}${b}`}
+function pageDsk(){const L2=list(),r=R.find(x=>x.id===S.sel);
+return `<div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0;font-size:20px">${t('pg')} <span class="sub">${t('n',{n:L2.length})}</span></h2><span style="flex:1"></span>${S.role>=2?`<button class="bt p" data-act="do" data-v="recv">${t('recv')}</button>`:''}</div><div class="fr"><input type="text" data-f="q" value="${esc(S.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}" style="flex:1;min-width:260px">${chips()}</div>${filters()}<div class="split"><div>${table(L2)}</div><div class="card" style="position:sticky;top:70px">${r?detail(r)+'<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:14px">'+actions(r)+'</div>':`<div class="sub">${t('pick')}</div>`}</div></div><div class="sub">${t('cust.note')}</div>`}
+function pageHp(){const L2=list(),r=R.find(x=>x.id===S.sel);
+let h=`<div style="display:flex;gap:8px"><input type="text" data-f="q" value="${esc(S.q)}" placeholder="${t('srch')}" aria-label="${t('srch')}" style="flex:1"><button class="bt" data-act="filt">${t('filter')}${nf()?' ('+nf()+')':''}</button></div>${chips()}<div class="sub">${t('n',{n:L2.length})}</div><div style="display:flex;flex-direction:column;gap:10px">${cards(L2)}</div>${S.role>=2?`<button class="bt p" data-act="do" data-v="recv">${t('recv')}</button>`:''}`;
+if(S.filt)h+=`<div class="sheet"><div class="main">${`<div style="display:flex;align-items:center"><b style="flex:1;font-size:17px">${t('filter')}</b><button class="bt" data-act="filt">${t('close')}</button></div>`}${filters()}<div class="bar" style="margin:0 -14px -14px"><button class="bt" data-act="reset">${t('reset')}</button><button class="bt p" data-act="filt">${t('apply')}</button></div></div></div>`;
+if(r)h+=`<div class="sheet"><div class="main" style="flex:1"><button class="bt" data-act="back" style="align-self:flex-start">${t('back')}</button>${detail(r)}</div><div class="bar" style="flex-direction:column"><div style="display:grid;gap:8px">${actions(r)}</div></div></div>`;
+return h}
+const hdr=()=>`<div class="hdr"><div class="logo">ISL</div><b>Depo ISL · HLC</b><span class="badge" style="margin-left:auto">${t('r.'+S.role)}</span></div>`;
+function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;const f=document.getElementById('frame');
+const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f==='q';
+if(S.screen==='hp')f.innerHTML=`<div class="frame hpf hp">${hdr()}<div class="main" style="min-height:760px">${pageHp()}</div><div class="bnav"><i></i><i class="on"></i><i></i><i></i></div></div>`;
+else f.innerHTML=`<div class="frame">${hdr()}<div class="shell">${`<div class="rail"><i></i><i class="on"></i><i></i><i></i><i></i></div>`}<div class="main">${pageDsk()}</div></div></div>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+document.title=t('app.t');
+document.querySelectorAll('.ctl [data-act]').forEach(b=>{const m={screen:S.screen,role:String(S.role),lang:S.lang,theme:S.theme}[b.dataset.act];b.setAttribute('aria-pressed',m===b.dataset.v)});
+if(keep){const q=document.querySelector('[data-f=q]');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+function dlg(title,fields,onOk,note){const r=R.find(x=>x.id===S.sel);document.getElementById('md').innerHTML=`<div class="mdl" id="mdb"><form class="dlg" role="dialog" aria-modal="true" aria-label="${title}"><b style="font-size:16px">${title}</b>${note?`<div class="sub">${note}</div>`:''}${fields.map(f=>`<label>${f.l}${f.sel?`<select name="${f.n}">${f.sel.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input name="${f.n}" type="${f.type||'text'}" value="${f.v||''}">`}<span class="dn" data-e="${f.n}" style="font-size:12px"></span></label>`).join('')}<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="bt" data-act="mdx">${t('cancel')}</button><button class="bt p">${t('save')}</button></div></form></div>`;
+const fm=document.querySelector('#md form');fm.querySelector('input,select').focus();fm.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fm));const er=onOk(v);fm.querySelectorAll('[data-e]').forEach(x=>x.textContent=er&&er[x.dataset.e]||'');if(!er||!Object.keys(er).length)document.getElementById('md').innerHTML=''}}
+function doAct(a){const r=R.find(x=>x.id===S.sel),n=r?r.no:'';
+if(a==='recv')dlg(t('d.recv'),[{n:'no',l:t('f.no')},{n:'seal',l:t('f.seal')},{n:'pos',l:t('f.pos'),v:'Blok A'},{n:'pl',l:t('f.pl')},{n:'dr',l:t('f.dr')}],v=>{const e={},no=v.no.toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{4}\d{7}$/.test(no))e.no=t('e.no');else if(R.some(x=>x.no.replace(/\s+/g,'')===no&&x.st==='in'))e.no=t('e.dup');if(!v.seal.trim())e.seal=t('e.req');if(Object.keys(e).length)return e;const nn=no.slice(0,4)+' '+no.slice(4,10)+' '+no.slice(10);R.unshift({id:R.length+1,no:nn,cu:0,sz:20,tp:'DRY',ei:'imp',cs:'FCL',dg:0,st:'in',din:'2026-12-20',dout:'',days:1,dmg:0,diff:0,seal:v.seal,do:'–',bl:'–',pl:v.pl||'–',tk:0});S.sel=R[0].id;toast(t('to.recv',{n:nn}));render()});
+else if(a==='out')dlg(t('d.out'),[{n:'pl',l:t('f.pl'),v:r.pl},{n:'dr',l:t('f.dr')}],v=>{if(!v.pl.trim())return{pl:t('e.req')};r.st='out';r.dout='2026-12-20';r.pl=v.pl;toast(t('to.out',{n}));render()});
+else if(a==='ba')dlg(t('d.ba'),[{n:'j',l:t('f.jenis'),sel:[1,2,3,4].map(i=>[i,t('dm.'+i)])},{n:'k',l:t('f.ket')}],v=>{r.dmg=1;toast(t('to.ba',{n}));render()});
+else if(a==='sj')dlg(t('d.sj'),[{n:'a',l:t('f.act'),sel:[['s',t('ac.s')],['f',t('ac.f')]]},{n:'d',l:t('f.tgl'),type:'date',v:'2026-12-21'}],v=>{if(!v.d)return{d:t('e.req')};toast(t('to.sj',{n}));render()});
+else if(a==='ed')dlg(t('d.ed'),[{n:'bl',l:t('f.bl'),v:r.bl},{n:'do',l:t('f.do'),v:r.do},{n:'seal',l:t('f.seal'),v:r.seal}],v=>{if(!v.seal.trim())return{seal:t('e.req')};r.bl=v.bl;r.do=v.do;r.seal=v.seal;toast(t('to.ed',{n}));render()});
+else if(a==='bm')toast(t('to.bm',{n}));
+else if(a==='vf'){r.diff=0;toast(t('to.vf',{n}));render()}}
+function act(el){const a=el.dataset.act,v=el.dataset.v;
+if(a==='screen')S.screen=v;else if(a==='role'){S.role=+v}else if(a==='lang')S.lang=v;else if(a==='theme')S.theme=v;
+else if(a==='st')S.st=v;else if(a==='cond')S.c[v]=S.c[v]?0:1;else if(a==='reset'){Object.assign(S,{cu:'',sz:'',tp:'',ei:'',cs:'',tk:'',from:'',to:'',q:''});S.c={dg:0,rusak:0,lama:0,ub:0};S.st='all'}
+else if(a==='sel'){S.sel=+v;S.tab='data'}else if(a==='back')S.sel=null;else if(a==='tab')S.tab=v;else if(a==='filt')S.filt=!S.filt;
+else if(a==='mdx'){document.getElementById('md').innerHTML='';return}else if(a==='do'){doAct(v);return}
+render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('md').innerHTML){document.getElementById('md').innerHTML='';return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button],tr[data-act]')){e.preventDefault();act(e.target)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(k==='q'){S.q=e.target.value;render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k&&k!=='q'){S[k]=e.target.value;render()}});
+render();
+</script>
+</body></html>

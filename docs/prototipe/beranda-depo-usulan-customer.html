@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan: diagram Customer terbanyak (3 model)</title>
+<meta name="claude:search" content="Tiga model diagram untuk kartu Customer terbanyak di depo: treemap, batang dengan umur kontainer, dan peringkat dengan tren mini. Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--wn:#FFC94D;--ok:#4ADE6A;--bad:#FF8A8B;--top:#050B18;--fl:#338ced;--c2:#e76624;--c3:#00a888;--c4:#a98bff;--c5:#6B7FA8;--oth:#55688F}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--wn:#8A5A00;--ok:#1B7F37;--bad:#B3261E;--top:#E2E8F3;--fl:#1F6FD1;--c2:#C2410C;--c3:#007A66;--c4:#6D4FD6;--c5:#7C8DB0;--oth:#A8B5D0}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.wrap{padding:20px;max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.opt h2{font-size:16px;margin:0 0 2px}.opt p{margin:0 0 10px;color:var(--mu);font-size:13px;min-height:58px}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;height:430px;display:flex;flex-direction:column}
+.pn h3{margin:0;font-size:15px}.sub{font-size:12px;color:var(--mu)}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}.s-wn{color:var(--wn)}.s-ok{color:var(--ok)}.s-bad{color:var(--bad)}
+.row{display:grid;align-items:center;gap:10px;height:46px;border-top:1px solid var(--bd)}.row:first-of-type{border-top:0}
+.bar{height:14px;border-radius:4px;overflow:hidden;display:flex;gap:2px;background:var(--rs)}.bar i{display:block;height:100%}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-top:auto;padding-top:8px;flex-wrap:wrap}.leg span{display:inline-flex;gap:5px;align-items:center}.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.note{margin-top:8px;padding:8px 12px;background:var(--rs);border-radius:10px;font-size:12.5px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="ctl"><h1>Usulan: diagram "Customer terbanyak di depo"<small>Tiga model berbeda untuk satu kartu. Data fiktif (84 slot terisi, 8 lebih dari 14 hari).</small></h1>
+<span class="seg" role="group" aria-label="Tema"><button data-th="light" aria-pressed="false">Terang</button><button data-th="dark" aria-pressed="true">Gelap</button></span></div>
+<div class="wrap"><div class="grid" id="g"></div></div>
+<script>
+const C=[['PT Contoh',22,3,[2,3,2,3,4,3,3,4,3,4,3,4,4,4],+2],['PT Contoh Dua',17,2,[3,3,2,3,3,2,3,3,2,3,3,3,3,3],0],['CV Contoh Tiga',12,1,[3,3,2,2,2,2,2,2,2,2,2,2,2,2],-1],['PT Contoh Empat',9,1,[1,1,2,1,1,2,1,2,2,2,2,2,2,2],+1],['PT Contoh Lima',7,0,[1,1,1,1,1,1,1,1,1,1,1,1,1,1],0],['Customer lain',17,1,[2,3,2,3,3,2,3,3,3,3,3,3,3,3],+1]];
+const T=84,COL=['var(--fl)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--oth)'];
+// A: treemap (squarify sederhana)
+function tm(items,x,y,w,h){const out=[];let rest=items.slice(),tot=rest.reduce((s,i)=>s+i.v,0);
+ while(rest.length){const side=Math.min(w,h);let row=[rest[0]],best=Infinity;
+  const worst=(r)=>{const s=r.reduce((a,i)=>a+i.v,0),len=s/tot*(w*h)/side;return Math.max(...r.map(i=>{const a=i.v/tot*w*h,l=a/len;return Math.max(l/len,len/l)}))};
+  let k=1;best=worst(row);while(k<rest.length){const nr=rest.slice(0,k+1),wv=worst(nr);if(wv<=best){best=wv;row=nr;k++}else break}
+  const s=row.reduce((a,i)=>a+i.v,0),len=s/tot*(w*h)/side;let p=0;
+  row.forEach(i=>{const l=i.v/s*side;out.push(w>=h?{i,x,y:y+p,w:len,h:l}:{i,x:x+p,y,w:l,h:len});p+=l});
+  if(w>=h){x+=len;w-=len}else{y+=len;h-=len}
+  tot-=s;rest=rest.slice(row.length)}
+ return out}
+function A(){const W=330,H=290,it=C.map((c,i)=>({v:c[1],c,i})).sort((a,b)=>b.v-a.v);const r=tm(it,0,0,W,H);
+ const rects=r.map(q=>{const c=q.i.c,i=q.i.i,big=q.w>90&&q.h>60;return `<g><rect x="${q.x+1}" y="${q.y+1}" width="${q.w-2}" height="${q.h-2}" rx="8" fill="${i===5?'var(--c5)':COL[i]}" fill-opacity=".92"/><text x="${q.x+10}" y="${q.y+22}" font-size="12.5" font-weight="700" fill="#fff" stroke="#00000044" stroke-width=".4">${q.w>60?(c[0].length>Math.floor((q.w-16)/7.2)?c[0].slice(0,Math.max(3,Math.floor((q.w-16)/7.2)-1))+'…':c[0]):''}</text>${big?`<text x="${q.x+10}" y="${q.y+q.h-12}" font-size="22" font-weight="800" fill="#fff">${c[1]}</text><text x="${q.x+10}" y="${q.y+q.h-34}" font-size="11.5" fill="#ffffffcc">${Math.round(c[1]/T*100)}%</text>`:`<text x="${q.x+10}" y="${q.y+q.h-9}" font-size="13" font-weight="800" fill="#fff">${c[1]}</text>`}</g>`}).join('');
+ return `<div class="pn"><h3>Customer terbanyak di depo</h3><div class="sub" style="margin:2px 0 10px">Luas blok = jumlah kontainer di penumpukan, dari 84</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Treemap customer">${rects}</svg><div class="note"><b style="color:var(--ink)">PT Contoh</b> · 22 kontainer, 26% dari depo</div></div>`}
+// B: batang normal vs >14 hari
+function B(){const mx=22;return `<div class="pn"><h3>Customer terbanyak di depo</h3><div class="sub" style="margin:2px 0 6px">Jumlah kontainer, dipisah menurut lama di depo</div>${C.map((c,i)=>{const n=c[1]-c[2];return `<div class="row" style="grid-template-columns:118px minmax(0,1fr) 78px"><span class="el" style="font-weight:600">${c[0]}</span><div class="bar"><i style="width:${n/mx*100}%;background:var(--fl)"></i>${c[2]?`<i style="width:${c[2]/mx*100}%;background:var(--wn)"></i>`:''}</div><span style="text-align:right"><b>${c[1]}</b> ${c[2]?`<span class="st s-wn">◆ ${c[2]}</span>`:'<span class="st s-ok">✓</span>'}</span></div>`}).join('')}<div class="leg"><span><i class="sw" style="background:var(--fl)"></i>14 hari atau kurang</span><span><i class="sw" style="background:var(--wn)"></i>◆ lebih dari 14 hari</span></div></div>`}
+// C: peringkat + tren mini
+function spark(a,col){const W=74,H=26,mx=Math.max(...a),mn=Math.min(...a),sx=i=>i*(W-4)/13+2,sy=v=>H-3-(H-6)*(v-mn)/Math.max(1,mx-mn);return `<svg width="${W}" height="${H}" aria-hidden="true"><path d="${a.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${sx(13)}" cy="${sy(a[13])}" r="2.8" fill="${col}"/></svg>`}
+function Cc(){return `<div class="pn"><h3>Customer terbanyak di depo</h3><div class="sub" style="margin:2px 0 6px">Kontainer saat ini dan tren 14 hari terakhir</div>${C.map((c,i)=>{const d=c[4];return `<div class="row" style="grid-template-columns:22px minmax(0,1fr) 78px 40px 54px"><span class="sub" style="font-weight:700">${i<5?i+1:'·'}</span><span class="el" style="font-weight:${i===0?800:600}">${c[0]}</span>${spark(c[3],COL[i])}<b style="text-align:right;font-size:${i===0?20:16}px">${c[1]}</b><span class="st ${d>0?'s-ok':d<0?'s-bad':''}" style="${d===0?'color:var(--mu)':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'– 0'}</span></div>`}).join('')}<div class="note">Selisih dibanding 7 hari lalu. Total 84 kontainer.</div></div>`}
+const OPT=[['Model A: Treemap','Setiap customer berupa blok; luasnya mengikuti jumlah kontainer. Cepat terbaca siapa yang dominan dan berapa porsinya.',A],['Model B: Batang menurut umur','Batang peringkat dipecah dua warna: 14 hari atau kurang dan lebih dari 14 hari (◆). Menunjukkan customer mana yang menahan kontainer lama.',B],['Model C: Peringkat dengan tren mini','Daftar peringkat dengan garis tren 14 hari dan selisih dibanding minggu lalu. Menunjukkan siapa yang sedang naik atau turun.',Cc]];
+document.getElementById('g').innerHTML=OPT.map(o=>`<section class="opt"><h2>${o[0]}</h2><p>${o[1]}</p>${o[2]()}</section>`).join('');
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.th;document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+</script>
+</body>
+</html>
