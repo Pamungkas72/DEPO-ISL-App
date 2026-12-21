@@ -1,0 +1,37 @@
+# Kesepakatan: laporan Excel dan PDF untuk customer
+
+Status: **desain dipilih pemilik (Ega), 21 Des 2026**. Belum dibangun. Prototipe: `docs/prototipe/kontainer-depo-laporan-excel-pdf-terpilih.html` (usulan awal: `...-usulan-laporan-excel-pdf.html`).
+
+## 1. Excel (data mentah, bisa diolah atau diimpor ke sistem customer)
+- Desain **E2** (dasbor dulu) dengan sheet data **dikelompokkan per pemilik B/L** (diambil dari E3): Ringkasan, Di depo, Sudah keluar, Kamus.
+- **Ringkasan:** periode, angka kunci (di depo, keluar, rata-rata lama, impor > 14 hari, isu kondisi), **grafik garis volume** masuk/keluar per bulan, daftar perlu perhatian.
+- **Data:** satu baris per kontainer, tanpa sel gabungan, tanggal dan angka asli, kolom lengkap dan kaku (mis. nopol, nama sopir; **tanpa kontak sopir**, jam masuk dan keluar). Diurutkan per pemilik B/L, berpita warna, garis pemisah tiap pemilik, **tanpa baris subtotal** supaya mudah diimpor.
+- **Penanda:** baris kuning = impor lebih dari 14 hari (demurrage; ekspor dan domestik tidak ditandai karena tanpa storage/demurrage); sel merah = kontainer dengan isu kondisi saat masuk (penyok dan lain-lain).
+- **Kamus:** tiap kolom (nama, kunci mesin, tipe, contoh, wajib) dan arti warna.
+- **Kolom dipilih per customer di UI** (preset Ringkas/Standar/Lengkap); kolom kunci selalu ada. Customer yang sekaligus consignee/shipper melihat satu pemilik; forwarder melihat banyak pemilik (kolom Consignee/Shipper wajib terisi saat catat masuk).
+
+## 2. PDF (formal, A4, satu templat, tidak bisa dipilih)
+- Desain **P2**: kop ISL penuh, bingkai, kaki "PT Indo Sukses Logistik · judul No. · Hal x/n", dikelompokkan per pemilik B/L dengan subtotal.
+- Isi hanya info penting: nomor kontainer, nomor B/L, nomor seal, tanggal masuk, tanggal keluar, lama (hari). Memuat **hanya kontainer yang masih di depo**.
+- Tanda impor > 14 hari dan isu kondisi; daftar lengkap ada di Excel.
+
+## 3. Aturan periode
+| Dokumen | Jika | Maka |
+|---|---|---|
+| PDF | Selalu | Awal periode = **tanggal masuk kontainer terlama yang masih di depo** (walau masuk Maret dan belum keluar sampai Desember); akhir = **tanggal cetak hari itu**. |
+| Excel | Selalu | Awal periode = **1 Januari tahun berjalan**; akhir = hari ini. Memuat semua kontainer yang masih di depo dan yang keluar dalam periode. |
+| Excel | Ada kontainer di depo yang masuk **tahun lalu** | Awal periode **mundur** ke tanggal masuk kontainer itu; kontainer tetap masuk daftar. |
+| Excel | Kontainer tahun lalu itu sudah keluar | Dihitung di periode tahun berjalan (keluar tahun ini); awal periode kembali ke 1 Januari. |
+| Keduanya | Lama (hari) | Tanggal masuk sampai hari ini (di depo) atau tanggal keluar; hari masuk dihitung 1; tidak dipotong awal periode. |
+
+## 4. Belum diputuskan
+- Kolom kunci Excel (usulan: No. Container, Status, Tgl masuk, Consignee/Shipper).
+- Batas 14 hari tetap untuk semua customer, atau diatur per customer (free time pelayaran).
+- Isu kondisi: cukup kolom kode dan sisi berwarna merah, atau perlu kolom nomor IR.
+- Sheet "Sudah keluar" ikut dikelompokkan per pemilik (usulan: ya).
+- Grafik volume per bulan dari awal periode (bisa lebih dari 12 bulan bila periode mundur).
+- Pengiriman: lampiran email terjadwal dan portal customer; batas ukuran lampiran dan masa tautan (lihat `halaman-kontainer.md` §7).
+
+## 5. Catatan teknis
+- Grafik garis asli dan format kondisional Excel paling baik dibuat dengan **XlsxWriter (Python) di Cloud Function**; ExcelJS (Node) lemah pada grafik.
+- PDF dibuat dengan modul kop/bingkai bersama (jangan buat per dokumen). Data customer hanya milik customer itu (aturan akses), tautan unduhan bertoken dan kedaluwarsa.
