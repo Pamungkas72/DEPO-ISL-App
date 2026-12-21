@@ -85,3 +85,10 @@ body.beranda-aktif table{width:100%;border-collapse:collapse;font-size:12.5px}bo
 body.beranda-aktif .app-wrap{display:none}
 
 .frame[hidden]{display:none}
+
+.tbx{display:inline-flex;align-items:center;gap:8px;flex:none}.seg.sm button{padding:4px 9px;min-height:30px;font-size:12px}.thb{width:34px;height:34px;border:1px solid var(--bd);border-radius:50%;background:none;color:var(--ink);font-size:15px;line-height:1;display:grid;place-items:center}
+.hdr.hp{flex-wrap:wrap;row-gap:6px}.hdr.hp .hrow{flex-basis:100%;display:flex;align-items:center;gap:8px}
+body.beranda-aktif .seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+body.beranda-aktif .seg button{border:0;background:none;color:var(--ink);padding:6px 12px;min-height:36px;font-size:13px}
+body.beranda-aktif .seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+body.beranda-aktif .seg.sm button{padding:4px 9px;min-height:30px;font-size:12px}
