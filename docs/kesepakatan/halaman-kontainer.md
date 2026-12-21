@@ -53,3 +53,29 @@ Tabel logika tambahan: Krani melihat keterangan "Menerima kontainer lewat layar 
 
 ## 6. Status
 Prototipe `kontainer-depo.html` sudah memuat keputusan di atas. **Menunggu "Sepakat, bangun"** dari pemilik; belum ada kode aplikasi.
+
+## 7. Perluasan lingkup (permintaan pemilik, 21 Des 2026; DRAF, menunggu komentar pada desain v2)
+Halaman ini menggabungkan **Container In dan Container Out** sistem lama. Fungsi utama: **mencatat kontainer masuk dan keluar**, **dokumentasi** (foto dan dokumen), **laporan dan unduhan**. Prototipe desain: `docs/prototipe/kontainer-depo-usulan-desain-v2.html` (3 desain).
+
+| Sistem lama (diperiksa di repo privat legacy, tanpa menyalin data) | Di halaman gabungan |
+|---|---|
+| Container In: tambah, ubah, cetak bon muat, unggah foto, unggah dokumen, hapus | Catat masuk, Lengkapi data, Bon muat, foto, dokumen; hapus diganti Ajuan hapus / Dibatalkan |
+| Container Out: keluarkan, Batal muat (alasan), foto keluar, unduh foto | Catat keluar (satu atau banyak), Batal keluar (alasan wajib), foto keluar, unduh foto |
+| Rekap Data: filter tipe, depo, customer, masuk/keluar, tanggal; unduh Excel | Pusat laporan: filter tadi + jenis barang, ukuran, arah, kondisi; Excel, PDF, paket ZIP |
+| Berita Acara kerusakan | Buat berita acara; ikut paket unduhan |
+| Arah I / E; sistem lama juga mengenal Domestik | Arah: Impor, Ekspor, Domestik (Excel: I, E, K, D) |
+
+**Aturan baru yang diusulkan (belum disepakati):**
+| Jika | Maka |
+|---|---|
+| Krani belum memotret | Admin Depo boleh mengunggah foto; pemotret dicatat (krani / admin) |
+| Foto | Kamera atau galeri, standar 6, maks 10 per arah, ≤ 1 MB, tidak pernah publik; indikator kelengkapan (mis. 4/6) di daftar |
+| Dokumen | Beberapa berkas sekaligus (PDF, JPG, PNG), satu fungsi unggah bersama |
+| Unduh | Per berkas, per kontainer, atau paket ZIP (data + foto + dokumen + BA) untuk semua kontainer hasil filter atau yang dipilih; Excel dan PDF mengikuti filter |
+| Kirim ke customer | Tautan pendek bertoken dan kedaluwarsa dari satu fungsi bersama; customer hanya melihat kontainernya; tanpa angka biaya |
+| Laporan harian customer | Dari laporan tersimpan; jadwal dan penerima diatur di halaman Notifikasi (nanti) |
+| Keluar banyak sekaligus | Boleh; satu bon muat memuat paling banyak 2 kontainer (seperti sistem lama) |
+| Peran | Catat masuk/keluar dan unduh: Admin Depo ke atas; krani tidak punya (tetap memakai layar penerimaannya) |
+
+**Ide tambahan:** pindai nomor kontainer lewat kamera, tampilan filter tersimpan, antrean "foto belum lengkap", ringkasan ukuran unduhan sebelum ZIP dibuat.
+**Perlu diputuskan:** desain pilihan (A, B, atau C); peran yang boleh mengirim ke customer; batas ukuran paket ZIP (pembuatan di server, fungsi Cloud); masa berlaku tautan (usul 7 hari); apakah PDF laporan operasional (tanpa kop) atau formal (kop penuh).
