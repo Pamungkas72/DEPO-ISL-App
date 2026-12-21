@@ -114,3 +114,11 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Rencana masuk:** admin boleh menginput sebelum kontainer tiba (status `plan`, tampil "⏳ Rencana masuk", tidak dihitung stok dan lama inap, jam masuk kosong). Krani mencari nomor kontainer/B/L yang sudah tercatat, lalu **Konfirmasi tiba**: cukup unggah foto, dokumen, dan temuan pemeriksaan fisik; status menjadi Di depo dan jam masuk terisi otomatis.
 - **Karcis bongkar:** standar 3 rangkap per kontainer (ISL arsip, driver, alat/operator); partai 10 = 30 lembar. Admin menyesuaikan rangkap saat mencetak (menggantikan keputusan 2 rangkap). Admin memilih sendiri: cetak sebelum tiba atau setelah tiba dan diperiksa Krani. Cetak massal bisa menyertakan semua kontainer satu B/L.
 - **Belum dibangun (hanya prototipe):** PDF karcis A5 sebenarnya, aturan Firestore untuk status `plan`, hak akses Krani hanya pada foto, dokumen, dan temuan.
+
+## Menu akun: halaman yang perlu dikembangkan (catatan pemilik, 21 Des 2026)
+Di prototipe, pilihan menu akun baru menampilkan pesan "belum dibuat". Dicatat sebagai pekerjaan berikutnya (butuh kesepakatan tampilan dulu sebelum dibangun):
+- **Profil saya** (nama, peran, nomor HP, foto).
+- **Ganti kata sandi** (lewat Firebase Authentication).
+- **Pengaturan notifikasi** (jadwal dan penerima laporan; terkait Pusat laporan).
+- **Pengaturan akun** (bahasa ID/EN dan tema per akun).
+- **Bantuan**.
