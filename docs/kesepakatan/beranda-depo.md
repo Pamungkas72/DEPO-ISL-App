@@ -39,3 +39,4 @@ Beranda desktop dibuat lebih kaya informasi; peta penumpukan dipindah ke bawah. 
 - Tampilan HP belum diubah (fokus desktop). Angka komposisi fiktif.
 - Usulan A/B/C: `docs/prototipe/beranda-depo-usulan-info.html`.
 - Menu samping desktop bisa **dilipat/dibuka** (ikon saja ↔ ikon + nama, tombol di samping logo); awal: terlipat. Logo ISL asli (dari ikon situs depo-isl-1) menggantikan kotak "ISL" di desktop dan HP.
+- Kartu "Ukuran kontainer" dihapus (dinilai kurang penting); diganti **Lama tinggal di depo** (0–7, 8–14, 15–30, >30 hari; dari `ct_tanggal_masuk`/`ct_lama_hari`). Kandidat informasi lain dari data lama: keluar belum ditagih (`status` get_out vs invoiced), ekspor vs impor (`ct_ei`), isi vs kosong (`ct_type_2`), top trucking (`ct_trucking`), jenis stripping (`stripping` 1/2), rusak per customer (`ct_rusak`), rata-rata lama tinggal bulan ini. Menunggu pilihan Ega.
