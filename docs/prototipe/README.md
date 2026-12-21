@@ -50,3 +50,4 @@ Opsional per kerusakan: maks. 30 detik, 2 video per kerusakan, 4 per kontainer. 
 ## Desain B3 "Kartu Tangkapan" (Ega, 17 Des 2026)
 Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontainer, kartu angka, daftar bergambar). Tangkapan: `tangkapan/15-desain-b3-beranda-*.png`, gelap: `tangkapan/16-desain-b3-gelap-*.png`. Arah lengkap: `docs/kesepakatan/desain-tampilan-krani.md`.
 | `beranda-depo-usulan-tata-letak.html` | 3 usulan tata letak ulang beranda (desktop + HP): Fokus Hari Ini, Tab Topik, Dua Kolom |
+| `beranda-depo-usulan-tata-letak-v2.html` | Usulan v2: informasi tetap, 3 penempatan baru (Zona Bertema, Utama + Rel Tindakan, Bento) desktop + HP |
