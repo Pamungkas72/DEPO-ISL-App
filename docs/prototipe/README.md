@@ -57,3 +57,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo-usulan-filter.html` | 3 usulan tata letak filter Kontainer (tombol Filter + panel, bilah chip, panel samping) desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
 | `kontainer-depo-usulan-ikon.html` | 6 usulan ikon kontainer untuk menu (aktif, biasa, dok HP, ukuran besar, gelap/terang). |
 | `kontainer-depo-usulan-filter-2.html` | Putaran 2: 3 alternatif tata letak filter (dialog berkategori, kalimat, filter di judul kolom), desktop dan HP. |
+| `kontainer-depo-usulan-tabel.html` | 3 desain tabel daftar Kontainer (tabel padat + aksi, baris kaya informasi, kartu berfoto), desktop dan HP. |
