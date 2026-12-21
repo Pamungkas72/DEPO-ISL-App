@@ -52,3 +52,10 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - Kartu **Customer terbanyak**: model C (peringkat dengan garis tren 14 hari dan selisih dibanding 7 hari lalu); di HP tanpa garis tren. Baris tetap bisa dipilih untuk melihat rincian.
 - Kartu **Stripping dan stuffing** (komentar Ega, 21 Des 2026): daftar kegiatan bisa diklik untuk **membuka karcis** (nomor karcis, kontainer, posisi, tanggal, cara, status; tombol cetak dan buka halaman stripping/stuffing); tombol **+ Jadwalkan** membuka form: jenis (stripping/stuffing), nomor kontainer (4 huruf + 7 angka), posisi (sudah di depo / rencana masuk + perkiraan masuk), tanggal kegiatan, cara stripping (kontainer ke truk / kontainer ke kontainer, dari kolom `stripping` sistem lama), catatan. Status awal: Antre (sudah di depo) atau Terjadwal (rencana masuk). Halaman stripping/stuffing penuh belum ada (tombol menampilkan toast).
 - Pertanyaan terbuka: siapa yang boleh menjadwalkan (di prototipe semua peran), apakah karcis dicetak A4 (operasional, tanpa kop) dan nomor karcis otomatis.
+
+## Pembaruan 21 Des 2026 (komentar prototipe)
+- **Tren**: pilih periode lewat chip 7 hari, 14 hari, 30 hari, 3 bulan, dan "Pilih tanggal" (kalender pop-up, 2–92 hari, 1 Jan–20 Des 2026). Lebih dari 31 hari ditampilkan per minggu.
+- **Porsi customer**: periode "Tahun berjalan 2026" (bawaan) atau "Sesuai periode tren".
+- **Customer terbanyak**: sparkline 1 bulan terakhir, selisih dibanding 1 bulan lalu.
+- **Tipe kontainer**: periode 1 tahun terakhir.
+- **Peta penumpukan**: akan digambar ulang dari denah final (disiapkan pemilik di sesi Pemeta Layout); belum dibangun.
