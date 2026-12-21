@@ -38,3 +38,4 @@ Beranda desktop dibuat lebih kaya informasi; peta penumpukan dipindah ke bawah. 
 - "Kargo biji / non biji" diartikan DG dan non-DG (menunggu konfirmasi Ega).
 - Tampilan HP belum diubah (fokus desktop). Angka komposisi fiktif.
 - Usulan A/B/C: `docs/prototipe/beranda-depo-usulan-info.html`.
+- Menu samping desktop bisa **dilipat/dibuka** (ikon saja ↔ ikon + nama, tombol di samping logo); awal: terlipat. Logo ISL asli (dari ikon situs depo-isl-1) menggantikan kotak "ISL" di desktop dan HP.
