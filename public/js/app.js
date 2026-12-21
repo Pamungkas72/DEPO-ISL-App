@@ -30,7 +30,7 @@ onAuthStateChanged(auth, async (user) => {
     const s = await getDoc(doc(db, "users", user.uid));
     if (!s.exists() || s.data().aktif !== true) throw new Error("nonaktif");
     profil = s.data(); surel = user.email || "";
-    if (bisaBeranda(profil.role)) { mulaiBeranda({ peran: profil.role, email: surel, keluar: async () => { try { await signOut(auth); } finally { kePintu(); } } }); return; }
+    if (bisaBeranda(profil.role)) { mulaiBeranda({ peran: profil.role, email: surel, nama: String(profil.panggilan || profil.nama || surel.split("@")[0] || "").trim().split(/\s+/)[0].slice(0, 20), keluar: async () => { try { await signOut(auth); } finally { kePintu(); } } }); return; }
     gambar(); document.getElementById("segera").classList.remove("hidden");
   } catch (e) { try { await signOut(auth); } finally { kePintu(); } }
 });
