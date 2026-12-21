@@ -69,3 +69,7 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - Informasi tetap sama; hanya penempatan. Desktop: grid 12 kolom jarak 20 px. Kiri (8 kolom) KPI + Peta penumpukan; kanan (4) Peringatan + Keluar belum ditagih; lalu baris 3 kartu (Stripping/stuffing, Berita acara, Lama tinggal), baris 3 kartu (Kargo DG, Tipe kontainer, Porsi customer), lalu Customer terbanyak (7) + Tren (5).
 - HP: satu kolom: KPI, peta, peringatan, lalu kartu lain berurutan.
 - Beranda dianggap cukup; pembahasan berlanjut ke halaman lain.
+
+## Keputusan pemilik, 21 Des 2026 (tayang dan prototipe gabungan)
+- **Beranda ditayangkan di aplikasi.** Prototipe beranda tetap boleh direvisi.
+- **Satu prototipe gabungan:** bila perlu, beranda, Kontainer, dan halaman lain digabung menjadi satu prototipe (`prototipe-depo.html`) agar menu dan alurnya bisa diklik utuh. Selama pembahasan, tiap halaman boleh punya berkas sendiri; jaga CSS, kamus ID/EN, dan data tiruan agar mudah dipindah.
