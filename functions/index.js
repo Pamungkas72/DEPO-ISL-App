@@ -4,6 +4,10 @@ import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { GoogleAuth } from "google-auth-library";
+import { kirimJadwal } from "./jadwal-hub.js";
 import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah, validasiPermintaan } from "./logika.js";
 
 initializeApp();
@@ -11,7 +15,7 @@ setGlobalOptions({ region: "asia-southeast2", maxInstances: 10 });
 const db = getFirestore();
 
 // Alamat yang boleh memanggil fungsi dari peramban: aplikasi depo dan portal ISL HUB (functions/konfigurasi.js).
-import { ASAL_PORTAL } from "./konfigurasi.js";
+import { ASAL_PORTAL, DEPO_ID, ALAMAT_JADWAL_HUB } from "./konfigurasi.js";
 const LOKAL = process.env.FUNCTIONS_EMULATOR === "true" ? ["http://localhost:5000", "http://127.0.0.1:5000"] : [];
 const asal = () => ["https://depo-isl-1.web.app", "https://depo-isl-1.firebaseapp.com", ...LOKAL, ...ASAL_PORTAL];
 // Alamat klien: elemen paling kanan X-Forwarded-For (ditambahkan Google Front End); elemen kiri bisa dipalsukan klien.
@@ -72,4 +76,22 @@ export const mintaAkun = onCall(opsi, async (req) => {
     tx.set(ref, { ...v, status: "menunggu", waktu: FieldValue.serverTimestamp() });
   });
   return { ok: true };
+});
+
+// ---- Jadwal shift -> ISL HUB (satu arah; ISL HUB tidak punya penyusun jadwal depo) ----
+const hariIniWib = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+async function kirimOidc(badan) {
+  const klien = await new GoogleAuth().getIdTokenClient(ALAMAT_JADWAL_HUB); // audience = alamat fungsi; akun layanan fungsi ini
+  const r = await klien.request({ url: ALAMAT_JADWAL_HUB, method: "POST", data: badan, timeout: 20_000, validateStatus: () => true });
+  if (!r.data || r.data.ok !== true) { const e = new Error("jadwal ditolak"); e.kode = r.data && r.data.kode; e.rinci = r.data && r.data.rinci; throw e; }
+  return r.data.data;
+}
+// Emulator tidak punya OIDC: kirim hanya bila alamat tiruan diberikan lewat JADWAL_HUB_TIRUAN.
+const kirimJadwalKeHub = () => process.env.FUNCTIONS_EMULATOR === "true" && !process.env.JADWAL_HUB_TIRUAN
+  ? Promise.resolve({ dikirim: 0 })
+  : kirimJadwal({ db, kirim: kirimOidc, depoId: DEPO_ID, dari: hariIniWib(), tulisLog: (m, k) => console.warn(m, k || "") });
+export const jadwalBerubah = onDocumentWritten("jadwalShift/{tanggal}", async () => { await kirimJadwalKeHub(); });
+export const jadwalUlang = onSchedule("every 15 minutes", async () => { // coba lagi kiriman yang belum terkirim
+  const s = (await db.doc("jadwalHub/status").get()).data();
+  if (s && s.terkirim === false) await kirimJadwalKeHub();
 });

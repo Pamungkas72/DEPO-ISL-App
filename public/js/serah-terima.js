@@ -7,7 +7,8 @@ import { t, terapkan } from "./bahasa.js";
 
 terapkan();
 const teks = document.getElementById("serah-teks"), kembali = document.getElementById("serah-kembali");
-const kode = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+const frag = new URLSearchParams(location.hash.slice(1)), kode = frag.get("k") || "";
+const tujuan = frag.get("ke") === "absen" ? "absen.html" : "app.html"; // portal: "Absen hari ini" membuka layar absen
 history.replaceState(null, "", location.pathname); // kode tidak tertinggal di riwayat peramban
 
 function gagal() { teks.dataset.i18n = "serah.gagal"; teks.textContent = t("serah.gagal"); kembali.classList.remove("hidden"); }
@@ -18,5 +19,5 @@ try {
   const cred = await signInWithCustomToken(auth, data.token);
   const s = await getDoc(doc(db, "users", cred.user.uid));
   if (!s.exists() || s.data().aktif !== true) { await signOut(auth); throw new Error("nonaktif"); }
-  location.replace("app.html");
+  location.replace(tujuan);
 } catch (e) { gagal(); }

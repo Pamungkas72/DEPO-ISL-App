@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<script src="js/tema.js"></script>
+<title>DEPO ISL — Absen</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/tema-gelap.css" />
+<link rel="stylesheet" href="css/depo.css" />
+<link rel="stylesheet" href="css/absen.css" />
+</head>
+<body data-judul="judul.absen">
+<div class="ab-app">
+  <header class="ab-atas">
+    <b data-i18n="absen.judul">Absen</b>
+    <span class="ab-kanan">
+      <span id="ab-nama" class="ab-nama"></span>
+      <div class="sakelar-bahasa" role="group" data-i18n-aria="bahasa.aria"><button type="button" data-bahasa="id">ID</button><button type="button" data-bahasa="en">EN</button></div>
+      <button type="button" class="ab-keluar" id="keluar" data-i18n="app.keluar">Keluar</button>
+    </span>
+  </header>
+  <div class="ab-badan">
+    <nav class="ab-nav" id="ab-nav" data-i18n-aria="absen.aria_tab" aria-label="Menu absen"></nav>
+    <main class="ab-isi" id="ab-isi" aria-live="polite"><p data-i18n="app.memuat">Memuat…</p></main>
+  </div>
+</div>
+<script type="module" src="js/absen.js"></script>
+</body>
+</html>

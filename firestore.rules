@@ -119,6 +119,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Jadwal shift depo: staf melihat; HANYA Kepala Depo dan Owner menyusun (id = tanggal YYYY-MM-DD). Dikirim satu arah ke ISL HUB oleh fungsi; status kirim (jadwalHub) tertutup untuk klien.
+    match /jadwalShift/{tanggal} {
+      allow read: if staf();
+      allow create, update: if aktif() && peran() in ['head', 'owner']
+        && tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['shifts', 'diubahOleh', 'diubahPada'])
+        && request.resource.data.shifts is map
+        && request.resource.data.diubahOleh == request.auth.uid
+        && request.resource.data.diubahPada == request.time;
+      allow delete: if false;
+    }
+
     // Master sopir/vendor/kendaraan: Admin dan Head.
     match /{koleksi}/{id} {
       allow read, create, update: if koleksi in ['sopir', 'truckingVendors', 'kendaraan'] && adminUp();

@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, collection, getDocs, query, where } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -146,4 +146,25 @@ test('permintaan akun: hanya head ke atas membaca; tidak ada yang menulis dari k
 test('akun nonaktif tidak membaca profilnya sendiri (login menolak)', async () => {
   await assertFails(getDoc(doc(db('nonaktif'), 'users', 'nonaktif')));
   await assertSucceeds(getDoc(doc(db('krani1'), 'users', 'krani1')));
+});
+
+test('jadwal shift: staf membaca; hanya Kepala Depo/Owner menulis; customer dan nonaktif ditolak', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const d = ctx.firestore();
+    await setDoc(doc(d, 'users', 'owner1'), { role: 'owner', entitasId: null, aktif: true });
+    await setDoc(doc(d, 'jadwalShift', '2026-12-21'), { shifts: { krani1: 1 }, diubahOleh: 'head1', diubahPada: new Date() });
+  });
+  const tulis = (uid, id = '2026-12-22', extra = {}) => setDoc(doc(db(uid), 'jadwalShift', id), { shifts: { krani1: 2 }, diubahOleh: uid, diubahPada: serverTimestamp(), ...extra });
+  await assertSucceeds(getDoc(doc(db('krani1'), 'jadwalShift', '2026-12-21')));
+  await assertSucceeds(tulis('head1')); await assertSucceeds(tulis('owner1', '2026-12-23'));
+  for (const uid of ['krani1', 'admin1', 'nonaktif']) await assertFails(tulis(uid));
+  await assertFails(getDoc(doc(db('fwdA'), 'jadwalShift', '2026-12-21')));
+  await assertFails(tulis('fwdA'));
+  await assertFails(tulis('head1', 'bukan-tanggal'));            // id harus tanggal
+  await assertFails(tulis('head1', '2026-12-24', { diubahOleh: 'krani1' })); // stempel milik penulis
+  await assertFails(tulis('head1', '2026-12-24', { sisip: 1 }));  // field asing
+  await assertFails(deleteDoc(doc(db('head1'), 'jadwalShift', '2026-12-21')));
+});
+test('status kirim jadwal ke ISL HUB tertutup untuk semua klien', async () => {
+  for (const uid of ['owner1', 'head1', 'krani1']) { await assertFails(getDoc(doc(db(uid), 'jadwalHub', 'status'))); await assertFails(setDoc(doc(db(uid), 'jadwalHub', 'status'), { terkirim: true })); }
 });
