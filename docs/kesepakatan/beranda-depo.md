@@ -31,3 +31,10 @@ Disepakati Ega, 20 Des 2026. Acuan desain: kanvas "DEPO ISL: desain tampilan sis
 - Palet: Navy dan Oranye ISL (identitas perusahaan). Oranye = aksi utama.
 - Customer hanya dilihat staf; isi beranda tidak pernah tampil ke customer.
 - Perubahan lain saat membangun: berhenti dan tanya.
+
+## Revisi desktop: desain A (keputusan Ega, 21 Des 2026)
+Beranda desktop dibuat lebih kaya informasi; peta penumpukan dipindah ke bawah. Urutan: kartu angka (pertama: **masuk bulan ini**) → empat diagram komposisi stok (ukuran 20/40/45 ft, DG dan non-DG, kondisi baik/perlu repair/sedang repair, tipe kontainer) → tiga kartu (customer terbanyak, stripping dan stuffing hari ini, berita acara kerusakan) → peta penumpukan + peringatan → tren 14 hari + porsi customer.
+- Berita acara kerusakan dan kegiatan stripping/stuffing bisa dibuka dari beranda (di prototipe baru menampilkan toast "belum aktif").
+- "Kargo biji / non biji" diartikan DG dan non-DG (menunggu konfirmasi Ega).
+- Tampilan HP belum diubah (fokus desktop). Angka komposisi fiktif.
+- Usulan A/B/C: `docs/prototipe/beranda-depo-usulan-info.html`.
