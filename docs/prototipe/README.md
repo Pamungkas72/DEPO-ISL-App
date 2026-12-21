@@ -61,3 +61,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo-usulan-pusat-laporan.html` | 3 desain Pusat laporan dan pemberitahuan (per customer, per waktu kirim, dasbor + tabel), desktop dan HP. |
 | `kontainer-depo-usulan-form-laporan.html` | 3 desain ulang formulir Customer baru di Pusat laporan (wizard 4 langkah, dua kartu + pratinjau email, panel samping dengan bagian lipat), desktop dan HP. |
 | `kontainer-depo-usulan-form-masuk.html` | 3 desain ulang formulir Catat kontainer masuk (langkah di lapangan, bon masuk bergaya dokumen, banyak kontainer gaya spreadsheet), desktop dan HP. |
+| `kontainer-depo-usulan-bon-ir.html` | 3 desain cetak A4 Bon muat (TTD ISL, driver, operator alat) dan IR / checklist pemeriksaan fisik (TTD Krani, driver, Admin/Kepala Depo): dua dokumen tabel rapi, visual denah + foto, satu dokumen dua halaman. | Menunggu pilihan Ega (21 Des 2026) |
