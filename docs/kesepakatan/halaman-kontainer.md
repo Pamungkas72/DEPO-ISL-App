@@ -96,3 +96,8 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - Tabel daftar: desain G dipilih (21 Des 2026): kotak pilih semua di judul, kolom Hari berupa batang (hijau, kuning, merah di atas 14 hari), kolom Foto dan Dok terpisah (foto kurang dari 6 berwarna kuning), kolom Aksi per baris (Keluar untuk kontainer di depo bagi Admin Depo ke atas, Detail). HP: baris dua susun dengan menu ⋯ ke detail.
 - Filter: desain D dipilih (21 Des 2026): dialog dua kolom, kategori di kiri (Siapa dan apa, Kontainer, Waktu, Kondisi) dengan lencana jumlah aktif, isian di kanan; HP: daftar kategori, ketuk masuk, lalu kembali. Kondisi berupa satu kolom pilihan. Komponen sama dipakai di Pusat laporan.
 - Laporan Krani (21 Des 2026): data dari layar Krani (kekurangan foto/dokumen/seal dan laporan kondisi fisik rusak) tampil di daftar ini. Kontainer bertanda 🚩 + garis kuning (kurang data) atau merah (rusak), ada tampilan "Laporan Krani", dan kotak laporan di detail dengan tombol "Tandai sudah ditindak" (Admin Depo ke atas; tercatat di riwayat). Urutan daftar: tanggal masuk terbaru di atas. Di aplikasi sebenarnya laporan dikirim dari layar Krani ke dokumen kontainer; di prototipe memakai data tiruan.
+
+## Penghapusan kontainer (usulan, komentar prototipe)
+- **Kepala Depo ke atas**: "Hapus kontainer" (alasan wajib, tercatat di log audit). **Admin Depo**: hanya "Ajukan hapus" (alasan wajib) lalu menunggu Kepala Depo menyetujui atau menolak. **Krani**: tidak ada akses.
+- Kontainer berstatus Ditagih tidak bisa dihapus. Ajuan tampil sebagai tag 🗑 dan filter "Ajuan hapus".
+- Mengubah keputusan lama "tanpa hapus di klien": versi nyata wajib soft delete + log audit; Firestore Rules membatasi ke peran Kepala Depo ke atas.
