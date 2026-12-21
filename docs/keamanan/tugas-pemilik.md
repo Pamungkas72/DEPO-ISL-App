@@ -9,3 +9,5 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Pasang budget dan alert penagihan Blaze.
 - [ ] Rotasi kredensial database lama dan kunci token lama setelah migrasi.
 - [ ] **Actions ke Firebase tanpa kunci rahasia (WIF):** ikuti `docs/panduan/github-actions-firebase.md` (Cloud Shell sekali, environment `deploy` dan `produksi` dengan Required reviewers, tiga variabel, secret `AKUN_AWAL`, perlindungan branch `main`).
+- [ ] Beri akun layanan Cloud Functions peran **Service Account Token Creator** pada dirinya sendiri (agar `tautanFoto` dapat menandatangani URL unduh 5 menit), lalu uji satu tautan foto.
+- [ ] Tambahkan TTL Firestore untuk koleksi `tautan` (field `hapusPada`).

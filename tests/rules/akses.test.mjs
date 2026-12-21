@@ -59,16 +59,19 @@ test('kontrak (tarif/TOP) tidak terbaca forwarder, importir, atau krani', async 
   for (const u of ['fwdA', 'imp1', 'krani1']) await assertFails(getDoc(doc(db(u), 'customers', 'FWD_A', 'kontrak', 'k1')));
   await assertSucceeds(getDoc(doc(db('admin1'), 'customers', 'FWD_A', 'kontrak', 'k1')));
 });
-test('krani membuat catatan dengan stempel server; tidak boleh menulis viewerIds/penanggungId', async () => {
+// Diubah 22 Des 2026: kontainer kini hanya ditulis Cloud Function (kontrak model-data-kontainer §5); uji lama yang mengizinkan krani menulis dari klien diganti.
+test('krani dan admin tidak dapat membuat kontainer dari klien (hanya fungsi)', async () => {
   const ok = { fisik: { stempel: { oleh: 'krani1', waktu: serverTimestamp() } } };
-  await assertSucceeds(setDoc(doc(db('krani1'), 'containers', 'ct_baru'), ok));
+  await assertFails(setDoc(doc(db('krani1'), 'containers', 'ct_baru'), ok));
+  await assertFails(setDoc(doc(db('admin1'), 'containers', 'ct_baru'), { nomor: 'ABCU1000031', status: 'in' }));
   await assertFails(setDoc(doc(db('krani1'), 'containers', 'ct_baru2'), { ...ok, viewerIds: ['FWD_A'] }));
-  await assertFails(setDoc(doc(db('krani1'), 'containers', 'ct_baru3'), { ...ok, penanggungId: 'FWD_A' }));
-  await assertFails(setDoc(doc(db('krani1'), 'containers', 'ct_baru4'), { fisik: { stempel: { oleh: 'admin1', waktu: serverTimestamp() } } }));
 });
-test('krani tidak mengubah viewerIds/penanggung kontainer yang ada', async () => {
-  await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { viewerIds: ['FWD_B'] }));
-  await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { penanggungId: 'FWD_B' }));
+test('tidak ada peran yang mengubah viewerIds/penanggungId/status kontainer dari klien', async () => {
+  for (const u of ['krani1', 'admin1', 'head1']) {
+    await assertFails(updateDoc(doc(db(u), 'containers', 'ct_1'), { viewerIds: ['FWD_B'] }));
+    await assertFails(updateDoc(doc(db(u), 'containers', 'ct_1'), { penanggungId: 'FWD_B' }));
+    await assertFails(updateDoc(doc(db(u), 'containers', 'ct_1'), { status: 'out' }));
+  }
 });
 test('akun nonaktif dan tanpa login ditolak', async () => {
   await assertFails(getDoc(doc(db('nonaktif'), 'containers', 'ct_1')));
@@ -78,11 +81,9 @@ test('kontainer tidak dapat dihapus siapa pun', async () => {
   const { deleteDoc } = await import('firebase/firestore');
   await assertFails(deleteDoc(doc(db('head1'), 'containers', 'ct_1')));
 });
-test('krani boleh mengubah field fisik/damages; terkunci hanya Head', async () => {
-  await assertSucceeds(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { damages: [] }));
-  await env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), 'containers', 'ct_1'), { dikunci: true }); });
-  await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { damages: [1] }));
-  await assertSucceeds(updateDoc(doc(db('head1'), 'containers', 'ct_1'), { damages: [1] }));
+test('kontainer terkunci/damages pun tidak dapat ditulis klien, termasuk Head', async () => {
+  await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { damages: [] }));
+  await assertFails(updateDoc(doc(db('head1'), 'containers', 'ct_1'), { damages: [1] }));
 });
 test('tingkat: owner dan admin_pusat melihat semua; kontrak hanya ditulis admin_pusat/owner', async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
@@ -105,21 +106,28 @@ test('klien tidak pernah menghapus: bahkan owner (hapus hanya lewat fungsi setel
   await assertFails(deleteDoc(doc(db('owner1'), 'customers', 'FWD_A')));
 });
 test('ajuan hapus: semua staf boleh mengajukan, customer tidak', async () => {
-  const aju = (uid) => ({ target: 'containers/ct_1', jenis: 'kontainer', alasan: 'Salah input nomor kontainer', pengaju: uid, status: 'menunggu', waktu: serverTimestamp() });
+  const aju = (uid) => ({ target: 'customers/FWD_A', jenis: 'customer', alasan: 'Salah input nomor kontainer', pengaju: uid, status: 'menunggu', waktu: serverTimestamp() });
   for (const u of ['krani1', 'admin1', 'head1', 'app1']) await assertSucceeds(setDoc(doc(db(u), 'ajuanHapus', 'a_' + u), aju(u)));
   await assertFails(setDoc(doc(db('fwdA'), 'ajuanHapus', 'a_c'), aju('fwdA')));
   await assertFails(setDoc(doc(db('krani1'), 'ajuanHapus', 'a_x'), { ...aju('krani1'), status: 'disetujui' }));
   await assertFails(setDoc(doc(db('krani1'), 'ajuanHapus', 'a_y'), { ...aju('admin1') }));
   await assertFails(setDoc(doc(db('krani1'), 'ajuanHapus', 'a_z'), { ...aju('krani1'), alasan: 'salah' }));
 });
-test('ajuan hapus: hanya owner memutuskan; admin_pusat dan head tidak', async () => {
+test('ajuan hapus kontainer tidak lewat koleksi ini (lewat fungsi kontainerAjuHapus)', async () => {
+  await assertFails(setDoc(doc(db('admin1'), 'ajuanHapus', 'a_ct'), { target: 'containers/ct_1', jenis: 'kontainer', alasan: 'Salah input nomor kontainer', pengaju: 'admin1', status: 'menunggu', waktu: serverTimestamp() }));
+});
+// Diubah 22 Des 2026 (keputusan pemilik): Kepala Depo ke atas memutuskan ajuan hapus, bukan hanya owner.
+test('ajuan hapus: head, admin_pusat, owner memutuskan; admin dan krani tidak', async () => {
   const ref = (u) => doc(db(u), 'ajuanHapus', 'a_krani1');
-  await assertFails(updateDoc(ref('app1'), { status: 'disetujui', diputuskanOleh: 'app1', diputuskanPada: serverTimestamp() }));
-  await assertFails(updateDoc(ref('head1'), { status: 'disetujui', diputuskanOleh: 'head1', diputuskanPada: serverTimestamp() }));
-  await assertFails(updateDoc(ref('owner1'), { status: 'disetujui', diputuskanOleh: 'app1', diputuskanPada: serverTimestamp() }));
-  await assertFails(updateDoc(ref('owner1'), { status: 'disetujui', diputuskanOleh: 'owner1', alasan: 'ubah', diputuskanPada: serverTimestamp() }));
-  await assertSucceeds(updateDoc(ref('owner1'), { status: 'disetujui', diputuskanOleh: 'owner1', diputuskanPada: serverTimestamp() }));
-  await assertFails(updateDoc(ref('owner1'), { status: 'ditolak', diputuskanOleh: 'owner1', diputuskanPada: serverTimestamp() }));
+  const putus = (u, status = 'disetujui', oleh = u) => updateDoc(ref(u), { status, diputuskanOleh: oleh, diputuskanPada: serverTimestamp() });
+  await assertFails(putus('admin1')); await assertFails(putus('krani1'));
+  await assertFails(putus('head1', 'disetujui', 'owner1'));
+  await assertFails(updateDoc(ref('head1'), { status: 'disetujui', diputuskanOleh: 'head1', alasan: 'ubah', diputuskanPada: serverTimestamp() }));
+  await assertSucceeds(putus('head1'));
+  await assertFails(putus('owner1', 'ditolak'));
+  await env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), 'ajuanHapus', 'a_admin1'), { status: 'menunggu' }); });
+  await assertSucceeds(updateDoc(doc(db('app1'), 'ajuanHapus', 'a_admin1'), { status: 'ditolak', diputuskanOleh: 'app1', diputuskanPada: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db('owner1'), 'ajuanHapus', 'a_head1'), { status: 'disetujui', diputuskanOleh: 'owner1', diputuskanPada: serverTimestamp() }));
 });
 test('ajuan hapus: krani hanya membaca ajuannya sendiri; head ke atas membaca semua', async () => {
   await assertSucceeds(getDoc(doc(db('krani1'), 'ajuanHapus', 'a_krani1')));

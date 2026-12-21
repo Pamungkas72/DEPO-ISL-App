@@ -43,33 +43,39 @@ service cloud.firestore {
       }
     }
 
-    // Kontainer. Customer membaca bila entitasnya ada di viewerIds (pemilik atau forwarder pembawa).
+    // Kontainer (kontrak: docs/kesepakatan/model-data-kontainer.md §5). Klien HANYA membaca; semua tulis lewat Cloud Function (Admin SDK).
+    // Customer membaca bila entitasnya ada di viewerIds (diisi server).
     match /containers/{id} {
       allow read: if staf() || (pelanggan() && entitas() in resource.data.viewerIds);
+      allow write: if false;
 
-      // Krani dan admin membuat catatan awal; field penautan hanya server.
-      allow create: if (peran() in ['krani', 'admin'] && aktif())
-        && !request.resource.data.keys().hasAny(['viewerIds', 'penanggungId', 'pembawaId', 'pemilikId', 'karcis'])
-        && request.resource.data.fisik.stempel.oleh == request.auth.uid
-        && request.resource.data.fisik.stempel.waktu == request.time;
-
-      // Update: field penautan dan karcis tidak boleh diubah klien; stempel tidak boleh diubah.
-      allow update: if staf()
-        && !request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['viewerIds', 'penanggungId', 'pembawaId', 'pemilikId', 'karcis', 'keluar'])
-        && (resource.data.get('dikunci', false) == false || headUp());
-      allow delete: if false;
-
-      match /photos/{fotoId} {
+      match /riwayat/{r} { allow read: if staf(); allow write: if false; }
+      match /photos/{f} {
         allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
-        allow create: if staf() && request.resource.data.stempel.oleh == request.auth.uid;
-        allow update: if headUp();   // dibatalkan dengan alasan; foto tidak dihapus
-        allow delete: if false;
-      }
-      match /revisions/{r} {
-        allow read: if adminUp();
         allow write: if false;
       }
+      match /docs/{f} {
+        allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
+        allow write: if false;
+      }
+      match /komentar/{k} { allow read: if staf(); allow write: if false; }
+      // Nomor HP sopir: data pribadi, Krani tidak membaca.
+      match /pribadi/{d} { allow read: if adminUp(); allow write: if false; }
+    }
+
+    // Jadwal stripping/stuffing dan berita acara kerusakan: dibuat dan diubah hanya lewat fungsi.
+    match /kegiatan/{id} { allow read: if staf(); allow write: if false; }
+    match /beritaAcara/{id} { allow read: if adminUp(); allow write: if false; }
+    // Pengaturan Pusat laporan: Admin Depo ke atas membaca; tulis lewat fungsi.
+    match /laporanJadwal/{id} { allow read: if adminUp(); allow write: if false; }
+    // Tautan berbagi ke customer: hanya server (hash token tidak pernah dibuka ke klien).
+    match /tautan/{h} { allow read, write: if false; }
+    // Filter tersimpan: milik akun sendiri.
+    match /tampilanTersimpan/{uid}/item/{id} {
+      allow read, delete: if aktif() && request.auth.uid == uid;
+      allow create, update: if aktif() && request.auth.uid == uid
+        && request.resource.data.keys().size() <= 12
+        && request.resource.data.nama is string && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60;
     }
 
     // Estimasi Tagihan: hanya penanggung tagihan (bukan importir pemilik), Admin, Head. Tulis hanya server.
@@ -90,16 +96,17 @@ service cloud.firestore {
     }
     match /kodeIndeks/{k} { allow read, write: if false; }
 
-    // Ajuan hapus: semua staf boleh mengajukan; HANYA owner memutuskan. Penghapusan sebenarnya oleh Cloud Function (Admin SDK) setelah disetujui; klien tidak pernah menghapus.
+    // Ajuan hapus untuk objek selain kontainer: semua staf mengajukan; Kepala Depo ke atas memutuskan (keputusan pemilik 22 Des 2026). Ajuan hapus KONTAINER lewat fungsi kontainerAjuHapus/kontainerPutusHapus, bukan koleksi ini.
     match /ajuanHapus/{id} {
       allow read: if headUp() || (staf() && resource.data.pengaju == request.auth.uid);
       allow create: if staf()
         && request.resource.data.keys().hasOnly(['target', 'jenis', 'alasan', 'pengaju', 'status', 'waktu'])
         && request.resource.data.status == 'menunggu'
         && request.resource.data.pengaju == request.auth.uid
+        && request.resource.data.target is string && !request.resource.data.target.matches('containers/.*')
         && request.resource.data.waktu == request.time
         && request.resource.data.alasan is string && request.resource.data.alasan.size() >= 10;
-      allow update: if owner() && resource.data.status == 'menunggu'
+      allow update: if headUp() && resource.data.status == 'menunggu'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'diputuskanOleh', 'diputuskanPada', 'catatan'])
         && request.resource.data.status in ['disetujui', 'ditolak']
         && request.resource.data.diputuskanOleh == request.auth.uid;

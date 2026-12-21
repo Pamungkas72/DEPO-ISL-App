@@ -1,19 +1,30 @@
 rules_version = '2';
-// Foto kontainer: maks 1 MB per berkas (aturan upload), hanya JPEG/WebP. Docs: docs/aturan-upload-berkas.md
+// Foto kontainer: < 1 MB, JPEG/WebP. Dokumen: <= 4 MB, PDF/JPEG/PNG. Hanya create (tanpa timpa/hapus). Docs: docs/aturan-upload-berkas.md
 service firebase.storage {
   match /b/{bucket}/o {
     function profil() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
     function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function pemilik(id) {
+      return request.auth != null && profil().aktif == true && profil().role == 'customer'
+        && profil().entitasId in firestore.get(/databases/(default)/documents/containers/$(id)).data.viewerIds;
+    }
     function gambarValid() {
       return request.resource.size < 1024 * 1024
         && request.resource.contentType in ['image/jpeg', 'image/webp'];
     }
+    function dokumenValid() {
+      return request.resource.size <= 4 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png'];
+    }
 
     match /containers/{id}/photos/{file} {
-      allow read: if staf()
-        || (request.auth != null && profil().role == 'customer'
-            && profil().entitasId in firestore.get(/databases/(default)/documents/containers/$(id)).data.viewerIds);
+      allow read: if staf() || pemilik(id);
       allow create: if staf() && gambarValid() && resource == null;
+      allow update, delete: if false;
+    }
+    match /containers/{id}/docs/{file} {
+      allow read: if staf() || pemilik(id);
+      allow create: if staf() && dokumenValid() && resource == null;
       allow update, delete: if false;
     }
 

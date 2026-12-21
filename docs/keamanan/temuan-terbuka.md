@@ -9,4 +9,5 @@ Catat temuan yang belum diperbaiki di sini: tingkat (tinggi/sedang/rendah), loka
 | 3 | Rendah | Login serah-terima dapat dimanfaatkan penyerang yang punya akun aktif (kode untuk akunnya sendiri dikirim sebagai tautan ke korban, berlaku 60 detik). Mitigasi: email akun ditampilkan setelah masuk. Perbaikan penuh: ikat kode ke status acak dari tab asal (perlu rancangan lintas origin) atau App Check. | Terbuka |
 | 4 | Rendah | App Check belum aktif untuk fungsi publik (`mintaAkun`, `tukarKodeMasuk`); batas laju per alamat dan global sudah ada. | Terbuka |
 | 5 | Rendah | TTL Firestore untuk `kodeMasuk` dan `batasLaju`. | Selesai 18 Des 2026 (TTL aktif) |
-
+| 6 | Sedang | `containers` dapat dibaca customer langsung lewat Firestore (viewerIds); field `sopir`, `lapKrani`, `catatan` ikut terbaca (aturan tidak bisa menyaring field). Jalur customer yang disepakati memakai `tautanBaca` (disaring). Sebelum halaman customer berlogin dibuat: pindahkan field internal ke subdokumen staf, atau tutup baca langsung customer. | Terbuka |
+| 7 | Rendah | `tautanFoto` memakai URL bertanda tangan; butuh izin IAM Token Creator bagi akun layanan fungsi (lihat `tugas-pemilik.md`). | Terbuka sampai izin diberikan |
