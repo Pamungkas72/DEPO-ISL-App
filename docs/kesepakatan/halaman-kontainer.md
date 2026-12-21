@@ -88,3 +88,4 @@ Pemilik memilih **desain C (buku besar + keranjang unduhan)**. Prototipe `kontai
 - **Tata letak filter:** dinilai berantakan; 3 usulan gambar di `kontainer-depo-usulan-filter.html`. Menunggu pilihan pemilik sebelum diterapkan ke prototipe.
 - **Filter: dipilih desain A** (tombol Filter + panel berkelompok Siapa dan apa / Kontainer / Waktu / Kondisi; filter aktif tampil sebagai label yang bisa dihapus; HP: panel layar penuh). Diterapkan di daftar dan Pusat laporan (21 Des 2026).
 - **Header:** menu akun selalu di pojok kanan atas satu baris seperti beranda; tombol ID/EN dan terang/gelap cepat disembunyikan di layar sempit (tetap ada di menu akun).
+- **Pencarian:** kotak cari di header dihapus; pencarian ada di bilah daftar bersama tombol Filter (21 Des 2026).
