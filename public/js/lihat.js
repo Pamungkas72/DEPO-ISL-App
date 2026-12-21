@@ -46,7 +46,7 @@ function tombolBerkas(jenis, n, k) {
 function kartu(k) {
   const lewat = lewatBatas(k, S.data.batasHari), b = bahasa();
   const meta = h("dl", "lh-meta");
-  for (const [lbl, val] of [["lihat.f.masuk", fmtTgl(k.tglMasuk, b)], ["lihat.f.keluar", fmtTgl(k.tglKeluar, b)], ["lihat.f.lama", t("lihat.hari", { n: k.hari })]]) meta.append(h("div", "", h("dt", "", t(lbl)), h("dd", "", val)));
+  for (const [lbl, val] of [["lihat.f.masuk", fmtTgl(k.tglMasuk, b)], ["lihat.f.keluar", fmtTgl(k.tglKeluar, b)], ["lihat.f.lama", k.tglMasuk ? t("lihat.hari", { n: k.hari }) : "—"]]) meta.append(h("div", "", h("dt", "", t(lbl)), h("dd", "", val)));
   const salah = h("button", "lh-btn lh-kecil lh-salah", "💬 " + t("lihat.salah")); salah.type = "button";
   salah.addEventListener("click", () => bukaKomentar(k));
   const baris = [k.bl && t("lihat.f.bl") + ": " + k.bl, k.seal && t("lihat.f.seal") + ": " + k.seal].filter(Boolean).join(" · ");

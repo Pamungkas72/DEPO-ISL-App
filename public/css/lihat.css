@@ -15,7 +15,8 @@ body.lihat{margin:0;min-height:100vh;display:flex;flex-direction:column;backgrou
 .sakelar-bahasa button{all:unset;cursor:pointer;padding:6px 12px;min-width:44px;min-height:32px;box-sizing:border-box;text-align:center;font:700 12px Inter,system-ui,sans-serif;color:#fff;opacity:.75}
 .sakelar-bahasa button.is-pilih{background:rgba(255,255,255,.22);opacity:1}
 .sakelar-bahasa button:focus-visible,.lh-tema:focus-visible{outline:2px solid #ffd08a;outline-offset:-2px}
-.lh-tema{all:unset;cursor:pointer;min-width:44px;min-height:34px;box-sizing:border-box;text-align:center;border:1px solid rgba(255,255,255,.4);border-radius:999px;color:#fff;font-size:16px}
+.lh-tema{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:34px;box-sizing:border-box;border:1px solid rgba(255,255,255,.4);border-radius:999px}
+.lh-tema i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:linear-gradient(90deg,#fff 50%,transparent 50%)}
 .lh-isi{flex:1;width:min(1120px,100%);margin:0 auto;padding:20px 16px 32px}
 .lh-isi h1{margin:0 0 4px;font:800 24px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .lh-sub{margin:2px 0;color:var(--mu);font-size:13px}
@@ -25,7 +26,7 @@ body.lihat{margin:0;min-height:100vh;display:flex;flex-direction:column;backgrou
 .lh-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .lh-kpi-k{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
 .lh-kpi-k b{font-size:24px;line-height:1.1}
-.lh-kpi-k span{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh-kpi-k span{font-size:12px;line-height:1.25;color:var(--mu);overflow-wrap:anywhere}
 .lh-kpi-k.wn{border-color:var(--wn)}.lh-kpi-k.wn b{color:var(--wn)}
 .lh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
 .lh-tab{display:inline-flex}
