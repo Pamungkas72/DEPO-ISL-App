@@ -90,3 +90,16 @@ Beranda lama (Laravel, `DashboardController`/`ChartController`) hanya memuat: (1
 | Grafik masuk/keluar 30 hari | Ada (Tren, chip 30 hari) |
 | Grafik invoiced 30 hari | **Belum**: usul seri "Ditagih" di Tren atau kartu terpisah, setelah alur Finance disepakati |
 Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan baru.
+
+## Kartu bisa diklik sebagai filter cepat (21 Des 2026)
+- Permintaan pemilik: kartu di beranda diklik, langsung ke halaman Kontainer dengan filter otomatis sesuai kartu.
+- Sekarang (data contoh): klik membuka halaman Kontainer berisi chip "Filter dari kartu: …" dan tombol Hapus filter. Halaman Kontainer sendiri belum dibangun (sesi terpisah); chip ini diganti filter sungguhan di sana.
+
+| Kartu | Klik | Filter di Kontainer |
+|---|---|---|
+| Masuk bulan ini / Masuk hari ini / Keluar hari ini | seluruh kartu | arah masuk/keluar + rentang tanggal |
+| Perlu tindakanmu | seluruh kartu | kontainer dengan peringatan milik pengguna |
+| Keluar belum ditagih | kartu atau baris umur | status keluar belum ditagih (+ umur) |
+| Lama tinggal | kartu atau batang | di depo (+ rentang hari) |
+| Kargo DG / Tipe kontainer / Porsi customer | kartu atau baris | DG atau tipe atau customer, periode ikut kartu |
+| Tidak diklik | Ranking customer (sudah punya aksi pilih), Tren, Peta, Jadwal, Berita acara | tidak berubah |

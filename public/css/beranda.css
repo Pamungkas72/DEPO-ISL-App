@@ -92,3 +92,4 @@ body.beranda-aktif .seg{display:inline-flex;border:1px solid var(--bd);border-ra
 body.beranda-aktif .seg button{border:0;background:none;color:var(--ink);padding:6px 12px;min-height:36px;font-size:13px}
 body.beranda-aktif .seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
 body.beranda-aktif .seg.sm button{padding:4px 9px;min-height:30px;font-size:12px}
+[data-act=kf]{cursor:pointer}.pn[data-act=kf]:hover{border-color:var(--ac)}.lgd>[data-act=kf]:hover{background:var(--rs);border-radius:6px}
