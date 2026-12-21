@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan tata letak Beranda Depo: 3 desain desktop dan HP</title>
+<meta name="claude:search" content="Tiga usulan tata letak ulang beranda depo yang lebih lega dan tidak ramai, masing-masing versi desktop dan HP. Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#a98bff;--c5:#6b7ea6}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--top:#E2E8F3;--c1:#1F6FD1;--c2:#C2410C;--c3:#007A66;--c4:#6D4FD6;--c5:#50628A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.intro{max-width:1240px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}
+.intro b{color:var(--ink)}.intro ul{margin:6px 0 0;padding-left:18px}
+.wrap{padding:18px 20px 60px;display:flex;flex-direction:column;gap:44px;align-items:center}
+.opt{width:100%;max-width:1240px}
+.opt>h2{font-size:19px;margin:0 0 2px}.opt>p{margin:0 0 12px;color:var(--mu);font-size:13px}
+.pair{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.lbl{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.dsk{flex:1 1 760px}.hp{flex:0 0 330px}
+.frame{background:var(--bg);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:12px;padding:0 16px;height:50px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.logo{width:32px;height:32px;border-radius:9px;background:#fff;color:#12234A;display:grid;place-items:center;font-weight:800;font-size:11px}
+.badge{border:1px solid var(--ac);color:var(--ac);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}
+.shell{display:flex}.rail{width:56px;background:var(--sf);border-right:1px solid var(--bd);padding:12px 0;display:flex;flex-direction:column;gap:12px;align-items:center}
+.rail i{width:28px;height:28px;border-radius:8px;background:var(--rs);display:block}.rail i.on{background:var(--ac)}
+.main{flex:1;padding:22px 26px 26px;display:flex;flex-direction:column;gap:22px}
+.hp .main{padding:14px 14px 16px;gap:14px}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px}
+.hp .pn{padding:14px}
+.pn h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sub{font-size:12px;color:var(--mu);font-weight:400}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g{display:grid;gap:22px}.hp .g{gap:12px}
+.big{font-size:40px;font-weight:800;line-height:1.05}.hp .big{font-size:32px}
+.mid{font-size:26px;font-weight:800;line-height:1.1}
+.up{color:var(--ok);font-size:12px;font-weight:700}.dn{color:var(--bad);font-size:12px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}.row:first-of-type{border-top:0}
+.row b{margin-left:auto}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.pill{white-space:nowrap;flex:none;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}
+.pill.w{color:var(--wn);border-color:var(--wn)}.pill.b{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);overflow:hidden}
+.tabs span{padding:9px 14px;font-size:13px;color:var(--mu);white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ac)}
+.more{color:var(--ac);font-size:12px;font-weight:700;white-space:nowrap}
+.bnav{display:flex;justify-content:space-around;padding:10px 0;background:var(--sf);border-top:1px solid var(--bd)}
+.bnav i{width:24px;height:24px;border-radius:7px;background:var(--rs)}.bnav i.on{background:var(--ac)}
+.acc{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--bd);font-weight:700}
+.note{margin-top:10px;font-size:13px;color:var(--mu)}.note b{color:var(--ink)}
+.src{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mu);font-size:12px}.src a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="ctl"><h1>Usulan tata letak Beranda Depo<small>3 desain, masing-masing desktop dan HP. Data fiktif.</small></h1>
+<div class="seg" role="group" aria-label="Tema"><button aria-pressed="true" data-t="dark">Gelap</button><button aria-pressed="false" data-t="light">Terang</button></div></div>
+<div class="intro"><b>Yang dibenahi dari tata letak sekarang:</b> terlalu sempit, terlalu banyak kartu sekaligus, sulit dibaca lama.
+<ul><li><b>Satu pertanyaan per layar:</b> angka terpenting dulu, rincian baru muncul bila dibuka.</li>
+<li><b>Ruang napas:</b> jarak antar kartu lebih besar, maksimal 5 blok terlihat sekaligus, 1 angka besar per kartu.</li>
+<li><b>Grid tetap:</b> semua kartu sejajar pada kolom yang sama; HP satu kolom.</li>
+<li><b>Warna hemat:</b> oranye hanya untuk yang perlu tindakan; sisanya netral.</li></ul></div>
+<div class="wrap" id="w"></div>
+<div class="src">Acuan riset: <a href="https://www.domo.com/learn/article/dashboard-design-examples-best-practices">Domo</a>, <a href="https://www.designrush.com/agency/ui-ux-design/trends/dashboard-design-principles">DesignRush</a>, <a href="https://smashingmagazine.com/2025/09/ux-strategies-real-time-dashboards/">Smashing Magazine</a>, <a href="https://fuselabcreative.com/how-to-design-a-mobile-dashboard/">Fuselab</a>.</div>
+<script>
+const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+const rail=()=>`<div class="rail"><i class="on"></i><i></i><i></i><i></i><i></i></div>`;
+const hdr=(hp)=>`<div class="hdr"><div class="logo">ISL</div><b>Depo ISL</b><span class="sub el">HLC</span><span class="badge" style="margin-left:auto">Admin Depo</span></div>`;
+const bnav=`<div class="bnav"><i class="on"></i><i></i><i></i><i></i></div>`;
+const pn=(h,sub,body,more)=>`<div class="pn"><h3><span class="el">${h}</span>${more?`<span class="more">${more}</span>`:`<span class="sub">${sub||''}</span>`}</h3>${body}</div>`;
+const hero=(l,n,s,d)=>`<div class="pn"><div class="sub">${l}</div><div class="big">${n}</div><div class="${d<0?'dn':'up'}">${d<0?'▼':'▲'} ${Math.abs(d)} ${s}</div></div>`;
+function donut(parts,c,sz=110){const T=parts.reduce((s,p)=>s+p[1],0);let a=-90,r=44,o='';parts.forEach((p,i)=>{const d=p[1]/T*360,x1=50+r*Math.cos(a*Math.PI/180),y1=50+r*Math.sin(a*Math.PI/180);a+=d;const x2=50+r*Math.cos((a-.5)*Math.PI/180),y2=50+r*Math.sin((a-.5)*Math.PI/180);o+=`<path d="M${x1} ${y1}A${r} ${r} 0 ${d>180?1:0} 1 ${x2} ${y2}" stroke="${C[i]}" stroke-width="11" fill="none"/>`});
+return `<div style="display:flex;align-items:center;gap:16px"><svg width="${sz}" height="${sz}" viewBox="0 0 100 100" style="flex:none">${o}<text x="50" y="56" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="800">${c}</text></svg><div style="flex:1">${parts.map((p,i)=>`<div class="row" style="padding:5px 0;border:0"><span class="dot" style="background:${C[i]}"></span>${p[0]}<b>${Math.round(p[1]/T*100)}%</b></div>`).join('')}</div></div>`}
+function line(h=120,w=520,col='var(--c1)'){const pts=[40,52,44,60,48,66,58,72,64,70,80,74,88,82];const s=pts.map((v,i)=>`${i*w/13},${h-v*h/100}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline points="${s}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+const ub=()=>`<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 10px"><i style="flex:19;background:var(--c1)"></i><i style="flex:14;background:var(--c2)"></i><i style="flex:9;background:var(--c3)"></i><i style="flex:5;background:var(--c4)"></i></div>`;
+const rk=n=>['PT Contoh Satu','PT Contoh Dua','PT Contoh Tiga','PT Contoh Empat','PT Contoh Lima'].slice(0,n).map((c,i)=>`<div class="row"><span class="el" style="flex:1">${i+1}. ${c}</span><b>${[142,118,96,71,58][i]}</b></div>`).join('');
+const todo=()=>`<div class="row"><span class="pill w">⚠ 5</span><span class="el">Keluar lebih 30 hari belum ditagih</span><span class="more">Buka</span></div><div class="row"><span class="pill b">✖ 2</span><span class="el">Berita acara belum ditandatangani</span><span class="more">Buka</span></div><div class="row"><span class="pill">⏱ 3</span><span class="el">Jadwal stripping hari ini</span><span class="more">Buka</span></div>`;
+const act=()=>`<div class="row"><span class="el" style="flex:1">Stripping ABCU 100003 1</span><span class="pill">Antri</span></div><div class="row"><span class="el" style="flex:1">Stuffing PT Contoh Dua</span><span class="pill">Berjalan</span></div><div class="row"><span class="el" style="flex:1">Stripping ABCU 100004 2</span><span class="pill">Rencana</span></div>`;
+const map=h=>`<svg viewBox="0 0 400 ${h}" width="100%" height="${h}">${Array.from({length:24},(_,i)=>`<rect x="${12+(i%8)*48}" y="${12+Math.floor(i/8)*((h-24)/3)}" width="40" height="${(h-24)/3-8}" rx="5" fill="var(--c1)" opacity="${.25+((i*7)%5)*.15}"/>`).join('')}</svg>`;
+const kp=(l,n,d)=>`<div class="pn" style="padding:14px 16px"><div class="sub">${l}</div><div class="mid">${n}</div><div class="${d<0?'dn':'up'}">${d<0?'▼':'▲'} ${Math.abs(d)}</div></div>`;
+const dsk=(inner)=>`<div class="dsk"><p class="lbl">Desktop</p><div class="frame">${hdr()}<div class="shell">${rail()}<div class="main">${inner}</div></div></div></div>`;
+const hp=(inner)=>`<div class="hp"><p class="lbl">HP</p><div class="frame">${hdr(1)}<div class="main">${inner}</div>${bnav}</div></div>`;
+const DG=[['Non-DG',81],['DG',19]],TP=[['Dry',69],['High cube',16],['Reefer',7],['Lainnya',8]];
+const opts=[
+{h:'Desain 1: Fokus Hari Ini',p:'Satu halaman mengalir ke bawah: 1 angka utama, lalu hal yang perlu tindakan, lalu ringkasan. Rincian dibuka lewat "Lihat semua". Paling tenang dan paling mudah dibaca.',
+ note:'<b>Cocok bila:</b> beranda dibuka sekilas oleh Admin, Kepala Depo, dan HQ. <b>Kurang bila:</b> ingin melihat banyak grafik sekaligus.',
+ d:dsk(`<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start">${hero('Masuk bulan ini (Des 2026)',238,'dibanding bulan lalu',18)}${pn('Perlu tindakan','',todo())}</div>
+ ${pn('Tren masuk dan keluar','14 hari terakhir',line(150,700),'Ubah periode')}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">${pn('Customer terbanyak','',rk(3),'Lihat semua')}${pn('Kegiatan stripping dan stuffing','',act(),'Lihat semua')}</div>
+ <div class="acc" style="border:1px solid var(--bd);border-radius:14px;padding:14px 18px;background:var(--sf)"><span>Komposisi, lama tinggal, peta penumpukan</span><span class="more">Buka ▾</span></div>`),
+ m:hp(`${hero('Masuk bulan ini',238,'dari bulan lalu',18)}${pn('Perlu tindakan','',todo())}${pn('Tren 14 hari','',line(90,300),'Periode')}${pn('Customer terbanyak','',rk(3),'Semua')}<div class="pn"><div class="acc" style="border:0;padding:0"><span>Kegiatan stripping dan stuffing</span><span class="more">▾</span></div><div class="acc"><span>Komposisi kontainer</span><span class="more">▾</span></div><div class="acc"><span>Peta penumpukan</span><span class="more">▾</span></div></div>`)},
+{h:'Desain 2: Tab Topik',p:'Baris 4 angka kunci tetap di atas; di bawahnya tab Ringkasan, Komposisi, Customer, Kegiatan, Peta. Hanya satu topik terlihat, jadi kartu bisa besar dan lega.',
+ note:'<b>Cocok bila:</b> pegawai punya tugas berbeda (admin ke Kegiatan, HQ ke Customer). <b>Kurang bila:</b> ingin semua terlihat tanpa klik.',
+ d:dsk(`<div class="g" style="grid-template-columns:repeat(4,1fr)">${kp('Masuk bulan ini',238,18)}${kp('Di depo sekarang','1.204',-12)}${kp('Keluar belum ditagih',47,5)}${kp('Rata-rata tinggal','9,4 hr',-1)}</div>
+ <div class="tabs"><span class="on">Komposisi</span><span>Customer</span><span>Kegiatan</span><span>Peta</span><span>Tren</span></div>
+ <div class="g" style="grid-template-columns:1fr 1fr;align-items:start">${pn('Kargo DG dan non-DG','336 unit',donut(DG,336,130))}${pn('Tipe kontainer','1 tahun terakhir',donut(TP,'2.840',130))}</div>
+ <div class="g" style="grid-template-columns:1fr 1fr">${pn('Keluar belum ditagih','47 kontainer',ub()+'<div class="sub">0–7 hari 19 · 8–14 hari 14 · 15–30 hari 9 · >30 hari 5</div>')}${pn('Lama tinggal di depo','rata-rata 9,4 hari',line(60,400,'var(--c3)'))}</div>`),
+ m:hp(`<div class="g" style="grid-template-columns:1fr 1fr">${kp('Masuk bulan ini',238,18)}${kp('Di depo',"1.204",-12)}${kp('Belum ditagih',47,5)}${kp('Rata-rata tinggal','9,4 hr',-1)}</div>
+ <div class="tabs"><span class="on">Komposisi</span><span>Customer</span><span>Kegiatan</span><span>Peta</span></div>${pn('Kargo DG dan non-DG','',donut(DG,336,100))}${pn('Tipe kontainer','1 tahun',donut(TP,'2.840',100))}${pn('Keluar belum ditagih','47',ub())}`)},
+{h:'Desain 3: Dua Kolom, Utama dan Samping',p:'Kolom kiri lebar untuk bacaan utama (angka, tren, komposisi). Kolom kanan sempit "Perlu tindakan" yang selalu terlihat. Ruang desktop terpakai penuh tanpa menumpuk kartu.',
+ note:'<b>Cocok bila:</b> beranda dipantau sepanjang hari dan tugas tindak lanjut harus selalu terlihat. <b>Kurang bila:</b> layar kecil (kolom kanan turun ke bawah angka utama di HP).',
+ d:dsk(`<div style="display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start"><div style="display:flex;flex-direction:column;gap:22px">
+ <div class="g" style="grid-template-columns:1fr 1fr">${hero('Masuk bulan ini',238,'dari bulan lalu',18)}${hero('Di depo sekarang','1.204','dari bulan lalu',-12)}</div>
+ ${pn('Tren masuk dan keluar','14 hari terakhir',line(130,600),'Ubah periode')}
+ <div class="g" style="grid-template-columns:1fr 1fr;align-items:start">${pn('Kargo DG','336 unit','<div class="mid">19%</div><div class="sub">kargo berbahaya (DG)</div><div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-top:12px"><i style="flex:81;background:var(--c1)"></i><i style="flex:19;background:var(--c2)"></i></div>')}${pn('Customer terbanyak','',rk(3),'Semua')}</div></div>
+ <div style="display:flex;flex-direction:column;gap:22px">${pn('Perlu tindakan','',todo())}${pn('Kegiatan hari ini','',act(),'Semua')}${pn('Peta penumpukan','',map(90),'Buka')}</div></div>`),
+ m:hp(`${hero('Masuk bulan ini',238,'dari bulan lalu',18)}${pn('Perlu tindakan','',todo())}${pn('Tren 14 hari','',line(90,300),'Periode')}${pn('Kargo DG dan non-DG','',donut(DG,336,90))}${pn('Peta penumpukan','',map(80),'Buka')}`)}
+];
+document.getElementById('w').innerHTML=opts.map(o=>`<section class="opt"><h2>${o.h}</h2><p>${o.p}</p><div class="pair">${o.d}${o.m}</div><div class="note">${o.note}</div></section>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+</script>
+</body></html>
