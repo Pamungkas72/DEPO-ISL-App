@@ -41,3 +41,10 @@ Beranda desktop dibuat lebih kaya informasi; peta penumpukan dipindah ke bawah. 
 - Menu samping desktop bisa **dilipat/dibuka** (ikon saja ↔ ikon + nama, cukup klik logo); awal: terlipat. Logo ISL asli (dari ikon situs depo-isl-1) menggantikan kotak "ISL" di desktop dan HP.
 - Kartu "Ukuran kontainer" dihapus (dinilai kurang penting); diganti **Lama tinggal di depo** (0–7, 8–14, 15–30, >30 hari; dari `ct_tanggal_masuk`/`ct_lama_hari`). Kandidat informasi lain dari data lama: keluar belum ditagih (`status` get_out vs invoiced), ekspor vs impor (`ct_ei`), isi vs kosong (`ct_type_2`), top trucking (`ct_trucking`), jenis stripping (`stripping` 1/2), rusak per customer (`ct_rusak`), rata-rata lama tinggal bulan ini. Menunggu pilihan Ega.
 - Kartu pertama baris komposisi diganti **Keluar belum ditagih** (jumlah kontainer keluar tanpa invoice + umur sejak keluar 0–7, 8–14, 15–30, >30 hari, dalam batang bertumpuk; tombol "Lihat daftar" untuk Admin Pusat ke atas). Sumber: `status` get_out vs invoiced. "Lama tinggal" ditarik; bisa dipasang lagi di tempat lain.
+
+## Usulan: alur "keluar → ditagih" dengan akun Finance ISL Hub (21 Des 2026, menunggu persetujuan Ega)
+Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum ditagih"; depo menginformasikan kontainer sudah keluar, Finance yang menagih dan mengonfirmasi status sudah ditagih.
+- Depo mencatat kontainer keluar → muncul di antrean "Perlu ditagih" Finance (ISL Hub).
+- Finance menagih, lalu menandai "Sudah ditagih" (nomor invoice dan tanggal). Status kontainer: keluar → ditagih (padanan `get_out` → `invoiced` di sistem lama).
+- Kartu di beranda depo hanya **membaca** status itu; pegawai depo tidak mengubahnya dan tidak melihat nominal.
+- Pertanyaan terbuka: satu invoice untuk banyak kontainer atau per kontainer; perlu notifikasi ke Finance; apakah Finance juga membuka beranda depo. Kode belum ditulis sebelum disepakati.
