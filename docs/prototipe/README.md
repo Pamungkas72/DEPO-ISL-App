@@ -59,3 +59,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo-usulan-filter-2.html` | Putaran 2: 3 alternatif tata letak filter (dialog berkategori, kalimat, filter di judul kolom), desktop dan HP. |
 | `kontainer-depo-usulan-tabel.html` | 3 desain tabel daftar Kontainer (tabel padat + aksi, baris kaya informasi, kartu berfoto), desktop dan HP. |
 | `kontainer-depo-usulan-pusat-laporan.html` | 3 desain Pusat laporan dan pemberitahuan (per customer, per waktu kirim, dasbor + tabel), desktop dan HP. |
+| `kontainer-depo-usulan-form-laporan.html` | 3 desain ulang formulir Customer baru di Pusat laporan (wizard 4 langkah, dua kartu + pratinjau email, panel samping dengan bagian lipat), desktop dan HP. |
