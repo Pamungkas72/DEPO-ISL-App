@@ -43,6 +43,15 @@ jobs:
           npm run uji:fungsi
           npm run uji:tampilan
 
+      # Tanda versi di aplikasi: nomor PR dari judul commit gabungan "(#NN)" atau "Merge pull request #NN"; hanya angka yang dipakai.
+      - name: Tulis versi build
+        run: |
+          pr="$(git log -1 --format=%s | grep -oE '\(#[0-9]+\)$|^Merge pull request #[0-9]+' | grep -oE '[0-9]+' | head -n1 || true)"
+          sha="$(git rev-parse --short=7 HEAD)"
+          waktu="$(TZ=Asia/Jakarta date +'%Y-%m-%d %H:%M') WIB"
+          sed -i "s|^window.DEPO_VERSI = .*|window.DEPO_VERSI = { pr: \"$pr\", sha: \"$sha\", waktu: \"$waktu\" };|" public/js/versi.js
+          grep -n "DEPO_VERSI =" public/js/versi.js
+
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}

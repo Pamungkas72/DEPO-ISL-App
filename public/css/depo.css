@@ -22,3 +22,6 @@
 .app-aksi .btn-primary { width: auto; padding: 0 20px; min-height: 44px; }
 .serah-kartu { text-align: center; }
 .login-hint a { text-decoration: underline; }
+
+/* Tanda versi (versi.js): kecil, tidak menangkap klik, mengikuti tema lewat --muted. */
+.depo-versi{position:fixed;top:2px;right:6px;z-index:40;font:10px/1 Inter,system-ui,sans-serif;color:var(--muted,#5d7085);opacity:.8;pointer-events:none;white-space:nowrap}
