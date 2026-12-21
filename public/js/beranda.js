@@ -75,7 +75,7 @@ const bars=d.map((x,i)=>{const h=Math.max(4,x[1]/mx*H),bx=6+i*57,c=i>1?'var(--wn
 return `<section class="pn" style="padding:14px 16px"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><h2 class="el" style="flex:1">${t('dx.lama')}</h2><span class="sub">${t('dx.lt.days')}</span></div><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:26px;font-weight:800;line-height:1.1">${S.lang==='en'?'9.4':'9,4'}</span><span class="sub el">${t('dx.lt.avg')}</span><span class="st s-wn" style="margin-left:auto">◆ ${t('dx.lt.old',{n:old})}</span></div><svg viewBox="0 0 ${W} ${H+34}" width="100%" role="img" aria-label="${t('dx.lama')}" style="display:block;margin-top:2px">${bars}</svg></section>`}
 const ACTBASE={strip:{done:2,run:1,queue:1},stuff:{done:2,run:0,queue:2}};
 const SJ={run:['wn','◆','dx.s.run'],queue:['nt','○','dx.s.queue'],plan:['nt','○','sj.st.plan'],done:['ok','●','dx.s.done']};
-const dfmt=d=>d.slice(8).replace(/^0/,'')+' '+t('sj.mon');
+const dfmt=d=>d.slice(8).replace(/^0/,'')+' '+MONTHS[S.lang==='en'?'en':'id'][+d.slice(5,7)-1];
 function actCount(k){const c={...ACTBASE[k]};S.acts.filter(a=>a.k===k).forEach(a=>{c[a.st==='plan'?'queue':a.st]++});return c}
 function custCard(){const d=DX.cust,Tb=d.reduce((s,x)=>s+x[1],0),tot=S.share==='year'?2612:rangeIn(),sz=S.nav?66:88,r=sz/2-9,C=2*Math.PI*r;let off=0;const lb=x=>x.startsWith('dx.')?t(x):x,per=S.share==='year'?t('sh.year'):rangeLabel();
 const arcs=d.map((x,i)=>{const l=x[1]/Tb*C,a=`<circle r="${r}" cx="${sz/2}" cy="${sz/2}" fill="none" stroke="var(--s${i+1})" stroke-width="14" stroke-dasharray="${Math.max(l-2,.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`;off+=l;return a}).join('');
@@ -128,7 +128,7 @@ document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',
 }
 let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
 function act(el){const a=el.dataset.act,v=el.dataset.v;
-if(a==='screen')S.screen=v;else if(a==='role'){S.role=v;if(S.page!=='home'&&!NAV.some(n=>n[0]===S.page&&rank()>=n[1]))S.page='home'}else if(a==='lang'){setBahasa(v);return}else if(a==='theme'){window.ISLTema.set(v);S.theme=v}else if(a==='keluar'){KELUAR();return}
+if(a==='lang'){setBahasa(v);return}else if(a==='theme'){window.ISLTema.set(v);S.theme=v}else if(a==='keluar'){KELUAR();return}
 else if(a==='rng'){S.rg=v;S.pop=false;S.rerr=false;S.hov=999}else if(a==='rngpop'){S.pop=!S.pop;S.rerr=false;render();if(S.pop)document.getElementById('rg-from').focus();return}else if(a==='rngapply'){const f=document.getElementById('rg-from').value,e=document.getElementById('rg-to').value;S.draft={from:f,to:e};const a1=Date.parse(f),b1=Date.parse(e),n=Math.round((b1-a1)/DAYMS)+1;if(!(a1>=YEAR0&&b1<=END&&n>=2&&n<=92)){S.rerr=true;render();document.getElementById('rg-from').focus();return}S.cust={from:a1,to:b1};S.rg='cust';S.pop=false;S.rerr=false;S.hov=999}else if(a==='share'){S.share=v}else if(a==='navtg')S.nav=!S.nav;else if(a==='tbl')S.tbl=!S.tbl;else if(a==='slot')S.slot={b:+el.dataset.b,i:+el.dataset.i};else if(a==='hov')S.hov=+v;else if(a==='rk')S.rk=+v;else if(a==='page')S.page=v;
 else if(a==='cta'){toast(t('toast.cta',{a:t(v)}));return}else if(a==='sjnew'){sjForm();return}else if(a==='tk'){sjTicket(+v);return}
 render()}
@@ -136,7 +136,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=false;render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][role=button]')){e.preventDefault();act(e.target)}});
 
 const PERAN = { owner: "owner", admin_pusat: "hq", head: "head", admin: "admin" };
-export const bisaBeranda = (peran) => peran in PERAN;
+export const bisaBeranda = (peran) => Object.hasOwn(PERAN, peran);
 export function mulaiBeranda({ peran, email, keluar }) {
   S.role = PERAN[peran]; S.email = email || ""; KELUAR = keluar;
   document.body.classList.add("beranda-aktif");
