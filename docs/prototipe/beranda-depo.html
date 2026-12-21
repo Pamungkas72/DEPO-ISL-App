@@ -51,7 +51,7 @@ h2{margin:0;font-size:15px;font-weight:700}
 .kpi{height:92px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center}
 .hp .kpi{height:76px;padding:10px 14px}
 .kpi .n{font-size:34px;font-weight:800;line-height:1.1}.hp .kpi .n{font-size:26px}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.bnt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:stretch}.bnt>*{display:flex;flex-direction:column;gap:20px;min-width:0}.bnt>*>.pn{flex:1}.bnt .kpi{height:auto;min-height:84px}.bnt .kpi .el{white-space:normal}.bnt .kpi>div:last-child{flex-wrap:wrap;gap:2px 10px}.c8{grid-column:span 8}.c4{grid-column:span 4}.c7{grid-column:span 7}.c5{grid-column:span 5}.row2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 :root[data-theme=dark]{--s4:#a98bff;--s5:#6B7FA8}:root[data-theme=light]{--s4:#6D4FD6;--s5:#7C8DB0}
 .dnut{display:flex;align-items:center;gap:12px}.lgd{display:flex;flex-direction:column;gap:3px;font-size:12px;flex:1}.lgd div{display:flex;align-items:center;gap:6px}.lgd b{margin-left:auto}
@@ -241,8 +241,8 @@ const map=`<section class="pn" style="padding:16px 18px"><div style="display:fle
 const al=`<section class="pn" style="padding:14px 16px 6px" aria-label="${t('al.title')}"><div style="display:flex;align-items:center"><h2 style="flex:1">${t('al.title')}</h2><span class="st s-nt">${t('al.items',{n:v.length})}</span></div>${alertsHtml(false)}</section>`;
 const alHp=`<section><div style="display:flex;align-items:center"><h2 style="flex:1">${t('al.title')}</h2><span class="st s-nt">${t('al.items',{n:v.length})}</span></div>${alertsHtml(true)}</section>`;
 const rkc=`<section class="pn" style="padding:16px 18px 14px">${rankHtml()}</section>`;
-if(hp)return kpis()+map+alHp+rkc+trendCard(true);
-return kpis()+`<div class="row4">${['ub','dg','lt','tipe'].map(k=>k==='ub'?ubCard():k==='lt'?ltCard():donutCard(k)).join('')}</div><div class="row3">${rkc}${actCard()}${baCard()}</div><div class="row2">${map}${al}</div><div class="row3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start">${trendCard(false)}${custCard()}</div>`}
+if(hp)return kpis()+map+alHp+ubCard()+actCard()+baCard()+ltCard()+donutCard('dg')+donutCard('tipe')+rkc+trendCard(true)+custCard();
+return `<div class="bnt"><div class="c8">${kpis()}${map}</div><div class="c4">${al}${ubCard()}</div><div class="c4">${actCard()}</div><div class="c4">${baCard()}</div><div class="c4">${ltCard()}</div><div class="c4">${donutCard('dg')}</div><div class="c4">${donutCard('tipe')}</div><div class="c4">${custCard()}</div><div class="c7">${rkc}</div><div class="c5">${trendCard(false)}</div></div>`}
 function pageHtml(){if(S.page==='home')return homeHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
 function render(){closeModal();const hp=S.screen==='hp',{v}=alerts(),nb=v.filter(a=>a.sev==='bad').length,nw=v.filter(a=>a.sev==='wn').length;
 document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;

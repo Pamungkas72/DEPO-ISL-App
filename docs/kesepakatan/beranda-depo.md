@@ -64,3 +64,8 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - **Penjadwalan stripping/stuffing**: semua pegawai depo boleh membuat jadwal; customer tidak.
 - **Karcis**: ukuran **A5 untuk semua karcis depo** (menggantikan A4 untuk karcis; dokumen lain tetap A4).
 - **Alur Finance "keluar → ditagih"**: belum disepakati, dibahas lagi.
+
+## Tata letak ulang (dipilih pemilik, 21 Des 2026): Desain 3 "Peta Jadi Panggung (Bento)"
+- Informasi tetap sama; hanya penempatan. Desktop: grid 12 kolom jarak 20 px. Kiri (8 kolom) KPI + Peta penumpukan; kanan (4) Peringatan + Keluar belum ditagih; lalu baris 3 kartu (Stripping/stuffing, Berita acara, Lama tinggal), baris 3 kartu (Kargo DG, Tipe kontainer, Porsi customer), lalu Customer terbanyak (7) + Tren (5).
+- HP: satu kolom: KPI, peta, peringatan, lalu kartu lain berurutan.
+- Beranda dianggap cukup; pembahasan berlanjut ke halaman lain.
