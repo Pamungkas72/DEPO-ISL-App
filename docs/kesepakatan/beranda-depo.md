@@ -79,3 +79,14 @@ Komentar Ega: akun Finance di ISL Hub perlu terhubung dengan kartu "Keluar belum
 - **Data masih contoh** (keputusan pemilik: data tiruan dulu); lencana "Data contoh" selalu terlihat. Sambungan ke Firestore menyusul setelah migrasi/struktur data disepakati.
 - Menu "Akun dan pengaturan": bahasa, tema, keluar. Halaman lain (Kontainer dll.) masih "segera".
 - Seluruh isi prototipe ikut terbawa (termasuk pilihan tanggal Tren dan jadwal stripping/stuffing). Belum ditinjau agent `peninjau` dan belum di-deploy.
+
+## Perbandingan dengan beranda sistem lama (21 Des 2026)
+Beranda lama (Laravel, `DashboardController`/`ChartController`) hanya memuat: (1) tiga angka "Hari ini": kontainer masuk, kontainer keluar, **invoice** (jumlah berstatus `invoiced` hari ini); (2) grafik kontainer masuk/keluar 30 hari; (3) grafik kontainer **invoiced** 30 hari.
+| Fitur lama | Di beranda baru |
+|---|---|
+| Masuk hari ini | Ada |
+| Keluar hari ini | Ada |
+| Invoice hari ini | **Belum**: butuh alur Finance "keluar → ditagih" (masih dibahas) |
+| Grafik masuk/keluar 30 hari | Ada (Tren, chip 30 hari) |
+| Grafik invoiced 30 hari | **Belum**: usul seri "Ditagih" di Tren atau kartu terpisah, setelah alur Finance disepakati |
+Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan baru.
