@@ -41,7 +41,12 @@ jobs:
       - name: Deploy fungsi
         run: |
           set -o pipefail
-          npx firebase deploy --only functions --non-interactive --project depo-isl-1 2>&1 | tee "$RUNNER_TEMP/hasil.txt"
+          # Fungsi yang sudah berhasil dilewati; ulangan hanya memasang sisanya setelah kuota CPU revisi lama lepas.
+          for n in 1 2 3; do
+            if npx firebase deploy --only functions --non-interactive --project depo-isl-1 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; then exit 0; fi
+            echo "Percobaan $n gagal"; [ "$n" = 3 ] || sleep 60
+          done
+          exit 1
       - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
         if: always()
         run: |
