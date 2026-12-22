@@ -277,3 +277,12 @@ test('lihat.css: warna komponen hanya lewat variabel tema (hex/rgb hanya di blok
     assert.doesNotMatch(l.replace(/mask-image:[^;}]*/g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(/, `lihat.css baris ${i + 1}`);
   });
 });
+
+test('alasan galat server, penanda perangkat, filter importir', () => {
+  const g = (alasan) => L.jenisGalat({ code: 'functions/permission-denied', details: { alasan } });
+  for (const a of ['batas-perangkat', 'perlu-kode', 'kode-salah', 'kode-habis', 'email-belum-aktif', 'kirim-gagal']) assert.equal(g(a), a);
+  const p = L.buatPenanda(); assert.equal(p.length, 43); assert.ok(L.penandaSah(p)); assert.notEqual(p, L.buatPenanda()); assert.equal(L.penandaSah('pendek'), false);
+  const d = [{ pemilik: 'PT Beta', kelompok: 'depo' }, { pemilik: 'PT Alfa', kelompok: 'depo' }, { pemilik: '', kelompok: 'depo' }, { pemilik: 'PT Beta', kelompok: 'depo' }];
+  assert.deepEqual(L.daftarImportir(d), ['PT Alfa', 'PT Beta']);
+  assert.equal(L.saring(d, { ...L.filterKosong(), im: 'PT Beta' }, 14).length, 2);
+});

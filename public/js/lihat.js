@@ -7,6 +7,7 @@ import {
   UKURAN_HALAMAN, bolehZip, jumlahFilter, binGrafik,
 } from "./lihat-logika.js";
 import { bacaTautan, kirimKomentar, mintaData } from "./lihat-api.js";
+import { pasangKode, tampilKode } from "./lihat-kode.js";
 import { h, ikon, tombol, tampil, kosongkan, simpanIsian } from "./lihat-dom.js";
 import { S, hook, MQ, sempit, semua, tersaring, kontainerById, diperluas } from "./lihat-keadaan.js";
 import { isiDaftar } from "./lihat-daftar.js";
@@ -88,6 +89,7 @@ function gambarTag() {
   const fi = (iso) => (iso ? new Intl.DateTimeFormat(b === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z")) : "…");
   if (f.d1 || f.d2) e.append(tag("dr", t("lihat.tag.masuk") + " " + fi(f.d1) + " – " + fi(f.d2)));
   if (nar && f.st !== "all") e.append(tag("st", t(f.st === "depo" ? "lihat.depo" : "lihat.keluar")));
+  if (f.im) e.append(tag("im", f.im));
   if (f.ar) e.append(tag("ar", L2[f.ar]));
   if (f.uk) e.append(tag("uk", f.uk + "'"));
   if (f.lm) e.append(tag("lm", L2[f.lm]));
@@ -130,16 +132,20 @@ function gambarTema() {
 function galat(jenis) {
   tampil($("lh-muat"), false); tampil($("lh-data"), false); tampil($("lh-galat"), true);
   $("lh-galat-teks").textContent = t("lihat.galat." + jenis);
-  tampil($("lh-coba"), jenis !== "tidakberlaku");
+  tampil($("lh-coba"), !["tidakberlaku", "batas-perangkat"].includes(jenis));
   S.jenisGalat = jenis;
 }
 async function muat() {
-  tampil($("lh-galat"), false); tampil($("lh-muat"), true);
+  tampil($("lh-galat"), false); tampil($("lh-kode"), false); tampil($("lh-muat"), true);
   if (!token) return galat("tidakberlaku");
   try {
     S.data = await bacaTautan(token);
     tampil($("lh-muat"), false); tampil($("lh-data"), true); gambar();
-  } catch (e) { galat(jenisGalat(e)); }
+  } catch (e) {
+    const jenis = jenisGalat(e);
+    if (jenis !== "perlu-kode") return galat(jenis);
+    tampil($("lh-muat"), false); tampilKode(e.details.email);
+  }
 }
 
 // ---------- aksi ----------
@@ -268,8 +274,9 @@ pasangGeser($("lh-penampil"));
 
 document.querySelectorAll("[data-ikon]").forEach((e) => e.append(ikon(e.dataset.ikon)));
 try { const p = localStorage.getItem("lihat-xl"); if (["ringkas", "standar", "lengkap"].includes(p)) S.xp = p; } catch (e) { /* abaikan */ }
-terapkan(); pasangSakelar();
-document.addEventListener("bahasa-berubah", () => { if (!$("lh-galat").classList.contains("hidden") && S.jenisGalat) $("lh-galat-teks").textContent = t("lihat.galat." + S.jenisGalat); gambar(); });
+terapkan(); pasangSakelar(); gambarTema();
+document.addEventListener("bahasa-berubah", () => { gambarTema(); if (!$("lh-galat").classList.contains("hidden") && S.jenisGalat) $("lh-galat-teks").textContent = t("lihat.galat." + S.jenisGalat); gambar(); });
 MQ.addEventListener("change", () => { if (S.data) gambar(); });
 $("lh-coba").addEventListener("click", muat);
+pasangKode(token, { selesai: muat, galat });
 muat();

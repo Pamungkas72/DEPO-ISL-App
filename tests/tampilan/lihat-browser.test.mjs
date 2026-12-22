@@ -313,3 +313,45 @@ test("peramban: batas hari dari server dipakai di kartu angka dan panel lama ina
   assert.doesNotMatch(await page.locator(".kpi.w span").innerText(), /14/);
   await ctx.close();
 });
+
+for (const [w, h, nama] of [[1440, 900, "desktop"], [390, 844, "HP"]]) {
+  test(`peramban ${nama}: tautan grup meminta kode 6 angka dulu; kode salah ditolak; ganti bahasa; lalu daftar tampil`, opsi, async () => {
+    const { page, ctx, galat } = await buka({ w, h, sk: { kode: true } });
+    await page.waitForSelector("#lh-kode:not(.hidden)");
+    assert.ok(!(await page.locator("#lh-data").isVisible()));
+    await page.locator("#lh-kode-pilih input").nth(1).check();
+    await page.click("#lh-kode-email button");
+    await page.fill("#lh-kode-angka", "000000"); await page.click("#lh-kode-isi button[type=submit]");
+    await page.waitForFunction(() => document.getElementById("lh-kode-galat").textContent);
+    await page.click(".sakelar-bahasa [data-bahasa=en]");
+    await periksaEn(page, "layar kode");
+    assert.match(await page.locator("#lh-kode-galat").innerText(), /does not match/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.fill("#lh-kode-angka", "123456"); await page.click("#lh-kode-isi button[type=submit]");
+    await siap(page);
+    assert.deepEqual((await panggilan(page)).filter((x) => x[0].startsWith("kode")), [["kode-minta", 1], ["kode-cek", "000000"], ["kode-cek", "123456"]]);
+    assert.deepEqual(galat.filter((x) => !x.startsWith("console:")), []); await ctx.close();
+  });
+}
+test("peramban HP: perangkat ketiga ditolak tanpa tombol coba lagi (ID/EN); email belum aktif diberi tahu", opsi, async () => {
+  const a = await buka({ w: 390, h: 844, sk: { galat: "permission-denied", alasan: "batas-perangkat" } });
+  await a.page.waitForSelector("#lh-galat:not(.hidden)");
+  assert.match(await a.page.locator("#lh-galat-teks").innerText(), /2 perangkat/);
+  assert.ok(!(await a.page.locator("#lh-coba").isVisible()));
+  await a.page.click(".sakelar-bahasa [data-bahasa=en]"); await periksaEn(a.page, "batas perangkat"); await a.ctx.close();
+  const b = await buka({ w: 390, h: 844, sk: { kode: "belum" } });
+  await b.page.waitForSelector("#lh-kode:not(.hidden)"); await b.page.click("#lh-kode-email button");
+  await b.page.waitForFunction(() => /belum aktif/.test(document.getElementById("lh-kode-galat").textContent));
+  await b.ctx.close();
+});
+test("peramban desktop: filter per importir", opsi, async () => {
+  const { page, ctx } = await buka();
+  await siap(page);
+  await page.click("#lh-fbtn");
+  const nama = await page.locator("#lh-filter select[data-d=im] option").nth(1).textContent();
+  await page.selectOption("#lh-filter select[data-d=im]", nama);
+  await page.click("#lh-filter [data-a=fx].p");
+  assert.equal(await page.locator(".tg").count(), 1);
+  const [n, semua] = (await page.locator("#lh-hitung").innerText()).match(/\d+/g).map(Number);
+  assert.ok(n > 0 && n < semua); await ctx.close();
+});

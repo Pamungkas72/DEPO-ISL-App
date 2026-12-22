@@ -6,7 +6,7 @@ import { mulai } from "./firebase.js";
 import { unggahFoto, unggahDokumen, bacaBerkas } from "./unggah.js";
 import { sah, geser, kegiatanKini } from "./beranda-hitung.js";
 import { cetakBon, cetakKarcis, cetakLaporan } from "./cetak.js";
-import { pasangTautan, pasangTautanEvent } from "./tautan.js";
+import { pasangTautan, pasangTautanEvent, bukaPenerima } from "./tautan.js";
 import { pasangLaporan, pasangLaporanEvent, bukaLapor } from "./krani-laporan.js";
 let R=[],CUL=[],KG=[],BA=[],lengkap=false; // baris kontainer, customer, kegiatan stripping/stuffing, berita acara
 const CU=[],BR=[],TK=[],PL=[],DR=[],H2=[],IMP=[],SC=[];
@@ -137,7 +137,7 @@ ${F(t('pn.evl'),sl('ev',['always','in','out','any'].map(k=>[k,t('pn.ev.'+k)]),s.
 const con=`<div class="note2">📦 ${t('pn.only')}</div><div><b>${t('pn.fdt')}</b> <button type="button" class="bt s" data-ka="fdall" data-v="1">${t('pn.fall')}</button> <button type="button" class="bt s" data-ka="fdall" data-v="0">${t('pn.fnone')}</button><div class="fdg">${FDG.map(g=>`<div class="fdc"><h6>${t('pn.fg.'+g[0])}</h6>${g[1].map(x=>`<label class="fdi"><input type="checkbox" name="f_${x[0]}" ${s.fd.includes(x[0])?'checked':''}><span>${t('pn.fd.'+x[0])}${x[1]?`<small class="mono">${x[1]}</small>`:''}</span></label>`).join('')}</div>`).join('')}</div><span class="er fl" data-e="fd"></span></div>
 <div><b>${t('pn.att')}</b><div class="fr" style="gap:4px 14px;margin-top:4px">${cb('ax',s.x,'📊 Excel')}${cb('ap',s.p,'📑 PDF')}</div></div>`;
 const rcv=`<div class="fl"><b>${t('pn.rcp')}</b><input type="hidden" name="to" value="${esc(s.to.join(', '))}"><div class="rcl" id="rcl">${rcDraw(s.to)}</div><div class="fr" style="flex-wrap:nowrap"><input type="email" id="rcn" placeholder="${esc(t('pn.rc.ph'))}" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="bt s" data-ka="rcadd">+ ${t('pn.rc.add')}</button></div><span class="er" data-e="to"></span></div><div class="sub">${t('sd.resend')}</div>
-<div class="g2">${F(t('sd.ex'),sl('vd',[['7',t('sd.7')],['3',t('sd.3')],['1',t('sd.1')]],String(s.vd)),'')}<div class="note2">🔒 ${t('sd.s3')}</div></div>
+<div class="g2">${F(t('sd.ex'),sl('vd',[['7',t('sd.7')]],'7'),'')}<div class="note2">🔒 ${t('sd.s3')}</div></div>
 <button type="button" class="bt" data-ka="pnnow" data-v="${SC.indexOf(s)}">✉ ${t('pn.now')}</button>`;
 return `<div class="accs" data-cn="${s.k==='c'?esc(cuN(s.cu)):''}">${acc(1,who,op===1)}${acc(2,sch,op===2)}${acc(3,con,0)}${acc(4,rcv,0)}</div>`}
 function accUpd(){const f=document.querySelector('#md form'),w=f&&f.querySelector('.accs');if(!w)return;const E=f.elements,set=(n,v)=>{const e=w.querySelector('[data-sm="'+n+'"]');if(e)e.textContent=v};
@@ -319,13 +319,7 @@ else if(a==='delno'){if(S.role<3)return toast(t('need3'));modal(t('a.delno'),F(t
 else if(a==='ccdone'){if(S.role<2)return toast(t('need2'));try{const d=detOf(r);for(const c of(d?d.komentar:[]).filter(c=>!c.selesai))await api.komentarSelesai({id:r.fid,komentarId:c.id});delete DET[r.fid];toast(t('to.ccdone'))}catch(x){toast(galatT(x))}render()}
 else if(a==='lapdone'){try{await api.kontainerTandaiLaporan({id:r.fid});toast(t('to.lap',{n}))}catch(x){toast(galatT(x))}render()}
 else if(a==='vf'){if(S.role<3)return toast(t('need3'));modal(t('a.vf'),F(t('f.alasan'),inp('k',''),'k'),v=>{const e=alasanMin(v,5);if(e)return e;return(async()=>{try{await api.kontainerVerifikasiBeda({id:r.fid,catatan:v.k.trim()})}catch(x){return{_:galatT(x)}}toast(t('to.vf',{n}));return{}})()})}
-else if(a==='send'||a==='sendr'){const sel=(a==='send'?[...S.chk].map(rowOf):R.filter(x=>match(x,S.rp,null))).filter(Boolean),c0=sel.length?sel[0].cu:(CUL[0]||{}).id;
-const tok0='xxxxxxxx',lnk0='isl.id/r/'+tok0,msgT=(cu,x)=>t('sd.msg',{c:(CUL.find(c=>c.id===cu)||{}).nama||'',n:sel.length,l:lnk0,x:t('sd.'+x)});
-modal(t('sd.t'),`<div class="note">${t('cart',{n:sel.length})}</div>${F(t('sd.to'),sl('cu',CUL.map(c=>[c.id,c.nama]),c0))}<div class="chw"><div class="fl">${t('sd.ch')}<div class="seg chs"><label><input type="radio" name="ch" value="wa" checked><span>💬 WhatsApp</span></label><label><input type="radio" name="ch" value="em"><span>✉ Email</span></label><label><input type="radio" name="ch" value="cp"><span>🔗 ${t('sd.cp')}</span></label></div></div><div class="only-wa">${F(t('sd.wa'),inp('wa','','+62 812-0000-0000','tel'),'wa')}</div><div class="only-em">${F(t('sd.em'),inp('em','','pic@contoh.test'),'em')}<div class="sub">${t('sd.resend')}</div></div></div>${F(t('sd.ex'),sl('ex',[['7',t('sd.7')],['3',t('sd.3')],['1',t('sd.1')]],'7'))}<label class="fl">${t('sd.msgl')}<textarea name="msg" rows="9" id="sdmsg">${esc(msgT(c0,'7'))}</textarea></label><div class="note"><b>🔒 ${t('sd.sec')}</b><ul style="margin:4px 0 0;padding-left:18px"><li>${t('sd.s1')}</li><li>${t('sd.s2')}</li><li>${t('sd.s3')}</li><li>${t('sd.s4')}</li></ul></div>`,v=>{const ch=v.ch;if(ch==='wa'&&!/^\+?[0-9][0-9\s-]{7,16}$/.test(v.wa.trim()))return{wa:t('sd.errwa')};if(ch==='em'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.em))return{em:t('sd.err')};
-return(async()=>{const mine=sel.filter(x=>x.cu===v.cu).map(x=>x.fid);if(sel.length&&!mine.length)return{_:t('sd.nomatch')};let res;try{res=await api.tautanBuat(Object.assign({customerId:v.cu,hari:+v.ex},mine.length?{ids:mine}:{}))}catch(x){return{_:galatT(x)}}
-const link=location.origin+'/lihat#'+res.token,msg=v.msg.split(lnk0).join(link);
-if(ch==='wa')window.open('https://wa.me/'+v.wa.replace(/[^0-9]/g,'').replace(/^0/,'62')+'?text='+encodeURIComponent(msg),'_blank','noopener');else if(ch==='em')location.href='mailto:'+encodeURIComponent(v.em.trim())+'?subject='+encodeURIComponent(t('sd.t'))+'&body='+encodeURIComponent(msg);else{try{await navigator.clipboard.writeText(link)}catch(x){}}
-toast(t(ch==='wa'?'sd.owa':ch==='em'?'sd.oem':'sd.dcp',{l:link,x:t('sd.'+v.ex)}));return{}})()},t('sd.go'),1)}}
+else if(a==='send'||a==='sendr'){if(S.role<2)return toast(t('need2'));S.chk.clear();S.sel=null;S.drawer=false;bukaPenerima();S.page='link';conf.ke('link')}}
 function act(el){const a=el.dataset.ka,v=el.dataset.v;
 if(a==='lang'){setBahasa(v);return}else if(a==='theme'){window.ISLTema.set(v==='light'?'terang':'gelap');return render()}
 else if(a==='view'){S.view=v;S.page='list';S.pg=1;S.vsheet=false;closeM();if(conf.halaman()!=='cont'){S.f=nf0();conf.ke('cont')}}else if(a==='peta'){S.drawer=false;S.drawerHp=0;return conf.peta(raw(v))}else if(a==='page'){S.page=v;S.pg=1}
@@ -383,12 +377,10 @@ function bangunDaftar(){
   set(IMP,uniq(R.map(r=>r.cn)));
 }
 let rt=0,DATA=null,arsipDari='',antre=Promise.resolve(),muat=0;
-// "Tautan baru" di halaman Tautan berbagi: buka dialog Kirim ke customer yang sama dengan di halaman Kontainer.
-function bukaKirim(){conf.ke('cont');S.page='list';S.chk.clear();S.sel=null;S.drawer=false;render();doAct('send')}
 export function pasangKontainer(c){
   Object.assign(conf,c);S.role=RANK[c.peran]||1;S.nama=c.nama;
   pasangLaporan({baris:()=>R,render:()=>conf.render(),ke:p=>conf.ke(p),toast});pasangLaporanEvent();
-  pasangTautan({rank:()=>S.role,hp:()=>S.screen==='hp',render:()=>conf.render(),toast,kirim:bukaKirim});pasangTautanEvent();
+  pasangTautan({rank:()=>S.role,hp:()=>S.screen==='hp',render:()=>conf.render(),toast,customers:()=>CUL});pasangTautanEvent();
   ['md','dr','cv'].forEach(id=>{if(!document.getElementById(id)){const e=document.createElement('div');e.id=id;document.body.appendChild(e)}});
   document.addEventListener('bahasa-berubah',()=>{S.lang=bahasa()});
   matchMedia('(max-width:700px)').addEventListener('change',e=>{S.screen=e.matches?'hp':'dk'});

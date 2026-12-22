@@ -102,6 +102,6 @@ let fn;
 async function panggil(nama, data) {
   fn = fn || (await mulai()).fungsi;
   try { return (await httpsCallable(fn, nama)(data || {})).data; }
-  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; throw x; }
+  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; x.alasan = e && e.details && e.details.alasan; throw x; }
 }
-export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "tautanDaftar", "tautanPerpanjang", "tautanDataPutus", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));
+export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "tautanDaftar", "tautanAkses", "penerimaSimpan", "penerimaHapus", "laporanKirim", "tautanDataPutus", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));

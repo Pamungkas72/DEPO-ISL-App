@@ -97,6 +97,9 @@ export function petaKontainer(k, sekarang = new Date()) {
 }
 const msKeIso = (v) => (Number.isFinite(+v) && v != null ? tglIso(+v) : "");
 const PERIODE = new Set(["6", "12", "all"]);
+// Penanda perangkat acak (43 karakter base64url) yang disimpan peramban; server hanya menyimpan hash-nya.
+export const penandaSah = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{32,64}$/.test(x);
+export const buatPenanda = (acak = (b) => crypto.getRandomValues(b)) => btoa(String.fromCharCode(...acak(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export function petaRespons(r, sekarang = new Date()) {
   if (!r || r.ok === false) throw Object.assign(new Error("tolak"), { code: "functions/not-found" });
   const p = r.permintaan && ["menunggu", "disetujui", "ditolak"].includes(r.permintaan.status) ? r.permintaan : null;
@@ -131,7 +134,7 @@ export function cocokCari(k, q) {
 }
 
 // ---------- saring daftar ----------
-export const filterKosong = () => ({ q: "", st: "all", ar: "", uk: "", lm: "", d1: "", d2: "", per: null });
+export const filterKosong = () => ({ q: "", st: "all", im: "", ar: "", uk: "", lm: "", d1: "", d2: "", per: null });
 export function cocokLama(k, kode, batas) {
   if (!kode) return true;
   if (k.kelompok !== "depo") return false;
@@ -140,6 +143,7 @@ export function cocokLama(k, kode, batas) {
 export function saring(daftar, f, batas) {
   return daftar.filter((k) =>
     (f.st === "all" || (f.st === "depo") === (k.kelompok === "depo"))
+    && (!f.im || k.pemilik === f.im)
     && (!f.ar || k.arah === f.ar)
     && (!f.uk || String(k.ukuran) === String(f.uk))
     && (!f.d1 || (k.masuk && k.masuk >= f.d1))
@@ -149,7 +153,8 @@ export function saring(daftar, f, batas) {
     && cocokCari(k, f.q));
 }
 // Jumlah filter aktif untuk lencana tombol filter (Status hanya dihitung di HP karena di desktop ada filter cepat).
-export const jumlahFilter = (f, sempit) => [f.ar, f.uk, f.lm].filter(Boolean).length + (sempit && f.st !== "all" ? 1 : 0) + (f.d1 || f.d2 ? 1 : 0);
+export const daftarImportir = (daftar) => [...new Set(daftar.map((k) => k.pemilik).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+export const jumlahFilter = (f, sempit) => [f.im, f.ar, f.uk, f.lm].filter(Boolean).length + (sempit && f.st !== "all" ? 1 : 0) + (f.d1 || f.d2 ? 1 : 0);
 
 // ---------- jendela data 3 bulan ----------
 export const batasMulaiBawaan = (sekarang = new Date()) => tambahBulan(hariIni(sekarang), -3);
@@ -237,7 +242,10 @@ export function namaBerkasZip(urutKontainer, k, jenis, i, { sisi = "", judul = "
 }
 
 // Kode galat Firebase -> jenis pesan. not-found = satu pesan generik (tidak membedakan sebab).
+const ALASAN = ["batas-perangkat", "perlu-kode", "kode-salah", "kode-habis", "email-belum-aktif", "kirim-gagal", "perangkat"];
 export function jenisGalat(e) {
+  const alasan = e && e.details && e.details.alasan;
+  if (ALASAN.includes(alasan)) return alasan === "perangkat" ? "umum" : alasan;
   const c = String((e && e.code) || "").replace("functions/", "");
   if (["not-found", "invalid-argument", "permission-denied", "unauthenticated", "failed-precondition"].includes(c)) return "tidakberlaku";
   if (c === "resource-exhausted") return "terlalu";

@@ -1,7 +1,6 @@
-// Login DEPO ISL: email dan kata sandi, pemeriksaan profil aktif, permintaan akun, dan lupa kata sandi.
+// Login DEPO ISL: email dan kata sandi, pemeriksaan profil aktif, dan lupa kata sandi (khusus pegawai; customer tidak punya login).
 import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { mulai } from "./firebase.js";
 import { t, terapkan, pasangSakelar } from "./bahasa.js";
 import { ALAMAT_ISL_HUB, LOGIN_DI_PORTAL, ALAMAT_MASUK } from "./konfigurasi.js";
@@ -11,7 +10,7 @@ import { pasangMataSandi } from "./mata-sandi.js";
 if (LOGIN_DI_PORTAL) location.replace(ALAMAT_MASUK()); // satu pintu: login hanya di portal
 terapkan(); pasangSakelar(); pasangMataSandi("password");
 const $ = (id) => document.getElementById(id);
-const fLogin = $("login-form"), fMinta = $("minta-form"), kotakGalat = $("login-error"), info = $("lupa-info");
+const fLogin = $("login-form"), kotakGalat = $("login-error"), info = $("lupa-info");
 let galatKunci = ""; // galat ditampilkan ulang saat bahasa berubah
 
 function tampilGalat(kunci) { galatKunci = kunci; kotakGalat.textContent = kunci ? t(kunci) : ""; kotakGalat.classList.toggle("hidden", !kunci); }
@@ -53,28 +52,6 @@ $("lupa-sandi").addEventListener("click", async (ev) => {
   info.textContent = t(info.dataset.k); info.classList.remove("hidden");
 });
 document.addEventListener("bahasa-berubah", () => { if (info.dataset.k) info.textContent = t(info.dataset.k); });
-
-const tukar = (minta) => {
-  tampilGalat(""); fLogin.classList.toggle("hidden", minta); fMinta.classList.toggle("hidden", !minta);
-  $("tog-minta").parentElement.classList.toggle("hidden", minta); $("lupa-sandi").parentElement.classList.toggle("hidden", minta); $("tog-masuk").parentElement.classList.toggle("hidden", !minta);
-  $("judul").dataset.i18n = minta ? "minta.judul" : "masuk.judul"; $("sub").dataset.i18n = minta ? "minta.sub" : "masuk.sub"; terapkan();
-  (minta ? $("mk-nama") : $("email")).focus();
-};
-$("tog-minta").addEventListener("click", (e) => { e.preventDefault(); tukar(true); });
-$("tog-masuk").addEventListener("click", (e) => { e.preventDefault(); tukar(false); });
-
-fMinta.addEventListener("submit", async (ev) => {
-  ev.preventDefault(); tampilGalat("");
-  const tombol = $("mk-kirim"); tombol.disabled = true; tombol.textContent = t("minta.proses");
-  try {
-    const { fungsi } = await mulai();
-    await httpsCallable(fungsi, "mintaAkun")({ nama: $("mk-nama").value, email: $("mk-email").value, perusahaan: $("mk-pt").value, wa: $("mk-wa").value });
-    fMinta.reset(); tukar(false); info.dataset.k = "minta.berhasil"; info.textContent = t("minta.berhasil"); info.classList.remove("hidden");
-  } catch (e) {
-    const c = (e && e.code) || "";
-    tampilGalat(c.endsWith("already-exists") ? "minta.sudah" : c.endsWith("resource-exhausted") ? "minta.terlalu" : c.endsWith("invalid-argument") ? "minta.invalid" : "galat.umum");
-  } finally { tombol.disabled = false; tombol.textContent = t("minta.kirim"); }
-});
 
 function infoSebentar(teks) { const m = $("mob-info"); m.textContent = teks; m.classList.add("on"); clearTimeout(infoSebentar.t); infoSebentar.t = setTimeout(() => m.classList.remove("on"), 3200); }
 document.querySelectorAll(".chip-segera").forEach((c) => c.addEventListener("click", () => infoSebentar(t("chip.segera", { nama: c.dataset.nama }))));

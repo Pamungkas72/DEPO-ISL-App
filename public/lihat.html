@@ -31,6 +31,22 @@
     <button type="button" class="lh-btn hidden" id="lh-coba" data-i18n="lihat.coba">Coba lagi</button>
   </section>
 
+  <section class="lh-galat hidden" id="lh-kode" aria-labelledby="lh-kode-judul">
+    <span class="lh-galat-ikon" data-ikon="lk"></span>
+    <h1 id="lh-kode-judul" data-i18n="lihat.verif.judul">Verifikasi perangkat ini</h1>
+    <p data-i18n="lihat.verif.ket">Kami kirim kode 6 angka ke email penerima report yang terdaftar. Pilih email Anda.</p>
+    <form class="lh-fl lh-kode" id="lh-kode-email">
+      <fieldset id="lh-kode-pilih"><legend data-i18n="lihat.verif.email">Email penerima</legend></fieldset>
+      <button type="submit" class="lh-btn" data-i18n="lihat.verif.kirim">Kirim kode</button>
+    </form>
+    <form class="lh-fl lh-kode hidden" id="lh-kode-isi">
+      <label><span id="lh-kode-ke"></span><input id="lh-kode-angka" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required data-i18n-aria="lihat.verif.angka" /></label>
+      <button type="submit" class="lh-btn" data-i18n="lihat.verif.buka">Buka tautan</button>
+      <button type="button" class="lh-btn" id="lh-kode-ulang" data-i18n="lihat.verif.ulang">Kirim kode lagi</button>
+    </form>
+    <p id="lh-kode-galat" role="alert"></p>
+  </section>
+
   <section class="lh-data hidden" id="lh-data">
     <div class="hdr">
       <div class="hn">
@@ -56,7 +72,7 @@
       </div>
       <div id="lh-grafik-dsk" class="charts-kol"></div>
     </div>
-    <p class="ft" data-i18n="lihat.kaki">Halaman ini hanya untuk Anda; jangan bagikan tautannya. Setiap akses dicatat.</p>
+    <p class="ft" data-i18n="lihat.kaki">Halaman ini hanya untuk Anda; jangan bagikan tautannya. Maksimal 2 perangkat, dan setiap akses dicatat.</p>
   </section>
 </main>
 

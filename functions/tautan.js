@@ -72,7 +72,7 @@ async function tulisTautan(r, p) {
 export const tautanBuat = fn("admin", "tautanbuat", 20, async (data, p) => {
   const r = await muatPenerima(data.penerimaId), lama = await aktifMilik(r.id), t = await tulisTautan(r, p);
   await cabut(lama, p.uid);
-  return { ok: true, ...t };
+  return { ok: true, ...t, url: `${ALAMAT_TAUTAN}#${t.token}` };
 });
 export const tautanCabut = fn("admin", "tautancabut", 30, async (data, p) => {
   const hid = tokenSah(data.token) ? sha256(data.token) : data.id; // boleh dengan token asli atau id (hash) dari tautanBuat

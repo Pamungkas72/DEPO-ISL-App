@@ -48,7 +48,11 @@ const SK = globalThis.__SK || {}, jeda = (ms) => new Promise((r) => setTimeout(r
 const raw = () => dataMentah(new Date(), SK.data || {});
 const catat = (...a) => (globalThis.__PANGGIL = globalThis.__PANGGIL || []).push(a);
 let nUnduh = 0, nBanyak = 0;
-export const bacaTautan = async () => { await jeda(SK.lambat || 0); if (SK.galat) throw Object.assign(new Error("x"), { code: "functions/" + SK.galat }); return petaRespons(raw()); };
+const gagal = (code, alasan, lain) => Object.assign(new Error("x"), { code: "functions/" + code, ...(alasan ? { details: { alasan, ...lain } } : {}) });
+let terverifikasi = false;
+export const bacaTautan = async () => { await jeda(SK.lambat || 0); if (SK.galat) throw gagal(SK.galat, SK.alasan); if (SK.kode && !terverifikasi) throw gagal("failed-precondition", "perlu-kode", { email: ["a***@c***.test", "b***@c***.test"] }); return petaRespons(raw()); };
+export const mintaKode = async (t, ke) => { await jeda(30); catat("kode-minta", ke); if (SK.kode === "belum") throw gagal("failed-precondition", "email-belum-aktif"); return { ok: true }; };
+export const cekKode = async (t, kode) => { await jeda(30); catat("kode-cek", kode); if (kode !== "123456") throw gagal("invalid-argument", "kode-salah"); terverifikasi = true; return { ok: true }; };
 export const bacaRincian = async (t, id) => { catat("rincian", id); await jeda(SK.jedaRincian || 30); const r = rincianTiruan(raw(), id); if (!r) throw Object.assign(new Error("x"), { code: "functions/not-found" }); return petaRincian({ rincian: r }); };
 export const kirimKomentar = async () => { await jeda(30); globalThis.__KIRIM = (globalThis.__KIRIM || 0) + 1; };
 export const mintaData = async (t, v) => { await jeda(30); globalThis.__MINTA = v; };

@@ -24,6 +24,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .lh-isi{flex:1;width:min(1560px,100%);margin:0 auto;padding:16px 16px 12px;display:flex;flex-direction:column}
 .lh-muat{color:var(--mu);text-align:center;padding:48px 0}
 .lh-galat{max-width:460px;margin:60px auto;text-align:center;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:28px 20px}
+.lh-kode{display:flex;flex-direction:column;gap:10px;text-align:left}.lh-kode fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.lh-kode legend{color:var(--mu);font-size:12px;padding:0 0 6px}.lh-kode .ckl{min-height:44px}.lh-kode #lh-kode-angka{font-size:22px;letter-spacing:6px;text-align:center}.pil{width:100%;min-height:44px;background:var(--rs);color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:0 10px}
 .lh-galat h1{margin:6px 0;font-size:20px}.lh-galat p{color:var(--mu)}.lh-galat-ikon .ic{margin:0 auto 6px;width:28px;height:28px}
 .lh-data{display:flex;flex-direction:column;gap:14px}
 .lh-data h1{margin:0;font-size:22px;line-height:1.2}
