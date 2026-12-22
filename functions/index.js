@@ -1,36 +1,11 @@
-// Fungsi server DEPO ISL: serah-terima login dari portal dan permintaan akun customer.
+// Fungsi server DEPO ISL: serah-terima login dari portal, permintaan akun customer, dan halaman Kontainer (kontainer.js).
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { setGlobalOptions } from "firebase-functions/v2";
-import { initializeApp } from "firebase-admin/app";
-import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah, validasiPermintaan } from "./logika.js";
+import { db, opsi, ipKlien, batasi, aktif } from "./umum.js";
 
-initializeApp();
-setGlobalOptions({ region: "asia-southeast2", maxInstances: 10 });
-const db = getFirestore();
-
-// Alamat yang boleh memanggil fungsi dari peramban: aplikasi depo dan portal ISL HUB (functions/konfigurasi.js).
-import { ASAL_PORTAL } from "./konfigurasi.js";
-const LOKAL = process.env.FUNCTIONS_EMULATOR === "true" ? ["http://localhost:5000", "http://127.0.0.1:5000"] : [];
-const asal = () => ["https://depo-isl-1.web.app", "https://depo-isl-1.firebaseapp.com", ...LOKAL, ...ASAL_PORTAL];
-// Alamat klien: elemen paling kanan X-Forwarded-For (ditambahkan Google Front End); elemen kiri bisa dipalsukan klien.
-const ipKlien = (req) => { const x = String(req.rawRequest.headers["x-forwarded-for"] || "").split(",").map((v) => v.trim()).filter(Boolean); return x.length ? x[x.length - 1] : (req.rawRequest.ip || "?"); };
-const opsi = { cors: asal() };
-
-// Batas laju sederhana: maksimal `maks` panggilan per `jendelaMs` untuk satu kunci.
-async function batasi(kunci, maks, jendelaMs) {
-  const ref = db.collection("batasLaju").doc(sha256(kunci));
-  await db.runTransaction(async (tx) => {
-    const s = await tx.get(ref), now = Date.now();
-    const d = s.exists ? s.data() : null;
-    if (d && now - d.mulai < jendelaMs) {
-      if (d.n >= maks) throw new HttpsError("resource-exhausted", "terlalu banyak");
-      tx.update(ref, { n: d.n + 1 });
-    } else tx.set(ref, { n: 1, mulai: now, hapusPada: Timestamp.fromMillis(now + jendelaMs * 2) });
-  });
-}
-const aktif = async (uid) => { const s = await db.doc(`users/${uid}`).get(); return s.exists && s.data().aktif === true; };
+export * from "./kontainer.js";
 
 export const buatKodeMasuk = onCall(opsi, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
