@@ -1,5 +1,7 @@
 # Prompt siap salin: sesi lanjutan setelah halaman Kontainer v1
 
+> **Urutan dan status terkini: `PEKERJAAN-TERBUKA.md`.** Metode revisi di bawah tetap berlaku.
+
 Salin seluruh blok di bawah ke sesi baru.
 
 ```

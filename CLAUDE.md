@@ -4,6 +4,11 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 
 > **BAHASA RESPON:** setiap sesi Claude Code wajib membalas pemilik dalam **Bahasa Indonesia** (chat, laporan, keterangan gambar, pertanyaan dan pilihan). Istilah teknis dan nama kode boleh tetap. Ini tentang percakapan sesi, bukan bahasa tampilan aplikasi.
 
+## Awal dan akhir sesi: pekerjaan terbuka (wajib)
+- **Awal sesi**, sebelum pekerjaan lain: baca `docs/kesepakatan/PEKERJAAN-TERBUKA.md`, jalankan `git fetch origin`, cocokkan dengan branch dan PR terbaru, lalu **ingatkan pemilik secara ringkas**: yang sedang berjalan, revisi/prototipe terbuka, keputusan yang ditunggu, dan **rekomendasi pekerjaan berikutnya menurut tabel "Peta jalan"** di berkas itu. Bila pemilik sudah memberi tugas jelas, cukup 3–5 baris lalu kerjakan tugasnya. Sub-agent tidak perlu melakukan ini.
+- **Akhir sesi** dan setiap kali status, keputusan, atau prototipe berubah: perbarui berkas itu di commit yang sama, lalu push. Pemilik berpindah akun, jadi yang tidak di-push dianggap hilang.
+- Prototipe selalu disimpan di `docs/prototipe/`; artefak claude.ai hanya salinan pratinjau (privat per akun).
+
 ## Tentang proyek
 - DEPO ISL: sistem depo kontainer PT Indo Sukses Logistik. Dipakai **pegawai dan customer**. Dikembangkan oleh karyawan internal.
 - Tumpukan target: Firebase (Authentication, Firestore, Storage). Sistem lama (Laravel + FastAPI + MariaDB) sedang dipetakan untuk migrasi: `docs/pemetaan-data-legacy-ke-firestore.md`.

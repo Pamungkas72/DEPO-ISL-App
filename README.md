@@ -1,6 +1,8 @@
 # DEPO-ISL-App
 ini adalah sistem depo PT Indo sukses logistik yang di kembangkan oleh karyawan internal
 
+**Melanjutkan pekerjaan:** lihat [daftar pekerjaan terbuka](docs/kesepakatan/PEKERJAAN-TERBUKA.md).
+
 ## Uji aturan akses (Firebase Rules)
 
 Aturan Firestore dan Storage diuji dengan emulator (`tests/rules/`). Butuh Node 22 dan Java 21.
