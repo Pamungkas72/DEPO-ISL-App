@@ -11,64 +11,75 @@
 <script src="js/tema.js"></script>
 <title>Kontainer Anda — PT Indo Sukses Logistik</title>
 <link rel="stylesheet" href="css/lihat.css" />
+<link rel="stylesheet" href="css/cetak.css" />
 </head>
 <body class="lihat" data-judul="lihat.judul">
 <header class="lh-atas">
   <div class="lh-merek"><img src="assets/icon-192.png" alt="" width="28" height="28" /><span>PT Indo Sukses Logistik</span></div>
   <div class="lh-alat">
+    <button type="button" class="lh-tema" id="lh-tema" data-a="th"></button>
     <div class="sakelar-bahasa" role="group" data-i18n-aria="lihat.aria.bahasa"><button type="button" data-bahasa="id">ID</button><button type="button" data-bahasa="en">EN</button></div>
-    <button type="button" class="lh-tema" id="lh-tema" data-i18n-aria="lihat.tema" aria-label="Ganti tema"><i aria-hidden="true"></i></button>
   </div>
 </header>
-<main class="lh-isi">
+<main class="lh-isi" id="lh-isi">
   <p class="lh-muat" id="lh-muat" role="status" data-i18n="lihat.memuat">Memuat daftar kontainer Anda…</p>
 
   <section class="lh-galat hidden" id="lh-galat" role="alert">
+    <span class="lh-galat-ikon" data-ikon="lk"></span>
     <h1 data-i18n="lihat.galat.judul">Tautan tidak bisa dibuka</h1>
     <p id="lh-galat-teks"></p>
     <button type="button" class="lh-btn hidden" id="lh-coba" data-i18n="lihat.coba">Coba lagi</button>
   </section>
 
-  <section class="hidden" id="lh-data">
-    <h1 id="lh-sapa"></h1>
-    <p class="lh-sub" id="lh-sub"></p>
-    <p class="lh-sub" id="lh-berlaku"></p>
-    <div class="lh-kpi" id="lh-kpi"></div>
-    <div class="lh-bar">
-      <div class="lh-tab" role="tablist" data-i18n-aria="lihat.aria.tab" aria-label="Daftar kontainer">
-        <button type="button" role="tab" id="tab-depo" data-tab="depo" aria-selected="true"></button>
-        <button type="button" role="tab" id="tab-keluar" data-tab="keluar" aria-selected="false"></button>
+  <section class="lh-galat hidden" id="lh-kode" aria-labelledby="lh-kode-judul">
+    <span class="lh-galat-ikon" data-ikon="lk"></span>
+    <h1 id="lh-kode-judul" data-i18n="lihat.verif.judul">Verifikasi perangkat ini</h1>
+    <p data-i18n="lihat.verif.ket">Kami kirim kode 6 angka ke email penerima report yang terdaftar. Pilih email Anda.</p>
+    <form class="lh-fl lh-kode" id="lh-kode-email">
+      <fieldset id="lh-kode-pilih"><legend data-i18n="lihat.verif.email">Email penerima</legend></fieldset>
+      <button type="submit" class="lh-btn" data-i18n="lihat.verif.kirim">Kirim kode</button>
+    </form>
+    <form class="lh-fl lh-kode hidden" id="lh-kode-isi">
+      <label><span id="lh-kode-ke"></span><input id="lh-kode-angka" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required data-i18n-aria="lihat.verif.angka" /></label>
+      <button type="submit" class="lh-btn" data-i18n="lihat.verif.buka">Buka tautan</button>
+      <button type="button" class="lh-btn" id="lh-kode-ulang" data-i18n="lihat.verif.ulang">Kirim kode lagi</button>
+    </form>
+    <p id="lh-kode-galat" role="alert"></p>
+  </section>
+
+  <section class="lh-data hidden" id="lh-data">
+    <div class="hdr">
+      <div class="hn">
+        <h1 id="lh-nama"></h1>
+        <div class="sub" id="lh-ket"></div>
+        <button type="button" class="kpa" id="lh-kpa" data-a="kp" aria-controls="lh-kpi" data-ikon="dn"></button>
       </div>
-      <input type="search" id="lh-cari" class="lh-cari" data-i18n-ph="lihat.cari" placeholder="Cari nomor kontainer" data-i18n-aria="lihat.cari" aria-label="Cari nomor kontainer" autocomplete="off" maxlength="20" />
-      <button type="button" class="lh-btn" id="lh-unduh"></button>
+      <div id="lh-tkr"></div>
     </div>
-    <p class="lh-info" id="lh-info" role="status" aria-live="polite"></p>
-    <div class="lh-daftar" id="lh-daftar" role="tabpanel"></div>
-    <button type="button" class="lh-btn lh-lagi hidden" id="lh-lagi"></button>
+    <div id="lh-note"></div>
+    <div class="kpis" id="lh-kpi"></div>
+    <div id="lh-grafik-hp"></div>
+    <div class="bar" id="lh-bar">
+      <label class="srch"><span data-ikon="se"></span><input type="search" id="lh-cari" data-i18n-ph="lihat.cari" data-i18n-aria="lihat.cari.aria" autocomplete="off" maxlength="60" /></label>
+      <span class="seg s qk" id="lh-qk" role="group" data-i18n-aria="lihat.f.status"></span>
+      <span class="mw fw"><button type="button" class="bt ib" id="lh-fbtn" data-a="fp" aria-haspopup="dialog"><span data-ikon="fil"></span><i class="bdg hidden" id="lh-fbdg"></i></button></span>
+      <span class="mw"><button type="button" class="bt ib2" id="lh-ubtn" data-a="menu" aria-haspopup="menu" aria-expanded="false"><span data-ikon="dl"></span><span class="tl" data-i18n="lihat.unduh">Unduh</span><span data-ikon="dn"></span></button><div id="lh-menu"></div></span>
+    </div>
+    <div class="split">
+      <div class="lcol">
+        <div class="row2" id="lh-tag"></div>
+        <div id="lst"><div id="lh-daftar"></div></div>
+      </div>
+      <div id="lh-grafik-dsk" class="charts-kol"></div>
+    </div>
+    <p class="ft" data-i18n="lihat.kaki">Halaman ini hanya untuk Anda; jangan bagikan tautannya. Maksimal 2 perangkat, dan setiap akses dicatat.</p>
   </section>
 </main>
-<footer class="lh-kaki" data-i18n="lihat.kaki">PT Indo Sukses Logistik. Halaman ini hanya untuk Anda; jangan bagikan tautannya.</footer>
 
-<dialog class="lh-dlg" id="lh-dlg" aria-labelledby="lh-dlg-judul">
-  <form id="lh-form" novalidate>
-    <h2 id="lh-dlg-judul"></h2>
-    <label class="lh-fl"><span data-i18n="lihat.kom.nama">Nama Anda</span><input type="text" name="nama" autocomplete="name" maxlength="80" /><small class="lh-er" data-e="nama"></small></label>
-    <label class="lh-fl"><span data-i18n="lihat.kom.kontak">WhatsApp / telepon</span><input type="tel" name="kontak" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+62 …" /><small class="lh-er" data-e="kontak"></small></label>
-    <label class="lh-fl"><span data-i18n="lihat.kom.teks">Data yang perlu dikoreksi</span><textarea name="teks" rows="4" maxlength="500"></textarea><small class="lh-er" data-e="teks"></small></label>
-    <p class="lh-sub" data-i18n="lihat.kom.alasan">Nama dan kontak diperlukan agar admin depo dapat menghubungi Anda.</p>
-    <p class="lh-er" id="lh-form-galat" role="alert"></p>
-    <div class="lh-aksi">
-      <button type="submit" class="lh-btn lh-utama" id="lh-kirim" data-i18n="lihat.kom.kirim">Kirim komentar</button>
-      <button type="button" class="lh-btn" id="lh-batal" data-i18n="lihat.kom.batal">Batal</button>
-    </div>
-  </form>
-</dialog>
-<dialog class="lh-dlg" id="lh-berkas" aria-labelledby="lh-berkas-judul">
-  <h2 id="lh-berkas-judul"></h2>
-  <p class="lh-sub" id="lh-berkas-info" role="status"></p>
-  <div class="lh-berkas" id="lh-berkas-isi"></div>
-  <div class="lh-aksi"><button type="button" class="lh-btn" id="lh-berkas-tutup" data-i18n="lihat.berkas.tutup">Tutup</button></div>
-</dialog>
+<dialog class="lh-lembar" id="lh-filter"></dialog>
+<dialog class="lh-panel" id="lh-detail"></dialog>
+<dialog class="lh-penampil" id="lh-penampil"></dialog>
+<dialog class="lh-dlg" id="lh-modal"></dialog>
 <div class="lh-toast" id="lh-toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/lihat.js"></script>
 </body>

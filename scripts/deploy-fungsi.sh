@@ -8,7 +8,7 @@ set -uo pipefail
 PROYEK=depo-isl-1 WILAYAH=asia-southeast2 HASIL=${HASIL:-/tmp/hasil.txt} JEDA=${JEDA:-240} JEDA_CEK=${JEDA_CEK:-15}
 : > "$HASIL"
 catat() { echo "$*" | tee -a "$HASIL"; }
-mapfile -t SEMUA < <(grep -hoE '^export const [A-Za-z]+ = (fn|onCall)\(' functions/index.js functions/kontainer.js | awk '{print $3}')
+mapfile -t SEMUA < <(grep -hoE '^export const [A-Za-z]+ = (fn|onCall)\(' functions/index.js functions/kontainer.js functions/tautan.js | awk '{print $3}')
 [ "${#SEMUA[@]}" -gt 0 ] || { catat "daftar fungsi kosong"; exit 1; }
 
 pasang() { npx firebase deploy --only "$(printf 'functions:%s,' "$@" | sed 's/,$//')" --non-interactive --project "$PROYEK"; }

@@ -17,7 +17,7 @@ export const E = (s) => String(s == null ? "" : s).replace(/&(?!(?:amp|lt|gt|quo
 const waktuStr = (ts) => ts && ts.toDate ? ts.toDate().toLocaleString("sv-SE", { timeZone: WIB }).slice(0, 16) : "";
 
 // Baris tampilan: bentuk sama dengan prototipe (id numerik stabil per dokumen, fid = id Firestore).
-const NOMOR = new Map(); let urut = 0;
+const NOMOR = new Map(); let urut = 0, UID = ""; // UID: akun yang sedang masuk (untuk "Laporan saya")
 export const idLokal = (fid) => { if (!NOMOR.has(fid)) NOMOR.set(fid, urut++); return NOMOR.get(fid); };
 export function keBaris(fid, d, cuNama) {
   const lap = d.lapKrani || null, hapus = d.ajuanHapus || null;
@@ -33,7 +33,7 @@ export function keBaris(fid, d, cuNama) {
     tk: E(d.trucking || ""), br: E(d.barang || ""), sr: d.srepo ? 1 : 0,
     ph: d.nFotoMasuk || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
     docs: Array.from({ length: d.nDokumen || 0 }, () => ({ lazy: 1 })), hx: [], cc: [], kc: d.kc || 0, bon: d.bonMuat ? d.bonMuat.nomor : "",
-    lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: E(lap.catatan || "") } : null,
+    lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: E(lap.catatan || ""), mine: !!UID && lap.oleh === UID, by: E(lap.olehNama || ""), selesaiOlehNama: E(lap.selesaiOlehNama || "") } : null,
     del: hapus ? { reason: E(hapus.alasan), by: E(hapus.olehNama || "–"), at: waktuStr(hapus.at) } : null,
     nCc: d.nKomentarBuka || 0, hp: "", hp2: "",
   };
@@ -42,7 +42,8 @@ export function keBaris(fid, d, cuNama) {
 // Pendengar: kontainer aktif (rencana/di depo) selalu dimuat; yang sudah keluar/ditagih/batal dimuat jendela terbaru.
 // Arsip (muatArsip) menambah data lama sesuai rentang yang diminta kartu Beranda atau ekspor; pendengar selalu menang atas arsip.
 export async function bukaData({ onBaris, onGalat, batasKeluar = 400, adminUp = false }) {
-  const { db } = await mulai();
+  const { db, auth } = await mulai();
+  UID = (auth.currentUser && auth.currentUser.uid) || "";
   let custNama = new Map(), kegiatan = [], berita = [];
   const aktif = new Map(), selesai = new Map(), arsip = new Map(), belum = new Set(["cust", "aktif", "selesai"]);
   const cuNama = (id) => custNama.get(id) || id || "–";
@@ -101,6 +102,6 @@ let fn;
 async function panggil(nama, data) {
   fn = fn || (await mulai()).fungsi;
   try { return (await httpsCallable(fn, nama)(data || {})).data; }
-  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; throw x; }
+  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; x.alasan = e && e.details && e.details.alasan; throw x; }
 }
-export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));
+export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "tautanDaftar", "tautanAkses", "penerimaSimpan", "penerimaHapus", "laporanKirim", "tautanDataPutus", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));

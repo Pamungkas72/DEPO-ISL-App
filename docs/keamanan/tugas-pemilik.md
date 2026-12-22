@@ -16,3 +16,10 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Putuskan penyedia email pengirim (mis. Resend), verifikasi domain ISL, simpan kuncinya lewat Secret Manager (bukan di repo) sebelum jadwal laporan email diaktifkan.
 - [ ] Sediakan **domain pendek** (mis. subdomain ISL) untuk tautan berbagi customer dan arahkan ke Hosting; setelah itu fungsi pembentuk tautan memakainya (`temuan-terbuka.md` #9).
 - [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #10).
+- [ ] Tambahkan TTL Firestore untuk koleksi `permintaanData` (field `hapusPada`; memuat nama dan kontak pemohon, `temuan-terbuka.md` #12).
+- [ ] Sesudah PR tautan berbagi digabung: deploy Rules, indeks, fungsi, lalu Hosting. Hapus fungsi lama `tautanPerpanjang` (`firebase functions:delete`). Tautan lama otomatis tidak berlaku.
+- [ ] Nonaktifkan/hapus akun lama berperan customer di Authentication (bila ada).
+- [ ] TTL Firestore field `hapusPada` untuk `aksesTautan` dan subkoleksi `kode`.
+- [ ] Ubah portal ISL HUB: hapus "Daftar akun" pada chip DEPO (`login-satu-portal.md` baris 5).
+- [ ] Sebelum deploy fungsi: periksa kuota CPU Cloud Run (37 fungsi x 0,5 = 18,5 CPU).
+- [ ] Deploy indeks komposit `containers`: `customerId` + `tglKeluar` (setelah perbaikan `temuan-terbuka.md` #13).

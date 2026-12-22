@@ -1,0 +1,78 @@
+/* Halaman admin Tautan berbagi (prototipe docs/prototipe/portal-customer.html, fungsi Admin). Warna hanya lewat variabel tema. */
+body.beranda-aktif .tl{display:flex;flex-direction:column;gap:12px;min-width:0}
+body.beranda-aktif .tl-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+body.beranda-aktif .tl-top{display:flex;align-items:center;gap:10px}
+body.beranda-aktif .tl-tt{font-size:18px;white-space:nowrap}
+body.beranda-aktif .tl-rl{display:none}
+body.beranda-aktif .tl-sp{flex:1}
+body.beranda-aktif .tl .bt{display:inline-flex;gap:8px;align-items:center;justify-content:center}
+body.beranda-aktif .tl .bt{font-weight:700}
+body.beranda-aktif .tl .bt.s{min-height:36px;padding:0 10px;font-size:12px}
+body.beranda-aktif .tl .tl-ib{width:36px;padding:0}
+body.beranda-aktif .tl .bt.dg{color:var(--bad)}
+body.beranda-aktif .tl .bt[disabled]{opacity:.5;cursor:not-allowed}
+body.beranda-aktif .frame.hp .tl-baru{width:44px;padding:0}
+body.beranda-aktif .frame.hp .tl-baru .tl-tx{display:none}
+body.beranda-aktif .frame.dk .tl-rl{display:inline}
+body.beranda-aktif .tl-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+body.beranda-aktif .tl-tabs button{border:0;background:none;color:var(--mu);padding:0 12px;min-height:44px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+body.beranda-aktif .tl-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
+body.beranda-aktif .tl-tabs small{font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;color:var(--mu)}
+body.beranda-aktif .tl-atb{display:flex;flex-direction:column;gap:8px}
+body.beranda-aktif .frame.dk .tl-atb{flex-direction:row;align-items:center}
+body.beranda-aktif .tl-srch{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:0 12px;min-height:44px;color:var(--mu);flex:1}
+body.beranda-aktif .tl-srch input{border:0;background:none;outline:0;flex:1;color:var(--ink);min-height:40px}
+body.beranda-aktif .tl-seg{display:flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+body.beranda-aktif .tl-seg button{flex:auto;border:0;background:none;min-height:36px;padding:0 6px;font-size:12px;font-weight:600;white-space:nowrap}
+body.beranda-aktif .frame.dk .tl-seg{flex:none}
+body.beranda-aktif .frame.dk .tl-seg button{flex:none;padding:0 14px;font-size:13px}
+body.beranda-aktif .tl-seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+body.beranda-aktif .tl-seg small{opacity:.8;margin-left:2px}
+body.beranda-aktif .tl-cards{display:flex;flex-direction:column;gap:8px}
+body.beranda-aktif .tl-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+body.beranda-aktif .tl-r{display:flex;gap:8px;justify-content:space-between;align-items:center}
+body.beranda-aktif .tl-card.mut{opacity:.65}
+body.beranda-aktif .tl-mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--bd);padding-top:8px}
+body.beranda-aktif .tl-mg>div{display:flex;flex-direction:column;font-size:13px;font-weight:700;min-width:0}
+body.beranda-aktif .tl-mg span{font-size:11px;font-weight:600;color:var(--mu)}
+body.beranda-aktif .tl-mg small{font-size:11px;font-weight:500;color:var(--mu)}
+body.beranda-aktif .tl .wr{color:var(--wn)}
+body.beranda-aktif .tl-acts{display:flex;gap:8px;margin-top:auto;min-height:40px;align-items:center}
+body.beranda-aktif .tl-card .tl-acts .bt{flex:1;min-height:40px}
+body.beranda-aktif .tl-tbw{background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:auto}
+body.beranda-aktif .tl-tb th{padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+body.beranda-aktif .tl-tb td{padding:10px;vertical-align:middle;white-space:nowrap}
+body.beranda-aktif .tl-tb td .sub{display:block}
+body.beranda-aktif .tl-tb td:first-child>*{display:block;max-width:260px}
+body.beranda-aktif .tl-tb tr.mut td{opacity:.65}
+body.beranda-aktif .tl-tb .tl-acts{margin-top:0;min-height:0}
+body.beranda-aktif .tl-akt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+body.beranda-aktif .tl-rule{font-size:12px;color:var(--mu)}
+body.beranda-aktif .tl-rule summary{cursor:pointer;padding:6px 0}
+body.beranda-aktif .tl-rule p{margin:4px 0 0}
+body.beranda-aktif .tl-reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px}
+body.beranda-aktif .tl-rq{padding:14px;display:flex;flex-direction:column;gap:10px}
+body.beranda-aktif .tl-rq dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px 10px;margin:0;font-size:13px}
+body.beranda-aktif .tl-rq dt{color:var(--mu)}
+body.beranda-aktif .tl-rq dd{margin:0;overflow-wrap:anywhere}
+body.beranda-aktif .tl-rq .tl-acts{margin-top:0}
+body.beranda-aktif .tl-rq .tl-acts .bt{min-height:44px}
+body.beranda-aktif #tl-md .dlg{width:min(420px,100%)}
+body.beranda-aktif #tl-md .tl-p{margin:0 0 12px;font-size:13px}
+body.beranda-aktif #tl-md .rgs{margin-bottom:10px}
+body.beranda-aktif #tl-md .rgc{min-height:40px;padding:0 16px}
+body.beranda-aktif #tl-md .err{display:block;color:var(--bad);font-size:12.5px;font-weight:600;min-height:0}
+body.beranda-aktif #tl-md textarea{display:block}
+body.beranda-aktif .frame.hp .tl-rq .tl-acts .bt{flex:1}
+body.beranda-aktif .tl-tabs{overflow-x:auto}
+body.beranda-aktif .tl-tabs button{white-space:nowrap;flex:none}
+body.beranda-aktif .tl-bungkus{flex-wrap:wrap}
+body.beranda-aktif .frame.hp .tl-bungkus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body.beranda-aktif #tl-md input:not([type=checkbox]),body.beranda-aktif #tl-md textarea,body.beranda-aktif #tl-md select{background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:0 12px}
+body.beranda-aktif #tl-md textarea{padding:10px 12px}
+body.beranda-aktif .tl-ingat{padding:12px 14px;font-size:13px;color:var(--wn)}
+body.beranda-aktif #tl-md .dlg{max-height:calc(100dvh - 32px);overflow:auto}
+body.beranda-aktif #tl-md form{display:flex;flex-direction:column;gap:6px}
+body.beranda-aktif #tl-md select,body.beranda-aktif #tl-md input:not([type=checkbox]),body.beranda-aktif #tl-md textarea{width:100%;min-height:44px}
+body.beranda-aktif .tl-pilih{border:1px solid var(--bd);border-radius:10px;max-height:180px;overflow:auto;padding:4px 10px;margin:0}
+body.beranda-aktif .tl-pilih label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px}

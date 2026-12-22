@@ -2,6 +2,8 @@
 
 Status: aturan dari pemilik (komentar prototipe Kontainer, 21 Des 2026). **Saat fitur Pengaturan Akun / pembuatan akun customer dibangun, baca dan ingatkan pemilik tentang aturan ini.**
 
+> **22 Des 2026: tidak ada akun/login customer** (`tautan-berbagi.md`). Aturan di bawah kini hanya berlaku untuk cakupan tautan dan report.
+
 ## Aturan
 1. **Customer** kita (mis. forwarder) bisa menaungi beberapa **importir/konsignee** (contoh: satu forwarder membawahi 5 importir).
 2. Setiap kontainer mencatat dua hal: **customer** (pemilik akun) dan **consignee sesuai B/L** (opsional, boleh importir yang dinaungi customer atau nama baru).

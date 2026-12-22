@@ -1,0 +1,32 @@
+/* Layar Krani melapor (prototipe docs/prototipe/krani-laporan.html). Warna hanya lewat variabel tema. */
+body.beranda-aktif .kl{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:640px;width:100%}
+body.beranda-aktif .kl-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+body.beranda-aktif .kl-top h2,body.beranda-aktif .kl-fh h2{font-size:18px}
+body.beranda-aktif .kl-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+body.beranda-aktif .kl-tabs button{flex:1;border:0;background:none;color:var(--mu);min-height:48px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+body.beranda-aktif .kl-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
+body.beranda-aktif .kl-srch{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--sf);border-radius:12px;padding:0 12px;min-height:48px;color:var(--mu)}
+body.beranda-aktif .kl-srch input{border:0;background:none;outline:0;flex:1;min-height:44px;color:var(--ink)}
+body.beranda-aktif .kl-lst{display:flex;flex-direction:column;gap:8px}
+body.beranda-aktif .kl-cd{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;height:92px;color:var(--ink)}
+body.beranda-aktif .kl-r{display:flex;gap:8px;justify-content:space-between;align-items:center}
+body.beranda-aktif .kl-cd b{font-size:15px}
+body.beranda-aktif .kl-m{margin-top:4px}
+body.beranda-aktif .kl-go{margin-top:6px;font-size:12px;color:var(--ac);font-weight:700}
+body.beranda-aktif .kl-lp{padding:14px;display:flex;flex-direction:column;gap:10px}
+body.beranda-aktif .kl-chips{display:flex;gap:6px;flex-wrap:wrap}
+body.beranda-aktif .kl-chip{border:1px solid var(--wn);color:var(--wn);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+body.beranda-aktif .kl-fh{display:flex;align-items:center;gap:10px}
+body.beranda-aktif .kl .kl-ib{width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+body.beranda-aktif .kl-pn{padding:14px;display:flex;flex-direction:column;gap:10px}
+body.beranda-aktif .kl-pn h3{margin:0;font-size:14px}
+body.beranda-aktif .kl-ck{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:0 12px;min-height:56px;background:var(--bg);text-align:left;width:100%;color:var(--ink)}
+body.beranda-aktif .kl-bx{width:24px;height:24px;border:2px solid var(--bd);border-radius:7px;display:grid;place-items:center;flex:none}
+body.beranda-aktif .kl-ck[aria-pressed=true]{border-color:var(--ac)}
+body.beranda-aktif .kl-ck[aria-pressed=true] .kl-bx{background:var(--ac);border-color:var(--ac);color:var(--acd)}
+body.beranda-aktif .kl-t{flex:1}
+body.beranda-aktif .kl-t small{display:block;color:var(--mu);font-size:12px;font-weight:400}
+body.beranda-aktif .kl-tx{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:96px;resize:vertical;font:inherit}
+body.beranda-aktif .kl .err{color:var(--bad);font-size:12.5px;font-weight:600}
+body.beranda-aktif .kl-send{min-height:48px;width:100%}
+body.beranda-aktif .kl .bt{font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
