@@ -20,3 +20,5 @@ Catat temuan yang belum diperbaiki di sini: tingkat (tinggi/sedang/rendah), loka
 | 14 | Rendah | `tautanFotoBanyak` menandatangani hingga 500 URL per panggilan lewat IAM; pantau waktu dan kuota. Batas laju per IP memakai alamat paling kanan `X-Forwarded-For`: customer di satu NAT berbagi batas (mitigasi: batas per token). | Terbuka |
 | 15 | Rendah | Perangkat dikenali dari penanda di peramban: pemegang tautan bisa menyalin penanda ke perangkat lain. Batas 2 perangkat mencegah penyebaran biasa, bukan penyerang yang sengaja. | Terbuka (sifat rancangan) |
 | 16 | Rendah | Komentar koreksi (nama dan teks) pada satu kontainer terlihat di semua tautan yang mencakupnya, mis. tautan satu customer dan tautan grup forwarder. Kontak tidak ikut. | Terbuka (keputusan pemilik) |
+| 17 | Rendah | `tautanBuat` dan "Kirim report" yang mulai hampir bersamaan untuk satu penerima bisa saling mencabut sehingga tidak ada tautan aktif (tidak ada akses berlebih). Cukup buat lagi. | Terbuka |
+| 18 | Rendah | Pemegang tautan yang mengganti penanda perangkat di tiap panggilan menambah catatan penolakan baru; dibatasi hanya oleh batas laju per alamat. | Terbuka |
