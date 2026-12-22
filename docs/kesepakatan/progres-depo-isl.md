@@ -1,5 +1,7 @@
 # Serah terima sesi: posisi proyek DEPO ISL (18 Des 2026)
 
+> **Status terkini: `PEKERJAAN-TERBUKA.md`.** Isi di bawah adalah posisi 18 Des 2026.
+
 Untuk sesi berikutnya (repo `Pamungkas72/DEPO-ISL-App`). Baca berkas ini, `CLAUDE.md`, lalu `docs/prototipe/README.md`. Tanpa data nyata, nama orang, atau rahasia di berkas ini.
 
 ## 1. Sudah selesai dan tayang
