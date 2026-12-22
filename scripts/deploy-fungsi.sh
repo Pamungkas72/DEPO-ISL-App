@@ -28,7 +28,7 @@ done
 
 # Tanpa login: JSON dari aplikasi = berjalan; selain itu jawaban Google (403 = izin panggil belum ada).
 ISI=$(mktemp)
-panggil() { : > "$ISI"; KODE=$(curl -s -m 60 -o "$ISI" -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"data":{}}' "https://$WILAYAH-$PROYEK.cloudfunctions.net/$1"); grep -qE '"(error|result)"' "$ISI"; }
+panggil() { : > "$ISI"; KODE=$(curl -s -m 30 -o "$ISI" -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"data":{}}' "https://$WILAYAH-$PROYEK.cloudfunctions.net/$1"); grep -qE '"(error|result)"' "$ISI"; }
 rusak=()
 for f in "${SEMUA[@]}"; do
   panggil "$f" && continue
