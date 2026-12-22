@@ -9,10 +9,12 @@ function pasang() {
   if (!st) { st = document.createElement("style"); st.id = "pgcetak"; document.head.appendChild(st); }
   return { el, st };
 }
-function cetak(html, { ukuran, judul }) {
+function cetak(html, { ukuran, judul, kaki, margin }) {
   const { el, st } = pasang();
   el.innerHTML = html;
-  st.textContent = `@page{size:${ukuran};margin:${ukuran.startsWith("A4") ? "14mm 12mm 16mm" : "0"};${ukuran.startsWith("A4") ? `@bottom-center{content:"PT Indo Sukses Logistik · ${judul.replace(/["\\]/g, "")} · " counter(page) "/" counter(pages);font:8pt sans-serif;color:#555}` : ""}}`;
+  const bersihKaki = (x) => String(x).replace(/["\\\n]/g, "");
+  const isiKaki = kaki ? `"${bersihKaki(kaki.awal)}" counter(page) "/" counter(pages)` : `"PT Indo Sukses Logistik · ${bersihKaki(judul)} · " counter(page) "/" counter(pages)`;
+  st.textContent = `@page{size:${ukuran};margin:${margin || (ukuran.startsWith("A4") ? "14mm 12mm 16mm" : "0")};${ukuran.startsWith("A4") ? `@bottom-center{content:${isiKaki};font:8pt sans-serif;color:#555}` : ""}}`;
   const bersih = () => { document.body.classList.remove("mencetak"); el.innerHTML = ""; window.removeEventListener("afterprint", bersih); };
   window.addEventListener("afterprint", bersih);
   document.body.classList.add("mencetak");
@@ -57,4 +59,14 @@ export function cetakLaporan(rows, { t, judul, periode, kolom }) {
   const th = kolom.map((k) => `<th>${esc(k[1])}</th>`).join("");
   const body = [...grup].map(([n, L]) => `<h3>${esc(n)} <small>(${L.length})</small></h3><table><thead><tr>${th}</tr></thead><tbody>${L.map((r) => `<tr class="${r._lewat ? "lw" : ""}">${kolom.map((k) => `<td>${esc(r[k[0]])}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
   cetak(`<section class="lap"><h1>${esc(judul)}</h1><div class="per">${esc(periode)} · ${rows.length}</div>${body}</section>`, { ukuran: "A4 portrait", judul });
+}
+
+/** PDF P2 (formal, A4): kop ISL penuh, bingkai tiap halaman, per pemilik dengan subtotal. d dari susunPdf; teks (judul, kolom, catatan) dari pemanggil. Kaki: "PT Indo Sukses Logistik · <judul> No. <nomor> · Hal x/n". */
+export function cetakDaftarDepo(d, { judul, kolom, catatan, hal, logo, merek, sub }) {
+  const th = kolom.map((k) => `<th class="${k[2] || ""}">${esc(k[1])}</th>`).join("");
+  const body = d.grup.map((g) => `<tr class="gh"><td colspan="${kolom.length}">${esc(g.nama)}</td></tr>${g.baris.map((r) => `<tr class="${r._lewat ? "yl" : ""}">${kolom.map((k) => `<td class="${k[2] || ""}">${esc(r[k[0]])}</td>`).join("")}</tr>`).join("")}<tr class="sb"><td colspan="${kolom.length}">${esc(g.subtotal)}</td></tr>`).join("");
+  cetak(`<section class="p2"><div class="p2-bingkai"></div><header class="p2-kop"><img src="${logo}" alt="ISL"><div><b>${esc(merek)}</b><div>${esc(sub)}</div></div></header>
+<h1 class="p2-jd">${esc(judul.toUpperCase())}</h1><div class="p2-mt">${esc(d.customer)} · ${esc(d.periode)}</div>
+<table class="p2-tb"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table><p class="p2-cat">${esc(catatan)}</p></section>`,
+  { ukuran: "A4 portrait", judul, kaki: { awal: `${merek} · ${judul} No. ${d.nomor} · ${hal} ` }, margin: "16mm 14mm 18mm" });
 }

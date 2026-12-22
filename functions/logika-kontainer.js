@@ -253,6 +253,46 @@ export function bentukPublik(id, d) {
   return o;
 }
 
+// ---------- jendela 3 bulan portal customer (docs/kesepakatan/portal-customer.md) ----------
+const dua = (n) => String(n).padStart(2, "0");
+// Mundur `bulan` bulan kalender dari tanggal YYYY-MM-DD; hari dipotong ke akhir bulan tujuan (31 Mei - 3 bulan = 28/29 Feb).
+export function mundurBulan(tglIso, bulan) {
+  const [y, m, d] = tglIso.split("-").map(Number), idx = y * 12 + (m - 1) - bulan, ny = Math.floor(idx / 12), nm = idx % 12;
+  return `${String(ny).padStart(4, "0")}-${dua(nm + 1)}-${dua(Math.min(d, new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate()))}`;
+}
+export const awalJendela = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 3);
+export const PERIODE_DATA = ["6", "12", "all"];
+const LEBAR_PERIODE = { 6: 1, 12: 2, all: 3 };
+export const periodeTerluas = (a, b) => (!a ? b : !b ? a : (LEBAR_PERIODE[b] > LEBAR_PERIODE[a] ? b : a));
+// Awal jendela untuk permintaan data yang disetujui; 'all' = sejak awal pencatatan.
+export const awalDariPeriode = (periode, sekarang = new Date()) => (periode === "all" ? "2000-01-01" : mundurBulan(wib(sekarang).tgl, periode === "12" ? 12 : periode === "6" ? 6 : tolak("periode tidak sah")));
+// Di depo (plan/in) selalu lolos; yang sudah keluar hanya bila tanggal keluarnya sejak awal jendela.
+export function lolosJendela(d, awal) {
+  if (d.status === "plan" || d.status === "in") return true;
+  return (d.status === "out" || d.status === "inv") && typeof d.tglKeluar === "string" && d.tglKeluar !== "" && d.tglKeluar >= awal;
+}
+export function validasiDataMinta(data) {
+  const periode = data && data.periode;
+  if (!PERIODE_DATA.includes(periode)) tolak("periode harus 6, 12, atau all");
+  return { periode, nama: bersih(data.nama, { min: 2, maks: 80, nama: "nama" }), kontak: bersih(data.kontak, { min: 3, maks: 120, nama: "kontak" }), alasan: bersih(data.alasan, { min: 2, maks: 300, nama: "alasan" }) };
+}
+const HASH_RE = /^[0-9a-f]{64}$/;
+export function validasiPerpanjang(data) {
+  const hari = data && data.hari;
+  if (![1, 3, 7].includes(hari)) tolak("hari harus 1, 3, atau 7");
+  return { id: HASH_RE.test(data.id) ? data.id : tolak("id tautan tidak sah"), hari };
+}
+export function validasiPutus(data) {
+  const d = data || {}, setuju = bool(d.setuju, "setuju"), v = { id: idSah(d.id), setuju };
+  if (!setuju) v.alasan = bersih(d.alasan, { min: 1, maks: 200, nama: "alasan penolakan" });
+  return v;
+}
+export function validasiFotoBanyak(data) {
+  const ids = data && data.ids;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20) tolak("ids harus 1-20 kontainer");
+  return [...new Set(ids.map((x) => idSah(x)))];
+}
+
 // ---------- jadwal laporan ----------
 export function validasiJadwal(data) {
   if (!data || typeof data !== "object") tolak("isian tidak sah");

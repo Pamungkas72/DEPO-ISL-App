@@ -2,6 +2,8 @@
 import { KAMUS } from "./kamus.js";
 import { bahasa, setBahasa } from "./bahasa.js";
 import { kShell, kIsi, kPre, kPost, pasangKontainer, ST } from "./kontainer.js";
+import { tautanHtml, resetTautan, tautanPre, tautanPost } from "./tautan.js";
+import { laporHtml, resetLapor, laporPre, laporPost } from "./krani-laporan.js";
 let KELUAR = () => {};
 
 const S={lang:bahasa(),theme:'',role:'head',email:'',page:'home',rg:'14',cust:null,pop:false,rm:false,shp:false,shd:null,shc:{mode:'y',y:2026,total:0},rerr:false,draft:null,share:'year',acts:[{id:1040,k:'strip',no:'ABCU 100044 3',st:'run',d:'2026-12-21',pos:'in',how:'c2t'},{id:1041,k:'stuff',no:'DEMU 200017 1',st:'queue',d:'2026-12-21',pos:'in'},{id:1042,k:'strip',no:'ABCU 100052 9',st:'done',d:'2026-12-21',pos:'in',how:'c2c'},{id:1043,k:'stuff',no:'ABCU 100061 0',st:'run',d:'2026-12-21',pos:'in'}],tbl:false,slot:{b:0,i:10},hov:13,rk:0};
@@ -130,9 +132,10 @@ const rkc=`<section class="pn" style="padding:16px 18px 14px">${rankHtml()}</sec
 if(hp)return kpis()+map+alHp+ubCard()+actCard()+baCard()+ltCard()+donutCard('dg')+donutCard('tipe')+rkc+trendCard(true)+custCard();
 return `<div class="bnt"><div class="c8">${kpis()}${map}</div><div class="c4">${al}${ubCard()}</div><div class="c4">${actCard()}</div><div class="c4">${baCard()}</div><div class="c4">${ltCard()}</div><div class="c4">${donutCard('dg')}</div><div class="c4">${donutCard('tipe')}</div><div class="c4">${custCard()}</div><div class="c7">${rkc}</div><div class="c5">${trendCard(false)}</div></div>`}
 function accHtml(){const lg=['id','en'].map(x=>`<button aria-pressed="${S.lang===x}" data-act="lang" data-v="${x}">${x.toUpperCase()}</button>`).join(''),th=['otomatis','terang','gelap'].map(x=>`<button aria-pressed="${(window.ISLTema.baca())===x}" data-act="theme" data-v="${x}">${t('acc.t.'+x)}</button>`).join('');return `<section class="pn accp"><h2>${t('acc.title')}</h2><div class="sub">${esc(S.email)} · ${t('role.'+S.role)}</div><div><div class="sub" style="margin-bottom:6px">${t('acc.lang')}</div><span class="seg" role="group">${lg}</span></div><div><div class="sub" style="margin-bottom:6px">${t('acc.theme')}</div><span class="seg" role="group">${th}</span></div><div><button class="bt" data-act="keluar">${t('acc.out')}</button></div></section>`}
-function pageHtml(){if(S.page==='home')return homeHtml();if(S.page==='acc')return accHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
-function render(){closeModal();const keep=kPre(),f=document.getElementById('frame');f.className='frame '+ST.screen;
-f.innerHTML=kShell(S.page==='cont'?kIsi():pageHtml());kPost(keep);
+function pageHtml(){if(S.page==='home')return homeHtml();if(S.page==='acc')return accHtml();if(S.page==='link')return tautanHtml();if(S.page==='lapor')return laporHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
+function render(){closeModal();const keep=kPre(),k2=[tautanPre(),laporPre()],f=document.getElementById('frame');f.className='frame '+ST.screen;
+if(S.page!=='link')resetTautan();if(S.page!=='lapor')resetLapor();
+f.innerHTML=kShell(S.page==='cont'?kIsi():pageHtml());kPost(keep);tautanPost(k2[0]);laporPost(k2[1]);
 document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
 document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.aria)));
 }

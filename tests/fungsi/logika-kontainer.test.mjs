@@ -130,3 +130,40 @@ test('peran: krani < admin < head < admin_pusat = owner; customer tidak punya ti
   assert.ok(L.adaPeran('owner', 'head') && L.adaPeran('head', 'admin') && L.adaPeran('krani', 'krani') && L.adaPeran('admin_pusat', 'head'));
   assert.equal(L.adaPeran('krani', 'admin'), false); assert.equal(L.adaPeran('admin', 'head'), false); assert.equal(L.adaPeran('customer', 'krani'), false); assert.equal(L.adaPeran(undefined, 'krani'), false);
 });
+test('jendela 3 bulan: mundur bulan kalender (WIB), tanggal dipotong ke akhir bulan, periode 6/12/all', () => {
+  assert.equal(L.awalJendela(new Date('2026-12-22T03:00:00Z')), '2026-09-22');
+  assert.equal(L.awalJendela(new Date('2026-12-22T18:00:00Z')), '2026-09-23'); // 01:00 WIB hari berikutnya
+  assert.equal(L.awalJendela(new Date('2026-05-31T03:00:00Z')), '2026-02-28');
+  assert.equal(L.awalJendela(new Date('2028-05-31T03:00:00Z')), '2028-02-29');
+  assert.equal(L.awalJendela(new Date('2026-02-10T03:00:00Z')), '2025-11-10'); // lintas tahun
+  const s = new Date('2026-12-22T03:00:00Z');
+  assert.equal(L.awalDariPeriode('6', s), '2026-06-22'); assert.equal(L.awalDariPeriode('12', s), '2025-12-22'); assert.equal(L.awalDariPeriode('all', s), '2000-01-01');
+  gagal(() => L.awalDariPeriode('3', s));
+  assert.equal(L.periodeTerluas(undefined, '6'), '6'); assert.equal(L.periodeTerluas('12', '6'), '12'); assert.equal(L.periodeTerluas('6', 'all'), 'all'); assert.equal(L.periodeTerluas('all', '12'), 'all');
+});
+test('lolosJendela: di depo selalu lolos; keluar/ditagih hanya bila tglKeluar >= awal; lainnya tidak', () => {
+  const awal = '2026-09-22';
+  assert.equal(L.lolosJendela({ status: 'plan' }, awal), true); assert.equal(L.lolosJendela({ status: 'in', tglMasuk: '2020-01-01' }, awal), true);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2026-09-22' }, awal), true); assert.equal(L.lolosJendela({ status: 'inv', tglKeluar: '2026-12-01' }, awal), true);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2026-09-21' }, awal), false); assert.equal(L.lolosJendela({ status: 'inv', tglKeluar: '2025-01-01' }, awal), false);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '' }, awal), false); assert.equal(L.lolosJendela({ status: 'out' }, awal), false); assert.equal(L.lolosJendela({ status: 'batal' }, awal), false);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2010-05-05' }, L.awalDariPeriode('all')), true);
+});
+test('permintaan data, perpanjang, putus, foto banyak: validasi masukan', () => {
+  const ok = { periode: '6', nama: ' Budi Contoh ', kontak: 'budi@contoh.test', alasan: 'Perlu untuk audit' };
+  assert.deepEqual(L.validasiDataMinta(ok), { periode: '6', nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu untuk audit' });
+  for (const p of ['6', '12', 'all']) assert.equal(L.validasiDataMinta({ ...ok, periode: p }).periode, p);
+  for (const b of [{ periode: 6 }, { periode: '3' }, { periode: undefined }, { nama: 'B' }, { nama: 'x'.repeat(81) }, { kontak: 'ab' }, { kontak: 'x'.repeat(121) }, { alasan: 'x' }, { alasan: 'x'.repeat(301) }, { alasan: 5 }]) gagal(() => L.validasiDataMinta({ ...ok, ...b }), undefined);
+  gagal(() => L.validasiDataMinta(null));
+  const h = sha256('tautan-contoh');
+  assert.deepEqual(L.validasiPerpanjang({ id: h, hari: 3 }), { id: h, hari: 3 });
+  for (const hr of [1, 3, 7]) assert.equal(L.validasiPerpanjang({ id: h, hari: hr }).hari, hr);
+  for (const hr of [0, 2, 5, 8, '3', null, 1.5]) gagal(() => L.validasiPerpanjang({ id: h, hari: hr }));
+  gagal(() => L.validasiPerpanjang({ id: 'bukan-hash', hari: 3 })); gagal(() => L.validasiPerpanjang(null));
+  assert.deepEqual(L.validasiPutus({ id: 'pd1', setuju: true }), { id: 'pd1', setuju: true });
+  assert.deepEqual(L.validasiPutus({ id: 'pd1', setuju: false, alasan: ' Data belum perlu ' }), { id: 'pd1', setuju: false, alasan: 'Data belum perlu' });
+  gagal(() => L.validasiPutus({ id: 'pd1', setuju: false })); gagal(() => L.validasiPutus({ id: 'pd1', setuju: false, alasan: 'x'.repeat(201) })); gagal(() => L.validasiPutus({ id: 'pd1', setuju: 'ya' })); gagal(() => L.validasiPutus({ id: '../x', setuju: true }));
+  assert.deepEqual(L.validasiFotoBanyak({ ids: ['a1', 'a1', 'b2'] }), ['a1', 'b2']);
+  assert.equal(L.validasiFotoBanyak({ ids: Array.from({ length: 20 }, (_, i) => `c${i}`) }).length, 20);
+  gagal(() => L.validasiFotoBanyak({ ids: Array.from({ length: 21 }, (_, i) => `c${i}`) })); gagal(() => L.validasiFotoBanyak({ ids: [] })); gagal(() => L.validasiFotoBanyak({ ids: 'a' })); gagal(() => L.validasiFotoBanyak({ ids: ['a/b'] })); gagal(() => L.validasiFotoBanyak({}));
+});

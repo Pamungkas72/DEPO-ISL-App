@@ -80,13 +80,37 @@ function lembarXml(l, gaya, pertama) {
     + `<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${xml}</sheetData><autoFilter ref="A1:${akhir}"/></worksheet>`;
 }
 
-// ringkasan: {nama, baris:[[label, nilai],...]} → lembar dua kolom, label tebal.
-function ringkasanXml(r, gaya) {
-  const tebal = gaya.dapat({ font: 1 }), biasa = gaya.dapat({});
-  const rows = r.baris.map(([a, v], i) => `<row r="${i + 1}">${sel("A" + (i + 1), tebal, "teks", a)}${sel("B" + (i + 1), biasa, typeof v === "number" ? "angka" : "teks", v)}</row>`).join("");
+// ringkasan: {nama, baris:[[sel,...]], judulBaris?:[indeks baris judul tabel], grafik?} -> lembar bebas kolom; sel kolom pertama tebal, baris judul tebal berlatar.
+// grafik: {judul, kolomKategori, barisAwal (judul tabel, 0-based), jumlah, seri:[{kolom}], jangkar:{kolom, baris, lebar, tinggi}} -> grafik garis OOXML (drawing + chart).
+function ringkasanXml(r, gaya, adaGrafik) {
+  const tebal = gaya.dapat({ font: 1 }), biasa = gaya.dapat({}), jdl = gaya.dapat({ font: 1, fill: 2, border: 2 }), jb = new Set(r.judulBaris || []);
+  const nk = Math.max(2, ...r.baris.map((x) => x.length));
+  const rows = r.baris.map((row, i) => `<row r="${i + 1}">${row.map((v, j) => sel(huruf(j) + (i + 1), jb.has(i) ? jdl : j === 0 ? tebal : biasa, typeof v === "number" ? "angka" : "teks", v)).join("")}</row>`).join("");
   const w = (j) => Math.min(50, Math.max(8, ...r.baris.map((x) => String(x[j] ?? "").length)) + 2);
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><dimension ref="A1:B${Math.max(1, r.baris.length)}"/>`
-    + `<sheetViews><sheetView workbookViewId="0" tabSelected="1"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="${w(0)}" customWidth="1"/><col min="2" max="2" width="${w(1)}" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`;
+  const cols = Array.from({ length: nk }, (_, j) => `<col min="${j + 1}" max="${j + 1}" width="${j === 0 ? Math.max(w(0), 22) : w(j)}" customWidth="1"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}" xmlns:r="${NS_R}"><dimension ref="A1:${huruf(nk - 1)}${Math.max(1, r.baris.length)}"/>`
+    + `<sheetViews><sheetView workbookViewId="0" tabSelected="1"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${adaGrafik ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
+}
+const NS_C = "http://schemas.openxmlformats.org/drawingml/2006/chart", NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main", NS_XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+const WARNA_SERI = ["1F6FD1", "C96A00", "1B7F37"];
+function grafikXml(g, namaLembar) {
+  const q = "'" + namaLembar.replace(/'/g, "''") + "'!", rng = (kol, a, b) => `${q}$${huruf(kol)}$${a}:$${huruf(kol)}$${b}`;
+  const a = g.barisAwal + 2, b = g.barisAwal + 1 + g.jumlah; // baris data (1-based)
+  const seri = g.seri.map((s, i) => `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${esc(`${q}$${huruf(s.kolom)}$${g.barisAwal + 1}`)}</c:f></c:strRef></c:tx>`
+    + `<c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${WARNA_SERI[i % 3]}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/></c:marker>`
+    + `<c:cat><c:strRef><c:f>${esc(rng(g.kolomKategori, a, b))}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>${esc(rng(s.kolom, a, b))}</c:f></c:numRef></c:val><c:smooth val="0"/></c:ser>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="${NS_C}" xmlns:a="${NS_A}" xmlns:r="${NS_R}"><c:roundedCorners val="0"/><c:chart>`
+    + `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:rPr lang="id-ID" sz="1200" b="1"/><a:t>${esc(g.judul)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
+    + `<c:plotArea><c:layout/><c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${seri}<c:marker val="1"/><c:axId val="50010"/><c:axId val="50020"/></c:lineChart>`
+    + `<c:catAx><c:axId val="50010"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="50020"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`
+    + `<c:valAx><c:axId val="50020"/><c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="50010"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea>`
+    + `<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+}
+function gambarXml(j) {
+  const t = (c, r) => `<xdr:col>${c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r}</xdr:row><xdr:rowOff>0</xdr:rowOff>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="${NS_XDR}" xmlns:a="${NS_A}"><xdr:twoCellAnchor><xdr:from>${t(j.kolom, j.baris)}</xdr:from><xdr:to>${t(j.kolom + j.lebar, j.baris + j.tinggi)}</xdr:to>`
+    + `<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Grafik 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>`
+    + `<a:graphic><a:graphicData uri="${NS_C}"><c:chart xmlns:c="${NS_C}" xmlns:r="${NS_R}" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
 }
 
 // Nama lembar: maks 31 karakter, tanpa []:*?/\ dan unik.
@@ -98,20 +122,26 @@ function namaLembar(nama, pakai) {
   return n;
 }
 
-/** { lembar:[{nama, kolom:[{kunci,judul,tipe,lebar?}], baris, kelompok?, gaya?:{barisKuning(baris), selMerah(baris,kunci)}}], ringkasan?:{nama, baris:[[label,nilai]]} } → Uint8Array .xlsx */
+/** { lembar:[{nama, kolom:[{kunci,judul,tipe,lebar?}], baris, kelompok?, gaya?:{barisKuning(baris), selMerah(baris,kunci)}}], ringkasan?:{nama, baris:[[sel,...]], judulBaris?, grafik?} } → Uint8Array .xlsx */
 export function buatXlsx({ lembar, ringkasan }, { waktu } = {}) {
   const gaya = new Gaya(), pakai = new Set(), sheets = [];
-  if (ringkasan) sheets.push({ nama: namaLembar(ringkasan.nama, pakai), xml: ringkasanXml(ringkasan, gaya) });
+  if (ringkasan) { const nama = namaLembar(ringkasan.nama, pakai); sheets.push({ nama, xml: ringkasanXml(ringkasan, gaya, !!ringkasan.grafik), grafik: ringkasan.grafik }); }
   lembar.forEach((l, i) => sheets.push({ nama: namaLembar(l.nama, pakai), xml: lembarXml(l, gaya, !ringkasan && i === 0) }));
   if (!sheets.length) throw Object.assign(new Error("lembar_kosong"), { kode: "lembar_kosong" });
   const n = sheets.length, hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const berkas = [
-    ["[Content_Types].xml", `${hdr}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["[Content_Types].xml", `${hdr}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ringkasan && ringkasan.grafik ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>' : ""}${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
     ["_rels/.rels", `${hdr}<Relationships xmlns="${NS_REL}"><Relationship Id="rId1" Type="${NS_R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
     ["xl/workbook.xml", `${hdr}<workbook xmlns="${NS}" xmlns:r="${NS_R}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.nama)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`],
     ["xl/_rels/workbook.xml.rels", `${hdr}<Relationships xmlns="${NS_REL}">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${NS_R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${n + 1}" Type="${NS_R}/styles" Target="styles.xml"/></Relationships>`],
     ["xl/styles.xml", gaya.xml()],
     ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, s.xml]),
+    ...(sheets[0].grafik ? [
+      ["xl/worksheets/_rels/sheet1.xml.rels", `${hdr}<Relationships xmlns="${NS_REL}"><Relationship Id="rId1" Type="${NS_R}/drawing" Target="../drawings/drawing1.xml"/></Relationships>`],
+      ["xl/drawings/drawing1.xml", gambarXml(sheets[0].grafik.jangkar)],
+      ["xl/drawings/_rels/drawing1.xml.rels", `${hdr}<Relationships xmlns="${NS_REL}"><Relationship Id="rId1" Type="${NS_R}/chart" Target="../charts/chart1.xml"/></Relationships>`],
+      ["xl/charts/chart1.xml", grafikXml(sheets[0].grafik, sheets[0].nama)],
+    ] : []),
   ];
   return buatZip(berkas.map(([nama, isi]) => ({ nama, data: enc.encode(isi) })), { waktu });
 }
