@@ -47,6 +47,15 @@ jobs:
             echo "Percobaan $n gagal"; [ "$n" = 3 ] || sleep 60
           done
           exit 1
+      - name: Periksa semua fungsi menjawab
+        run: |
+          # Tanpa login: jawaban JSON dari aplikasi = terpasang; 403/404 HTML dari Google = fungsi hilang atau izin panggil belum terpasang.
+          rusak=""
+          for f in $(grep -hoE '^export const [A-Za-z]+ = (fn|onCall|publik)\(' functions/index.js functions/kontainer.js | awk '{print $3}'); do
+            curl -s -m 30 -X POST -H 'content-type: application/json' -d '{"data":{}}' "https://asia-southeast2-depo-isl-1.cloudfunctions.net/$f" | grep -qE '"(error|result)"' || rusak="$rusak $f"
+          done
+          if [ -n "$rusak" ]; then echo "::error title=Fungsi tidak menjawab::$rusak"; exit 1; fi
+          echo "::notice title=Periksa::semua fungsi menjawab"
       - name: Hasil sebagai anotasi (terbaca tanpa membuka log)
         if: always()
         run: |
