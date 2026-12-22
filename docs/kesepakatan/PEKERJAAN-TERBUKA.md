@@ -7,10 +7,23 @@
 - **Sesi Claude:** di awal sesi, jalankan `git fetch origin`, cocokkan daftar ini dengan branch dan PR terbaru, lalu tampilkan ringkasannya ke pemilik. Di akhir sesi, perbarui daftar ini (aturan di `CLAUDE.md`).
 - Status: 🔨 sedang dibangun · ✅ disepakati, siap dibangun · ✏️ prototipe/revisi · ❓ menunggu keputusan · 👤 tugas pemilik.
 
+## Peta jalan: urutan yang direkomendasikan
+Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini, beserta alasannya. Tahap 2–4 mengikuti urutan pemilik (22 Des); sisanya usulan dari rancangan awal (`docs/rancangan-peran-dan-dokumen-penerimaan.md`, selanjutnya "Rancangan") dan boleh diubah pemilik.
+
+| Tahap | Tujuan | Pekerjaan | Mengapa di sini |
+|---|---|---|---|
+| 1 | **Rampungkan yang berjalan** | A1 portal customer, D1 uji akun asli, A3 Beranda, A2 absen (nyala setelah ISL HUB rilis) | Mencegah branch makin jauh dari `main` |
+| 2 | **Lapangan dan dokumen** | B6 penerimaan Krani, B1 IR/denah/bon, B2 karcis stripping/stuffing | IR berasal dari pemeriksaan Krani, jadi B6 sebaiknya sebelum atau bersama B1 |
+| 3 | **Laporan customer** | B3 Pusat laporan, Excel E2, PDF P2 | Kolom No. IR membutuhkan tahap 2 |
+| 4 | **Pengelolaan** | B4 Customer/Tarif, Dokumen, Hapus, Akun; B5 menu akun | Batas hari dan tarif per customer jadi dasar tagihan |
+| 5 | **Tagihan** | B15 Estimasi Tagihan, B11 alur Finance ISL HUB | Butuh tarif dari tahap 4 |
+| 6 | **Operasional lanjutan** | B7 jadwal shift, B8 peta, B16 master sopir/kegiatan, sisa B9 | Bisa maju lebih dulu bila bahannya siap (denah, ISL HUB) |
+| 7 | **Migrasi data lama dan peralihan** | B12, rotasi kredensial lama | Tabel kode forwarder/trucking bisa disiapkan sejak sekarang |
+
 ## A. Sedang berjalan (belum digabung ke `main`)
 | No | Pekerjaan | Status | Lokasi | Langkah berikut |
 |---|---|---|---|---|
-| A1 | **Portal customer tanpa login + halaman Tautan berbagi (admin) + layar HP Krani untuk melapor** | 🔨 Disepakati 22 Des. Prototipe dan dokumen sudah di-push; **kodenya belum** (dikerjakan sesi lain saat daftar ini ditulis) | Branch `claude/awesome-maxwell-puc30y`: `docs/kesepakatan/portal-customer.md`, `laporan-krani.md`, `docs/prototipe/portal-customer.html` | Lihat dulu apakah kode sudah di-push. Bila belum, bangun ulang dari dua dokumen itu. **Branch dibuat dari `main` lama:** gabungkan `main` terbaru dulu agar PR #20–#27 tidak hilang; hapus `repo.png` (tangkapan layar nyasar). Lalu uji, `peninjau`, PR |
+| A1 | **Portal customer tanpa login + halaman Tautan berbagi (admin) + layar HP Krani untuk melapor** | 🔨 Disepakati 22 Des. **Prototipe selesai**, dokumen sudah di-push; **kode belum di-push** (22 Des 18.04 WIB: masih dibangun sesi lain) | Branch `claude/awesome-maxwell-puc30y`: `docs/kesepakatan/portal-customer.md`, `laporan-krani.md`, `docs/prototipe/portal-customer.html` | Lihat dulu apakah kode sudah di-push. Bila belum, bangun ulang dari dua dokumen itu. **Branch dibuat dari `main` lama:** gabungkan `main` terbaru dulu agar PR #19–#27 tidak hilang (konflik di 17 berkas, mis. `functions/kontainer.js`, `kontainer.js`, `beranda.js`); hapus `repo.png` (tangkapan layar nyasar). Lalu uji, `peninjau`, PR |
 | A2 | **Absen DEPO** (layar absen, klien API, pengirim jadwal) | 🔨 Kode selesai, sakelar `ABSEN_AKTIF=false` | [PR #16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16), branch `claude/stoic-albattani-x9gjox`, `progres-absen-depo.md` di branch itu | Konflik dengan `main` di 6 berkas (`firebase.json`, `functions/index.js`, `kamus.js`, 3 dokumen). Selaraskan (lihat catatan A2), uji ulang, tinjau. Menyentuh aturan akses |
 | A3 | **Beranda: Top Customer tampil sebanyak yang muat (maks 10)** | 🔨 Selesai di branch, belum ada PR | Branch `claude/clever-hopper-y9nru7` (1 commit) | Konflik dengan `main` (`beranda.js`, `beranda.css`) karena beranda kini memakai data asli: terapkan ulang di atas `main`. Keputusan C1 |
 
@@ -38,6 +51,8 @@
 | B12 | **Migrasi data lama** ke Firestore | ❓ Baru pemetaan | `docs/pemetaan-data-legacy-ke-firestore.md` | Tabel kode forwarder/trucking bersama depo, saring ganda |
 | B13 | Pelengkap kecil Kontainer: tampilan tersimpan per akun, daftar/cetak berita acara, sesuaikan ekspor Database depo | ✅ | `progres-halaman-kontainer.md`, `laporan-excel-pdf-customer.md` | Ekspor menunggu D4 |
 | B14 | Ide: pindai nomor kontainer lewat kamera | ❓ | `desain-tampilan-krani.md` | Perlu kesepakatan sendiri |
+| B15 | **Estimasi Tagihan** per kontainer keluar (tarif, TOP, jatuh tempo, tanggapan customer) | ❓ Baru rancangan teks | Rancangan §8 | Setelah tarif per customer (B4); sepakati bersama B11 |
+| B16 | **Master sopir, kendaraan, dan vendor trucking** (isi otomatis dari riwayat) + **kegiatan depo lain** (shifting, plugging, behandle) dengan Bon Kegiatan | ❓ Baru rancangan teks | Rancangan §6.3, §6.4 | Prototipe; gabungkan Bon Kegiatan dengan B2 |
 
 **Prototipe lama:** 14 halaman K2 "Senja" (ungu) di branch `claude/happy-lamport-a90fy5` tampaknya digantikan desain Navy Oranye (20 Des). Jangan dilanjutkan tanpa konfirmasi pemilik (C7).
 
@@ -49,7 +64,7 @@
 | C3 | Urutan halaman Dokumen, Hapus, Akun, Tarif | Customer/Tarif dulu, karena batas hari per customer menunggunya |
 | C4 | Finance: invoice per kontainer atau gabungan? Perlu notifikasi? Finance membuka beranda depo? | Belum ada |
 | C5 | Metadata EXIF foto (lokasi, perangkat): dibuang atau disimpan sebagai bukti? | Buang dari berkas, simpan waktu potret (`docs/aturan-upload-berkas.md`) |
-| C6 | Denah HLC: gerbang samping dipertahankan? Ukuran isotank kosong benar? Tier 3 (denah acuan) atau 4–5? Luas lahan di kop? Area manuver digambar? | Belum ada |
+| C6 | Denah HLC: gerbang samping dipertahankan? Ukuran isotank kosong benar? Luas lahan di kop? Area manuver digambar? | Belum ada |
 | C7 | Desain K2 "Senja" resmi ditinggalkan? | Ya |
 | C8 | Asumsi portal customer (`portal-customer.md` §6): Admin **atau** Kepala Depo cukup satu yang menyetujui data lama; aturan 3 bulan memakai tanggal keluar | Pertahankan |
 | C9 | Arti kolom Excel lama: STATUS REVO, STS, PARTY, DEPO | Periksa dulu tafsiran di `laporan-excel-pdf-customer.md`, lalu konfirmasi |
@@ -68,7 +83,7 @@
 
 ## E. Prototipe dan akses dari akun lain
 - **Artefak claude.ai bersifat privat per akun.** Dari akun lain, buka berkas HTML di repo (`docs/prototipe/`, daftar di `docs/prototipe/README.md`), atau bagikan artefaknya dari akun asal lewat tombol Share. Untuk komentar baru, minta sesi menerbitkan ulang berkas HTML sebagai artefak di akun itu.
-- **Hanya ada sebagai artefak:** alat [Pemeta Layout Depo HLC](https://claude.ai/artifact/UcHVCiV5shnanNvjW1MARw). Latarnya memuat nama perusahaan lain, jadi tidak boleh masuk repo ini; bagikan dari akun asal.
+- **Hanya ada sebagai artefak:** kanvas [desain tampilan putaran 1–3](https://claude.ai/artifact/6PqpEW7knh5Mc4qiy8xeeY) (acuan 2C palet C) dan alat [Pemeta Layout Depo HLC](https://claude.ai/artifact/UcHVCiV5shnanNvjW1MARw). Latar Pemeta memuat nama perusahaan lain, jadi tidak boleh masuk repo ini. Bagikan keduanya dari akun asal.
 - **Komentar revisi:** 10 artefak utama diperiksa 22 Des, semua utas sudah dibalas. Yang masih menunggu jawaban pemilik: C1.
 - **Pekerjaan yang belum di-push hilang bersama sesinya.** Hanya yang sudah di-push bisa dilanjutkan dari akun lain.
 
