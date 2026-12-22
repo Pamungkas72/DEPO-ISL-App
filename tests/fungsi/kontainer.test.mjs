@@ -439,3 +439,11 @@ test('konfirmasi tiba dengan temuan; keluar dengan tujuan dan petugas; cabut tau
   assert.equal((await db.doc(`tautan/${t.id}`).get()).data().dicabut, true);
   assert.equal((await panggil('tautanBaca', { token: t.token })).galat, 'NOT_FOUND');
 });
+
+test('batal keluar ditolak bila nomor yang sama sudah masuk lagi', async () => {
+  const a = await daftar('admin'), lama = await masuk(a, 'ABCU7770012');
+  ok(await panggil('kontainerKeluar', { ids: [lama], nopolKeluar: 'B 1 ABC' }, a));
+  const baru = await masuk(a, 'ABCU7770012');
+  assert.equal((await panggil('kontainerBatalKeluar', { id: lama, alasan: 'Salah kontainer' }, a)).galat, 'ALREADY_EXISTS');
+  assert.equal((await baca(lama)).status, 'out'); assert.equal((await baca(baru)).status, 'in');
+});

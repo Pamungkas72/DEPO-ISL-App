@@ -1,6 +1,10 @@
 // Teks tambahan halaman Kontainer yang tidak ada di prototipe (versi aplikasi nyata). Kunci berawalan "k.".
 export const KAMUS_KONTAINER_BARU = {
   id: {
+    "k.xl.batas": "Kontainer yang masuk atau keluar sejak {d}. Untuk data lebih lama, pilih tahun, Semua data, atau isi filter tanggal.",
+    "k.ph.tps": "TPS Contoh",
+    "k.ph.dr": "Sopir Contoh",
+    "k.ph.tj": "Gudang Contoh",
     "k.rehat": "Istirahat",
     "k.r.hq": "Admin Pusat",
     "k.gs": "Cari kontainer, customer, nopol",
@@ -114,6 +118,10 @@ export const KAMUS_KONTAINER_BARU = {
     "k.in.req": "* wajib diisi. Seal boleh dikosongkan dan dilengkapi nanti.",
   },
   en: {
+    "k.xl.batas": "Containers received or released since {d}. For older data, choose a year, All data, or set a date filter.",
+    "k.ph.tps": "Sample TPS",
+    "k.ph.dr": "Sample Driver",
+    "k.ph.tj": "Sample Warehouse",
     "k.rehat": "Break",
     "k.r.hq": "HQ Admin",
     "k.gs": "Search container, customer, plate",

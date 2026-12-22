@@ -129,6 +129,8 @@ export const kontainerBatalKeluar = fn("admin", "batalkeluar", 30, async (data, 
   await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, data.id);
     if (d.status !== "out") throw new HttpsError("failed-precondition", "hanya kontainer yang sudah keluar (belum ditagih) yang dapat dibatalkan keluarnya");
+    // kontainer yang sama bisa sudah masuk lagi: jangan sampai ada dua catatan aktif
+    if (aktifDuplikat(await tx.get(db.collection("containers").where("nomor", "==", d.nomor)))) throw sudahAda(d.nomor);
     tx.update(ref, { status: "in", tglKeluar: "", jamKeluar: "", nopolKeluar: "", keluarAt: null, tujuan: "", petugas: "", bonMuat: null, diubahAt: sekarang() });
     catat(tx, ref.id, "batalkeluar", p, { alasan: a, bon: d.bonMuat && d.bonMuat.nomor || null, tglKeluar: d.tglKeluar, nopolKeluar: d.nopolKeluar });
   });
@@ -395,7 +397,7 @@ export const tautanKomentar = onCall(opsi, (req) => publik(req, async (d) => {
   const t = await bukaTautan(d.token), s = await kontainerTautan(t, d.id);
   if ((await s.ref.collection("komentar").count().get()).data().count >= 100) throw new HttpsError("resource-exhausted", "terlalu banyak komentar");
   const b = db.batch();
-  b.update(s.ref, { nKomentarBuka: FieldValue.increment(1) });
+  b.update(s.ref, { nKomentarBuka: FieldValue.increment(1), diubahAt: sekarang() });
   b.create(s.ref.collection("komentar").doc(), { ...v, waktu: sekarang(), selesai: false, selesaiOleh: null });
   b.create(s.ref.collection("riwayat").doc(), { jenis: "komentar", teks: "riwayat.komentar", data: { nama: v.nama }, oleh: `tautan:${t.customerId}`, olehNama: v.nama, waktu: sekarang() });
   await b.commit();
@@ -429,7 +431,7 @@ export const komentarSelesai = fn("admin", "komselesai", 60, async (data, p) => 
     if (!s.exists) throw tidakAda();
     if (s.data().selesai === true) return;
     tx.update(ref, { selesai: true, selesaiOleh: p.uid, selesaiAt: sekarang() });
-    tx.update(ref.parent.parent, { nKomentarBuka: FieldValue.increment(-1) });
+    tx.update(ref.parent.parent, { nKomentarBuka: FieldValue.increment(-1), diubahAt: sekarang() });
     catat(tx, data.id, "komentarselesai", p, { komentarId: ref.id });
   });
   return { ok: true };

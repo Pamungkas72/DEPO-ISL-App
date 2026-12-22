@@ -68,15 +68,18 @@ export async function bukaData({ onBaris, onGalat, batasKeluar = 400, adminUp = 
   if (adminUp) u.push(onSnapshot(terbaru("beritaAcara", 200), (s) => { berita = s.docs.map((x) => { const d = x.data(); return { id: x.id, containerId: d.containerId, no: formatNomor(d.nomor || ""), jenis: d.jenis, ket: d.ket || "", status: d.status || "draft", tgl: waktuStr(d.waktu).slice(0, 10) }; }); kirim(); }, gal));
   // semua kontainer yang masuk atau keluar pada [sejak, sampai) dibaca bertahap
   const muatArsip = async (sejak, sampai) => {
-    const baca = async (medan) => {
+    const baca = async (medan, syarat) => {
       for (let akhir = null; ;) {
-        const s = await getDocs(query(collection(db, "containers"), where(medan, ">=", sejak), ...(sampai ? [where(medan, "<", sampai)] : []), orderBy(medan), ...(akhir ? [startAfter(akhir)] : []), limit(1000)));
+        const s = await getDocs(query(collection(db, "containers"), ...syarat, orderBy(medan), ...(akhir ? [startAfter(akhir)] : []), limit(1000)));
         s.docs.forEach((x) => arsip.set(x.id, x.data()));
         if (s.size < 1000) return;
         akhir = s.docs[s.size - 1];
       }
     };
-    await Promise.all([baca("tglMasuk"), baca("tglKeluar")]);
+    const rentang = (m) => [where(m, ">=", sejak), ...(sampai ? [where(m, "<", sampai)] : [])];
+    await Promise.all([baca("tglMasuk", rentang("tglMasuk")), baca("tglKeluar", rentang("tglKeluar")),
+      // yang keluar lebih lama tetapi belum ditagih tetap dihitung kartu "Keluar belum ditagih"
+      ...(sampai ? [] : [baca("tglKeluar", [where("status", "==", "out"), where("tglKeluar", "<", sejak)])])]);
     kirim();
   };
   return { muatArsip, tutup: () => u.forEach((f) => f()) };
