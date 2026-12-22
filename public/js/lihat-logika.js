@@ -103,7 +103,7 @@ export function petaRespons(r, sekarang = new Date()) {
   return {
     customer: String((r.customer && r.customer.nama) || ""),
     kedaluwarsa: r.kedaluwarsa ?? null,
-    batasHari: Number.isFinite(r.batasHari) ? r.batasHari : Number.isFinite(r.customer && r.customer.batasHari) ? r.customer.batasHari : BATAS_HARI_BAWAAN,
+    batasHari: r.batasHari > 0 ? r.batasHari : r.customer && r.customer.batasHari > 0 ? r.customer.batasHari : BATAS_HARI_BAWAAN, // batas impor lewat hari dari server (per customer)
     // awal jendela data (tanggal WIB); kosong bila server tidak mengirim
     batasMulai: msKeIso(r.batasMulai) || batasMulaiBawaan(sekarang),
     permintaan: p && { status: p.status, periode: PERIODE.has(String(p.periode)) ? String(p.periode) : "6", alasanTolak: String(p.alasanTolak || "").slice(0, 200) },
@@ -273,11 +273,20 @@ export function petaRincian(r) {
     dokumen: (x.dokumen || []).map((d) => ({ path: String(d.path || ""), judul: String(d.judul || "").slice(0, 80), tipe: String(d.tipe || "") })).filter((d) => d.path),
   };
 }
-// Hasil tautanFotoBanyak -> peta path ke {url, nama}; hanya tautan https yang lolos.
-export function petaBerkasBanyak(r, lokal = false) {
+// Tautan unduh bertanda tangan berlaku 5 menit; `kedaluwarsa` (ms) dari server, bila tidak ada dianggap 4 menit dari sekarang.
+const msUrl = (r, sekarang) => (Number.isFinite(r && r.kedaluwarsa) ? r.kedaluwarsa : sekarang + 240000);
+export const SISA_MINIMAL_URL = 60000; // minta ulang bila sisa berlaku kurang dari ini
+export const urlMasihBerlaku = (x, sekarang = Date.now()) => !!x && x.kedaluwarsa - sekarang >= SISA_MINIMAL_URL;
+// Hasil tautanFoto -> {url, kedaluwarsa}; selain https ditolak.
+export function petaUnduh(r, lokal = false, sekarang = Date.now()) {
+  if (!r || r.ok === false || !urlAman(r.url, lokal)) throw Object.assign(new Error("tolak"), { code: "functions/not-found" });
+  return { url: r.url, kedaluwarsa: msUrl(r, sekarang) };
+}
+// Hasil tautanFotoBanyak -> {peta: path ke {url, nama}, kedaluwarsa, terpotong}; hanya tautan https yang lolos.
+export function petaBerkasBanyak(r, lokal = false, sekarang = Date.now()) {
   if (!r || r.ok === false) throw Object.assign(new Error("tolak"), { code: "functions/not-found" });
-  const m = new Map();
-  for (const b of Array.isArray(r.berkas) ? r.berkas : []) if (b && b.path && urlAman(b.url, lokal)) m.set(String(b.path), { id: String(b.id ?? ""), nomor: String(b.nomor ?? ""), url: b.url, nama: String(b.nama || "") });
-  return m;
+  const peta = new Map();
+  for (const b of Array.isArray(r.berkas) ? r.berkas : []) if (b && b.path && urlAman(b.url, lokal)) peta.set(String(b.path), { id: String(b.id ?? ""), nomor: String(b.nomor ?? ""), url: b.url, nama: String(b.nama || "") });
+  return { peta, kedaluwarsa: msUrl(r, sekarang), terpotong: r.terpotong === true };
 }
 export const bisaDipratinjau = (tipe, path) => /^image\//.test(tipe || "") || /\.(jpe?g|png|webp|gif)$/i.test(path || "");

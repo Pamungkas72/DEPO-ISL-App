@@ -139,6 +139,18 @@ test("peramban: permintaan data, setujui, tolak wajib alasan (maks 200)", opsi, 
   assert.deepEqual(galat, []); await ctx.close();
 });
 
+test("peramban: Setujui gagal (tanpa dialog) menampilkan toast galat, ID dan EN", opsi, async () => {
+  for (const [bahasa, re] of [["id", /tidak punya hak/], ["en", /do not have permission/]]) {
+    const { page, ctx, galat } = await buka({ role: "admin", uid: "u2", fungsi: fungsiTiruan({ tautanDataPutus: "permission-denied" }), bahasa });
+    await keTautan(page, false); await page.click("[data-tl=tab][data-v=r]");
+    await page.click("[data-tl=rsetuju]"); await page.waitForSelector("#toast:not([hidden])");
+    assert.match(await page.locator("#toast").innerText(), re);
+    assert.equal(await page.locator("#tl-md .dlg").count(), 0);
+    assert.equal(await page.locator("[data-tl=rsetuju]").count(), 1); // tombol tetap ada untuk dicoba lagi
+    assert.equal(galat.filter((x) => !/403|permission/i.test(x)).length, 0, galat.join("|")); await ctx.close();
+  }
+});
+
 test("peramban: teks dari server di-escape (HTML sisipan tidak jalan)", opsi, async () => {
   const f = fungsiTiruan(); const jahat = async (n, d) => { const r = await f(n, d); if (n === "tautanDaftar") r.tautan[0].customerNama = "<img src=x onerror=window.__x=1>"; return r; };
   const { page, ctx } = await buka({ role: "admin", uid: "u2", fungsi: jahat });

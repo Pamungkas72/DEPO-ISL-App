@@ -264,6 +264,9 @@ test('laporan krani dan ditandai ditindak', async () => {
   const idKel = await masuk(admin, 'ABCU9000026');
   ok(await panggil('kontainerKeluar', { ids: [idKel], nopolKeluar: 'B 3 ABC' }, admin));
   assert.equal((await panggil('kontainerLaporanKrani', { id: idKel, kurang: ['foto'], rusak: false }, krani)).galat, 'FAILED_PRECONDITION'); // sudah keluar
+  const idRencana = ok(await panggil('kontainerCatatMasuk', { bersama: { ...BERSAMA, status: 'plan' }, items: [{ nomor: 'ABCU9000034' }] }, admin)).ids[0];
+  assert.equal((await baca(idRencana)).status, 'plan');
+  assert.equal((await panggil('kontainerLaporanKrani', { id: idRencana, kurang: ['foto'], rusak: false }, krani)).galat, 'FAILED_PRECONDITION'); // belum masuk depo
 });
 
 test('stripping/stuffing: hanya kontainer di depo, status maju saja; berita acara oleh admin', async () => {

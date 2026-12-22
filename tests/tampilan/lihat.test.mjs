@@ -214,6 +214,54 @@ test('PDF: hanya kontainer di depo, dikelompokkan per consignee dengan subtotal;
   assert.match(nomorDokumen(SEKARANG), /^\d{4}-\d{4}\/DPO\/[IVX]+\/2026$/);
   assert.ok(periodeExcel(R.kontainer.filter((k) => k.kelompok === 'depo'), R.batasMulai, SEKARANG));
 });
+test('periode Excel: disetujui = awal jendela; selain itu max(awal jendela, min(1 Jan, masuk terlama di depo)); akhir hari ini', () => {
+  const dp = (...m) => m.map((masuk) => ({ masuk }));
+  assert.deepEqual(periodeExcel(dp('2025-11-01'), '2025-06-01', SEKARANG, true), { awal: '2025-06-01', akhir: '2026-12-22', mundur: false, disetujui: true });
+  assert.equal(periodeExcel(dp('2025-11-01', '2026-02-02'), '2025-06-01', SEKARANG).awal, '2025-11-01'); // mundur ke yang terlama di depo
+  assert.equal(periodeExcel(dp('2025-11-01'), '2025-06-01', SEKARANG).mundur, true);
+  assert.equal(periodeExcel(dp('2025-03-01'), '2025-06-01', SEKARANG).awal, '2025-06-01'); // tidak mundur melewati awal jendela
+  assert.equal(periodeExcel([], '2025-06-01', SEKARANG).awal, '2026-01-01'); // tanpa kontainer di depo: 1 Januari
+  assert.equal(periodeExcel(dp('2026-11-14'), '2026-09-22', SEKARANG).awal, '2026-09-22'); // jendela 3 bulan lebih baru dari 1 Januari
+  assert.equal(periodeExcel(dp('2026-11-14'), '2026-09-22', SEKARANG).mundur, false);
+});
+test('Excel: sheet Sudah keluar hanya yang keluar dalam periode, Di depo semuanya; disetujui memperluas periode ke awal jendela', () => {
+  const t = (k, v = {}) => k + JSON.stringify(v), fmt = (x) => x, depoTua = { id: 'd', nomor: 'ABCU9999990', kelompok: 'depo', status: 'in', masuk: '2025-11-01', hari: 416, arah: 'imp', pemilik: 'PT Contoh', kondisi: false };
+  const keluar = (id, tgl) => ({ id, nomor: 'ABCU88888' + id, kelompok: 'keluar', status: 'out', masuk: '2025-07-01', keluar: tgl, hari: 10, arah: 'exp', pemilik: 'PT Contoh' });
+  const kontainer = [depoTua, keluar('1', '2025-08-15'), keluar('2', '2025-12-20'), keluar('3', '2026-03-01')];
+  const r = (disetujui, batasMulai) => susunExcel({ kontainer, batas: 14, batasMulai, disetujui, preset: 'standar', customer: 'PT Contoh', t, fmt, bhs: 'id', sekarang: SEKARANG });
+  let x = r(false, '2025-06-01'); // awal mundur ke 1 Nov 2025 (masuk terlama di depo): yang keluar Agustus 2025 tidak ikut
+  assert.equal(x.periode.awal, '2025-11-01'); assert.equal(x.jumlah.depo, 1); assert.equal(x.jumlah.keluar, 2);
+  assert.equal(x.argumen.lembar[0].baris.length, 1); assert.equal(x.argumen.lembar[1].baris.length, 2);
+  x = r(true, '2025-06-01'); // disetujui: awal = batasMulai, semuanya masuk
+  assert.equal(x.periode.awal, '2025-06-01'); assert.equal(x.jumlah.keluar, 3);
+  assert.match(JSON.stringify(x.argumen.ringkasan.baris[1]), /lihat\.xl\.rs\.disetujui/);
+});
+test('batasHari dari server dipakai konsisten: KPI, panel lama inap, baris kuning Excel, tanda PDF', () => {
+  const t = (k, v = {}) => k + JSON.stringify(v), fmt = (x) => x;
+  const hitung = (b) => {
+    const r = L.petaRespons(dataMentah(SEKARANG, { batasHari: b }), SEKARANG), n = L.hitungKpi(r.kontainer, r.batasHari, SEKARANG).lewat;
+    const kuning = susunExcel({ kontainer: r.kontainer, batas: r.batasHari, batasMulai: r.batasMulai, preset: 'standar', customer: 'X', t, fmt, bhs: 'id', sekarang: SEKARANG }).argumen.lembar[0].baris.filter((x) => x._lewat).length;
+    const pdf = susunPdf({ kontainer: r.kontainer, batas: r.batasHari, customer: 'X', t, fmt, sekarang: SEKARANG }).grup.flatMap((g) => g.baris).filter((x) => x._lewat).length;
+    const lama = L.ringkasLama(r.kontainer, r.batasHari).find((x) => x[0] === 'c')[1];
+    assert.equal(r.batasHari, b); assert.deepEqual([kuning, pdf], [n, n], 'batas ' + b);
+    assert.equal(lama, r.kontainer.filter((k) => k.kelompok === 'depo' && k.hari > b).length); // panel lama inap: semua arah di depo, batas sama
+    return n;
+  };
+  assert.ok(hitung(14) > hitung(21)); // batas lain per customer mengubah hasil
+  assert.equal(L.petaRespons({ ok: true, customer: { nama: 'X', batasHari: 30 }, kontainer: [] }).batasHari, 30);
+  assert.equal(L.petaRespons({ ok: true, customer: { nama: 'X' }, batasHari: 0, kontainer: [] }).batasHari, 14); // nilai tak sah jatuh ke bawaan
+});
+test('tautan unduh: kedaluwarsa dari server; diminta ulang bila sisa < 60 detik; selain https ditolak', () => {
+  const sk = 1_000_000;
+  const u = L.petaUnduh({ ok: true, url: 'https://contoh.example/x', kedaluwarsa: sk + 300000 }, false, sk);
+  assert.equal(u.kedaluwarsa, sk + 300000);
+  assert.ok(L.urlMasihBerlaku(u, sk + 200000) && !L.urlMasihBerlaku(u, sk + 245000) && !L.urlMasihBerlaku(u, sk + 400000) && !L.urlMasihBerlaku(undefined));
+  assert.equal(L.petaUnduh({ ok: true, url: 'https://contoh.example/x' }, false, sk).kedaluwarsa, sk + 240000); // server lama tanpa field
+  assert.throws(() => L.petaUnduh({ ok: true, url: 'http://contoh.example/x' }), (e) => L.jenisGalat(e) === 'tidakberlaku');
+  const b = L.petaBerkasBanyak({ ok: true, berkas: [{ id: 'a', path: 'p/1', url: 'https://contoh.example/1' }, { id: 'a', path: 'p/2', url: 'javascript:1' }], kedaluwarsa: sk + 1, terpotong: true }, false, sk);
+  assert.deepEqual([...b.peta.keys()], ['p/1']); assert.equal(b.kedaluwarsa, sk + 1); assert.equal(b.terpotong, true);
+  assert.equal(L.petaBerkasBanyak({ ok: true, berkas: [] }, false, sk).terpotong, false);
+});
 test('sumber: tanpa innerHTML/insertAdjacentHTML di komponen halaman tautan, tanpa on*= dan tanpa warna tetap di CSS komponen', () => {
   for (const f of readdirSync('public/js').filter((x) => /^lihat.*\.js$/.test(x))) {
     const s = readFileSync('public/js/' + f, 'utf8');

@@ -113,7 +113,7 @@ const salah = (m) => { const e = document.getElementById("tl-er"); if (e) e.text
 async function jalan(fn, pesan) {
   if (S.sibuk) return; S.sibuk = true; redraw();
   try { const r = await fn(); S.px = S.cb = S.rj = null; S.sibuk = false; tutup(); C.toast(typeof pesan === "function" ? pesan(r) : pesan); await muat(); }
-  catch (e) { S.sibuk = false; redraw(); salah(galatT(e)); if (e && e.kode === "failed-precondition") muat(); }
+  catch (e) { S.sibuk = false; redraw(); if (document.getElementById("tl-er")) salah(galatT(e)); else C.toast(galatT(e)); /* tanpa dialog (mis. Setujui): lewat toast */ if (e && e.kode === "failed-precondition") muat(); }
 }
 
 function klik(a, v) {

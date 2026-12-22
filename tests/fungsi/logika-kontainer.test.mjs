@@ -149,6 +149,22 @@ test('lolosJendela: di depo selalu lolos; keluar/ditagih hanya bila tglKeluar >=
   assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '' }, awal), false); assert.equal(L.lolosJendela({ status: 'out' }, awal), false); assert.equal(L.lolosJendela({ status: 'batal' }, awal), false);
   assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2010-05-05' }, L.awalDariPeriode('all')), true);
 });
+const fk = (nomor, tglMasuk) => ({ id: nomor, data: () => ({ nomor, tglMasuk }) });
+test('gabungPortal: urut tanggal masuk terbaru; saat dipotong yang di depo didahulukan; terpotong bila kueri penuh atau melebihi batas', () => {
+  const depo = [fk('ABCU0000001', '2025-01-01'), fk('ABCU0000002', '2026-12-01')], keluar = [fk('ABCU0000003', '2026-12-10'), fk('ABCU0000004', '2026-12-05')];
+  let g = L.gabungPortal(depo, keluar);
+  assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000003', 'ABCU0000004', 'ABCU0000002', 'ABCU0000001']); assert.equal(g.terpotong, false);
+  g = L.gabungPortal(depo, keluar, { batas: 3 }); // depo lama tetap ada, keluar terbaru ikut tetapi kuota habis dari yang keluar
+  assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000003', 'ABCU0000002', 'ABCU0000001']); assert.equal(g.terpotong, true);
+  g = L.gabungPortal(depo, keluar, { batas: 2 }); assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000002', 'ABCU0000001']); // semua yang di depo menang atas yang keluar
+  assert.equal(L.gabungPortal(depo, [], { kueriPenuh: true }).terpotong, true); assert.equal(L.gabungPortal([], []).terpotong, false);
+  const banyak = Array.from({ length: 501 }, (_, i) => fk(`ABCU${String(i).padStart(7, '0')}`, '2026-01-01'));
+  g = L.gabungPortal(banyak.slice(0, 3), banyak.slice(3)); assert.equal(g.daftar.length, 500); assert.equal(g.terpotong, true);
+  for (const s of banyak.slice(0, 3)) assert.ok(g.daftar.includes(s));
+});
+test('batasHariCustomer: bilangan bulat 1-365, selain itu 14', () => {
+  for (const [d, h] of [[{ batasHari: 30 }, 30], [{ batasHari: 1 }, 1], [{ batasHari: 365 }, 365], [{}, 14], [null, 14], [{ batasHari: 0 }, 14], [{ batasHari: 366 }, 14], [{ batasHari: 7.5 }, 14], [{ batasHari: '30' }, 14], [{ batasHari: -3 }, 14]]) assert.equal(L.batasHariCustomer(d), h, JSON.stringify(d));
+});
 test('permintaan data, perpanjang, putus, foto banyak: validasi masukan', () => {
   const ok = { periode: '6', nama: ' Budi Contoh ', kontak: 'budi@contoh.test', alasan: 'Perlu untuk audit' };
   assert.deepEqual(L.validasiDataMinta(ok), { periode: '6', nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu untuk audit' });

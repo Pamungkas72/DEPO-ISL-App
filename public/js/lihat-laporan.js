@@ -26,11 +26,13 @@ export const KOLOM = [
 export const PRESET = { ringkas: ["k", "r"], standar: ["k", "r", "s"], lengkap: ["k", "r", "s", "l"] };
 export const kolomPreset = (p) => KOLOM.filter((c) => (PRESET[p] || PRESET.standar).includes(c.tk));
 
-// Excel: awal = 1 Jan tahun berjalan (atau awal jendela data bila lebih baru), mundur ke tanggal masuk kontainer terlama yang masih di depo.
-export function periodeExcel(depo, batasMulai, sekarang = new Date()) {
-  const h = hariIni(sekarang), y1 = h.slice(0, 4) + "-01-01", b0 = batasMulai && batasMulai > y1 ? batasMulai : y1;
-  const minD = depo.map((k) => k.masuk).filter(Boolean).sort()[0] || h;
-  return { awal: minD < b0 ? minD : b0, akhir: h, mundur: minD < b0 };
+// Excel: bila data lama disetujui, awal = awal jendela data. Selain itu awal = yang lebih baru antara awal jendela data dan
+// min(1 Jan tahun berjalan, tanggal masuk terlama kontainer yang masih di depo); akhir = hari ini.
+export function periodeExcel(depo, batasMulai, sekarang = new Date(), disetujui = false) {
+  const h = hariIni(sekarang), y1 = h.slice(0, 4) + "-01-01";
+  if (disetujui && batasMulai) return { awal: batasMulai, akhir: h, mundur: false, disetujui: true };
+  const minD = depo.map((k) => k.masuk).filter(Boolean).sort()[0] || y1, a = minD < y1 ? minD : y1, awal = batasMulai && batasMulai > a ? batasMulai : a;
+  return { awal, akhir: h, mundur: awal < y1, disetujui: false };
 }
 // PDF: awal = tanggal masuk terlama yang masih di depo; akhir = hari cetak.
 export function periodePdf(depo, sekarang = new Date()) {
@@ -61,9 +63,9 @@ export function barisExcel(k, { t, batas }) {
 }
 
 /** Susunan lengkap argumen buatXlsx (E2): Ringkasan, Di depo, Sudah keluar, Kamus. */
-export function susunExcel({ kontainer, batas, batasMulai, preset, customer, t, fmt, bhs, sekarang = new Date() }) {
-  const depo = kontainer.filter((k) => k.kelompok === "depo"), per = periodeExcel(depo, batasMulai, sekarang);
-  const keluar = kontainer.filter((k) => k.kelompok === "keluar" && (k.keluar || "") >= per.awal);
+export function susunExcel({ kontainer, batas, batasMulai, disetujui = false, preset, customer, t, fmt, bhs, sekarang = new Date() }) {
+  const depo = kontainer.filter((k) => k.kelompok === "depo"), per = periodeExcel(depo, batasMulai, sekarang, disetujui);
+  const keluar = kontainer.filter((k) => k.kelompok === "keluar" && (k.keluar || "") >= per.awal && (k.keluar || "") <= per.akhir);
   const kol = kolomPreset(preset), judulKol = (c) => t("lihat.xl." + c.kunci, { n: batas });
   const kolom = kol.map((c) => ({ kunci: c.kunci, judul: judulKol(c), tipe: c.tipe }));
   const gaya = { barisKuning: (b) => b._lewat, selMerah: (b, kunci) => kunci === "ir" && b._kondisi };
@@ -73,7 +75,7 @@ export function susunExcel({ kontainer, batas, batasMulai, preset, customer, t, 
   const bulan = volumeBulanan(kontainer, per.awal, per.akhir, bhs);
   const atas = [
     [t("lihat.xl.rs.judul", { customer })],
-    [t("lihat.xl.rs.periode"), fmt(per.awal) + " – " + fmt(per.akhir) + (per.mundur ? " (" + t("lihat.xl.rs.mundur") + ")" : "")],
+    [t("lihat.xl.rs.periode"), fmt(per.awal) + " – " + fmt(per.akhir) + (per.mundur ? " (" + t("lihat.xl.rs.mundur") + ")" : per.disetujui ? " (" + t("lihat.xl.rs.disetujui") + ")" : "")],
     [t("lihat.xl.rs.dibuat"), fmt(per.akhir)],
     [],
     [t("lihat.xl.rs.depo"), depo.length],

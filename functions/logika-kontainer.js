@@ -271,6 +271,16 @@ export function lolosJendela(d, awal) {
   if (d.status === "plan" || d.status === "in") return true;
   return (d.status === "out" || d.status === "inv") && typeof d.tglKeluar === "string" && d.tglKeluar !== "" && d.tglKeluar >= awal;
 }
+// Gabung kontainer di depo dan yang keluar dalam jendela (masing-masing `{id, data()}` yang sudah lolos saringan): bila lebih dari `batas`, yang di depo didahulukan.
+// `terpotong` juga benar bila salah satu kueri sampai ke batasnya (`kueriPenuh`), karena sisanya tidak terbaca.
+export const BATAS_PORTAL = 500, BATAS_KUERI_PORTAL = 1000;
+export function gabungPortal(depo, keluar, { kueriPenuh = false, batas = BATAS_PORTAL } = {}) {
+  const urut = (a, b) => (b.data().tglMasuk || "").localeCompare(a.data().tglMasuk || "") || a.data().nomor.localeCompare(b.data().nomor);
+  const semua = [...depo].sort(urut).concat([...keluar].sort(urut));
+  return { daftar: semua.slice(0, batas).sort(urut), terpotong: kueriPenuh || semua.length > batas };
+}
+// Batas hari lewat tinggal impor per customer: bilangan bulat 1-365, selain itu 14.
+export const batasHariCustomer = (d) => (d && Number.isInteger(d.batasHari) && d.batasHari >= 1 && d.batasHari <= 365 ? d.batasHari : 14);
 export function validasiDataMinta(data) {
   const periode = data && data.periode;
   if (!PERIODE_DATA.includes(periode)) tolak("periode harus 6, 12, atau all");

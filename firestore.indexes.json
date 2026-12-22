@@ -1,6 +1,7 @@
 {
   "indexes": [
-    { "collectionGroup": "containers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "diubahAt", "order": "DESCENDING" } ] }
+    { "collectionGroup": "containers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "diubahAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "containers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "tglKeluar", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": []
 }

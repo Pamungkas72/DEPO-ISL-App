@@ -7,14 +7,14 @@ import {
   UKURAN_HALAMAN, bolehZip, jumlahFilter, binGrafik,
 } from "./lihat-logika.js";
 import { bacaTautan, kirimKomentar, mintaData } from "./lihat-api.js";
-import { h, ikon, tombol, tampil, kosongkan } from "./lihat-dom.js";
+import { h, ikon, tombol, tampil, kosongkan, simpanIsian } from "./lihat-dom.js";
 import { S, hook, MQ, sempit, semua, tersaring, kontainerById, diperluas } from "./lihat-keadaan.js";
 import { isiDaftar } from "./lihat-daftar.js";
 import { blokGrafik, opsiBin } from "./lihat-grafik.js";
 import { isiFilter } from "./lihat-filter.js";
 import { isiDetail, isiPenampil, pasangGeser, perbaruiGambar } from "./lihat-penampil.js";
 import { isiModal } from "./lihat-dialog.js";
-import { rincianDari, lepasBlob, unduhSatu } from "./lihat-berkas.js";
+import { rincianDari, lepasBlob, unduhSatu, ulangGambar } from "./lihat-berkas.js";
 import { unduhExcel, unduhPdf, unduhZip, unduhFotoArah } from "./lihat-ekspor.js";
 
 // Gabungkan kamus halaman ini (idempotent; aman bila kamus.js sudah menggabungkannya).
@@ -29,9 +29,9 @@ S.token = token;
 const $ = (id) => document.getElementById(id);
 const gerakKurang = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function toast(teks) {
+function toast(teks, ms = 4000) {
   const e = $("lh-toast"); e.textContent = teks; e.classList.add("is-ada");
-  clearTimeout(toast.w); toast.w = setTimeout(() => e.classList.remove("is-ada"), 4000);
+  clearTimeout(toast.w); toast.w = setTimeout(() => e.classList.remove("is-ada"), ms);
 }
 const pesanGalat = (e, umum) => t(jenisGalat(e) === "terlalu" ? "lihat.galat.terlalu" : jenisGalat(e) === "jaringan" ? "lihat.galat.jaringan" : umum);
 
@@ -101,7 +101,7 @@ function gambarDaftar() {
   if (S.go) { S.go = false; if (sempit()) $("lh-daftar").scrollIntoView({ block: "start", behavior: gerakKurang() ? "auto" : "smooth" }); }
 }
 function sinkronDialog(el, buka, isi) {
-  if (buka) { if (!el.open) el.showModal(); isi(el); } else if (el.open) el.close();
+  if (buka) { const pulih = el.open ? simpanIsian(el) : null; if (!el.open) el.showModal(); isi(el); if (pulih) pulih(); } else if (el.open) el.close();
 }
 function gambarOverlay() {
   sinkronDialog($("lh-filter"), S.fp, isiFilter);
@@ -152,6 +152,8 @@ function pilihPer(g, j, w) {
   setFilter({ st: "all", lm: "" }); S.go = true;
 }
 const arah = (n) => { const L = rincianDari(S.sel).foto.filter((f) => f.arah === S.dir); S.vw = Math.max(0, Math.min(L.length - 1, S.vw + n)); S.zoom = false; };
+// Pemberitahuan ZIP/Unduh semua: berkas tanpa tautan atau daftar yang dipotong server tidak boleh hilang diam-diam.
+const infoSebagian = (r) => (r.hilang || r.terpotong) && toast(t(r.terpotong ? "lihat.zip.terpotong" : "lihat.zip.sebagian", { n: r.n, m: r.hilang }), 9000);
 const status = (teks) => { const e = $("lh-zip-status"); if (e) e.textContent = teks; };
 
 const AKSI = {
@@ -160,7 +162,8 @@ const AKSI = {
   vw: (v) => { S.vw = +v; S.dk = null; S.zoom = false; }, vwx: () => { S.vw = null; }, vp: () => arah(-1), vn: () => arah(1), zoom: () => { S.zoom = !S.zoom; },
   dk: (v) => { S.dk = +v; S.vw = null; }, dkx: () => { S.dk = null; },
   dl: async (v) => { try { await unduhSatu(S.sel, v); toast(t("lihat.unduh.mulai")); } catch (e) { toast(pesanGalat(e, "lihat.unduh.gagal")); } },
-  dlfoto: async () => { const k = kontainerById(S.sel); toast(t("lihat.unduh.proses")); try { await unduhFotoArah(k, S.dir); toast(t("lihat.unduh.mulai")); } catch (e) { toast(pesanGalat(e, "lihat.unduh.gagal")); } },
+  ulangg: (v) => ulangGambar(S.sel, v),
+  dlfoto: async () => { const k = kontainerById(S.sel); toast(t("lihat.unduh.proses")); try { const r = await unduhFotoArah(k, S.dir); toast(t("lihat.unduh.mulai")); infoSebagian(r); } catch (e) { toast(pesanGalat(e, "lihat.unduh.gagal")); } },
   zip: () => { S.zs = [S.sel]; S.dlg = "zip"; S.zipStatus = ""; S.zipGalat = false; }, zip2: () => { S.zs = [...S.pk]; S.dlg = "zip"; S.zipStatus = ""; S.zipGalat = false; }, xs: () => { S.xs = !S.xs; },
   zipok: () => jalankanZip(),
   pk: (v) => { S.pk = S.pk.includes(v) ? S.pk.filter((x) => x !== v) : [...S.pk, v]; if (!S.pk.length) S.sm = false; },
@@ -191,7 +194,7 @@ async function jalankanExcel() {
 async function jalankanZip() {
   if (S.zipJalan || !bolehZip(S.zs.length)) return;
   S.zipJalan = true; S.zipGalat = false; S.zipStatus = t("lihat.unduh.proses"); isiModal($("lh-modal"));
-  try { const n = await unduhZip(S.zs, { ringkasan: S.xs, progres: (x) => status(x) }); S.dlg = null; toast(t("lihat.zip.ok", { n })); }
+  try { const r = await unduhZip(S.zs, { ringkasan: S.xs, progres: (x) => status(x) }); S.dlg = null; toast(t("lihat.zip.ok", { n: r.n })); infoSebagian(r); }
   catch (e) { console.error("zip", e.kode || e.message); S.zipGalat = true; S.zipStatus = t(e.kode === "terlalu_besar" ? "lihat.zip.besar" : e.kode === "kosong" ? "lihat.zip.kosong" : jenisGalat(e) === "terlalu" ? "lihat.galat.terlalu" : "lihat.zip.gagal"); }
   finally { S.zipJalan = false; }
   gambarOverlay();

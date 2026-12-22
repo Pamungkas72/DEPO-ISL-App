@@ -47,7 +47,7 @@ Semua fungsi admin: sesi, akun aktif, peran minimal, batas laju (pola `fn()` di 
 
 ## 6. Asumsi yang dipilih sendiri (ubah lewat komentar bila keliru)
 - Admin Depo dan Kepala Depo **masing-masing boleh memutuskan** permintaan data (salah satu cukup).
-- Data lama terbuka **sampai tautan berakhir** (maks 7 hari).
+- Data lama terbuka **sampai tautan berakhir** (maks 7 hari). Jendela data lama yang disetujui berlaku selama tautan aktif; bila Kepala Depo memperpanjang tautan (`tautanPerpanjang`), jendela itu ikut diperpanjang, karena tersimpan di tautan yang sama.
 - Aturan 3 bulan memakai **tanggal keluar**; kontainer di depo selalu tampil.
 - Rentang tanggal di filter portal memakai **tanggal masuk**.
 - Teks berjalan di desktop: sapaan + ringkasan data + peringatan impor > batas hari (otomatis, tanpa pengumuman yang ditulis admin).

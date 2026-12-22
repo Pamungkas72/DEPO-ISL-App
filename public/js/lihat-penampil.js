@@ -4,7 +4,7 @@ import { h, ikon, tombol, kosongkan } from "./lihat-dom.js";
 import { S, kontainerById } from "./lihat-keadaan.js";
 import { fmtIso, bisaDipratinjau } from "./lihat-logika.js";
 import { pill, ukTipe, labelArah } from "./lihat-daftar.js";
-import { rincianDari, gambarSiap, tarikGambar } from "./lihat-berkas.js";
+import { rincianDari, gambarSiap, tarikGambar, adaGambarGagal } from "./lihat-berkas.js";
 
 const SISI_STANDAR = 6;
 export const labelSisi = (f) => (t("lihat.sisi." + f.sisi) !== "lihat.sisi." + f.sisi ? t("lihat.sisi." + f.sisi) : f.sisi) + (f.urut > 1 ? " " + f.urut : "");
@@ -20,7 +20,12 @@ function isiKotak(w, id, path, label) {
   const u = gambarSiap(id, path);
   kosongkan(w);
   if (u) w.append(h("img", { src: u, alt: label, loading: "lazy", decoding: "async" }));
-  else { w.append(ikon("cam"), h("span", "pv-l", u === false ? label : t("lihat.memuat.kecil"))); if (u === null) tarikGambar(id, path); }
+  else {
+    w.append(ikon("cam"), h("span", "pv-l", u === false ? label : t("lihat.memuat.kecil")));
+    // Tombol hanya di pratinjau besar (kotak kecil ada di dalam tombol lain); untuk deret foto ada baris "Coba lagi" di tab Foto.
+    if (u === false && w.classList.contains("besar")) w.append(tombol("ulangg", { class: "bt s", "data-v": path }, t("lihat.coba")));
+    if (u === null) tarikGambar(id, path);
+  }
 }
 export function perbaruiGambar(id, path) {
   document.querySelectorAll("[data-pv]").forEach((w) => { if (w.dataset.pv === path && w.dataset.id === id) isiKotak(w, id, path, w.dataset.label || ""); });
@@ -49,6 +54,7 @@ function tabFoto(k, r) {
   if (!L.length) return [seg, h("div", "emp pn", t(dir === "keluar" && k.kelompok !== "keluar" ? "lihat.det.foto.belumkeluar" : "lihat.det.foto.kosong"))];
   return [seg,
     h("div", "act", tombol("dlfoto", "bt s", ikon("dl"), t("lihat.det.foto.semua", { arah: t("lihat.det.arah." + dir), n: L.length })), h("span", "info", t("lihat.det.foto.zoom"))),
+    adaGambarGagal(k.id) ? h("div", "act", h("span", "info", t("lihat.gambar.gagal")), tombol("ulangg", "bt s", t("lihat.coba"))) : null,
     h("div", "ph", L.map((f, i) => h("div", "pt", tombol("vw", { "data-v": String(i), "aria-label": t("lihat.det.perbesar", { sisi: labelSisi(f) }) }, kotakGambar(k.id, f, labelSisi(f))),
       h("div", "pl", h("span", "", labelSisi(f)), tombol("dl", { class: "mini", "data-v": f.path, "aria-label": t("lihat.det.unduh", { nama: labelSisi(f) }) }, ikon("dl")))))),
     dir === "masuk" && L.length < SISI_STANDAR ? h("p", "info", t("lihat.det.foto.kurang")) : null];

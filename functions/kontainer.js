@@ -8,7 +8,7 @@ import {
   GalatInput, RANK, MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
   validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiTautan,
   buatToken, tokenSah, validasiKomentar, bentukPublik, validasiJadwal, idSah, alasan, bersih,
-  awalJendela, awalDariPeriode, periodeTerluas, lolosJendela, validasiDataMinta, validasiPerpanjang, validasiPutus, validasiFotoBanyak,
+  awalJendela, awalDariPeriode, periodeTerluas, lolosJendela, gabungPortal, batasHariCustomer, BATAS_KUERI_PORTAL, validasiDataMinta, validasiPerpanjang, validasiPutus, validasiFotoBanyak,
 } from "./logika-kontainer.js";
 
 const sekarang = () => FieldValue.serverTimestamp();
@@ -231,7 +231,7 @@ export const kontainerLaporanKrani = fn("krani", "lapkrani", 30, async (data, p)
   await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, data.id);
     if (d.status === "batal") throw new HttpsError("failed-precondition", "kontainer dibatalkan");
-    if (!["in", "plan"].includes(d.status)) throw new HttpsError("failed-precondition", "kontainer sudah keluar");
+    if (d.status !== "in") throw new HttpsError("failed-precondition", "laporan hanya untuk kontainer yang masih di depo");
     tx.update(ref, { lapKrani: { ...v, at: Timestamp.now(), oleh: p.uid, olehNama: p.nama, buka: true }, ...(v.rusak ? { dmg: true } : {}), diubahAt: sekarang() });
     catat(tx, ref.id, "lapkrani", p, { kurang: v.kurang, rusak: v.rusak });
   });
@@ -449,22 +449,30 @@ const publik = async (req, isi) => {
   try { return await isi(d); } catch (e) { throw galat(e); }
 };
 
+// Tautan dengan daftar ids: bagi yang sudah lolos saringan menjadi di depo dan keluar.
+const bagiDepo = (cs) => [cs.filter((s) => !["out", "inv"].includes(s.data().status)), cs.filter((s) => ["out", "inv"].includes(s.data().status))];
 export const tautanBaca = onCall(opsi, (req) => publik(req, async (d) => {
   await batasi(`tb:${ipKlien(req)}`, 60, 60_000);
-  const t = await bukaTautan(d.token);
-  const [cs, cust] = await Promise.all([
-    t.ids ? db.getAll(...t.ids.map((i) => db.doc(`containers/${i}`))) : db.collection("containers").where("customerId", "==", t.customerId).limit(1000).get().then((q) => q.docs),
-    db.doc(`customers/${t.customerId}`).get(),
-  ]);
-  const awal = awalTautan(t);
-  const semua = cs.filter((s) => dapatDilihat(t, awal, s))
-    .sort((a, b) => (b.data().tglMasuk || "").localeCompare(a.data().tglMasuk || "") || a.data().nomor.localeCompare(b.data().nomor));
-  const hasil = { ok: true, customer: { nama: String(cust.exists && cust.data().nama || "") }, kedaluwarsa: t.kedaluwarsa.toMillis(),
+  await batasi(`tb:${sha256(d.token)}`, 300, 3600_000);
+  const t = await bukaTautan(d.token), awal = awalTautan(t);
+  // Rincian satu kontainer tidak perlu memuat seluruh daftar customer.
+  const satu = d.id !== undefined ? await kontainerTautan(t, d.id) : null;
+  const cust = await db.doc(`customers/${t.customerId}`).get();
+  let semua, terpotong = false;
+  if (satu) semua = [satu];
+  else if (t.ids) ({ daftar: semua, terpotong } = gabungPortal(...bagiDepo((await db.getAll(...t.ids.map((i) => db.doc(`containers/${i}`)))).filter((s) => dapatDilihat(t, awal, s)))));
+  else {
+    // Dua kueri: yang di depo (status plan/in) dan yang keluar sejak awal jendela; batas 1000 per kueri, yang di depo didahulukan saat dipotong.
+    const c = db.collection("containers").where("customerId", "==", t.customerId);
+    const [dp, kl] = await Promise.all([c.where("status", "in", ["plan", "in"]).limit(BATAS_KUERI_PORTAL).get(), c.where("tglKeluar", ">=", awal).orderBy("tglKeluar", "desc").limit(BATAS_KUERI_PORTAL).get()]);
+    ({ daftar: semua, terpotong } = gabungPortal(dp.docs.filter((s) => dapatDilihat(t, awal, s)), kl.docs.filter((s) => dapatDilihat(t, awal, s)), { kueriPenuh: dp.size >= BATAS_KUERI_PORTAL || kl.size >= BATAS_KUERI_PORTAL }));
+  }
+  const hasil = { ok: true, customer: { nama: String(cust.exists && cust.data().nama || "") }, batasHari: batasHariCustomer(cust.exists ? cust.data() : null), kedaluwarsa: t.kedaluwarsa.toMillis(),
     batasMulai: stempelWib(awal, "00:00").getTime(), permintaan: t.permintaan ? { status: t.permintaan.status, periode: t.permintaan.periode, alasanTolak: t.permintaan.alasanTolak || null } : null,
-    kontainer: semua.slice(0, 500).map((s) => bentukPublik(s.id, s.data())), terpotong: semua.length > 500 };
-  if (d.id === undefined) await catatBuka(t);
+    kontainer: semua.map((s) => bentukPublik(s.id, s.data())), terpotong };
+  if (!satu) await catatBuka(t);
   else { // rincian satu kontainer: daftar foto, dokumen, komentar (tanpa kontak pengomentar)
-    const s = await kontainerTautan(t, d.id);
+    const s = satu;
     const [f, o, k] = await Promise.all(["photos", "docs", "komentar"].map((c) => s.ref.collection(c).orderBy("waktu").limit(100).get()));
     hasil.rincian = {
       id: s.id,

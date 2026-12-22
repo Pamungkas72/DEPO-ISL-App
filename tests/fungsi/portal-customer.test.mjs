@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { sha256 } from '../../functions/logika.js';
 import { awalJendela, mundurBulan, wib, stempelWib } from '../../functions/logika-kontainer.js';
@@ -73,6 +73,30 @@ test('jendela 3 bulan: di depo selalu tampil, keluar/ditagih hanya dalam 3 bulan
   // tautan dengan ids juga disaring jendela
   const t2 = ok(await panggil('tautanBuat', { customerId: 'CUST_P1', hari: 1, ids: [K.depoLama, K.keluar5] }, admin));
   assert.deepEqual(ids(await lihat(t2.token)), [K.depoLama]);
+});
+test('tautanBaca: rencana masuk tampil, terpotong salah, batasHari dari customer (bawaan 14, di luar 1-365 diabaikan)', async () => {
+  const rencana = ok(await panggil('kontainerCatatMasuk', { bersama: { ...BERSAMA, status: 'plan', seal: '', consignee: '' }, items: [{ nomor: 'PRTU5000113' }] }, admin)).ids[0];
+  const r = await lihat();
+  assert.ok(ids(r).includes(rencana)); assert.equal(r.terpotong, false); assert.equal(r.batasHari, 14);
+  const ref = db.doc('customers/CUST_P1');
+  try {
+    for (const [nilai, hasil] of [[30, 30], [365, 365], [0, 14], [366, 14], [7.5, 14], ['30', 14]]) { await ref.update({ batasHari: nilai }); assert.equal((await lihat()).batasHari, hasil, String(nilai)); }
+  } finally { await ref.update({ batasHari: FieldValue.delete() }); }
+  assert.equal((await lihat()).batasHari, 14);
+  const t2 = ok(await panggil('tautanBuat', { customerId: 'CUST_P1', hari: 1, ids: [K.depoLama, rencana] }, admin)); // tautan ids juga dipotong dengan fungsi yang sama
+  assert.deepEqual(new Set(ids(await lihat(t2.token))), new Set([K.depoLama, rencana])); assert.equal((await lihat(t2.token)).terpotong, false);
+});
+test('tautanBaca dengan id: hanya kontainer itu (tanpa memuat daftar), struktur lain tetap; batas laju per token 300/jam', async () => {
+  await bersihLaju();
+  const r = await lihat(T.token, K.keluar2);
+  assert.deepEqual(r.kontainer.map((k) => k.id), [K.keluar2]); assert.equal(r.rincian.id, K.keluar2); assert.equal(r.terpotong, false);
+  for (const f of ['customer', 'kedaluwarsa', 'batasMulai', 'permintaan', 'batasHari']) assert.ok(f in r, f);
+  // batas per token: isi penghitung sampai penuh lewat dokumen batasLaju, lalu panggilan berikutnya ditolak
+  const t = ok(await panggil('tautanBuat', { customerId: 'CUST_P1', hari: 1 }, admin));
+  await db.collection('batasLaju').doc(sha256(`tb:${sha256(t.token)}`)).set({ n: 300, mulai: Date.now(), hapusPada: Timestamp.fromMillis(Date.now() + 7200_000) });
+  assert.equal((await panggil('tautanBaca', { token: t.token })).galat, 'RESOURCE_EXHAUSTED');
+  assert.equal(ok(await panggil('tautanBaca', { token: T.token })).ok, true); // token lain tidak terpengaruh
+  await bersihLaju();
 });
 test('rincian, foto, dan komentar kontainer di luar jendela not-found yang sama dengan kontainer asing', async () => {
   const asing = await panggil('tautanBaca', { token: T.token, id: K.lain });

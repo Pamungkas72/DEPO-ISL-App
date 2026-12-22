@@ -51,3 +51,15 @@ export function unduhBlob(data, tipe, nama) {
   const u = URL.createObjectURL(new Blob([data], { type: tipe }));
   picuUnduh(u, nama); setTimeout(() => URL.revokeObjectURL(u), 15000);
 }
+// Simpan isian dan fokus dialog yang sedang terbuka sebelum isinya digambar ulang; panggil hasilnya setelah isi baru dipasang (isian tidak hilang saat rincian selesai dimuat).
+export function simpanIsian(akar) {
+  const kunci = (e) => ((e.closest("form") || {}).dataset?.f || "") + ":" + (e.name || (e.dataset && e.dataset.d) || "");
+  const medan = () => [...akar.querySelectorAll("input,textarea,select")].filter((e) => kunci(e).slice(-1) !== ":" && !["checkbox", "radio", "button", "submit"].includes(e.type));
+  const nilai = new Map(medan().map((e) => [kunci(e), e.value])), a = document.activeElement;
+  const fokus = a && akar.contains(a) && nilai.has(kunci(a)) ? { k: kunci(a), s: a.selectionStart, e: a.selectionEnd } : null;
+  return () => {
+    for (const e of medan()) { const v = nilai.get(kunci(e)); if (v !== undefined && e.value !== v) e.value = v; }
+    const e = fokus && medan().find((x) => kunci(x) === fokus.k);
+    if (e) { e.focus({ preventScroll: true }); try { if (fokus.s != null) e.setSelectionRange(fokus.s, fokus.e); } catch (x) { /* tipe tanpa seleksi */ } }
+  };
+}

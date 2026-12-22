@@ -17,3 +17,4 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #9).
 - [ ] Tambahkan TTL Firestore untuk koleksi `permintaanData` (field `hapusPada`; memuat nama dan kontak pemohon, `temuan-terbuka.md` #11).
 - [ ] Deploy indeks komposit `containers`: `customerId` + `tglKeluar` (setelah perbaikan `temuan-terbuka.md` #12).
+- [ ] Deploy indeks Firestore dari `firestore.indexes.json` (`containers`: `customerId` + `tglKeluar` turun) sebelum rilis portal customer; kueri "keluar dalam 3 bulan" membutuhkannya di produksi.

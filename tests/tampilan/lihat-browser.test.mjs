@@ -36,17 +36,18 @@ test.after(async () => { if (peramban) await peramban.close(); if (server) serve
 async function buka({ w = 1440, h = 900, bhs = "id", tema = "gelap", sk = {}, hash = true } = {}) {
   await mulai();
   const ctx = await peramban.newContext({ viewport: { width: w, height: h }, hasTouch: w < 720, isMobile: w < 720, acceptDownloads: true });
-  const page = await ctx.newPage(), galat = [];
+  const page = await ctx.newPage(), galat = [], ctrl = { tolak: () => false }; // ctrl.tolak(url) = true: tautan dijawab 403 (meniru kedaluwarsa)
   page.on("pageerror", (e) => galat.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") galat.push("console: " + m.text()); });
   await page.clock.install({ time: new Date("2026-12-22T10:00:00+07:00") });
   await page.addInitScript(([t, b, s]) => { localStorage.setItem("isl-tema", t); localStorage.setItem("depo-bahasa", b); globalThis.__SK = s; }, [tema, bhs, sk]);
   await page.route("**/js/lihat-api.js", (r) => r.fulfill({ contentType: "text/javascript", body: kodeApiTiruan(SUMBER) }));
-  await page.route("**/__mock/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: svgFoto("foto tiruan") }));
+  await page.route("**/__mock/**", (r) => (ctrl.tolak(new URL(r.request().url())) ? r.fulfill({ status: 403, body: "kedaluwarsa" }) : r.fulfill({ contentType: "image/svg+xml", body: svgFoto("foto tiruan") })));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: "" }));
   await page.goto(alamat + "/lihat.html" + (hash ? "#" + TOKEN : ""));
-  return { page, ctx, galat };
+  return { page, ctx, galat, ctrl };
 }
+const panggilan = (page) => page.evaluate(() => globalThis.__PANGGIL || []);
 const siap = (page) => page.waitForSelector("#lh-data:not(.hidden)");
 // seluruh teks yang terlihat + atribut aksesibilitas (aria-label, placeholder, title), tanpa baris data fiktif
 const teks = (page) => page.evaluate(() => {
@@ -213,4 +214,102 @@ test("peramban: tema terang dan gelap sama-sama terbaca (latar kartu berbeda dar
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tema} ${w}`);
     await ctx.close();
   }
+});
+
+test("peramban: detail memakai tautan per berkas (bukan tautanFotoBanyak); gagal sekali diulang dengan tautan segar", opsi, async () => {
+  const { page, ctx, ctrl } = await buka();
+  await siap(page);
+  const lihat = new Map();
+  ctrl.tolak = (u) => { const p = decodeURIComponent(u.pathname); lihat.set(p, (lihat.get(p) || 0) + 1); return /masuk0/.test(p) && lihat.get(p) === 1; }; // tautan pertama "sudah kedaluwarsa"
+  await page.click("tr.k:nth-child(2) td.m"); await page.click("[data-a=tab][data-v=foto]"); await page.waitForSelector(".pt");
+  const n = await page.locator(".pt").count();
+  await page.waitForFunction((n) => document.querySelectorAll(".pt .pv img").length === n, n);
+  const p = await panggilan(page);
+  assert.equal(p.filter((x) => x[0] === "banyak").length, 0, "pratinjau tidak boleh memakai tautanFotoBanyak");
+  assert.equal(p.filter((x) => x[0] === "unduh").length, n + 1); // satu per berkas + satu ulangan tautan segar
+  assert.equal(p.filter((x) => x[0] === "unduh" && /masuk0/.test(x[1])).length, 2);
+  await ctx.close();
+});
+test("peramban: pratinjau gagal terus menampilkan Coba lagi; setelah tautan lama kedaluwarsa diminta tautan baru", opsi, async () => {
+  for (const bhs of ["id", "en"]) {
+    const { page, ctx, ctrl } = await buka({ bhs });
+    await siap(page);
+    ctrl.tolak = (u) => /masuk1/.test(decodeURIComponent(u.pathname));
+    await page.click("tr.k:nth-child(2) td.m"); await page.click("[data-a=tab][data-v=foto]"); await page.waitForSelector(".pt");
+    const n = await page.locator(".pt").count();
+    await page.waitForFunction((n) => document.querySelectorAll(".pt .pv img").length === n - 1 && document.querySelector(".dtl [data-a=ulangg]") !== null, n);
+    const coba = page.locator(".act [data-a=ulangg]");
+    assert.equal(await coba.innerText(), bhs === "id" ? "Coba lagi" : "Try again");
+    assert.match(await page.locator(".dtl").innerText(), bhs === "id" ? /Sebagian foto belum bisa dimuat/ : /Some photos could not be loaded/);
+    const sebelum = (await panggilan(page)).filter((x) => x[0] === "unduh" && /masuk1/.test(x[1])).length;
+    assert.equal(sebelum, 2); // awal + ulangan segar, lalu menyerah
+    ctrl.tolak = () => false; await page.clock.fastForward("06:00"); // tautan yang tersimpan sudah lewat 5 menit
+    await coba.click();
+    await page.waitForFunction((n) => document.querySelectorAll(".pt .pv img").length === n, n);
+    assert.equal((await panggilan(page)).filter((x) => x[0] === "unduh" && /masuk1/.test(x[1])).length, sebelum + 1); // tautan baru, bukan yang basi
+    assert.equal(await page.locator(".dtl [data-a=ulangg]").count(), 0);
+    await ctx.close();
+  }
+});
+test("peramban: pratinjau besar yang gagal punya tombol Coba lagi sendiri", opsi, async () => {
+  const { page, ctx, ctrl } = await buka();
+  await siap(page);
+  ctrl.tolak = (u) => /masuk0/.test(decodeURIComponent(u.pathname));
+  await page.click("tr.k:nth-child(2) td.m"); await page.click("[data-a=tab][data-v=foto]"); await page.waitForSelector(".pt");
+  await page.click(".pt button >> nth=0"); await page.waitForSelector(".vb [data-a=ulangg]");
+  ctrl.tolak = () => false; await page.click(".vb [data-a=ulangg]"); await page.waitForSelector(".vb .pv img");
+  await ctx.close();
+});
+test("peramban: isian formulir koreksi dan fokus bertahan saat rincian selesai dimuat (dialog digambar ulang)", opsi, async () => {
+  const { page, ctx } = await buka({ sk: { jedaRincian: 900 } });
+  await siap(page);
+  await page.click("tr.k:nth-child(2) td.m"); await page.click("[data-a=tab][data-v=foto]"); // memulai pemuatan rincian yang lambat
+  await page.click("[data-a=tab][data-v=info]"); await page.click("[data-a=kor]");
+  await page.evaluate(() => { globalThis.__GAMBAR = 0; new MutationObserver(() => { globalThis.__GAMBAR++; }).observe(document.querySelector("#lh-modal"), { childList: true }); });
+  await page.fill("#lh-modal [name=nama]", "Budi Contoh"); await page.fill("#lh-modal [name=teks]", "Seal berbeda dengan dokumen");
+  await page.locator("#lh-modal [name=teks]").press("End");
+  await page.waitForFunction(() => globalThis.__GAMBAR > 0, null, { timeout: 5000 }); // rincian selesai: dialog digambar ulang
+  assert.equal(await page.inputValue("#lh-modal [name=nama]"), "Budi Contoh");
+  assert.equal(await page.inputValue("#lh-modal [name=teks]"), "Seal berbeda dengan dokumen");
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.name), "teks");
+  await ctx.close();
+});
+test("peramban ZIP: tautan diminta per kelompok (maks 5 kontainer) tepat sebelum ditarik; tautan kedaluwarsa diulang", opsi, async () => {
+  const jalan = async (tolak) => {
+    const { page, ctx, ctrl } = await buka();
+    await siap(page); ctrl.tolak = tolak;
+    for (let i = 0; i < 6; i++) await page.locator("tbody tr .pk >> nth=" + i).click();
+    await page.click("[data-a=zip2]");
+    const [zip] = await Promise.all([page.waitForEvent("download"), page.click("[data-a=zipok]")]);
+    assert.match(zip.suggestedFilename(), /\.zip$/);
+    await page.waitForFunction(() => /^ZIP siap: \d+ berkas/.test(document.querySelector("#lh-toast").textContent));
+    const hasil = { toast: await page.locator("#lh-toast").innerText(), p: await panggilan(page) }; await ctx.close(); return hasil;
+  };
+  const normal = await jalan(() => false);
+  assert.deepEqual(normal.p.filter((x) => x[0] === "banyak").map((x) => x[1].split(",").length).sort(), [1, 5]);
+  assert.equal(normal.p.filter((x) => x[0] === "unduh").length, 0);
+  const basi = await jalan((u) => u.searchParams.get("b") === "1"); // kelompok pertama kedaluwarsa sebelum ditarik
+  assert.equal(basi.toast, normal.toast); // semua berkas tetap ikut
+  assert.equal(basi.p.filter((x) => x[0] === "banyak").length, 3); // satu permintaan ulang untuk kelompok pertama
+});
+test("peramban ZIP: berkas tanpa tautan atau daftar terpotong diberitahukan (ID dan EN), bukan diam-diam", opsi, async () => {
+  for (const [bhs, sk, re] of [["id", { hilangBanyak: 7 }, /ZIP siap: \d+ berkas\. \d+ berkas belum tersedia sehingga tidak ikut/], ["id", { hilangBanyak: 7, terpotong: true }, /melebihi batas satu unduhan/],
+    ["en", { hilangBanyak: 7 }, /ZIP ready: \d+ files\. \d+ files are not available yet, so they are not included/], ["en", { hilangBanyak: 7, terpotong: true }, /exceeds the limit of one download/]]) {
+    const { page, ctx } = await buka({ bhs, sk });
+    await siap(page);
+    await page.locator("tbody tr .pk >> nth=0").click(); await page.locator("tbody tr .pk >> nth=1").click(); await page.click("[data-a=zip2]");
+    await Promise.all([page.waitForEvent("download"), page.click("[data-a=zipok]")]);
+    await page.waitForFunction(() => /ZIP/.test(document.querySelector("#lh-toast").textContent) && document.querySelector("#lh-toast").classList.contains("is-ada"));
+    assert.match(await page.locator("#lh-toast").innerText(), re);
+    if (bhs === "en") await periksaEn(page, "toast ZIP sebagian");
+    await ctx.close();
+  }
+});
+test("peramban: batas hari dari server dipakai di kartu angka dan panel lama inap", opsi, async () => {
+  const { page, ctx } = await buka({ sk: { data: { batasHari: 21 } } });
+  await siap(page);
+  assert.match(await page.locator(".kpi.w").innerText(), /21/);
+  assert.match(await page.locator(".hb").innerText(), /21/);
+  assert.doesNotMatch(await page.locator(".kpi.w span").innerText(), /14/);
+  await ctx.close();
 });
