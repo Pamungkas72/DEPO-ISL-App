@@ -8,7 +8,8 @@ import { sha256 } from "./logika.js";
 import { ASAL_PORTAL } from "./konfigurasi.js";
 
 initializeApp();
-setGlobalOptions({ region: "asia-southeast2", maxInstances: 10 });
+// Kuota CPU Cloud Run dihitung dari jumlah fungsi x maxInstances: 27 fungsi x 10 melampauinya dan deploy gagal. Satu instans melayani 80 permintaan bersamaan.
+setGlobalOptions({ region: "asia-southeast2", maxInstances: 3 });
 export const db = getFirestore();
 export { FieldValue, Timestamp };
 
