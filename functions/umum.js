@@ -1,10 +1,12 @@
 // Bagian bersama semua fungsi: inisialisasi Admin SDK, CORS, alamat klien, batas laju.
 // Harus dievaluasi lebih dulu daripada modul fungsi (setGlobalOptions berlaku untuk fungsi yang didefinisikan sesudahnya).
-import { HttpsError } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { getStorage } from "firebase-admin/storage";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
 import { sha256 } from "./logika.js";
+import { GalatInput, RANK } from "./logika-kontainer.js";
 import { ASAL_PORTAL } from "./konfigurasi.js";
 
 initializeApp();
@@ -33,4 +35,25 @@ export async function batasi(kunci, maks, jendelaMs) {
     } else tx.set(ref, { n: 1, mulai: now, hapusPada: Timestamp.fromMillis(now + jendelaMs * 2) });
   });
 }
-export const aktif = async (uid) => { const s = await db.doc(`users/${uid}`).get(); return s.exists && s.data().aktif === true; };
+// Customer tidak punya login (keputusan pemilik 22 Des 2026): akun berperan customer dianggap tidak aktif.
+export const aktif = async (uid) => { const s = await db.doc(`users/${uid}`).get(); return s.exists && s.data().aktif === true && s.data().role !== "customer"; };
+
+export const sekarang = () => FieldValue.serverTimestamp();
+export const galat = (e) => (e instanceof GalatInput ? new HttpsError("invalid-argument", e.message) : e);
+export const tidakAda = () => new HttpsError("not-found", "tidak ditemukan");
+export function bucket() {
+  const proj = process.env.GCLOUD_PROJECT || "demo-depo-isl";
+  try { return getStorage().bucket(); } catch { return getStorage().bucket(`${proj}.appspot.com`); }
+}
+// Pegawai: sesi, akun aktif, peran minimal, batas laju per akun per fungsi.
+async function pegawai(req, min, kunci, maks) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
+  const uid = req.auth.uid, s = await db.doc(`users/${uid}`).get(), u = s.exists ? s.data() : null;
+  if (!u || u.aktif !== true || (RANK[u.role] || 0) < RANK[min]) throw new HttpsError("permission-denied", "tidak diizinkan");
+  await batasi(`k:${kunci}:${uid}`, maks, 60_000);
+  return { uid, peran: u.role, nama: String(u.nama || "").slice(0, 80) };
+}
+export const fn = (min, kunci, maks, isi) => onCall(opsi, async (req) => {
+  const p = await pegawai(req, min, kunci, maks);
+  try { return await isi(req.data || {}, p); } catch (e) { throw galat(e); }
+});

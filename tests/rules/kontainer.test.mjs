@@ -83,29 +83,27 @@ test('tidak ada peran yang menulis kontainer dan subkoleksinya dari klien (krani
     await assertFails(setDoc(doc(db(u), 'laporanJadwal', 'baru'), { tipe: 'customer' }));
   }
 });
-test('customer membaca hanya miliknya (viewerIds), foto dan dokumen miliknya; tidak riwayat/komentar/HP/kegiatan', async () => {
-  await assertSucceeds(getDoc(doc(db('fwdA'), 'containers', 'ct_1')));
-  await assertSucceeds(getDoc(ct('fwdA', 'photos', 'x1')));
-  await assertSucceeds(getDoc(ct('fwdA', 'docs', 'x1')));
-  for (const s of ['riwayat', 'komentar', 'pribadi']) await assertFails(getDoc(ct('fwdA', s, 'x1')));
-  await assertFails(getDoc(doc(db('fwdA'), 'kegiatan', 'k1')));
-  await assertFails(getDoc(doc(db('fwdA'), 'beritaAcara', 'b1')));
-});
-test('customer lain tidak membaca kontainer, foto, dokumen; kueri hanya dengan viewerIds', async () => {
-  await assertFails(getDoc(doc(db('fwdB'), 'containers', 'ct_1')));
-  await assertFails(getDoc(ct('fwdB', 'photos', 'x1')));
-  await assertFails(getDoc(ct('fwdB', 'docs', 'x1')));
-  await assertSucceeds(getDocs(query(collection(db('fwdA'), 'containers'), where('viewerIds', 'array-contains', 'FWD_A'))));
-  await assertFails(getDocs(collection(db('fwdA'), 'containers')));
-  await assertFails(getDocs(query(collection(db('fwdA'), 'containers'), where('viewerIds', 'array-contains', 'FWD_B'))));
-});
-test('customer tidak menulis apa pun di kontainer', async () => {
-  await assertFails(updateDoc(doc(db('fwdA'), 'containers', 'ct_1'), { viewerIds: ['FWD_A', 'FWD_B'] }));
+// Diubah 22 Des 2026 (keputusan pemilik): tidak ada login customer.
+test('akun customer aktif ditolak: kontainer, foto, dokumen, riwayat, komentar, HP, kegiatan, berita acara; tidak menulis apa pun', async () => {
+  for (const u of ['fwdA', 'fwdB']) {
+    await assertFails(getDoc(doc(db(u), 'containers', 'ct_1')));
+    for (const s of ['photos', 'docs', 'riwayat', 'komentar', 'pribadi']) await assertFails(getDoc(ct(u, s, 'x1')));
+    await assertFails(getDoc(doc(db(u), 'kegiatan', 'k1')));
+    await assertFails(getDoc(doc(db(u), 'beritaAcara', 'b1')));
+    await assertFails(getDocs(query(collection(db(u), 'containers'), where('viewerIds', 'array-contains', 'FWD_A'))));
+  }
   await assertFails(updateDoc(doc(db('fwdA'), 'containers', 'ct_1'), { status: 'out' }));
   await assertFails(setDoc(ct('fwdA', 'komentar', 'baru'), { teks: 'x' }));
 });
-test('tautan tertutup total, termasuk untuk owner', async () => {
+test('tautan, kode verifikasi, penerima report, dan catatan akses tertutup total, termasuk untuk owner', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    for (const p of [['tautan', 'h1', 'kode', 'p1'], ['penerimaReport', 'c_FWD_A'], ['aksesTautan', 'a1']]) await setDoc(doc(ctx.firestore(), ...p), { a: 1 });
+  });
   for (const u of ['owner1', 'head1', 'admin1', 'fwdA']) {
+    for (const p of [['tautan', 'h1', 'kode', 'p1'], ['penerimaReport', 'c_FWD_A'], ['aksesTautan', 'a1']]) {
+      await assertFails(getDoc(doc(db(u), ...p)));
+      await assertFails(setDoc(doc(db(u), ...p), { a: 2 }));
+    }
     await assertFails(getDoc(doc(db(u), 'tautan', 'h1')));
     await assertFails(setDoc(doc(db(u), 'tautan', 'baru'), { customerId: 'FWD_A' }));
     await assertFails(updateDoc(doc(db(u), 'tautan', 'h1'), { dicabut: true }));
@@ -133,7 +131,7 @@ test('tampilan tersimpan: hanya pemilik akun aktif; nama wajib dan <= 60', async
   await assertFails(setDoc(t('krani1', 'i6'), { nama: 'x', lain: 'bebas' })); // hanya nama, isi, diubah
   await assertFails(setDoc(t('krani1', 'i4'), { nama: 'x'.repeat(61) }));
   await assertFails(setDoc(t('krani1', 'i5'), { nama: '' }));
-  await assertSucceeds(setDoc(doc(db('fwdA'), 'tampilanTersimpan', 'fwdA', 'item', 'c1'), { nama: 'Milik customer' }));
+  await assertFails(setDoc(doc(db('fwdA'), 'tampilanTersimpan', 'fwdA', 'item', 'c1'), { nama: 'Milik customer' }));
   await assertFails(setDoc(doc(db('nonaktif'), 'tampilanTersimpan', 'nonaktif', 'item', 'z'), { nama: 'x' }));
   await assertSucceeds(deleteDoc(t('krani1')));
 });
@@ -173,10 +171,10 @@ test('foto: JPEG/WebP kurang dari 1 MB saja; PNG dan >= 1 MB ditolak', async () 
   await assertFails(f(1000, 'image/png', 'p4.png'));
   await assertFails(f(1000, 'application/pdf', 'p5.pdf'));
 });
-test('baca berkas: staf, dan customer pemilik saja (aktif); customer lain dan nonaktif ditolak', async () => {
+test('baca berkas: staf aktif saja; akun customer (pemilik sekalipun), nonaktif, dan tanpa login ditolak', async () => {
   for (const p of ['docs/a.pdf', 'photos/p1.jpg']) {
-    for (const u of ['krani1', 'admin1', 'owner1', 'fwdA']) await assertSucceeds(getBytes(ref(st(u), `containers/ct_1/${p}`)));
-    for (const u of ['fwdB', 'custNonaktif', 'nonaktif', 'menunggu']) await assertFails(getBytes(ref(st(u), `containers/ct_1/${p}`)));
+    for (const u of ['krani1', 'admin1', 'owner1']) await assertSucceeds(getBytes(ref(st(u), `containers/ct_1/${p}`)));
+    for (const u of ['fwdA', 'fwdB', 'custNonaktif', 'nonaktif', 'menunggu']) await assertFails(getBytes(ref(st(u), `containers/ct_1/${p}`)));
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), `containers/ct_1/${p}`)));
   }
 });

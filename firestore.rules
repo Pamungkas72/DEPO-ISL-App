@@ -6,16 +6,16 @@ service cloud.firestore {
 
     function masuk() { return request.auth != null; }
     function profil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true; }
+    // Tidak ada login customer (keputusan pemilik 22 Des 2026): akun berperan customer diperlakukan seperti tidak aktif.
+    // Akses dari luar hanya lewat tautan berbagi (fungsi server, Admin SDK).
+    function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true && profil().role != 'customer'; }
     function peran() { return profil().role; }
-    // Tingkat: owner > admin_pusat > head (kepala depo) > admin (admin depo) > krani. customer terpisah.
+    // Tingkat: owner > admin_pusat > head (kepala depo) > admin (admin depo) > krani.
     function staf() { return aktif() && peran() in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
     function adminUp() { return aktif() && peran() in ['admin', 'head', 'admin_pusat', 'owner']; }
     function headUp() { return aktif() && peran() in ['head', 'admin_pusat', 'owner']; }
     function pusat() { return aktif() && peran() in ['admin_pusat', 'owner']; }
     function owner() { return aktif() && peran() == 'owner'; }
-    function pelanggan() { return aktif() && peran() == 'customer' && profil().entitasId is string; }
-    function entitas() { return profil().entitasId; }
 
     // Akun: baca sendiri; Head baca semua; tulis hanya server.
     match /users/{uid} {
@@ -23,13 +23,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Master customer/forwarder (tanpa kontrak). Customer hanya membaca entitasnya sendiri.
+    // Master customer/forwarder (tanpa kontrak).
     match /customers/{id} {
-      allow read: if staf() || (pelanggan() && entitas() == id);
+      allow read: if staf();
       allow create, update: if headUp();
       allow delete: if false;   // hapus hanya lewat ajuan yang disetujui owner
 
-      // Kontrak (tarif, TOP): dibaca admin depo ke atas, ditulis Admin Pusat dan owner. TIDAK terbaca customer/forwarder/importir (markup).
+      // Kontrak (tarif, TOP): dibaca admin depo ke atas, ditulis Admin Pusat dan owner.
       match /kontrak/{k} {
         allow read: if adminUp();
         allow create, update: if pusat();   // tarif dan TOP: Admin Pusat dan owner
@@ -44,18 +44,17 @@ service cloud.firestore {
     }
 
     // Kontainer (kontrak: docs/kesepakatan/model-data-kontainer.md §5). Klien HANYA membaca; semua tulis lewat Cloud Function (Admin SDK).
-    // Customer membaca bila entitasnya ada di viewerIds (diisi server).
     match /containers/{id} {
-      allow read: if staf() || (pelanggan() && entitas() in resource.data.viewerIds);
+      allow read: if staf();
       allow write: if false;
 
       match /riwayat/{r} { allow read: if staf(); allow write: if false; }
       match /photos/{f} {
-        allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
+        allow read: if staf();
         allow write: if false;
       }
       match /docs/{f} {
-        allow read: if staf() || (pelanggan() && entitas() in get(/databases/$(database)/documents/containers/$(id)).data.viewerIds);
+        allow read: if staf();
         allow write: if false;
       }
       // Memuat kontak PIC customer (HP/email): Admin Depo ke atas, sama dengan kontak sopir.
@@ -69,9 +68,10 @@ service cloud.firestore {
     match /beritaAcara/{id} { allow read: if adminUp(); allow write: if false; }
     // Pengaturan Pusat laporan: Admin Depo ke atas membaca; tulis lewat fungsi.
     match /laporanJadwal/{id} { allow read: if adminUp(); allow write: if false; }
-    // Tautan berbagi ke customer: hanya server (hash token tidak pernah dibuka ke klien).
-    match /tautan/{h} { allow read, write: if false; }
-    // Permintaan data lebih lama dari customer (memuat nama dan kontak PIC): dibuat dan diputuskan hanya lewat fungsi (tautanDataMinta/tautanDataPutus); admin membaca lewat tautanDaftar.
+    // Tautan berbagi (hash token, perangkat, kode verifikasi), penerima report, dan catatan akses: hanya server.
+    match /tautan/{h=**} { allow read, write: if false; }
+    match /penerimaReport/{id} { allow read, write: if false; }
+    match /aksesTautan/{id} { allow read, write: if false; }
     match /permintaanData/{id} { allow read, write: if false; }
     // Filter tersimpan: milik akun sendiri.
     match /tampilanTersimpan/{uid}/item/{id} {
@@ -82,20 +82,14 @@ service cloud.firestore {
         && request.resource.data.nama is string && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60;
     }
 
-    // Estimasi Tagihan: hanya penanggung tagihan (bukan importir pemilik), Admin, Head. Tulis hanya server.
+    // Estimasi Tagihan dan permintaan keluar: staf saja; tulis hanya server.
     match /estimasiTagihan/{id} {
-      allow read: if adminUp() || (pelanggan() && resource.data.penanggungId == entitas());
+      allow read: if adminUp();
       allow write: if false;
-      match /tanggapan/{t} {
-        allow read: if adminUp() || (pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas());
-        allow create: if pelanggan() && get(/databases/$(database)/documents/estimasiTagihan/$(id)).data.penanggungId == entitas();
-        allow update, delete: if false;
-      }
+      match /tanggapan/{t} { allow read: if adminUp(); allow write: if false; }
     }
-
-    // Permintaan keluar: dibuat lewat fungsi (validasi penanggung); klien hanya membaca.
     match /permintaanKeluar/{id} {
-      allow read: if staf() || (pelanggan() && resource.data.customerId == entitas());
+      allow read: if staf();
       allow write: if false;
     }
     match /kodeIndeks/{k} { allow read, write: if false; }

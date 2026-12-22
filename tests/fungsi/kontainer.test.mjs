@@ -19,7 +19,14 @@ async function daftar(role, aktif = true, entitasId = null) {
   await db.doc(`users/${r.localId}`).set({ role, nama: `Pegawai ${role} ${n}`, aktif, entitasId });
   return { uid: r.localId, token: r.idToken };
 }
+const DEV = 'd'.repeat(43); // penanda perangkat bawaan uji
+const PORTAL = ['tautanBaca', 'tautanFoto', 'tautanFotoBanyak', 'tautanKomentar', 'tautanDataMinta'];
+async function tautan(customerId, u) {
+  ok(await panggil('penerimaSimpan', { tipe: 'customer', customerId, email: ['pic@contoh.test'], bahasa: 'id' }, u));
+  return ok(await panggil('tautanBuat', { penerimaId: `c_${customerId}` }, u));
+}
 async function panggil(nama, data, u) {
+  if (PORTAL.includes(nama) && !('perangkat' in data)) data = { perangkat: DEV, ...data };
   const h = { 'content-type': 'application/json' }; if (u) h.authorization = `Bearer ${u.token}`;
   const r = await fetch(`${FN}/${nama}`, { method: 'POST', headers: h, body: JSON.stringify({ data }) });
   const j = await r.json(); return { status: r.status, hasil: j.result, galat: j.error && j.error.status, pesan: j.error && j.error.message };
@@ -46,7 +53,7 @@ test('wajib login, akun aktif, dan peran minimal; customer tidak boleh', async (
   assert.equal((await panggil('kontainerCatatMasuk', body, cust)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('kontainerBatalkan', { id: 'x', alasan: 'salah input' }, admin)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('kontainerKeluar', { ids: ['x'], nopolKeluar: 'B 1 ABC' }, krani)).galat, 'PERMISSION_DENIED');
-  assert.equal((await panggil('tautanBuat', { customerId: 'CUST_A', hari: 3 }, krani)).galat, 'PERMISSION_DENIED');
+  assert.equal((await panggil('tautanBuat', { penerimaId: 'c_CUST_A' }, krani)).galat, 'PERMISSION_DENIED');
 });
 
 test('catat masuk: dokumen, viewerIds, HP terpisah di pribadi/kontak, riwayat; masukan buruk ditolak', async () => {
@@ -293,14 +300,14 @@ test('stripping/stuffing: hanya kontainer di depo, status maju saja; berita acar
 });
 
 test('jadwal laporan: simpan, ubah, hapus; isian buruk ditolak; krani tidak', async () => {
-  const j = { tipe: 'customer', customerId: 'CUST_A', frekuensi: 'harian', jam: ['17:00', '08:00'], hari: { mode: 'tertentu', dow: [1, 3, 5] }, syarat: 'keluar', isi: 'lengkap', lampiran: ['excel', 'pdf'], penerima: ['PIC@Contoh.test', 'admin@contoh.test'], masaTautan: 5 };
+  const j = { tipe: 'customer', customerId: 'CUST_A', frekuensi: 'harian', jam: ['17:00', '08:00'], hari: { mode: 'tertentu', dow: [1, 3, 5] }, syarat: 'keluar', isi: 'lengkap', lampiran: ['excel', 'pdf'], penerima: ['PIC@Contoh.test', 'admin@contoh.test'], masaTautan: 7 };
   assert.equal((await panggil('jadwalLaporanSimpan', j, krani)).galat, 'PERMISSION_DENIED');
   const id = ok(await panggil('jadwalLaporanSimpan', j, admin)).id;
   const d = (await db.doc(`laporanJadwal/${id}`).get()).data();
   assert.deepEqual(d.jam, ['08:00', '17:00']); assert.deepEqual(d.penerima, ['pic@contoh.test', 'admin@contoh.test']); assert.equal(d.aktif, true);
   ok(await panggil('jadwalLaporanSimpan', { ...j, id, aktif: false }, admin));
   assert.equal((await db.doc(`laporanJadwal/${id}`).get()).data().aktif, false);
-  for (const buruk of [{ penerima: ['a@b.cc', 'b@b.cc', 'c@b.cc', 'd@b.cc', 'e@b.cc', 'f@b.cc'] }, { penerima: ['bukan-email'] }, { masaTautan: 8 }, { jam: ['25:00'] }, { jam: [] },
+  for (const buruk of [{ penerima: ['a@b.cc', 'b@b.cc', 'c@b.cc', 'd@b.cc', 'e@b.cc', 'f@b.cc'] }, { penerima: ['bukan-email'] }, { jam: ['25:00'] }, { jam: [] },
     { frekuensi: 'sering' }, { tipe: 'semua' }, { customerId: 'TIDAK_ADA' }, { lampiran: ['exe'] }, { hari: { mode: 'rentang', dari: '2026-12-10', sampai: '2026-12-01' } }]) {
     const r = await panggil('jadwalLaporanSimpan', { ...j, ...buruk }, admin);
     assert.ok(['INVALID_ARGUMENT', 'NOT_FOUND'].includes(r.galat), JSON.stringify(buruk));
@@ -312,22 +319,21 @@ test('jadwal laporan: simpan, ubah, hapus; isian buruk ditolak; krani tidak', as
 
 // ---------- tautan customer (tanpa login) ----------
 let T; // { token, id, ctA, ctB, foto }
-test('tautanBuat: token 43 karakter, hanya hash tersimpan, maks 7 hari, hanya kontainer milik customer', async () => {
+test('tautanBuat: token 43 karakter, hanya hash tersimpan, mati di hari ke-7; penerima wajib terdaftar', async () => {
   const a = await daftar('admin');
   const ctA = await masuk(a, 'ABCU1100010'), ctA2 = await masuk(a, 'ABCU1100028'), ctB = await masuk(a, 'ABCU1100036', {}, { customerId: 'CUST_B' }), ctDel = await masuk(a, 'ABCU1100044'), ctBatal = await masuk(a, 'ABCU1100051');
   ok(await panggil('kontainerHapus', { id: ctDel, alasan: 'Dobel dengan catatan lain' }, head)); ok(await panggil('kontainerBatalkan', { id: ctBatal, alasan: 'Salah input nomor' }, head));
   await db.doc(`containers/${ctA}`).update({ lapKrani: { kurang: ['foto'], rusak: false, catatan: 'rahasia internal', buka: true }, catatan: 'catatan internal' });
   const fid = 'foto0001'; await unggah(`containers/${ctA}/photos/${fid}.jpg`, Buffer.alloc(500, 3), 'image/jpeg');
   ok(await panggil('kontainerLampiran', { id: ctA, jenis: 'foto', arah: 'masuk', sisi: 'depan', path: `containers/${ctA}/photos/${fid}.jpg` }, krani));
-  for (const buruk of [{ hari: 0 }, { hari: 8 }, { hari: 1.5 }, { hari: '3' }, { customerId: '../x' }, { ids: [] }]) assert.equal((await panggil('tautanBuat', { customerId: 'CUST_A', hari: 3, ...buruk }, a)).galat, 'INVALID_ARGUMENT', JSON.stringify(buruk));
-  assert.equal((await panggil('tautanBuat', { customerId: 'TIDAK_ADA', hari: 3 }, a)).galat, 'NOT_FOUND');
-  assert.equal((await panggil('tautanBuat', { customerId: 'CUST_A', hari: 3, ids: [ctB] }, a)).galat, 'INVALID_ARGUMENT'); // kontainer customer lain
-  const h = ok(await panggil('tautanBuat', { customerId: 'CUST_A', hari: 7 }, a));
+  assert.equal((await panggil('tautanBuat', { penerimaId: 'c_TIDAK_ADA' }, a)).galat, 'NOT_FOUND');
+  assert.equal((await panggil('tautanBuat', { customerId: 'CUST_A', hari: 3 }, a)).galat, 'INVALID_ARGUMENT'); // cara lama (tanpa penerima terdaftar) ditutup
+  const h = await tautan('CUST_A', a);
   assert.equal(h.token.length, 43); assert.equal(h.id, sha256(h.token));
   assert.ok(h.kedaluwarsa > Date.now() + 6.9 * 86400_000 && h.kedaluwarsa <= Date.now() + 7 * 86400_000);
   assert.equal((await db.doc(`tautan/${h.token}`).get()).exists, false);
   const s = (await db.doc(`tautan/${h.id}`).get()).data();
-  assert.equal(s.customerId, 'CUST_A'); assert.equal(s.dicabut, false); assert.ok(s.hapusPada); assert.equal(JSON.stringify(s).includes(h.token), false);
+  assert.deepEqual(s.customerIds, ['CUST_A']); assert.equal(s.tipe, 'customer'); assert.equal(s.dicabut, false); assert.ok(s.hapusPada); assert.equal(JSON.stringify(s).includes(h.token), false);
   T = { token: h.token, id: h.id, ctA, ctA2, ctB, ctDel, ctBatal, foto: `containers/${ctA}/photos/${fid}.jpg`, admin: a };
 });
 test('tautanBaca: tanpa login, hanya kontainer customer itu, tanpa HP/sopir/laporan krani/catatan internal/biaya', async () => {
@@ -346,24 +352,22 @@ test('tautanBaca: tanpa login, hanya kontainer customer itu, tanpa HP/sopir/lapo
   assert.equal(d.foto.length, 1); assert.equal(d.foto[0].path, T.foto); assert.equal(d.foto[0].sisi, 'depan'); assert.deepEqual(d.komentar, []);
   assert.equal((await panggil('tautanBaca', { token: T.token, id: T.ctB })).galat, 'NOT_FOUND');
 });
-test('tautan terbatas pada ids; token salah/asing/kedaluwarsa/dicabut selalu not-found yang sama', async () => {
-  const h = ok(await panggil('tautanBuat', { customerId: 'CUST_A', hari: 1, ids: [T.ctA2] }, T.admin));
-  const r = ok(await panggil('tautanBaca', { token: h.token }));
-  assert.deepEqual(r.kontainer.map((k) => k.id), [T.ctA2]);
-  assert.equal((await panggil('tautanBaca', { token: h.token, id: T.ctA })).galat, 'NOT_FOUND');
+test('token salah/asing/kedaluwarsa/dicabut selalu not-found yang sama; tautan baru mematikan yang lama', async () => {
   const galatnya = [];
   for (const token of [undefined, null, 123, '', 'pendek', 'x'.repeat(43), 'x'.repeat(44), '../' + 'x'.repeat(40), T.id]) {
     const g = await panggil('tautanBaca', { token }); assert.equal(g.galat, 'NOT_FOUND'); galatnya.push(g.pesan);
   }
   const lain = await panggil('tautanBaca', {}); assert.equal(lain.galat, 'NOT_FOUND');
+  const h = await tautan('CUST_B', T.admin);
   await db.doc(`tautan/${h.id}`).update({ kedaluwarsa: Timestamp.fromMillis(Date.now() - 1000) });
   const kedaluwarsa = await panggil('tautanBaca', { token: h.token }); assert.equal(kedaluwarsa.galat, 'NOT_FOUND');
-  const k2 = ok(await panggil('tautanBuat', { customerId: 'CUST_A', hari: 2 }, T.admin));
-  assert.equal(ok(await panggil('tautanBaca', { token: k2.token })).kontainer.length >= 2, true);
-  assert.equal((await panggil('tautanCabut', { id: k2.id }, krani)).galat, 'PERMISSION_DENIED');
+  const k2 = await tautan('CUST_B', T.admin), k3 = await tautan('CUST_B', T.admin);
+  assert.equal((await panggil('tautanBaca', { token: k2.token })).galat, 'NOT_FOUND'); // diganti k3
+  assert.equal(ok(await panggil('tautanBaca', { token: k3.token })).kontainer.length, 1);
+  assert.equal((await panggil('tautanCabut', { id: k3.id }, krani)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('tautanCabut', { id: 'bukan-hash' }, T.admin)).galat, 'INVALID_ARGUMENT');
-  ok(await panggil('tautanCabut', { id: k2.id }, T.admin));
-  const dicabut = await panggil('tautanBaca', { token: k2.token }); assert.equal(dicabut.galat, 'NOT_FOUND');
+  ok(await panggil('tautanCabut', { id: k3.id }, T.admin));
+  const dicabut = await panggil('tautanBaca', { token: k3.token }); assert.equal(dicabut.galat, 'NOT_FOUND');
   for (const p of [kedaluwarsa.pesan, dicabut.pesan, ...galatnya, lain.pesan]) assert.equal(p, galatnya[0]); // pesan generik seragam
   assert.equal((await panggil('tautanCabut', { id: sha256('tidak-ada-sama-sekali') }, T.admin)).galat, 'NOT_FOUND');
 });
@@ -441,7 +445,7 @@ test('konfirmasi tiba dengan temuan; keluar dengan tujuan dan petugas; cabut tau
   ok(await panggil('kontainerKeluar', { ids: [id], nopolKeluar: 'B 5 ABC', tujuan: 'Pelabuhan Contoh', petugas: 'Petugas Contoh' }, a));
   const d = await baca(id); assert.equal(d.tujuan, 'Pelabuhan Contoh'); assert.equal(d.petugas, 'Petugas Contoh');
   ok(await panggil('kontainerBatalKeluar', { id, alasan: 'Salah kontainer' }, a)); assert.equal((await baca(id)).tujuan, '');
-  const t = ok(await panggil('tautanBuat', { customerId: 'CUST_A', hari: 1 }, a));
+  const t = await tautan('CUST_A', a);
   ok(await panggil('tautanCabut', { token: t.token }, a));
   assert.equal((await db.doc(`tautan/${t.id}`).get()).data().dicabut, true);
   assert.equal((await panggil('tautanBaca', { token: t.token })).galat, 'NOT_FOUND');
