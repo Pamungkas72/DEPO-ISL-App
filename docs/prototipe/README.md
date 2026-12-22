@@ -9,6 +9,8 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 | Berkas | Isi | Status |
 |---|---|---|
 | `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
+| `portal-customer.html` | Portal customer tanpa login (tautan bertoken): kartu angka, grafik, filter, detail dengan foto/dokumen/kondisi + halaman Tautan aktif untuk Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
+| `krani-laporan.html` | Layar HP Krani untuk laporan Krani (foto/dokumen/seal kurang, kerusakan) + tindak lanjut Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
 | `beranda-depo.html` | Beranda sistem depo untuk owner, admin pusat, kepala depo, admin depo (desain 2C, palet Navy Oranye): kartu angka, peta penumpukan, peringatan menurut peran, customer terbanyak, tren 14 hari. Acuan: `docs/kesepakatan/beranda-depo.md` | Draf 1 (20 Des 2026), menunggu revisi Ega per halaman |
 | `beranda-depo-usulan-info.html` | 3 usulan desain desktop beranda yang lebih kaya informasi (komposisi stok, top customer, stripping/stuffing, BA kerusakan; peta di bawah) | Menunggu pilihan Ega (21 Des 2026) |
 | `beranda-depo-usulan-customer.html` | 3 model diagram untuk kartu Customer terbanyak (treemap, batang menurut umur, peringkat dengan tren mini) | Menunggu pilihan Ega (21 Des 2026) |
@@ -51,4 +53,19 @@ Opsional per kerusakan: maks. 30 detik, 2 video per kerusakan, 4 per kontainer. 
 Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontainer, kartu angka, daftar bergambar). Tangkapan: `tangkapan/15-desain-b3-beranda-*.png`, gelap: `tangkapan/16-desain-b3-gelap-*.png`. Arah lengkap: `docs/kesepakatan/desain-tampilan-krani.md`.
 | `beranda-depo-usulan-tata-letak.html` | 3 usulan tata letak ulang beranda (desktop + HP): Fokus Hari Ini, Tab Topik, Dua Kolom |
 | `beranda-depo-usulan-tata-letak-v2.html` | Usulan v2: informasi tetap, 3 penempatan baru (Zona Bertema, Utama + Rel Tindakan, Bento) desktop + HP |
-| `kontainer-depo.html` | Halaman Kontainer pegawai: daftar, filter, detail, aksi (terima, keluarkan, bon muat, BA, jadwal). Acuan: `docs/kesepakatan/halaman-kontainer.md` |
+| `kontainer-depo.html` | Halaman Kontainer pegawai: desain C (dipilih Ega 21 Des 2026), bisa diklik: daftar masuk+keluar gabungan, keranjang unduhan, catat masuk/keluar dengan foto dan dokumen, pusat laporan. Acuan: `docs/kesepakatan/halaman-kontainer.md` |
+| `kontainer-depo-usulan-desain.html` | 3 usulan desain halaman Kontainer (Tabel + panel detail, Papan status, Buku besar), desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-desain-v2.html` | Desain v2: catat masuk + keluar gabungan, foto/dokumen, pusat laporan (Excel, PDF, ZIP, kirim customer); 3 desain desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-filter.html` | 3 usulan tata letak filter Kontainer (tombol Filter + panel, bilah chip, panel samping) desktop + HP | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-ikon.html` | 6 usulan ikon kontainer untuk menu (aktif, biasa, dok HP, ukuran besar, gelap/terang). |
+| `kontainer-depo-usulan-filter-2.html` | Putaran 2: 3 alternatif tata letak filter (dialog berkategori, kalimat, filter di judul kolom), desktop dan HP. |
+| `kontainer-depo-usulan-tabel.html` | 3 desain tabel daftar Kontainer (tabel padat + aksi, baris kaya informasi, kartu berfoto), desktop dan HP. |
+| `kontainer-depo-usulan-pusat-laporan.html` | 3 desain Pusat laporan dan pemberitahuan (per customer, per waktu kirim, dasbor + tabel), desktop dan HP. |
+| `kontainer-depo-usulan-form-laporan.html` | 3 desain ulang formulir Customer baru di Pusat laporan (wizard 4 langkah, dua kartu + pratinjau email, panel samping dengan bagian lipat), desktop dan HP. |
+| `kontainer-depo-usulan-form-masuk.html` | 3 desain ulang formulir Catat kontainer masuk (langkah di lapangan, bon masuk bergaya dokumen, banyak kontainer gaya spreadsheet), desktop dan HP. |
+| `kontainer-depo-usulan-bon-ir.html` | 3 desain cetak A4 Bon muat (TTD ISL, driver, operator alat) dan IR / checklist pemeriksaan fisik (TTD Krani, driver, Admin/Kepala Depo): dua dokumen tabel rapi, visual denah + foto, satu dokumen dua halaman. | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-bon-ir-a5.html` | Putaran 2: Bon muat dan IR cetak **A5 landscape** berbingkai logo ISL (biru, oranye, navy), 2 pilihan bingkai (U pita, V bingkai penuh); denah 6 sisi untuk dicoret, foto kecil, legenda 11 kode kerusakan, TTD; bon muat tanpa shipper/consignee. | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-bon-ir-alur.html` | Putaran 3 (bingkai U dipilih): alur masuk-keluar dengan penguncian Kepala Depo, tabel logika, denah 6 tipe kontainer (dry, open top, open side, flat rack, ISO tank, reefer), IR masuk dengan foto temuan, IR keluar (konfirmasi), Bon bongkar, pemetaan kode kerusakan dua kolom. | Disepakati 21 Des 2026: `docs/kesepakatan/ir-bon-denah-kontainer.md` |
+| `kontainer-depo-usulan-laporan-excel-pdf.html` | 3 desain laporan Excel customer (data mentah siap impor, dasbor dulu, per pemilik B/L; grafik garis volume, tanda impor >14 hari, isu kondisi) dan 3 desain PDF formal A4 berkop ISL (klasik, per pemilik, visual); panel pilihan kolom Excel. | Menunggu pilihan Ega (21 Des 2026) |
+| `kontainer-depo-usulan-karcis-stripping-stuffing.html` | Karcis Stripping dan Stuffing A5 landscape (bingkai U; TTD petugas ISL, buruh, pemilik barang; jenis kegiatan CTT, C2C, Behandle, Rework) dan contoh formulir jadwal untuk Admin Depo (desktop dan HP). | Menunggu keputusan Ega (21 Des 2026) |
+| `kontainer-depo-laporan-excel-pdf-terpilih.html` | Desain terpilih: Excel E2 (sheet data dikelompokkan per pemilik B/L) dan PDF P2 (A4), dengan aturan periode. | Dipilih Ega 21 Des 2026: `docs/kesepakatan/laporan-excel-pdf-customer.md` |

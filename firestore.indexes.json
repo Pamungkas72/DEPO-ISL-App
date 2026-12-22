@@ -1,1 +1,7 @@
-{ "indexes": [], "fieldOverrides": [] }
+{
+  "indexes": [
+    { "collectionGroup": "containers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "diubahAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "containers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "tglKeluar", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

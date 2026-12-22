@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan ikon Kontainer untuk menu DEPO ISL: 6 pilihan</title>
+<meta name="claude:search" content="Enam usulan ikon kontainer pelayaran untuk menu Kontainer pada aplikasi depo: sisi bergelombang, isometrik, bertumpuk, tampak pintu, kontainer di derek, dan kontainer berwarna oranye. Ditampilkan dalam menu aktif dan tidak aktif, tema gelap dan terang, ukuran kecil dan besar.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--top:#050B18}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--top:#E2E8F3}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.ctl{display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:9}.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:36px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:16px}.card p{margin:0;color:var(--mu);font-size:13px}
+.show{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.rail{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:6px;font-weight:600;font-size:13.5px;color:var(--ink)}.nv.on{background:var(--ac);color:var(--acd)}.nv svg{flex:none}
+.big{width:104px;height:104px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;color:var(--ink)}
+.dk{display:flex;justify-content:space-around;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:6px 0}.dk div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mu);min-width:64px}.dk div.on{color:var(--ac);font-weight:800}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="ctl"><h1>Usulan ikon Kontainer untuk menu<small>6 pilihan, dilihat sebagai menu aktif, menu biasa, dok HP, dan ukuran besar. Ganti tema untuk melihat keduanya.</small></h1><div class="seg"><button aria-pressed="true" data-t="dark">Gelap</button><button aria-pressed="false" data-t="light">Terang</button></div></div>
+<div class="wrap" id="w"></div>
+<script>
+const S=(p,w=32,h=24)=>`<svg viewBox="0 0 32 24" width="${w}" height="${h}" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
+let gid=0;const G=()=>{const i='g'+(++gid);return [i,`<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".12"/></linearGradient></defs>`]};
+const rib=(x0,n,gap,y0,y1)=>Array.from({length:n},(_,i)=>`M${x0+i*gap} ${y0}V${y1}`).join('');
+const ICONS=[
+{n:'1. Sisi bergelombang (sekarang)',d:'Kontainer tampak samping: dinding bergelombang, pintu berpalang di ujung, sudut baja. Paling mudah dikenali.',f:(w,h)=>{const[i,d]=G();return S(`${d}<rect x="2" y="4" width="28" height="16" rx="1.6" fill="url(#${i})" stroke-width="1.5"/><path d="${rib(5.6,7,2.6,6.4,17.6)}" stroke-width="1.1" opacity=".7"/><rect x="2" y="4" width="28" height="2" fill="currentColor" stroke="none" opacity=".55"/><rect x="2" y="18" width="28" height="2" fill="currentColor" stroke="none" opacity=".55"/><rect x="23.4" y="7" width="5.4" height="10" rx=".6" stroke-width="1.1"/><path d="M25.2 7.6v8.8M27 7.6v8.8" stroke-width="1.3"/><g fill="currentColor" stroke="none"><rect x="1.4" y="3.4" width="3" height="3" rx=".6"/><rect x="27.6" y="3.4" width="3" height="3" rx=".6"/><rect x="1.4" y="17.6" width="3" height="3" rx=".6"/><rect x="27.6" y="17.6" width="3" height="3" rx=".6"/></g>`,w,h)}},
+{n:'2. Isometrik (tiga dimensi)',d:'Kontainer miring tiga dimensi dengan sisi, atas, dan ujung berbeda tebal. Terlihat paling realistis dan premium.',f:(w,h)=>S(`<path d="M3 9.5 15 3.5 29 10.5 17 16.5Z" fill="currentColor" fill-opacity=".38" stroke-width="1.4"/><path d="M3 9.5 17 16.5V23L3 16Z" fill="currentColor" fill-opacity=".16" stroke-width="1.4"/><path d="M17 16.5 29 10.5V17L17 23Z" fill="currentColor" fill-opacity=".55" stroke-width="1.4"/><path d="M6 11.3v6.2M8.8 12.7v6.2M11.6 14.1v6.2M14.4 15.5v6.2" stroke-width="1.1" opacity=".75"/><path d="M20 17.3v4.6M23 15.8v4.6M26 14.3v4.6" stroke-width="1.1" opacity=".7"/>`,w,h)},
+{n:'3. Bertumpuk (tier)',d:'Dua kontainer bertumpuk seperti di lapangan penumpukan (tier). Mengingatkan ke peta penumpukan dan blok.',f:(w,h)=>S(`<rect x="3" y="2.5" width="26" height="8" rx="1.2" fill="currentColor" fill-opacity=".3" stroke-width="1.4"/><rect x="3" y="11.5" width="26" height="8" rx="1.2" fill="currentColor" fill-opacity=".18" stroke-width="1.4"/><path d="M6 4.3v4.4M8.6 4.3v4.4M11.2 4.3v4.4M13.8 4.3v4.4M16.4 4.3v4.4M19 4.3v4.4M21.6 4.3v4.4M6 13.3v4.4M8.6 13.3v4.4M11.2 13.3v4.4M13.8 13.3v4.4M16.4 13.3v4.4M19 13.3v4.4M21.6 13.3v4.4" stroke-width="1" opacity=".7"/><path d="M24.2 4.6v3.8M26.2 4.6v3.8M24.2 13.6v3.8M26.2 13.6v3.8" stroke-width="1.2"/><path d="M1.5 22h29" stroke-width="1.6"/>`,w,h)},
+{n:'4. Tampak pintu',d:'Kontainer dari ujung pintu: dua daun pintu, empat palang, pegangan. Ikon yang paling sederhana dan tegas.',f:(w,h)=>S(`<rect x="6" y="2" width="20" height="19" rx="1.4" fill="currentColor" fill-opacity=".2" stroke-width="1.5"/><path d="M16 3v17" stroke-width="1.4"/><path d="M9.8 4.5v14M12.8 4.5v14M19.2 4.5v14M22.2 4.5v14" stroke-width="1.3"/><rect x="14" y="10.4" width="1.3" height="3.2" fill="currentColor" stroke="none"/><rect x="16.7" y="10.4" width="1.3" height="3.2" fill="currentColor" stroke="none"/><rect x="6" y="2" width="20" height="2" fill="currentColor" stroke="none" opacity=".5"/><rect x="6" y="19" width="20" height="2" fill="currentColor" stroke="none" opacity=".5"/><path d="M4 22.5h24" stroke-width="1.5"/>`,w,h)},
+{n:'5. Diangkat derek (gate in/out)',d:'Kontainer tergantung pada spreader derek. Menekankan gerak masuk dan keluar depo.',f:(w,h)=>S(`<path d="M3 3h26" stroke-width="1.8"/><path d="M9 3v4M23 3v4M16 3v1" stroke-width="1.3"/><path d="M7 7h18l-1 2H8z" fill="currentColor" stroke-width="1.2"/><rect x="5" y="9" width="22" height="12" rx="1.3" fill="currentColor" fill-opacity=".26" stroke-width="1.4"/><path d="M8 10.8v8.4M10.6 10.8v8.4M13.2 10.8v8.4M15.8 10.8v8.4M18.4 10.8v8.4M21 10.8v8.4" stroke-width="1" opacity=".7"/>`,w,h)},
+{n:'6. Berwarna (oranye ISL)',d:'Kontainer berwarna oranye ISL dengan palang putih. Mencolok dan merek-sentris; menu aktif memakai kotak terang di belakangnya.',c:1,f:(w,h)=>{const[i]=G();return `<svg viewBox="0 0 32 24" width="${w}" height="${h}" aria-hidden="true"><defs><linearGradient id="${i}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB04D"/><stop offset="1" stop-color="#E76624"/></linearGradient></defs><rect x="2" y="4" width="28" height="16" rx="1.8" fill="url(#${i}o)"/><path d="${rib(5.4,7,2.6,6.4,17.6)}" stroke="#12234A" stroke-opacity=".28" stroke-width="1.1"/><rect x="2" y="4" width="28" height="2" fill="#12234A" fill-opacity=".55"/><rect x="2" y="18" width="28" height="2" fill="#12234A" fill-opacity=".55"/><rect x="23.4" y="7" width="5.4" height="10" rx=".6" fill="#fff" fill-opacity=".9"/><path d="M25.2 7.6v8.8M27 7.6v8.8" stroke="#12234A" stroke-width="1.2"/><g fill="#12234A"><rect x="1.4" y="3.4" width="3" height="3" rx=".6"/><rect x="27.6" y="3.4" width="3" height="3" rx=".6"/><rect x="1.4" y="17.6" width="3" height="3" rx=".6"/><rect x="27.6" y="17.6" width="3" height="3" rx=".6"/></g></svg>`}}];
+const SV=p=>`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const home=SV('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>'),docs=SV('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/>');
+document.getElementById('w').innerHTML=ICONS.map(o=>`<section class="card"><h2>${o.n}</h2><p>${o.d}</p>
+<div class="show"><div class="rail"><div class="nv">${home}<span>Beranda</span></div><div class="nv on">${o.c?`<span style="background:#fff;border-radius:6px;padding:0 3px;display:inline-flex">${o.f(28,21)}</span>`:o.f(32,24)}<span>Kontainer</span></div><div class="nv">${docs}<span>Dokumen</span></div></div><div class="big">${o.f(64,48)}</div></div>
+<div class="tag">Menu biasa dan dok HP</div><div class="nv" style="border:1px solid var(--bd);border-radius:10px">${o.f(32,24)}<span>Kontainer</span></div><div class="dk"><div>${home}Beranda</div><div class="on">${o.f(32,24)}Kontainer</div><div>${docs}Dokumen</div></div></section>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe layar HP Krani: laporan Krani dan tindak lanjut Admin</title>
+<meta name="claude:search" content="Prototipe yang bisa diklik untuk layar HP petugas lapangan depo kontainer: mencari kontainer di depo, melaporkan foto, dokumen atau seal yang kurang serta kerusakan, melihat laporan sendiri, dan tampilan desktop Admin yang menandai laporan sudah ditindak. Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#A9B9D6;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18;--c1:#5AA9F5}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#7A4F00;--ok:#1B7F37;--top:#E2E8F3;--c1:#1F6FD1}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:36px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.intro{max-width:1400px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}.intro b{color:var(--ink)}
+.intro table{border-collapse:collapse;margin:8px 0;width:100%;font-size:12px}.intro td,.intro th{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}.intro th{color:var(--ink);background:var(--sf)}.intro ol{margin:6px 0;padding-left:20px}
+.wrap{max-width:1400px;margin:0 auto;padding:10px 20px 60px}.wrap h2{font-size:19px;margin:26px 0 4px}.wrap>p{margin:0 0 10px;color:var(--mu)}
+.pair{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.pair>div{flex:1 1 640px}.pair>div.hp{flex:0 0 390px;max-width:100%}
+.lbl{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.frame{position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:16px;background:var(--bg);container-type:inline-size;height:780px;display:flex;flex-direction:column}
+.scr{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--sf);border-bottom:1px solid var(--bd)}.top b{flex:1;font-size:16px}
+.bn{display:flex;border-top:1px solid var(--bd);background:var(--sf)}.bn button{flex:1;border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mu);font-size:12px;font-weight:600}.bn button[aria-selected=true]{color:var(--ac)}
+.sub{color:var(--mu);font-size:12px}.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--sf);border-radius:12px;padding:0 12px;min-height:48px;color:var(--mu)}.srch input{border:0;background:none;outline:0;flex:1;min-height:44px;color:var(--ink)}
+.cd{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;height:84px}.cd .r{display:flex;gap:8px;justify-content:space-between;align-items:center}.cd b{font-size:15px}
+.pill{white-space:nowrap;flex:none;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}.pill.w{color:var(--wn);border-color:var(--wn)}.pill.o{color:var(--ok);border-color:var(--ok)}.pill.r{color:var(--bad);border-color:var(--bad)}
+.bt{border:1px solid var(--bd);background:var(--rs);border-radius:12px;padding:8px 14px;min-height:48px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}.bt.p{background:var(--ac);color:var(--acd);border-color:var(--ac)}.bt.s{min-height:40px;font-size:13px;padding:4px 12px}.bt[disabled]{opacity:.5}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}.pn h4{margin:0;font-size:14px}
+.ck{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:0 12px;min-height:56px;background:var(--bg);text-align:left;width:100%}.ck .bx{width:24px;height:24px;border:2px solid var(--bd);border-radius:7px;display:grid;place-items:center;flex:none}.ck[aria-pressed=true]{border-color:var(--ac)}.ck[aria-pressed=true] .bx{background:var(--ac);border-color:var(--ac);color:var(--acd)}.ck span.t{flex:1}.ck small{display:block;color:var(--mu);font-size:12px}
+.tx{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:96px;resize:vertical}.er{color:var(--bad);font-size:12px}
+.emp{text-align:center;padding:26px 12px;color:var(--mu)}
+.toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;font-weight:600;text-align:center;max-width:90%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--wn);color:var(--wn);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+/* admin */
+.adm{padding:0;flex-direction:row}.adm .l{flex:1;overflow:auto;padding:16px}.adm .d{width:290px;border-left:1px solid var(--bd);background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mu);font-size:12px;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}td{padding:0 8px;height:48px;border-bottom:1px solid var(--bd);white-space:nowrap}tr.k{cursor:pointer}tr.k:hover td,tr.k.sel td{background:var(--rs)}
+dl{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;margin:0;font-size:13px}dt{color:var(--mu)}dd{margin:0}
+</style>
+</head>
+<body>
+<div class="ctl"><h1>Prototipe layar HP Krani: laporan Krani<small>Krani melapor dari HP; Admin menandai ditindak di desktop. Keduanya terhubung (coba lapor di HP, lihat di Admin). Data fiktif. Draf 1, 22 Des 2026.</small></h1>
+<div class="seg" role="group" aria-label="Tema" id="ths"><button aria-pressed="true" data-t="dark">Gelap</button><button aria-pressed="false" data-t="light">Terang</button></div></div>
+<div class="intro">
+<p><b>Cara memakai.</b> Di HP: cari atau pilih kontainer, tekan Laporkan, centang yang kurang dan/atau ada kerusakan, kirim. Tab Laporan saya memantau status. Di desktop Admin: kontainer yang dilaporkan bertanda kuning; klik barisnya, lalu Tandai ditindak.</p>
+<table><tr><th>Jika …</th><th>maka …</th></tr>
+<tr><td>Krani membuka layar ini</td><td>Hanya melihat kontainer yang masih di depo. Tanpa biaya, tanpa nomor HP, tanpa data customer lain di luar nama pemilik kontainer</td></tr>
+<tr><td>Krani melapor</td><td>Wajib pilih minimal satu: Foto kurang, Dokumen kurang, Seal belum ada/berbeda, atau Ada kerusakan. Bila rusak, catatan wajib (maks 500 karakter)</td></tr>
+<tr><td>Laporan terkirim</td><td>Kontainer bertanda "Laporan Krani" di daftar Admin; kerusakan juga menandai kontainer rusak. Laporan baru mengganti laporan terbuka sebelumnya untuk kontainer yang sama</td></tr>
+<tr><td>Admin menandai ditindak</td><td>Penanda hilang dari daftar; Krani melihat status "Ditindak oleh &lt;nama&gt;" di Laporan saya. Riwayat kontainer mencatat keduanya</td></tr>
+<tr><td>Kontainer sudah keluar</td><td>Tidak bisa dilaporkan (server menolak)</td></tr></table>
+<p><b>Pertanyaan untuk Anda (balas lewat komentar):</b></p>
+<ol><li>Empat pilihan laporan (foto, dokumen, seal, kerusakan) sudah cukup?</li><li>Foto kerusakan: Krani menambahkannya lewat layar Penerimaan yang sudah ada, atau dari layar ini juga?</li><li>Perlu notifikasi ke Admin Depo saat ada laporan baru (di Beranda sudah ada hitungan peringatan)?</li></ol></div>
+<div class="wrap">
+<h2>Krani (HP) dan Admin (desktop)</h2><p>Kiri: Admin desktop. Kanan: Krani di HP. Laporan dari HP muncul langsung di Admin.</p>
+<div class="pair"><div><div class="lbl">Admin Depo, desktop</div><div class="frame" id="ad"></div></div><div class="hp"><div class="lbl">Krani, HP</div><div class="frame" id="hp"></div></div></div></div>
+<script>
+const P='<path d="M15 6l-6 6 6 6"/>',IC={se:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',ok:'<path d="M5 12l5 5 9-10"/>',pr:P,list:'<path d="M5 6h14M5 12h14M5 18h14"/>',fl:'<path d="M5 21V4M5 5h12l-2 4 2 4H5"/>',al:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const C=[['ABCU1000031','PT Contoh Satu',"20' DRY · FCL"],['ABCU1000047','PT Contoh Dua',"40' HC · FCL"],['ABCU1000055','PT Contoh Satu',"20' DRY · LCL"],['ABCU1000063','PT Contoh Tiga',"40' DRY · FCL"],['ABCU1000071','PT Contoh Empat',"20' DRY · FCL"],['ABCU1000089','PT Contoh Dua',"40' HC · FCL"]].map((c,i)=>({i,no:c[0],cu:c[1],tp:c[2],rep:null}));
+C[1].rep={kurang:['foto'],rusak:false,cat:'Foto sisi kiri belum ada.',oleh:'Krani Contoh A',at:'22 Des 2026 08:40',buka:true,mine:false};
+const KUR={foto:['Foto kurang','Ada sisi yang belum difoto'],dok:['Dokumen kurang','Karcis atau dokumen belum lengkap'],seal:['Seal belum ada / berbeda','Nomor seal tidak terbaca atau tidak sama']};
+const roots=[];const all=()=>roots.forEach(r=>r.draw());
+const lbl=r=>[...r.kurang.map(k=>KUR[k][0]),...(r.rusak?['Ada kerusakan']:[])];
+const pill=r=>r?r.buka?'<span class="pill w">Menunggu Admin</span>':'<span class="pill o">Ditindak</span>':'';
+function Hp(root){
+ const S={tab:'daf',q:'',sel:null,k:[],rusak:false,cat:'',err:'',toast:''};
+ const L=()=>C.filter(c=>!S.q||c.no.includes(S.q.toUpperCase().trim()));
+ const form=()=>{const c=C[S.sel];return`<div class="top"><button class="bt s" data-a="back" aria-label="Kembali">${ic('pr')}</button><b class="el">Laporkan ${c.no}</b></div><div class="scr"><div class="sub">${c.cu} · ${c.tp}</div>
+  <div class="pn"><h4>Apa yang kurang?</h4>${Object.keys(KUR).map(k=>`<button class="ck" data-a="k" data-v="${k}" aria-pressed="${S.k.includes(k)}"><span class="bx">${S.k.includes(k)?ic('ok'):''}</span><span class="t"><b>${KUR[k][0]}</b><small>${KUR[k][1]}</small></span></button>`).join('')}</div>
+  <div class="pn"><h4>Kondisi kontainer</h4><button class="ck" data-a="rusak" aria-pressed="${S.rusak}"><span class="bx">${S.rusak?ic('ok'):''}</span><span class="t"><b>Ada kerusakan</b><small>Penyok, bocor, lantai rusak, dan sejenisnya</small></span></button></div>
+  <div class="pn"><h4>Catatan${S.rusak?' (wajib)':' (boleh kosong)'}</h4><textarea class="tx" id="cat" maxlength="500" aria-label="Catatan" placeholder="Contoh: penyok pada sisi kiri bagian bawah">${S.cat}</textarea><span class="sub">Maksimal 500 karakter.</span><span class="er" role="alert">${S.err}</span></div>
+  <button class="bt p" data-a="kirim">Kirim laporan</button></div>`};
+ root.draw=function(){const sc=root.querySelector('.scr'),y=sc?sc.scrollTop:0;let h;
+  if(S.sel!=null)h=form();
+  else if(S.tab=='daf')h=`<div class="top"><b>Kontainer di depo</b><span class="sub">Depo Contoh</span></div><div class="scr"><label class="srch">${ic('se')}<input id="q" type="search" placeholder="Cari nomor kontainer" aria-label="Cari nomor kontainer" value="${S.q}" autocomplete="off"></label><div id="lst" style="display:flex;flex-direction:column;gap:8px">${lst()}</div></div>`;
+  else{const m=C.filter(c=>c.rep&&c.rep.mine);h=`<div class="top"><b>Laporan saya</b></div><div class="scr">${m.length?m.map(c=>`<div class="pn"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="mono">${c.no}</b>${pill(c.rep)}</div><div class="chips">${lbl(c.rep).map(x=>`<span class="chip">${x}</span>`).join('')}</div>${c.rep.cat?`<div class="sub">"${c.rep.cat}"</div>`:''}<div class="sub">${c.rep.at}${c.rep.buka?'':' · Ditindak oleh '+c.rep.selesai}</div></div>`).join(''):'<div class="emp pn">Belum ada laporan. Pilih kontainer di tab Kontainer lalu tekan Laporkan.</div>'}</div>`}
+  root.innerHTML=h+(S.sel==null?`<div class="bn" role="tablist"><button role="tab" data-a="tab" data-v="daf" aria-selected="${S.tab=='daf'}">${ic('list')}Kontainer</button><button role="tab" data-a="tab" data-v="lap" aria-selected="${S.tab=='lap'}">${ic('fl')}Laporan saya</button></div>`:'')+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:'');
+  const n=root.querySelector('.scr');if(n)n.scrollTop=y;if(S.toast){clearTimeout(root.tt);root.tt=setTimeout(()=>{S.toast='';root.draw()},2600)}};
+ const lst=()=>{const l=L();return l.length?l.map(c=>`<button class="cd" data-a="open" data-v="${c.i}"><div class="r"><b class="mono">${c.no}</b>${pill(c.rep)||'<span class="pill">Di depo</span>'}</div><div class="sub el" style="margin-top:4px">${c.cu} · ${c.tp}</div><div class="sub" style="margin-top:6px;color:var(--ac)">Laporkan ›</div></button>`).join(''):'<div class="emp pn">Tidak ada kontainer dengan nomor itu di depo.</div>'};
+ const A={tab:v=>{S.tab=v},open:v=>{S.sel=+v;S.k=[];S.rusak=false;S.cat='';S.err=''},back:()=>{S.sel=null},k:v=>{S.k=S.k.includes(v)?S.k.filter(x=>x!=v):[...S.k,v]},rusak:()=>{S.rusak=!S.rusak},
+ kirim:()=>{S.cat=root.querySelector('#cat').value.trim();if(!S.k.length&&!S.rusak){S.err='Pilih minimal satu: yang kurang atau ada kerusakan.';return}if(S.rusak&&!S.cat){S.err='Tuliskan catatan kerusakan.';return}
+  C[S.sel].rep={kurang:S.k,rusak:S.rusak,cat:S.cat,oleh:'Krani Contoh B',at:'22 Des 2026 14:05',buka:true,mine:true};S.sel=null;S.tab='lap';S.toast='Laporan terkirim ke Admin Depo.';all()}};
+ root.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='k'||a.dataset.a=='rusak')S.cat=root.querySelector('#cat').value;A[a.dataset.a](a.dataset.v);root.draw()});
+ root.addEventListener('input',e=>{if(e.target.id=='q'){S.q=e.target.value;root.querySelector('#lst').innerHTML=lst()}});
+ roots.push(root);root.draw()}
+function Adm(root){
+ const S={sel:1,toast:''};
+ root.draw=function(){const c=C[S.sel],r=c&&c.rep;
+  root.innerHTML=`<div class="top"><b>Kontainer</b><span class="sub">Admin Depo</span></div><div class="scr adm"><div class="l"><table><thead><tr><th>Nomor</th><th>Customer</th><th>Ukuran</th><th>Status</th><th>Penanda</th></tr></thead><tbody>${C.map(x=>`<tr class="k ${x.i==S.sel?'sel':''}" data-a="sel" data-v="${x.i}"><td class="mono">${x.no}</td><td>${x.cu}</td><td>${x.tp}</td><td><span class="pill">Di depo</span></td><td>${x.rep&&x.rep.buka?'<span class="pill w">'+ic('al')+'Laporan Krani</span>':''}${x.rep&&x.rep.rusak&&x.rep.buka?' <span class="pill r">Rusak</span>':''}</td></tr>`).join('')}</tbody></table><p class="sub">Baris bertanda kuning: ada laporan Krani yang belum ditindak.</p></div>
+  <aside class="d">${c?`<b class="mono" style="font-size:16px">${c.no}</b><span class="sub">${c.cu} · ${c.tp}</span>${r?`<div class="pn" style="${r.buka?'border-color:var(--wn)':''}"><h4>Laporan Krani ${pill(r)}</h4><div class="chips">${lbl(r).map(x=>`<span class="chip">${x}</span>`).join('')}</div><dl><dt>Dari</dt><dd>${r.oleh}</dd><dt>Waktu</dt><dd>${r.at}</dd><dt>Catatan</dt><dd>${r.cat||'–'}</dd>${r.buka?'':`<dt>Ditindak</dt><dd>${r.selesai}</dd>`}</dl>${r.buka?'<button class="bt p" data-a="done">Tandai ditindak</button><span class="sub">Hanya Admin Depo ke atas. Tercatat di riwayat.</span>':''}</div>`:'<div class="emp pn">Belum ada laporan Krani untuk kontainer ini.</div>'}`:''}</aside></div>${S.toast?`<div class="toast" style="bottom:20px" role="status">${S.toast}</div>`:''}`;
+  if(S.toast){clearTimeout(root.tt);root.tt=setTimeout(()=>{S.toast='';root.draw()},2400)}};
+ root.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='sel')S.sel=+a.dataset.v;else{C[S.sel].rep.buka=false;C[S.sel].rep.selesai='Admin Contoh A';S.toast='Ditandai ditindak. Krani melihat statusnya di Laporan saya.';all();return}root.draw()});
+ roots.push(root);root.draw()}
+Adm(document.getElementById('ad'));Hp(document.getElementById('hp'));
+document.getElementById('ths').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;document.querySelectorAll('#ths button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan desain halaman Kontainer: 3 pilihan, desktop dan HP</title>
+<meta name="claude:search" content="Tiga usulan desain halaman Kontainer depo dengan tata letak dan gaya berbeda: Tabel + panel detail, Papan status (kanban), dan Buku besar dengan tampilan cerdas. Masing-masing versi desktop dan HP. Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--bad:#FF8A8B;--wn:#FFC94D;--ok:#4ADE6A;--top:#050B18;--c1:#338ced;--c3:#00a888}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--bad:#B3261E;--wn:#8A5A00;--ok:#1B7F37;--top:#E2E8F3;--c1:#1F6FD1;--c3:#007A66}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:36px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.intro{max-width:1240px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}.intro b{color:var(--ink)}
+.wrap{padding:18px 20px 60px;display:flex;flex-direction:column;gap:50px;align-items:center}
+.opt{width:100%;max-width:1240px}.opt>h2{font-size:20px;margin:0 0 2px}.opt>p{margin:0 0 12px;color:var(--mu);font-size:13px}
+.lbl{font-size:12px;color:var(--mu);margin:14px 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.frame{border:1px solid var(--bd);border-radius:16px;overflow:hidden;position:relative}.hpf{width:390px;max-width:100%}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{color:var(--mu);font-size:12px}
+.pill{white-space:nowrap;display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;border:1px solid var(--bd)}.pill.w{color:var(--wn);border-color:var(--wn)}.pill.o{color:var(--ok);border-color:var(--ok)}.pill.b{color:var(--bad);border-color:var(--bad)}
+.bt{border:1px solid var(--bd);background:var(--rs);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600}.bt.p{background:var(--ac);color:var(--acd);border-color:var(--ac)}
+.in{border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:9px 12px;color:var(--mu);min-height:40px;display:flex;align-items:center}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph i{aspect-ratio:4/3;border-radius:8px;background:var(--rs);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--mu)}
+.hd{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-bottom:1px solid var(--bd)}.logo{width:30px;height:30px;border-radius:8px;background:#fff;color:#12234A;display:grid;place-items:center;font-weight:800;font-size:10px}
+.rail{width:56px;border-right:1px solid var(--bd);padding:12px 0;display:flex;flex-direction:column;gap:12px;align-items:center}.rail i{width:28px;height:28px;border-radius:8px;background:var(--rs)}.rail i.on{background:var(--ac)}
+.bnav{display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid var(--bd)}.bnav i{width:24px;height:24px;border-radius:7px;background:var(--rs)}.bnav i.on{background:var(--ac)}
+.row{display:flex}.col{display:flex;flex-direction:column}
+.src{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mu);font-size:12px}
+
+/* A: tabel + panel detail (datar, rapat, resmi) */
+.A{background:var(--bg)}.A .hd{background:var(--sf)}.A .rail{background:var(--sf)}
+.A table{width:100%;border-collapse:collapse;font-size:13px}.A th{text-align:left;color:var(--mu);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--bd)}.A td{padding:10px;border-bottom:1px solid var(--bd);white-space:nowrap}.A tr.sel td{background:var(--rs)}
+.A .pn{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.A .kv{display:grid;grid-template-columns:110px 1fr;gap:5px 8px;font-size:13px}.A .kv dt{color:var(--mu)}.A .kv dd{margin:0}
+/* B: papan status (kartu besar, lembut, berwarna) */
+.B{background:var(--bg)}.B .hd{background:transparent;border:0;height:60px}
+.B .lane{background:var(--rs);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.B .lane h3{margin:2px 4px 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.B .kc{background:var(--sf);border-radius:18px;padding:12px;display:flex;gap:12px;box-shadow:0 2px 0 var(--bd)}
+.B .th{width:64px;height:64px;border-radius:14px;flex:none;background:linear-gradient(135deg,var(--c1),var(--c3));display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.B .th.o{background:linear-gradient(135deg,var(--ac),#e76624)}.B .th.g{background:linear-gradient(135deg,#6b7ea6,#394a73)}
+.B .chip{border-radius:999px;padding:7px 14px;background:var(--sf);border:0;font-weight:600;white-space:nowrap}.B .chip.on{background:var(--ac);color:var(--acd)}
+.B .tab{display:flex;background:var(--rs);border-radius:16px;padding:4px}.B .tab span{flex:1;text-align:center;padding:9px 4px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}.B .tab span.on{background:var(--sf)}
+/* C: buku besar (monospasi, garis, tampilan cerdas kiri, tinggi baris kecil) */
+.C{background:var(--sf);font-size:13px}.C .hd{background:var(--bg)}.C .mono,.C td.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em}
+.C .views{width:200px;border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:2px;background:var(--bg)}
+.C .views div{padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between}.C .views div.on{background:var(--ac);color:var(--acd);font-weight:700}
+.C .views h4{margin:12px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.C table{width:100%;border-collapse:collapse}.C th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-align:left;padding:7px 10px;border-bottom:2px solid var(--ink)}.C td{padding:6px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}.C tr:nth-child(even) td{background:var(--bg)}
+.C .strip{border-top:2px solid var(--ink);padding:12px 16px;background:var(--bg)}
+.C .li{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;gap:10px;align-items:center}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:2px solid var(--ink);border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div class="ctl"><h1>Usulan desain halaman Kontainer<small>3 desain berbeda tata letak dan gaya, masing-masing desktop dan HP. Data fiktif.</small></h1>
+<div class="seg" role="group" aria-label="Tema"><button aria-pressed="true" data-t="dark">Gelap</button><button aria-pressed="false" data-t="light">Terang</button></div></div>
+<div class="intro"><b>Isi sama di ketiganya</b> (sesuai kesepakatan): cari, filter, status 5 jenis, detail (Data, Foto, Dokumen, Riwayat), aksi menurut peran, halaman 50 baris, ekspor. <b>Yang beda:</b> cara menata dan gayanya. Beri komentar pada artefak: pilih satu, atau gabungkan (mis. "tata letak A, kartu dari B").</div>
+<div class="wrap" id="w"></div>
+<div class="src">Acuan kesepakatan: <code>docs/kesepakatan/halaman-kontainer.md</code>. Prototipe yang bisa diklik: <code>kontainer-depo.html</code>.</div>
+<script>
+const D=[['ABCU 100003 1','PT Contoh',"20' DRY",'in','18 Des',2,0],['ABCU 100004 2','PT Contoh Dua',"40' HQ",'in','15 Des',5,1],['ABCU 100005 3','PT Contoh',"40' DRY",'in','2 Des',18,0],['DEMU 200012 6','CV Contoh Tiga',"20' RF",'in','28 Nov',22,2],['ABCU 100017 5','PT Contoh Dua',"40' HQ",'out','1 Des',19,2],['ABCU 100021 8','PT Contoh',"20' DRY",'out','10 Des',9,0],['DEMU 200001 5','CV Contoh Tiga',"20' DRY",'inv','10 Nov',16,0],['ABCU 100044 3','PT Contoh Dua',"40' DRY",'inv','5 Nov',8,0]];
+const ST={in:['● Di depo',''],out:['◆ Keluar, belum ditagih','w'],inv:['✔ Sudah ditagih','o']};
+const pl=s=>`<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`;
+const fl=r=>(r[6]==1?' ⚠':'')+(r[6]==2?' ✖':'');
+const hdr=(x='')=>`<div class="hd"><div class="logo">ISL</div><b>Depo ISL · HLC</b><span style="margin-left:auto" class="pill" >Admin Depo</span>${x}</div>`;
+const bn=`<div class="bnav"><i></i><i class="on"></i><i></i><i></i></div>`;
+const detail=(r)=>`<div class="row" style="gap:8px;align-items:center"><b style="font-size:16px;flex:1">${r[0]}</b>${pl(r[3])}</div>
+<div class="row" style="gap:16px;border-bottom:1px solid var(--bd);margin:10px 0"><span style="padding:6px 0;border-bottom:3px solid var(--ac);font-weight:700">Data</span><span class="sub" style="padding:6px 0">Foto</span><span class="sub" style="padding:6px 0">Dokumen</span><span class="sub" style="padding:6px 0">Riwayat</span></div>
+<dl class="kv"><dt>Customer</dt><dd>${r[1]}</dd><dt>Ukuran / tipe</dt><dd>${r[2]}</dd><dt>No. seal</dt><dd>SL10031</dd><dt>No. DO</dt><dd>DO-0031</dd><dt>Nopol masuk</dt><dd>B 1001 XY</dd><dt>Masuk</dt><dd>${r[4]}</dd></dl>`;
+const acts=`<div class="col" style="gap:8px;margin-top:12px"><button class="bt p">Keluarkan kontainer</button><button class="bt">Cetak bon muat</button><button class="bt">Buat berita acara</button><button class="bt">Jadwalkan stripping/stuffing</button></div>`;
+const chipsA=['Semua 12','● Di depo 6','◆ Keluar, belum ditagih 3','✔ Sudah ditagih 3','⊘ Dibatalkan 0'];
+const pager=`<div class="row" style="justify-content:space-between;align-items:center;padding:10px 0"><span class="sub">1–50 dari 12.480 · Halaman 1 dari 250</span><span class="row" style="gap:6px"><button class="bt">←</button><button class="bt">→</button></span></div>`;
+
+function Adsk(){const rows=D.slice(0,7).map((r,i)=>`<tr class="${i==1?'sel':''}"><td><b>${r[0]}</b>${fl(r)}</td><td>${r[1]}</td><td>${r[2]}</td><td>${pl(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+return `<div class="frame A">${hdr()}<div class="row"><div class="rail"><i></i><i class="on"></i><i></i><i></i></div><div class="col" style="flex:1;padding:20px;gap:14px"><div class="row" style="gap:10px;align-items:center"><h2 style="margin:0;font-size:20px;flex:1">Kontainer</h2><button class="bt">Ekspor Excel</button><button class="bt p">+ Terima kontainer</button></div>
+<div class="row" style="gap:8px;flex-wrap:wrap"><div class="in" style="flex:1;min-width:240px">🔍 Cari nomor kontainer, seal, DO, B/L, nopol</div><button class="bt">Filter ▾</button><button class="bt">Customer ▾</button><button class="bt">Tanggal ▾</button></div>
+<div class="row" style="gap:8px;flex-wrap:wrap">${chipsA.map((c,i)=>`<span class="pill" style="padding:6px 12px;${i==0?'border-color:var(--ac);color:var(--ac)':''}">${c}</span>`).join('')}</div>
+<div class="row" style="gap:18px;align-items:flex-start"><div class="pn" style="flex:1;padding:4px 10px"><table><thead><tr><th>No. kontainer</th><th>Customer</th><th>Ukuran / tipe</th><th>Status</th><th>Masuk</th><th>Hari</th></tr></thead><tbody>${rows}</tbody></table>${pager}</div><div class="pn" style="width:330px;flex:none">${detail(D[1])}${acts}</div></div></div></div></div>`}
+function Ahp(){return `<div class="frame hpf A">${hdr()}<div class="col" style="padding:14px;gap:12px"><div class="row" style="gap:8px"><div class="in" style="flex:1">🔍 Cari kontainer</div><button class="bt">Filter</button></div><div class="row" style="gap:8px;overflow:hidden">${chipsA.slice(0,3).map((c,i)=>`<span class="pill" style="padding:6px 12px;flex:none;${i==0?'border-color:var(--ac);color:var(--ac)':''}">${c.replace('Keluar, belum ditagih','Keluar')}</span>`).join('')}</div>
+${D.slice(0,4).map(r=>`<div class="pn" style="padding:12px"><div class="row" style="gap:8px"><b class="el" style="flex:1">${r[0]}${fl(r)}</b><span class="sub">${r[4]}</span></div><div class="sub el">${r[1]} · ${r[2]}</div><div style="margin-top:6px">${pl(r[3])}</div></div>`).join('')}${pager}</div>${bn}</div>`}
+
+function Bdsk(){const lane=(t,s,cls)=>`<div class="lane"><h3><span>${t}</span><span class="pill">${D.filter(r=>r[3]==s).length}</span></h3>${D.filter(r=>r[3]==s).map(r=>`<div class="kc"><div class="th ${cls}">${r[2].split(' ')[0]}</div><div class="col" style="flex:1;gap:2px"><b class="el">${r[0]}${fl(r)}</b><span class="sub el">${r[1]}</span><span class="sub el">${r[2]} · masuk ${r[4]}${s=='in'&&r[5]>14?' · ⏱ '+r[5]+' hari':''}</span></div></div>`).join('')}<div class="sub" style="text-align:center;padding:4px">Muat lebih banyak</div></div>`;
+return `<div class="frame B">${hdr()}<div class="col" style="padding:6px 22px 24px;gap:16px"><div class="row" style="gap:10px;align-items:center"><h2 style="margin:0;font-size:24px">Kontainer</h2><div class="in" style="flex:1;border-radius:999px;margin:0 10px">🔍 Cari nomor kontainer, seal, DO, B/L, nopol</div><button class="bt" style="border-radius:999px">Ekspor</button><button class="bt p" style="border-radius:999px">+ Terima</button></div>
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="chip on">Semua</span><span class="chip">Customer ▾</span><span class="chip">Ukuran ▾</span><span class="chip">⚠ Berbahaya</span><span class="chip">✖ Rusak</span><span class="chip">⏱ Lebih dari 14 hari</span><span class="chip">Tanggal ▾</span><span class="chip">⊘ Dibatalkan</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${lane('● Di depo','in','')}${lane('◆ Keluar, belum ditagih','out','o')}${lane('✔ Sudah ditagih','inv','g')}</div></div></div>`}
+function Bhp(){return `<div class="frame hpf B">${hdr()}<div class="col" style="padding:4px 14px 14px;gap:12px"><div class="row" style="gap:8px"><div class="in" style="flex:1;border-radius:999px">🔍 Cari kontainer</div><button class="chip">⚙</button></div><div class="tab"><span class="on">Di depo 6</span><span>Keluar 3</span><span>Ditagih 3</span></div>
+${D.slice(0,4).map(r=>`<div class="kc" style="background:var(--sf)"><div class="th">${r[2].split(' ')[0]}</div><div class="col" style="flex:1;gap:2px"><b class="el">${r[0]}${fl(r)}</b><span class="sub el">${r[1]}</span><span class="sub el">${r[2]} · ${r[4]}${r[5]>14?' · ⏱ '+r[5]:''}</span></div></div>`).join('')}<div class="sub" style="text-align:center">Muat lebih banyak</div></div><div style="position:sticky;bottom:0;padding:0 14px 14px"><button class="bt p" style="width:100%;border-radius:999px">+ Terima kontainer</button></div>${bn}</div>`}
+
+function Cdsk(){const rows=D.map((r,i)=>`<tr><td class="m">${r[0]}${fl(r)}</td><td>${r[1]}</td><td>${r[2]}</td><td>${ST[r[3]][0]}</td><td>${r[4]}</td><td style="text-align:right">${r[5]}</td></tr>`).join('');
+return `<div class="frame C">${hdr()}<div class="row"><div class="views"><button class="bt p" style="margin-bottom:8px">+ Terima kontainer</button><h4>Tampilan</h4><div class="on"><span>Semua</span><span>12</span></div><div><span>● Di depo</span><span>6</span></div><div><span>◆ Belum ditagih</span><span>3</span></div><div><span>✔ Sudah ditagih</span><span>3</span></div><div><span>⊘ Dibatalkan</span><span>0</span></div><h4>Perlu perhatian</h4><div><span>⏱ Lebih dari 14 hari</span><span>3</span></div><div><span>✖ Rusak</span><span>2</span></div><div><span>⚠ Berbahaya</span><span>2</span></div><div><span>≠ Beda data</span><span>1</span></div><h4>Saring</h4><div><span>Customer</span><span>▾</span></div><div><span>Ukuran / tipe</span><span>▾</span></div><div><span>Tanggal</span><span>▾</span></div></div>
+<div class="col" style="flex:1"><div class="row" style="padding:12px 14px;gap:10px;border-bottom:1px solid var(--bd)"><div class="in" style="flex:1;border-radius:4px">/ Cari nomor kontainer, seal, DO, B/L, nopol</div><button class="bt" style="border-radius:4px">Ekspor Excel</button></div>
+<table><thead><tr><th>No. kontainer</th><th>Customer</th><th>Ukuran</th><th>Status</th><th>Masuk</th><th style="text-align:right">Hari</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="strip"><div class="row" style="gap:16px;align-items:center;flex-wrap:wrap"><b class="mono" style="font-size:15px">ABCU 100004 2</b>${pl('in')}<span class="sub">PT Contoh Dua · 40' HQ · seal SL10042 · nopol B 1002 XY</span><span style="flex:1"></span><button class="bt p" style="border-radius:4px">Keluarkan</button><button class="bt" style="border-radius:4px">Bon muat</button><button class="bt" style="border-radius:4px">Berita acara</button><button class="bt" style="border-radius:4px">Detail ▸</button></div></div></div></div></div>`}
+function Chp(){return `<div class="frame hpf C" style="min-height:760px">${hdr()}<div class="col"><div class="row" style="padding:10px 14px;gap:8px"><div class="in" style="flex:1;border-radius:4px">/ Cari</div><button class="bt" style="border-radius:4px">Tampilan ▾</button></div><div class="row" style="gap:6px;padding:0 14px 10px;overflow:hidden"><span class="pill" style="flex:none;border-color:var(--ac);color:var(--ac)">Semua 12</span><span class="pill" style="flex:none">⏱ >14 hari 3</span><span class="pill" style="flex:none">✖ Rusak 2</span></div>
+${D.slice(0,7).map((r,i)=>`<div class="li" ${i==1?'style="background:var(--bg)"':''}><div class="col" style="flex:1"><b class="mono el">${r[0]}${fl(r)}</b><span class="sub el">${r[1]} · ${r[2]}</span></div><div class="col" style="align-items:flex-end;gap:2px"><span class="sub">${ST[r[3]][0].slice(0,1)} ${r[5]} hr</span></div></div>`).join('')}</div>
+<div class="sheet"><div style="width:40px;height:4px;border-radius:2px;background:var(--bd);margin:-4px auto 10px"></div><div class="row" style="gap:8px;align-items:center"><b class="mono" style="flex:1">ABCU 100004 2</b>${pl('in')}</div><div class="sub" style="margin:4px 0 10px">PT Contoh Dua · 40' HQ · masuk 15 Des</div><div class="row" style="gap:8px"><button class="bt p" style="flex:1;border-radius:4px">Keluarkan</button><button class="bt" style="flex:1;border-radius:4px">Detail ▸</button><button class="bt" style="border-radius:4px">⋯</button></div></div></div>`}
+
+const O=[['A. Tabel + panel detail','Gaya datar dan resmi, mirip aplikasi perkantoran. Tabel rapat di kiri, panel detail dan tombol aksi tetap di kanan; HP berupa kartu satu kolom, detail layar penuh. Cocok untuk admin yang bekerja lama di meja.',Adsk,Ahp],
+['B. Papan status (kanban)','Gaya lembut: kartu besar bersudut bulat dengan gambar ukuran kontainer, tiga lajur menurut status. Satu pandang melihat sebaran kontainer. HP: tab status di atas, satu lajur per tab. Cocok untuk kepala depo yang memantau.',Bdsk,Bhp],
+['C. Buku besar + tampilan cerdas','Gaya padat bergaris dan bernomor monospasi seperti buku besar. Tampilan tersimpan di kiri (Di depo, Lebih dari 14 hari, Rusak, Beda data), jalur aksi di bawah baris terpilih. HP: daftar rapat dan lembar aksi dari bawah. Cocok untuk pencarian cepat di 12 ribu+ baris.',Cdsk,Chp]];
+document.getElementById('w').innerHTML=O.map(o=>`<section class="opt"><h2>${o[0]}</h2><p>${o[1]}</p><div class="lbl">Desktop</div>${o[2]()}<div class="lbl">HP</div>${o[3]()}</section>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+</script>
+</body>
+</html>

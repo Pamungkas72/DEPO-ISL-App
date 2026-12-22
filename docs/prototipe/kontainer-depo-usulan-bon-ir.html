@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usulan desain Bon muat dan IR (hasil pemeriksaan fisik): 3 desain</title>
+<meta name="claude:search" content="Tiga usulan desain cetak A4 untuk Bon muat dan IR / checklist pemeriksaan fisik kontainer DEPO ISL, lengkap dengan kolom tanda tangan. Data fiktif.">
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--sf:#0E1A33;--rs:#14254A;--bd:#233862;--ink:#EAF0FB;--mu:#9FB1D1;--ac:#F7941D;--acd:#1B1000;--top:#050B18}
+:root[data-theme=light]{color-scheme:light;--bg:#F1F4FA;--sf:#FFFFFF;--rs:#E7ECF6;--bd:#CBD5E8;--ink:#12234A;--mu:#50628A;--ac:#F7941D;--acd:#12234A;--top:#E2E8F3}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--top);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:9}.ctl h1{font-size:16px;margin:0 auto 0 0}.ctl h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:36px}.seg button[aria-pressed=true]{background:var(--ac);color:var(--acd);font-weight:700}
+.intro{max-width:1240px;margin:18px auto 0;padding:0 20px;color:var(--mu);font-size:13px}.intro b{color:var(--ink)}
+.wrap{padding:18px 20px 60px;display:flex;flex-direction:column;gap:56px;align-items:center}.opt{width:100%;max-width:1240px}.opt h2{font-size:20px;margin:0 0 2px}.opt>p{margin:0 0 10px;color:var(--mu);font-size:13px}
+.docs{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.dcol{flex:1 1 420px;max-width:100%}
+.lbl{font-size:12px;color:var(--mu);margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pgw{width:100%;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.45);background:#fff}
+.pg{width:794px;height:1123px;transform-origin:0 0;background:#fff;color:#14181f;padding:38px 42px 30px;position:absolute;left:0;top:0;font:12px/1.4 "Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+.pg *{min-width:0}
+.pg h1{font-size:22px;margin:0;letter-spacing:.02em}.pg h3{font-size:11px;margin:0 0 4px;letter-spacing:.1em;text-transform:uppercase;color:#6b4a10}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F7941D;padding-bottom:8px;margin-bottom:12px}.hd .no{text-align:right;font-size:12px}.hd .no b{font-size:15px;display:block}
+.kv{width:100%;border-collapse:collapse}.kv td{border:1px solid #c9ced8;padding:5px 8px;vertical-align:top}.kv td:nth-child(odd){background:#f4f1ea;width:19%;color:#444;font-size:11px}.kv td.w{background:none}
+.box{border:1px solid #c9ced8;padding:8px 10px;margin-bottom:12px}
+.sigs{display:flex;gap:12px;margin-top:auto}.sig{flex:1;border:1px solid #c9ced8;display:flex;flex-direction:column}.sig .t{padding:5px 8px;background:#f4f1ea;font-size:11px;font-weight:700;text-align:center}.sig .a{height:92px;display:flex;align-items:center;justify-content:center;color:#b3b8c4;font-size:10px;text-align:center;line-height:1.3}.sig .a i{border:1px dashed #c9ced8;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-style:normal}.sig .n{border-top:1px solid #c9ced8;padding:5px 8px;font-size:11px;text-align:center;min-height:36px}
+.ft{border-top:1px solid #c9ced8;margin-top:10px;padding-top:6px;font-size:10px;color:#666;display:flex;justify-content:space-between}
+.ck{width:100%;border-collapse:collapse}.ck th{background:#f4f1ea;font-size:10.5px;text-align:left;padding:5px 7px;border:1px solid #c9ced8}.ck td{border:1px solid #c9ced8;padding:4px 7px}.ck td.c,.ck th.c{text-align:center;width:44px}
+.chip{display:inline-block;border:1px solid #c9ced8;border-radius:10px;padding:1px 8px;margin:0 4px 4px 0;font-size:11px}.chip.bad{border-color:#c0392b;color:#c0392b;font-weight:700}.chip.ok{border-color:#2e8b57;color:#2e8b57}
+.big{font:700 30px/1.1 "Consolas","Courier New",monospace;letter-spacing:.04em}
+.diag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.diag div{border:1px solid #c9ced8;height:62px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;position:relative}.diag div b{font-size:10px;color:#6b4a10}.diag .x{border-color:#c0392b;background:#fdf0ee}.diag .x:after{content:"✖";position:absolute;right:6px;top:3px;color:#c0392b;font-size:11px}
+.ph6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph6 div{background:#e9ebf0;height:84px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#667}
+.note{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mu);font-size:13px}.note b{color:var(--ink)}
+@media(max-width:700px){.ctl{padding:8px 12px}.wrap{padding:12px 10px 40px}}
+</style></head><body>
+<div class="ctl"><h1 id="ttl">Usulan desain Bon muat dan IR<small id="sub"></small></h1>
+<div class="seg" id="lg"><button data-l="id" aria-pressed="true">ID</button><button data-l="en" aria-pressed="false">EN</button></div>
+<div class="seg" id="th"><button data-t="light" aria-pressed="false">Terang</button><button data-t="dark" aria-pressed="true">Gelap</button></div></div>
+<div class="intro" id="intro"></div>
+<div class="wrap" id="wrap"></div>
+<div class="note" id="note"></div>
+<script>
+let LG='id';
+const D={
+ttl:['Usulan desain Bon muat dan IR (hasil pemeriksaan fisik)','Bon muat and IR (physical inspection) design proposals'],
+sub:['3 desain cetak A4 · data fiktif · pratinjau menyesuaikan lebar layar (HP dan desktop)','3 A4 print designs · fictitious data · preview fits the screen width (phone and desktop)'],
+intro:['<b>Bon muat</b> ditandatangani ISL, driver, dan operator alat. <b>IR / checklist pemeriksaan fisik</b> ditandatangani Krani, driver, dan Admin Depo atau Kepala Depo. Keduanya dokumen <b>operasional</b> (tanpa kop penuh, hanya aksen), A4, dengan kaki "PT Indo Sukses Logistik · judul No. · Hal x/n". Kotak TTD: TTD opasitas 100% di bawah, cap 30% di atas, tepat di tengah kotak. Tiga desain di bawah sengaja berbeda sudut pandang.','<b>Bon muat</b> is signed by ISL, the driver and the equipment operator. <b>IR / physical inspection checklist</b> is signed by the Krani, the driver and the Depot Admin or Depot Head. Both are <b>operational</b> documents (no full letterhead, accent only), A4, footer "PT Indo Sukses Logistik · title No. · Page x/n". Signature box: signature at 100% opacity below, stamp at 30% above, centred in the box. The three designs below intentionally take different viewpoints.'],
+q:['Q. Dua dokumen terpisah, tabel rapi (sudut pandang arsip)','Q. Two separate documents, tidy tables (archive viewpoint)'],
+qd:['Bon muat satu halaman untuk serah terima; IR terpisah dengan tabel checklist 12 butir (Baik / Rusak / catatan). Masing-masing punya nomor sendiri, mudah diarsip dan dicetak sendiri-sendiri.','One-page bon muat for handover; a separate IR with a 12-item checklist table (Good / Damaged / note). Each has its own number, easy to file and print separately.'],
+r:['R. Visual: kartu sopir dan denah kontainer (sudut pandang bukti)','R. Visual: driver card and container diagram (evidence viewpoint)'],
+rd:['Bon muat dengan nomor kontainer besar agar terbaca cepat di lapangan; IR berbentuk denah 6 sisi dengan tanda kerusakan, deretan foto, dan checklist ringkas berupa chip. Cocok untuk klaim karena kerusakan langsung terlihat.','Bon muat with a large container number for quick reading in the yard; the IR is a 6-side diagram with damage marks, photo strip and a compact chip checklist. Good for claims since damage is visible at a glance.'],
+s:['S. Satu dokumen dua halaman (sudut pandang satu nomor)','S. One document, two pages (single-number viewpoint)'],
+sd:['Satu nomor BM untuk keduanya: halaman 1 bon muat, halaman 2 IR (ringkasan bon di atas). Dicetak sekali, satu berkas, kaki "Hal 1/2" dan "Hal 2/2". Tanda tangan tetap dipisah per bagian.','One BM number for both: page 1 is the bon muat, page 2 the IR (bon summary on top). Printed once as one file, footer "Page 1/2" and "Page 2/2". Signatures stay separate per part.'],
+p1:['Bon muat','Bon muat'],p2:['IR / Checklist pemeriksaan fisik','IR / Physical inspection checklist'],
+bm:['BON MUAT','LOADING SLIP'],ir:['IR · CHECKLIST PEMERIKSAAN FISIK','IR · PHYSICAL INSPECTION CHECKLIST'],
+no:['No.','No.'],tgl:['Tanggal','Date'],jam:['Jam masuk','Time in'],
+kon:['No. kontainer','Container no.'],uk:['Ukuran / tipe','Size / type'],sl:['No. seal','Seal no.'],bl:['No. B/L','B/L no.'],cu:['Customer','Customer'],cn:['Consignee / Shipper','Consignee / Shipper'],
+tk:['Trucking','Trucking'],np:['Nomor polisi','Plate no.'],sp:['Sopir','Driver'],hp:['No. HP sopir','Driver phone'],lk:['Lokasi penumpukan','Stacking location'],ct:['Catatan','Notes'],
+s_isl:['ISL (petugas depo)','ISL (depot officer)'],s_drv:['Driver','Driver'],s_op:['Operator alat','Equipment operator'],s_kr:['Krani (pemeriksa)','Krani (inspector)'],s_ad:['Admin Depo / Kepala Depo','Depot Admin / Depot Head'],
+nm:['Nama jelas','Printed name'],ttd:['TTD + cap','Sign + stamp'],
+ft:['PT Indo Sukses Logistik','PT Indo Sukses Logistik'],hal:['Hal','Page'],
+pt:['Pemeriksaan fisik','Physical inspection'],bg:['Bagian','Part'],ba:['Baik','Good'],rk:['Rusak','Damaged'],cc:['Catatan','Note'],
+tmn:['Temuan dan catatan pemeriksa','Inspector findings and notes'],
+c1:['Dinding depan','Front wall'],c2:['Dinding belakang','Rear wall'],c3:['Dinding kiri','Left wall'],c4:['Dinding kanan','Right wall'],c5:['Atap (atas)','Roof (top)'],c6:['Lantai bawah / rangka','Underside / frame'],c7:['Pintu dan engsel','Doors and hinges'],c8:['Karet pintu (gasket)','Door gasket'],c9:['Seal dan nomor seal','Seal and seal number'],c10:['Lantai dalam','Inner floor'],c11:['Bau / kebersihan dalam','Odour / interior cleanliness'],c12:['Plat CSC / penanda','CSC plate / markings'],
+f1:['Depan','Front'],f2:['Belakang','Rear'],f3:['Kiri','Left'],f4:['Kanan','Right'],f5:['Atas','Top'],f6:['Bawah','Bottom'],
+fnd:['Penyok kecil ±10 cm di dinding kiri, tanpa bocor. Lantai dalam sedikit basah di dekat pintu; difoto.','Small dent ±10 cm on the left wall, no leak. Inner floor slightly wet near the door; photographed.'],
+cat:['Barang contoh, 20 unit palet. Truk dan sopir sesuai surat jalan.','Sample goods, 20 pallets. Truck and driver match the delivery note.'],
+rng:['Ringkasan bon muat','Bon muat summary'],ref:['Hasil pemeriksaan: lihat IR No.','Inspection result: see IR No.'],pic:['Foto pemeriksaan (6 sisi standar)','Inspection photos (6 standard sides)'],fto:['Foto','Photo'],
+dg:['Denah 6 sisi (✖ = ada temuan)','6-side diagram (✖ = finding)'],
+nt:['<b>Pertanyaan untuk Ega</b>: (1) Pilih Q, R, atau S (boleh gabungan, mis. bon muat R + IR Q). (2) Apakah IR dibuat formal (kop penuh + bingkai) karena dipakai sebagai alat bukti klaim, atau tetap operasional? (3) Apakah IR perlu kolom "Disetujui" untuk Kepala Depo saja bila ada kerusakan, sedangkan tanpa temuan cukup Admin Depo? (4) Foto 6 sisi ikut tercetak di IR (R dan S) atau hanya daftar? Belum ada kode aplikasi yang dibuat.','<b>Questions for Ega</b>: (1) Pick Q, R or S (a mix is fine, e.g. bon muat R + IR Q). (2) Should the IR be formal (full letterhead + frame) since it is claim evidence, or stay operational? (3) Should the IR require the Depot Head only when damage is found, and the Depot Admin alone when clean? (4) Print the 6-side photos on the IR (R and S) or only list them? No app code has been built yet.']
+};
+const T=k=>D[k][LG==='id'?0:1];
+const sig=(k)=>`<div class="sig"><div class="t">${T(k)}</div><div class="a"><i>${T('ttd')}</i></div><div class="n">${T('nm')}: ……………………</div></div>`;
+const ft=(title,no,p,n)=>`<div class="ft"><span>${T('ft')} · ${title} ${T('no')} ${no} · ${T('hal')} ${p}/${n}</span><span>A4</span></div>`;
+const kv=(a)=>a.map(r=>`<tr>${r.map(([k,v])=>`<td>${T(k)}</td><td class="w">${v}</td>`).join('')}</tr>`).join('');
+const hd=(ti,no)=>`<div class="hd"><div><h3>PT Indo Sukses Logistik · DEPO ISL</h3><h1>${ti}</h1></div><div class="no">${T('no')}<b>${no}</b>21/12/2026 · 10:55</div></div>`;
+const DATA={kon:'ABCU 100003 1',uk:"20' DRY",sl:'SL-000123',bl:'BLX-0001',cu:'PT Contoh',cn:'PT Contoh',tk:'CV Angkut Contoh',np:'B 1031 XY',sp:'Sopir Contoh',hp:'0812-0000-0000',lk:'Blok A-3-2'};
+const d=k=>DATA[k];
+const bmTable=()=>`<table class="kv">${kv([[['kon',`<b>${d('kon')}</b>`],['uk',d('uk')]],[['sl',d('sl')],['bl',d('bl')]],[['cu',d('cu')],['cn',d('cn')]],[['tk',d('tk')],['np',d('np')]],[['sp',d('sp')],['hp',d('hp')]],[['lk',d('lk')],['jam','10:55']]])}</table>`;
+const CK=[0,0,1,0,0,0,0,0,0,1,0,0];
+const ckRows=()=>CK.map((b,i)=>`<tr><td>${i+1}. ${T('c'+(i+1))}</td><td class="c">${b?'':'☑'}</td><td class="c">${b?'☑':'☐'}</td><td>${i===2?'Penyok ±10 cm':i===9?'Basah dekat pintu':''}</td></tr>`).join('');
+const ckTable=()=>`<table class="ck"><tr><th>${T('bg')}</th><th class="c">${T('ba')}</th><th class="c">${T('rk')}</th><th>${T('cc')}</th></tr>${ckRows()}</table>`;
+const catBox=()=>`<div class="box"><h3>${T('ct')}</h3>${T('cat')}</div>`;
+const fndBox=()=>`<div class="box" style="min-height:70px"><h3>${T('tmn')}</h3>${T('fnd')}</div>`;
+const spacer='<div style="height:14px"></div>';
+const pages={
+q1:()=>hd(T('bm'),'BM-2026-00001')+bmTable()+spacer+catBox()+`<div style="flex:1"></div><div class="sigs">${sig('s_isl')}${sig('s_drv')}${sig('s_op')}</div>`+ft(T('bm'),'BM-2026-00001',1,1),
+q2:()=>hd(T('ir'),'IR-2026-00001')+`<table class="kv">${kv([[['kon',`<b>${d('kon')}</b>`],['uk',d('uk')]],[['sl',d('sl')],['bl',d('bl')]],[['cu',d('cu')],['sp',d('sp')]]])}</table>`+spacer+ckTable()+spacer+fndBox()+`<div style="flex:1"></div><div class="sigs">${sig('s_kr')}${sig('s_drv')}${sig('s_ad')}</div>`+ft(T('ir'),'IR-2026-00001',1,1),
+r1:()=>hd(T('bm'),'BM-2026-00001')+`<div class="box" style="text-align:center;padding:18px"><div class="sub" style="font-size:11px;color:#6b4a10;letter-spacing:.1em">${T('kon').toUpperCase()}</div><div class="big" style="font-size:44px">${d('kon')}</div><div style="margin-top:8px;font-size:15px">${d('uk')} · ${T('sl')} ${d('sl')} · ${T('bl')} ${d('bl')}</div></div><div style="display:flex;gap:12px"><div class="box" style="flex:1"><h3>${T('sp')}</h3><div style="font-size:16px;font-weight:700">${d('sp')}</div>${d('hp')}<br>${d('tk')} · <b>${d('np')}</b></div><div class="box" style="flex:1"><h3>${T('lk')}</h3><div style="font-size:24px;font-weight:700">${d('lk')}</div>${T('cu')}: ${d('cu')}<br>${T('cn')}: ${d('cn')}</div></div>${catBox()}<div style="flex:1"></div><div class="sigs">${sig('s_isl')}${sig('s_drv')}${sig('s_op')}</div>`+ft(T('bm'),'BM-2026-00001',1,1),
+r2:()=>hd(T('ir'),'IR-2026-00001')+`<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b class="big" style="font-size:20px">${d('kon')}</b><span>${d('uk')} · ${T('sl')} ${d('sl')} · ${d('cu')}</span></div><h3>${T('dg')}</h3><div class="diag">${[1,2,3,4,5,6].map(i=>`<div class="${i===3?'x':''}"><b>${i}</b>${T('f'+i)}</div>`).join('')}</div>${spacer}<h3>${T('pic')}</h3><div class="ph6">${[1,2,3,4,5,6].map(i=>`<div>${T('fto')} ${T('f'+i)}</div>`).join('')}</div>${spacer}<h3>${T('pt')}</h3><div>${[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<span class="chip ${CK[i-1]?'bad':'ok'}">${CK[i-1]?'✖':'✔'} ${T('c'+i)}</span>`).join('')}</div>${spacer}${fndBox()}<div class="sigs">${sig('s_kr')}${sig('s_drv')}${sig('s_ad')}</div>`+ft(T('ir'),'IR-2026-00001',1,1),
+s1:()=>hd(T('bm'),'BM-2026-00001')+bmTable()+spacer+catBox()+`<div class="box" style="background:#f4f1ea">${T('ref')} <b>BM-2026-00001</b> (${T('ir')} · hal 2/2)</div><div style="flex:1"></div><div class="sigs">${sig('s_isl')}${sig('s_drv')}${sig('s_op')}</div>`+ft(T('bm'),'BM-2026-00001',1,2),
+s2:()=>hd(T('ir'),'BM-2026-00001')+`<div class="box" style="background:#f4f1ea"><h3>${T('rng')}</h3><b>${d('kon')}</b> · ${d('uk')} · ${T('sl')} ${d('sl')} · ${d('cu')} · ${d('np')} · ${d('sp')}</div>${ckTable()}${spacer}<h3>${T('pic')}</h3><div class="ph6">${[1,2,3,4,5,6].map(i=>`<div>${T('fto')} ${T('f'+i)}</div>`).join('')}</div>${spacer}${fndBox()}<div class="sigs">${sig('s_kr')}${sig('s_drv')}${sig('s_ad')}</div>`+ft(T('ir'),'BM-2026-00001',2,2)
+};
+const OPT=[['q','q1','q2','p1','p2'],['r','r1','r2','p1','p2'],['s','s1','s2','p1','p2']];
+function build(){
+document.title=T('ttl');document.getElementById('ttl').firstChild.nodeValue=T('ttl');document.getElementById('sub').textContent=T('sub');
+document.getElementById('intro').innerHTML=T('intro');document.getElementById('note').innerHTML=T('nt');
+document.getElementById('wrap').innerHTML=OPT.map(([k,a,b,la,lb])=>`<section class="opt"><h2>${T(k)}</h2><p>${T(k+'d')}</p><div class="docs"><div class="dcol"><div class="lbl">${T(la)}</div><div class="pgw"><div class="pg">${pages[a]()}</div></div></div><div class="dcol"><div class="lbl">${T(lb)}</div><div class="pgw"><div class="pg">${pages[b]()}</div></div></div></div></section>`).join('');
+fit()}
+function fit(){document.querySelectorAll('.pgw').forEach(w=>{const s=w.clientWidth/794;w.style.height=1123*s+'px';w.firstChild.style.transform=`scale(${s})`})}
+addEventListener('resize',fit);
+document.getElementById('lg').onclick=e=>{const b=e.target.closest('button');if(!b)return;LG=b.dataset.l;document.documentElement.lang=LG;document.querySelectorAll('#lg button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('#th button')[0].textContent=LG==='id'?'Terang':'Light';document.querySelectorAll('#th button')[1].textContent=LG==='id'?'Gelap':'Dark';build()};
+document.getElementById('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;document.querySelectorAll('#th button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+build();
+</script></body></html>

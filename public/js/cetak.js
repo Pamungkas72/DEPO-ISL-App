@@ -1,0 +1,60 @@
+// Cetak dokumen lewat jendela cetak peramban: DOM dirender ke #cetak, @page diatur dinamis (tanpa popup, tanpa skrip inline).
+// Bon muat dan karcis bongkar: A5 landscape, operasional (tanpa kop penuh), bingkai U. Laporan: A4 portrait. Teks datang dari pemanggil (kamus).
+const esc = (s) => String(s == null ? "" : s).replace(/&(?!(?:amp|lt|gt|quot|#39);)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function pasang() {
+  let el = document.getElementById("cetak");
+  if (!el) { el = document.createElement("div"); el.id = "cetak"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); }
+  let st = document.getElementById("pgcetak");
+  if (!st) { st = document.createElement("style"); st.id = "pgcetak"; document.head.appendChild(st); }
+  return { el, st };
+}
+function cetak(html, { ukuran, judul }) {
+  const { el, st } = pasang();
+  el.innerHTML = html;
+  st.textContent = `@page{size:${ukuran};margin:${ukuran.startsWith("A4") ? "14mm 12mm 16mm" : "0"};${ukuran.startsWith("A4") ? `@bottom-center{content:"PT Indo Sukses Logistik · ${judul.replace(/["\\]/g, "")} · " counter(page) "/" counter(pages);font:8pt sans-serif;color:#555}` : ""}}`;
+  const bersih = () => { document.body.classList.remove("mencetak"); el.innerHTML = ""; window.removeEventListener("afterprint", bersih); };
+  window.addEventListener("afterprint", bersih);
+  document.body.classList.add("mencetak");
+  // beri waktu gambar (logo) tergambar sebelum dialog cetak
+  setTimeout(() => window.print(), 80);
+}
+
+const ttd = (judul) => `<div class="tt"><div class="tk"></div><div>${esc(judul)}</div></div>`;
+const baris = (k, v) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v || "–")}</b></div>`;
+function halaman({ logo, judul, nomor, isi, ttdList, kaki, rangkap }) {
+  return `<section class="pg"><div class="ub atas"><i></i></div><div class="ub bawah"><i></i></div>
+<header class="hdr"><img src="${logo}" alt="ISL"><div><h1>${esc(judul)}</h1><div class="no">No. ${esc(nomor)}${rangkap ? ` · ${esc(rangkap)}` : ""}</div></div></header>
+<main class="isi">${isi}</main><div class="ttr">${ttdList.map(ttd).join("")}</div><footer class="kaki">${esc(kaki)}</footer></section>`;
+}
+
+/** Bon muat: satu halaman A5 per bon (maks 2 kontainer per bon). T = fungsi terjemah; rows = baris kontainer (data keluar). */
+export function cetakBon(bon, rows, { t, logo, lang }) {
+  const peta = new Map(rows.map((r) => [r.fid, r]));
+  const hal = bon.map((b) => {
+    const L = b.ids.map((i) => peta.get(i)).filter(Boolean), r0 = L[0] || {};
+    const isi = L.map((r) => `<div class="blok"><div class="kt">${esc(r.no)}</div><div class="g">${baris(t("pr.size"), `${r.sz}' ${r.tp}`)}${baris(t("pr.cu"), r.cuN)}${baris(t("pr.out"), `${r.dout || ""} ${r.tout || ""}`)}${baris(t("pr.tk"), r.tk)}${baris(t("pr.plo"), r.plo)}${baris(t("pr.drv"), r.drv)}</div></div>`).join("") + (r0.note ? baris(t("pr.note"), r0.note) : "");
+    return halaman({ logo, judul: t("pr.bm"), nomor: b.nomor, isi, ttdList: [t("pr.t.isl"), t("pr.t.drv"), t("pr.t.alat")], kaki: `PT Indo Sukses Logistik · ${t("pr.bm")} No. ${b.nomor} · ${t("pr.hal")} 1/1` });
+  }).join("");
+  cetak(hal, { ukuran: "A5 landscape", judul: t("pr.bm") });
+}
+
+/** Karcis bongkar: per kontainer, sebanyak m rangkap (1 ISL arsip, 2 driver, 3 alat/operator). */
+export function cetakKarcis(rows, m, { t, logo }) {
+  const tujuan = [t("kc.c1"), t("kc.c2"), t("kc.c3")];
+  const hal = rows.flatMap((r) => Array.from({ length: m }, (_, i) => halaman({
+    logo, judul: t("pr.kc"), nomor: r.no, rangkap: `${t("pr.rk")} ${i + 1}/${m} · ${tujuan[i] || ""}`,
+    isi: `<div class="blok"><div class="kt">${esc(r.no)}</div><div class="g">${baris(t("pr.size"), `${r.sz}' ${r.tp}`)}${baris(t("pr.cu"), r.cuN)}${baris(t("pr.in"), `${r.din || ""} ${r.tin || ""}`)}${baris(t("pr.tk"), r.tk)}${baris(t("pr.pl"), r.pl)}${baris(t("pr.drv"), r.drv)}${baris(t("pr.pos"), r.pos)}${baris(t("pr.seal"), r.seal)}</div></div>${r.note ? baris(t("pr.note"), r.note) : ""}`,
+    ttdList: [t("pr.t.isl"), t("pr.t.drv"), t("pr.t.alat")], kaki: `PT Indo Sukses Logistik · ${t("pr.kc")} ${r.no} · ${t("pr.hal")} ${i + 1}/${m}`,
+  })));
+  cetak(hal.join(""), { ukuran: "A5 landscape", judul: t("pr.kc") });
+}
+
+/** Laporan A4: daftar kontainer dikelompokkan per pemilik. kolom: [[kunci, judul]]. */
+export function cetakLaporan(rows, { t, judul, periode, kolom }) {
+  const grup = new Map();
+  rows.forEach((r) => { if (!grup.has(r.cuN)) grup.set(r.cuN, []); grup.get(r.cuN).push(r); });
+  const th = kolom.map((k) => `<th>${esc(k[1])}</th>`).join("");
+  const body = [...grup].map(([n, L]) => `<h3>${esc(n)} <small>(${L.length})</small></h3><table><thead><tr>${th}</tr></thead><tbody>${L.map((r) => `<tr class="${r._lewat ? "lw" : ""}">${kolom.map((k) => `<td>${esc(r[k[0]])}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
+  cetak(`<section class="lap"><h1>${esc(judul)}</h1><div class="per">${esc(periode)} · ${rows.length}</div>${body}</section>`, { ukuran: "A4 portrait", judul });
+}

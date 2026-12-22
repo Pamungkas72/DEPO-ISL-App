@@ -25,7 +25,7 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 
 ## Upload foto dan dokumen
 - **Foto dikecilkan otomatis di klien sebelum diunggah** (supaya Storage dan biaya tidak membengkak), **≤ 1 MB per foto, tetapi tetap tajam saat di-zoom** karena foto kontainer dipakai sebagai alat bukti: jumlah piksel dipertahankan, kualitas diturunkan bertahap. Batas ukuran **dipaksa lagi di Storage Rules**.
-- **Foto per kontainer: standar 6 (4 sisi + atas + bawah), maksimal 10 per arah (masuk/keluar).**
+- **Foto per kontainer: standar 6 (4 sisi kontainer + truk depan dengan nopol + truk samping; keputusan pemilik 22 Des 2026), maksimal 10 per arah (masuk/keluar).**
 - Rincian, jenis file, dan penamaan path: `docs/aturan-upload-berkas.md`. Jangan membuat jalur unggah sendiri; pakai satu fungsi unggah bersama.
 
 ## Konsistensi tampilan
