@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Deploy fungsi bertahap (dipakai .github/workflows/deploy-fungsi.yml).
-# - 3 fungsi per tahap: selama pembaruan, revisi lama dan baru sama-sama memakai kuota CPU Cloud Run.
+# - 3 fungsi per tahap, dan jeda 4 menit sebelum mengulang: kuota CPU Cloud Run dihitung dari instans yang masih hidup, dan instans menganggur baru mati setelah beberapa menit.
 # - Fungsi disebut satu per satu: deploy penuh melewati fungsi yang tadi gagal karena dianggap tidak berubah.
 # - Izin panggil dipasang bila belum ada: Firebase hanya memasangnya saat fungsi pertama kali dibuat. Login dan peran tetap diperiksa di dalam fungsi.
 # Fungsi yang dihapus dari kode tidak ikut dihapus di sini; hapus lewat `firebase functions:delete`.
 set -uo pipefail
-PROYEK=depo-isl-1 WILAYAH=asia-southeast2 HASIL=${HASIL:-/tmp/hasil.txt} JEDA=${JEDA:-45}
+PROYEK=depo-isl-1 WILAYAH=asia-southeast2 HASIL=${HASIL:-/tmp/hasil.txt} JEDA=${JEDA:-240} JEDA_CEK=${JEDA_CEK:-15}
 : > "$HASIL"
 catat() { echo "$*" | tee -a "$HASIL"; }
 mapfile -t SEMUA < <(grep -hoE '^export const [A-Za-z]+ = (fn|onCall)\(' functions/index.js functions/kontainer.js | awk '{print $3}')
@@ -36,7 +36,7 @@ for f in "${SEMUA[@]}"; do
     catat "pasang izin panggil: $f"
     gcloud run services add-iam-policy-binding "${f,,}" --region "$WILAYAH" --project "$PROYEK" --member=allUsers --role=roles/run.invoker --quiet > /dev/null || catat "izin gagal: $f"
   fi
-  baik=0; for _ in 1 2 3 4; do sleep "$((JEDA / 3))"; if panggil "$f"; then baik=1; break; fi; done
+  baik=0; for _ in 1 2 3 4; do sleep "$JEDA_CEK"; if panggil "$f"; then baik=1; break; fi; done
   [ "$baik" = 1 ] || rusak+=("$f($KODE)")
 done
 [ "${#rusak[@]}" -eq 0 ] || { catat "tidak menjawab: ${rusak[*]}"; exit 1; }
