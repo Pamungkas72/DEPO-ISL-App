@@ -24,55 +24,68 @@ const labelPenerima = async (v) => {
   if (cs.some((c) => !c.exists)) throw new HttpsError("not-found", "customer tidak ditemukan");
   return v.tipe === "grup" ? v.nama : String(cs[0].data().nama || "").slice(0, 120);
 };
-const aktifMilik = async (sasaran) => (await db.collection("tautan").where("sasaran", "==", sasaran).get()).docs.filter((x) => x.data().dicabut !== true);
-async function cabut(docs, uid) {
-  for (let i = 0; i < docs.length; i += 400) {
-    const b = db.batch();
-    docs.slice(i, i + 400).forEach((x) => b.update(x.ref, { dicabut: true, dicabutOleh: uid, dicabutAt: sekarang() }));
-    await b.commit();
-  }
-}
+// Semua perubahan tautan milik satu penerima lewat transaksi yang juga menulis dokumen penerima, sehingga berjalan bergiliran.
+const milik = async (tx, sasaran) => (await tx.get(db.collection("tautan").where("sasaran", "==", sasaran))).docs.filter((x) => x.data().dicabut !== true);
+const cabut = (tx, docs, uid) => docs.forEach((x) => tx.update(x.ref, { dicabut: true, dicabutOleh: uid, dicabutAt: sekarang() }));
 export const penerimaSimpan = fn("admin", "penerima", 30, async (data, p) => {
   const v = validasiPenerima(data), { id: lama, ...isi } = v, label = await labelPenerima(v);
   // Satu catatan per customer (id tetap dari kodenya); grup boleh banyak.
   const id = v.tipe === "customer" ? `c_${v.customerIds[0]}` : lama || db.collection("penerimaReport").doc().id;
   if (v.tipe === "customer" ? lama && lama !== id : id.startsWith("c_")) throw new HttpsError("invalid-argument", "jenis atau customer penerima tidak bisa diubah");
-  if (v.tipe === "grup" && lama && !(await db.doc(`penerimaReport/${lama}`).get()).exists) throw tidakAda();
-  const ref = db.doc(`penerimaReport/${id}`), s = await ref.get();
-  const beda = s.exists && JSON.stringify([s.data().customerIds, [...s.data().email].sort()]) !== JSON.stringify([isi.customerIds, [...isi.email].sort()]);
-  await ref.set({ ...isi, label, diubahOleh: p.uid, diubahAt: sekarang() });
-  // Cakupan atau penerima berubah: tautan lama tidak boleh tetap membuka cakupan lama.
-  if (beda) await cabut(await aktifMilik(id), p.uid);
+  const ref = db.doc(`penerimaReport/${id}`);
+  const beda = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (v.tipe === "grup" && lama && !s.exists) throw tidakAda();
+    const berubah = s.exists && JSON.stringify([s.data().customerIds, [...s.data().email].sort()]) !== JSON.stringify([isi.customerIds, [...isi.email].sort()]);
+    // Cakupan atau penerima berubah: tautan lama tidak boleh tetap membuka cakupan lama.
+    const aktif = berubah ? await milik(tx, id) : [];
+    tx.set(ref, { ...isi, label, diubahOleh: p.uid, diubahAt: sekarang() });
+    cabut(tx, aktif, p.uid);
+    return berubah;
+  });
   return { ok: true, id, tautanDicabut: beda };
 });
 export const penerimaHapus = fn("admin", "penerimahapus", 30, async (data, p) => {
   const id = idSah(data.id), ref = db.doc(`penerimaReport/${id}`);
-  if (!(await ref.get()).exists) throw tidakAda();
-  await cabut(await aktifMilik(id), p.uid);
-  await ref.delete();
+  await db.runTransaction(async (tx) => {
+    if (!(await tx.get(ref)).exists) throw tidakAda();
+    cabut(tx, await milik(tx, id), p.uid);
+    tx.delete(ref);
+  });
   return { ok: true };
 });
 
 // ---------- buat, cabut, kirim ----------
-async function muatPenerima(id) {
-  const s = await db.doc(`penerimaReport/${idSah(id)}`).get();
-  if (!s.exists) throw tidakAda();
-  return { id: s.id, ...s.data() };
-}
-async function tulisTautan(r, p) {
+// Tulis tautan baru dari data penerima terkini; matikanLama sekaligus mencabut yang lain.
+async function tulisTautan(penerimaId, p, matikanLama) {
+  const ref = db.doc(`penerimaReport/${idSah(penerimaId)}`);
   const token = buatToken(), id = sha256(token), dibuat = Date.now(), kedaluwarsa = dibuat + MAKS_HARI_TAUTAN * HARI;
-  await db.doc(`tautan/${id}`).set({
-    tipe: r.tipe, sasaran: r.id, customerIds: r.customerIds, label: r.label, email: r.email, bahasa: r.bahasa,
-    dibuatOleh: p.uid, dibuatOlehNama: p.nama, dibuatAt: Timestamp.fromMillis(dibuat), kedaluwarsa: Timestamp.fromMillis(kedaluwarsa),
-    perangkat: [], dibukaN: 0, dibukaAt: null, koreksiN: 0, kodeKirimN: 0, dicabut: false, hapusPada: Timestamp.fromMillis(kedaluwarsa + 23 * HARI),
+  const r = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw tidakAda();
+    const d = s.data(), lama = matikanLama ? await milik(tx, s.id) : [];
+    tx.set(db.doc(`tautan/${id}`), {
+      tipe: d.tipe, sasaran: s.id, customerIds: d.customerIds, label: d.label, email: d.email, bahasa: d.bahasa,
+      dibuatOleh: p.uid, dibuatOlehNama: p.nama, dibuatAt: Timestamp.fromMillis(dibuat), kedaluwarsa: Timestamp.fromMillis(kedaluwarsa),
+      perangkat: [], dibukaN: 0, dibukaAt: null, koreksiN: 0, kodeKirimN: 0, dicabut: false, hapusPada: Timestamp.fromMillis(kedaluwarsa + 23 * HARI),
+    });
+    cabut(tx, lama, p.uid);
+    tx.update(ref, { tautanAt: sekarang() });
+    return { id: s.id, ...d };
   });
-  return { token, id, kedaluwarsa };
+  return { r, token, id, dibuat, kedaluwarsa };
 }
+// Sesudah kirim: berhasil = cabut tautan yang lebih lama (bukan yang dibuat sesudahnya); gagal = cabut yang baru.
+const selesaiKirim = (t, uid, berhasil) => db.runTransaction(async (tx) => {
+  const ref = db.doc(`penerimaReport/${t.r.id}`), s = await tx.get(ref);
+  const aktif = await milik(tx, t.r.id);
+  cabut(tx, aktif.filter((x) => (berhasil ? x.id !== t.id && x.data().dibuatAt.toMillis() <= t.dibuat : x.id === t.id)), uid);
+  if (s.exists) tx.update(ref, { tautanAt: sekarang() });
+});
 // Tautan baru tanpa email (Admin menyalin sendiri): tautan lama penerima itu mati.
 export const tautanBuat = fn("admin", "tautanbuat", 20, async (data, p) => {
-  const r = await muatPenerima(data.penerimaId), lama = await aktifMilik(r.id), t = await tulisTautan(r, p);
-  await cabut(lama, p.uid);
-  return { ok: true, ...t, url: `${ALAMAT_TAUTAN}#${t.token}` };
+  const { token, id, kedaluwarsa } = await tulisTautan(data.penerimaId, p, true);
+  return { ok: true, token, id, kedaluwarsa, url: `${ALAMAT_TAUTAN}#${token}` };
 });
 export const tautanCabut = fn("admin", "tautancabut", 30, async (data, p) => {
   const hid = tokenSah(data.token) ? sha256(data.token) : data.id; // boleh dengan token asli atau id (hash) dari tautanBuat
@@ -84,19 +97,20 @@ export const tautanCabut = fn("admin", "tautancabut", 30, async (data, p) => {
 // Kirim report Excel + tautan baru ke semua email terdaftar. Tautan lama baru dimatikan bila minimal satu email terkirim.
 export const laporanKirim = fn("admin", "laporankirim", 10, async (data, p) => {
   if (!emailSiap()) throw tolakAkses("failed-precondition", "email-belum-aktif", "penyedia email belum dipilih");
-  const r = await muatPenerima(data.penerimaId), lama = await aktifMilik(r.id), t = await tulisTautan(r, p);
-  let terkirim = 0;
+  const t = await tulisTautan(data.penerimaId, p, false), { r } = t;
+  let terkirim = 0, terpotong = false;
   try {
-    const { daftar } = await isiCakupan(r.customerIds, awalJendela());
-    const pesan = susunReport({ bahasa: r.bahasa, nama: r.label, daftar: daftar.map((s) => bentukPublik(s.id, s.data())), hariIni: wib().tgl, tautan: `${ALAMAT_TAUTAN}#${t.token}`, kedaluwarsa: t.kedaluwarsa });
+    const isi = await isiCakupan(r.customerIds, awalJendela());
+    terpotong = isi.terpotong;
+    const pesan = susunReport({ bahasa: r.bahasa, nama: r.label, daftar: isi.daftar.map((s) => bentukPublik(s.id, s.data())), terpotong, hariIni: wib().tgl, tautan: `${ALAMAT_TAUTAN}#${t.token}`, kedaluwarsa: t.kedaluwarsa });
     for (const kepada of r.email) {
       try { await kirimEmail({ kepada, ...pesan }); terkirim++; } catch (e) { console.error("email report gagal", e.message); }
     }
   } finally {
-    await cabut(terkirim ? lama : [{ ref: db.doc(`tautan/${t.id}`) }], p.uid);
+    await selesaiKirim(t, p.uid, terkirim > 0);
   }
   if (!terkirim) throw tolakAkses("unavailable", "kirim-gagal", "email tidak terkirim; tautan lama tetap berlaku");
-  return { ok: true, id: t.id, kedaluwarsa: t.kedaluwarsa, terkirim, gagal: r.email.length - terkirim };
+  return { ok: true, id: t.id, kedaluwarsa: t.kedaluwarsa, terkirim, gagal: r.email.length - terkirim, terpotong };
 });
 
 // ---------- halaman admin ----------
@@ -160,7 +174,9 @@ const penuh = () => tolakAkses("permission-denied", "batas-perangkat", "tautan s
 // Catatan akses: kegagalan tulis tidak boleh menggagalkan baca.
 async function catatAkses(req, t, h, hasil, baru = false) {
   try {
-    await db.collection("aksesTautan").add({
+    const log = db.collection("aksesTautan");
+    // Penolakan berulang dicatat sekali per menit per perangkat, agar tidak menenggelamkan catatan lain.
+    await (hasil === "ditolak" ? log.doc(`${t.kunci.slice(0, 32)}_${h.slice(0, 32)}_${Math.floor(Date.now() / 60_000)}`) : log.doc()).set({
       tautanId: t.kunci, sasaran: t.sasaran, label: t.label, hasil, baru, perangkat: jenisPerangkat(req.rawRequest.headers["user-agent"]), tanda: h.slice(0, 6),
       ip: ipKlien(req), waktu: sekarang(), hapusPada: Timestamp.fromMillis(Date.now() + SIMPAN_AKSES_HARI * HARI),
     });
@@ -283,8 +299,9 @@ const publik = async (req, isi) => {
 
 export const tautanBaca = onCall(opsi, (req) => publik(req, async (d) => {
   await batasi(`tb:${ipKlien(req)}`, 60, 60_000);
-  await batasi(`tb:${sha256(d.token)}`, 300, 3600_000);
   const { t, h, baru } = d.id === undefined ? await masuk(req, d) : { t: await bukaPerangkat(req, d) };
+  // Batas per tautan sesudah perangkat dikenali: perangkat yang ditolak tidak bisa menghabiskan jatah yang sah.
+  await batasi(`tb:${sha256(d.token)}`, 300, 3600_000);
   const awal = awalTautan(t);
   // Rincian satu kontainer tidak perlu memuat seluruh daftar.
   const satu = d.id !== undefined ? await kontainerTautan(t, d.id) : null;
@@ -310,8 +327,8 @@ export const tautanBaca = onCall(opsi, (req) => publik(req, async (d) => {
 export const tautanKomentar = onCall(opsi, (req) => publik(req, async (d) => {
   const v = validasiKomentar(d); idSah(d.id);
   await batasi(`tk:${ipKlien(req)}`, 10, 600_000);
-  await batasi(`tk:${sha256(d.token)}`, 30, 3600_000);
   const t = await bukaPerangkat(req, d), s = await kontainerTautan(t, d.id);
+  await batasi(`tk:${sha256(d.token)}`, 30, 3600_000);
   if ((await s.ref.collection("komentar").count().get()).data().count >= 100) throw new HttpsError("resource-exhausted", "terlalu banyak komentar");
   const b = db.batch();
   b.update(s.ref, { nKomentarBuka: FieldValue.increment(1), diubahAt: sekarang() });
@@ -326,8 +343,8 @@ export const tautanKomentar = onCall(opsi, (req) => publik(req, async (d) => {
 export const tautanDataMinta = onCall(opsi, (req) => publik(req, async (d) => {
   const v = validasiDataMinta(d);
   await batasi(`tdm:${ipKlien(req)}`, 10, 3600_000);
-  await batasi(`tdm:${sha256(d.token)}`, 10, 3600_000);
   const t = await bukaPerangkat(req, d), tref = db.doc(`tautan/${t.kunci}`), pref = db.collection("permintaanData").doc();
+  await batasi(`tdm:${sha256(d.token)}`, 10, 3600_000);
   const customerNama = t.label;
   await db.runTransaction(async (tx) => {
     const s = await tx.get(tref);
@@ -359,8 +376,8 @@ const MAKS_BERKAS_ZIP = 500;
 export const tautanFotoBanyak = onCall(opsi, (req) => publik(req, async (d) => {
   const ids = validasiFotoBanyak(d);
   await batasi(`tfb:${ipKlien(req)}`, 20, 60_000);
-  await batasi(`tfb:${sha256(d.token)}`, 60, 3600_000);
   const t = await bukaPerangkat(req, d), awal = awalTautan(t);
+  await batasi(`tfb:${sha256(d.token)}`, 60, 3600_000);
   const cs = (await db.getAll(...ids.map((i) => db.doc(`containers/${i}`)))).filter((s) => dapatDilihat(t.customerIds, awal, s)).sort((a, b) => a.data().nomor.localeCompare(b.data().nomor));
   const daftar = [];
   for (const s of cs) {

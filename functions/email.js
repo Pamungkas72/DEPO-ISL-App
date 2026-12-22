@@ -15,5 +15,7 @@ const pilihan = () => process.env.EMAIL_PENYEDIA || (emulator() ? "tiruan" : "")
 export const emailSiap = () => Object.hasOwn(PENYEDIA, pilihan()) && (pilihan() !== "tiruan" || emulator());
 export async function kirimEmail(pesan) {
   if (!emailSiap()) throw new Error("penyedia email belum dipilih");
-  await PENYEDIA[pilihan()](pesan);
+  // Nama customer ikut ke subjek: baris baru tidak boleh menyisipkan header.
+  const satuBaris = (s) => String(s).replace(/[\u0000-\u001f\u007f]+/g, " ");
+  await PENYEDIA[pilihan()]({ ...pesan, kepada: satuBaris(pesan.kepada), subjek: satuBaris(pesan.subjek) });
 }

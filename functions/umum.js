@@ -11,7 +11,7 @@ import { ASAL_PORTAL } from "./konfigurasi.js";
 
 initializeApp();
 // Kuota CPU Cloud Run dihitung dari semua instans yang sedang hidup di satu wilayah: 27 fungsi x 1 CPU melampauinya (deploy gagal, panggilan dijawab 503).
-// Setengah CPU: satu instans untuk tiap fungsi muat bersamaan (13,5 CPU) dengan sisa untuk yang ramai; CPU di bawah 1 mewajibkan satu permintaan per instans.
+// Setengah CPU: satu instans untuk tiap fungsi (37) muat bersamaan (18,5 CPU) dengan sisa untuk yang ramai; CPU di bawah 1 mewajibkan satu permintaan per instans.
 setGlobalOptions({ region: "asia-southeast2", cpu: 0.5, concurrency: 1, maxInstances: 5 });
 export const db = getFirestore();
 export { FieldValue, Timestamp };

@@ -2,7 +2,7 @@
 // Kesepakatan: docs/kesepakatan/tautan-berbagi.md.
 import { test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
@@ -185,6 +185,18 @@ test('catatan akses: pembukaan dan penolakan, 30 hari, Admin ke atas', async () 
   assert.ok(Math.abs(d.hapusPada.toMillis() - Date.now() - 30 * 86400_000) < 60_000);
 });
 
+test('pembuatan serentak menyisakan tepat satu tautan aktif', async () => {
+  const id = await simpan({ tipe: 'customer', customerId: 'TB_A', email: ['serentak@contoh.test'] });
+  await Promise.all([buat(id), buat(id), buat(id)]);
+  const q = await db.collection('tautan').where('sasaran', '==', id).get();
+  assert.equal(q.docs.filter((d) => d.data().dicabut !== true).length, 1);
+});
+test('skrip deploy mencakup semua fungsi yang diekspor', () => {
+  const skrip = readFileSync('scripts/deploy-fungsi.sh', 'utf8');
+  for (const f of readdirSync('functions').filter((x) => x.endsWith('.js'))) {
+    if (/^export const \w+ = (fn|onCall)\(/m.test(readFileSync(`functions/${f}`, 'utf8'))) assert.ok(skrip.includes(`functions/${f}`), f);
+  }
+});
 test('salinan penulis xlsx/zip di functions sama persis dengan public/js', () => {
   for (const f of ['ekspor.js', 'zip.js']) assert.equal(readFileSync(`functions/berbagi/${f}`, 'utf8'), readFileSync(`public/js/${f}`, 'utf8'), f);
 });

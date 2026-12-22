@@ -2,6 +2,8 @@
 
 Status: **disetujui pemilik (Ega), 22 Des 2026** ("silakan bangun semuanya"). Acuan tampilan: prototipe `docs/prototipe/portal-customer.html` (draf 18); bila prototipe dan dokumen ini berbeda, **prototipe menang untuk tampilan, dokumen ini menang untuk aturan dan data**. Format unduhan: `docs/kesepakatan/laporan-excel-pdf-customer.md`. Data di prototipe fiktif.
 
+> **22 Des 2026:** jenis tautan, perangkat, kode verifikasi, masa berlaku, dan penghapusan "Perpanjang" kini diatur `tautan-berbagi.md`.
+
 ## 1. Ringkasan
 1. Customer **tidak punya akun**; membuka `lihat` lewat tautan bertoken (token di fragmen `#`, dibuang dari bilah alamat). Server sudah ada: `tautanBuat`, `tautanBaca`, `tautanFoto`, `tautanKomentar`, `tautanCabut`.
 2. Portal menampilkan: kartu angka (KPI), grafik Kontainer In/Out (Hari/Minggu/Bulan, batang bisa diketuk untuk menyaring), daftar kontainer (cari, filter, rentang tanggal, pilih, unduh), rincian dengan foto/dokumen (pratinjau di halaman, bukan hanya unduh), koreksi data, tema terang/gelap, ID/EN.

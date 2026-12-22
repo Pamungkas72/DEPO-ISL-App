@@ -262,7 +262,8 @@ test('tautanFotoBanyak dibatasi laju per alamat', async () => {
   await bersihLaju();
   let kena = null;
   for (let i = 0; i < 24 && kena === null; i++) {
-    const g = await panggil('tautanFotoBanyak', { token: T.token, ids: [K.depoLama] });
+    // Tanpa berkas agar cepat: penandaan URL yang lambat bisa melewati jendela 60 detik.
+    const g = await panggil('tautanFotoBanyak', { token: T.token, ids: ['tanpa-berkas'] });
     if (g.galat === 'RESOURCE_EXHAUSTED') kena = i; else assert.equal(g.hasil && g.hasil.ok, true, `${g.galat} ${g.pesan}`);
   }
   assert.ok(kena !== null && kena <= 20, `batas laju tidak aktif: ${kena}`);
