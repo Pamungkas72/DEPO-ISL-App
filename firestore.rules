@@ -71,6 +71,8 @@ service cloud.firestore {
     match /laporanJadwal/{id} { allow read: if adminUp(); allow write: if false; }
     // Tautan berbagi ke customer: hanya server (hash token tidak pernah dibuka ke klien).
     match /tautan/{h} { allow read, write: if false; }
+    // Permintaan data lebih lama dari customer (memuat nama dan kontak PIC): dibuat dan diputuskan hanya lewat fungsi (tautanDataMinta/tautanDataPutus); admin membaca lewat tautanDaftar.
+    match /permintaanData/{id} { allow read, write: if false; }
     // Filter tersimpan: milik akun sendiri.
     match /tampilanTersimpan/{uid}/item/{id} {
       allow read, delete: if aktif() && request.auth.uid == uid;

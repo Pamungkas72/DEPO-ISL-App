@@ -16,3 +16,5 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Putuskan penyedia email pengirim (mis. Resend), verifikasi domain ISL, simpan kuncinya lewat Secret Manager (bukan di repo) sebelum jadwal laporan email diaktifkan.
 - [ ] Sediakan **domain pendek** (mis. subdomain ISL) untuk tautan berbagi customer dan arahkan ke Hosting; setelah itu fungsi pembentuk tautan memakainya (`temuan-terbuka.md` #9).
 - [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #10).
+- [ ] Tambahkan TTL Firestore untuk koleksi `permintaanData` (field `hapusPada`; memuat nama dan kontak pemohon, `temuan-terbuka.md` #12).
+- [ ] Deploy indeks komposit `containers`: `customerId` + `tglKeluar` (setelah perbaikan `temuan-terbuka.md` #13).

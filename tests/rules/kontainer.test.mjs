@@ -27,6 +27,7 @@ before(async () => {
     await setDoc(doc(db, 'beritaAcara', 'b1'), { containerId: 'ct_1', status: 'draft' });
     await setDoc(doc(db, 'laporanJadwal', 'j1'), { tipe: 'customer', customerId: 'FWD_A' });
     await setDoc(doc(db, 'tautan', 'h1'), { customerId: 'FWD_A', dicabut: false });
+    await setDoc(doc(db, 'permintaanData', 'pd1'), { tautanId: 'h1', customerId: 'FWD_A', periode: '6', nama: 'Budi Contoh', kontak: 'budi@contoh.test', status: 'menunggu' });
   });
 });
 after(async () => { await env.cleanup(); });
@@ -110,6 +111,16 @@ test('tautan tertutup total, termasuk untuk owner', async () => {
     await assertFails(updateDoc(doc(db(u), 'tautan', 'h1'), { dicabut: true }));
   }
   await assertFails(getDocs(collection(db('owner1'), 'tautan')));
+});
+test('permintaanData tertutup total: tanpa login, customer (pemilik tautan), staf, dan owner tidak membaca atau menulis', async () => {
+  const anon = env.unauthenticatedContext().firestore();
+  for (const d of [anon, db('fwdA'), db('fwdB'), db('custNonaktif'), db('menunggu'), db('nonaktif'), db('krani1'), db('admin1'), db('head1'), db('owner1')]) {
+    await assertFails(getDoc(doc(d, 'permintaanData', 'pd1')));
+    await assertFails(getDocs(collection(d, 'permintaanData')));
+    await assertFails(setDoc(doc(d, 'permintaanData', 'baru'), { tautanId: 'h1', status: 'menunggu' }));
+    await assertFails(updateDoc(doc(d, 'permintaanData', 'pd1'), { status: 'disetujui' }));
+    await assertFails(deleteDoc(doc(d, 'permintaanData', 'pd1')));
+  }
 });
 test('tampilan tersimpan: hanya pemilik akun aktif; nama wajib dan <= 60', async () => {
   const t = (u, id = 'i1') => doc(db(u), 'tampilanTersimpan', 'krani1', 'item', id);
