@@ -35,3 +35,10 @@ Status: **desain dipilih pemilik (Ega), 21 Des 2026**. Belum dibangun. Prototipe
 ## 5. Catatan teknis
 - Grafik garis asli dan format kondisional Excel paling baik dibuat dengan **XlsxWriter (Python) di Cloud Function**; ExcelJS (Node) lemah pada grafik.
 - PDF dibuat dengan modul kop/bingkai bersama (jangan buat per dokumen). Data customer hanya milik customer itu (aturan akses), tautan unduhan bertoken dan kedaluwarsa.
+
+## Ekspor "Database depo" (permintaan pemilik, 22 Des 2026)
+- Tombol Excel di Kontainer menawarkan dua susunan: **Database depo** (bawaan) dan **Daftar ringkas** untuk customer; cakupan: filter sekarang/yang dipilih, per tahun masuk, atau semua data.
+- Database depo: 25 kolom dengan urutan dan judul sama dengan lembar `DATA BASE 2026`, satu lembar per tahun masuk, header beku, filter otomatis, tanggal/jam/durasi bertipe Excel. Judul tidak diterjemahkan karena ini format berkas. Kode: `public/js/ekspor-depo.js`.
+- Isian: `FWDR` = nama customer (kode singkat belum ada di sistem), `PARTY` = urutan dalam customer + B/L, `TYPE` = MTY bila kosong, `STS` = I/E/K/D, `DEPO` = HLC, `STATUS REVO` = REPO bila shipment repo, `NO INVOICE` kosong sampai alur invoice ada.
+- `Final Duration Days` = rumus tanggal keluar − masuk + 1 pada **barisnya sendiri**.
+- Menunggu berkas terbaru dari pemilik untuk mencocokkan ulang susunan dan aturan kode.

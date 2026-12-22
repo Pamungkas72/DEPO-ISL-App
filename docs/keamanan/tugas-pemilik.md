@@ -13,5 +13,5 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Tambahkan TTL Firestore untuk koleksi `tautan` (field `hapusPada`).
 - [ ] Atur **CORS bucket Storage** agar penampil foto/dokumen dan unduhan ZIP (`getBlob` dari domain Hosting) berfungsi di produksi; uji satu foto setelahnya.
 - [ ] Putuskan penyedia email pengirim (mis. Resend), verifikasi domain ISL, simpan kuncinya lewat Secret Manager (bukan di repo) sebelum jadwal laporan email diaktifkan.
-- [ ] Sediakan **domain pendek** (mis. subdomain ISL) untuk tautan berbagi customer dan arahkan ke Hosting; setelah itu fungsi pembentuk tautan memakainya (`temuan-terbuka.md` #8).
-- [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #9).
+- [ ] Sediakan **domain pendek** (mis. subdomain ISL) untuk tautan berbagi customer dan arahkan ke Hosting; setelah itu fungsi pembentuk tautan memakainya (`temuan-terbuka.md` #9).
+- [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #10).

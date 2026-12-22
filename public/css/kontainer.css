@@ -89,7 +89,7 @@ body.beranda-aktif .dlg .ph i{aspect-ratio:1}
 body.beranda-aktif .lg{width:38px;height:38px;border-radius:10px;border:0;padding:0;background:#fff;overflow:hidden;cursor:pointer;flex:none}
 body.beranda-aktif .lg img{width:100%;height:100%;object-fit:contain;display:block}
 body.beranda-aktif .top{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:52px;border-bottom:1px solid var(--bd);background:var(--bg);flex-wrap:nowrap}
-body.beranda-aktif .top input{flex:0 1 230px;width:auto;min-width:110px;min-height:36px;border-radius:10px}
+body.beranda-aktif .top input{flex:0 1 230px;width:auto;min-width:110px;min-height:36px;border:1px solid var(--bd);border-radius:10px;background:var(--rs);padding:0 12px}
 body.beranda-aktif .top .av{margin-left:auto;flex:none}
 body.beranda-aktif .top .sp{flex:1}
 @media(max-width:1000px){body.beranda-aktif .top .mini{display:none}}
@@ -213,10 +213,6 @@ body.beranda-aktif .tb th,body.beranda-aktif .tb td{padding-inline:5px!important
 body.beranda-aktif .tb td:nth-child(3){max-width:108px}
 body.beranda-aktif .tb td:last-child,body.beranda-aktif .tb th:last-child{padding-right:10px!important}
 body.beranda-aktif .tb .bt.s{padding:4px 8px}
-body.beranda-aktif .kpi b{font-size:22px;line-height:1.1}
-body.beranda-aktif .kpi span{font-size:12px;color:var(--mu)}
-body.beranda-aktif .kpi.w{border-color:var(--wn)}
-body.beranda-aktif .kpi.e{border-color:#E5484D}
 body.beranda-aktif .tg{display:inline-block;width:34px;height:20px;border-radius:999px;background:var(--bd);position:relative;flex:none;border:0;padding:0}
 body.beranda-aktif .tg::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
 body.beranda-aktif .tg.on{background:var(--ok)}
@@ -263,3 +259,6 @@ body.beranda-aktif .tb .bt.s{padding:4px 8px}
 body.beranda-aktif .hd{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:48px;border-bottom:1px solid var(--bd);background:var(--bg)}
 body.beranda-aktif .hps{position:sticky;top:0;z-index:12;background:var(--bg);border-radius:0}
 body.beranda-aktif .drw>*{flex-shrink:0}
+/* dialog Kontainer: jarak antar bagian seperti prototipe (dialog Beranda mengatur jaraknya sendiri) */
+:where(body.beranda-aktif #md) .dlg{display:flex;flex-direction:column;gap:10px;width:min(640px,100%)}
+:where(body.beranda-aktif) :is([data-ka=fp],[data-ka=vsheet]){flex:none}

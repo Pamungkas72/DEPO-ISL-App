@@ -109,3 +109,12 @@ Selebihnya (peta, peringatan, customer, stripping, BA, dll.) adalah tambahan bar
 - Bar atas menampilkan "Shift 1 / Shift 2 · jam sekarang (WIB)"; rentang 09.00–21.00 dihapus. Saat jam istirahat tampil "Istirahat · jam".
 - Sementara: istirahat 12.00–13.00, Shift 2 mulai 15.00 (angka asumsi, belum disepakati).
 - Nanti di Pengaturan aplikasi (belum dibangun): jam istirahat bisa diatur dan ditambah (lebih dari satu per hari), begitu juga jam mulai Shift 2.
+
+## Beranda tersambung ke data Kontainer (22 Des 2026)
+Permintaan pemilik: Beranda dan Kontainer saling terkait. Keduanya kini memakai **baris data yang sama** (`dataKontainer()` di `kontainer.js`, hitungan di `beranda-hitung.js`); tidak ada lagi angka contoh.
+- **Beranda → Kontainer:** kartu membuka daftar dengan filter yang jumlahnya sama dengan angka kartu; peringatan, baris BA, karcis kegiatan, dan slot peta membuka detail kontainernya; kotak cari meneruskan pencarian.
+- **Kontainer → Beranda:** tombol "Lihat di peta" di detail (bila lokasi berpola `Blok A-3-2`: blok A/B/C/R, baris 1–5, kolom 1–8); kegiatan dan BA kontainer tampil di detail; ticker di Beranda membuka tampilan Kontainer. Catat masuk, keluar, kegiatan, dan BA langsung mengubah kartu Beranda.
+- **Definisi:** rencana masuk, dibatalkan, dan terhapus tidak dihitung. "Bulan ini" dibanding tanggal yang sama bulan lalu. Top Customer = unit masuk pada periode, selisih terhadap periode sebelumnya; garis = jumlah di depo 30 hari. Lebih dari 14 hari pada peta, tren, dan peringatan = impor saja; kartu Lama tinggal = semua arah.
+- **Perlu tindakan Anda** = jumlah kontainer: laporan Krani terbuka, komentar customer, impor > 14 hari, foto < 6; Kepala Depo ke atas ditambah beda data dan ajuan hapus.
+- Peringatan contoh yang belum punya data (absensi, tarif customer baru, karcis ditahan) dihapus sampai fiturnya ada. "Rencana masuk" di formulir jadwal dihapus karena server hanya menerima kontainer yang ada di depo.
+- Data lama dimuat bertahap (awal tahun atau 182 hari ke belakang, mana yang lebih awal; lebih jauh bila periode atau ekspor memintanya).

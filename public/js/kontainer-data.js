@@ -1,6 +1,6 @@
 // Data halaman Kontainer: pendengar Firestore, adaptor dokumen → baris tampilan, dan pembungkus fungsi server.
 // Klien hanya MEMBACA containers; semua perubahan lewat callable (docs/kesepakatan/model-data-kontainer.md).
-import { collection, query, where, orderBy, limit, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { collection, query, where, orderBy, limit, startAfter, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { mulai } from "./firebase.js";
 
@@ -40,22 +40,46 @@ export function keBaris(fid, d, cuNama) {
 }
 
 // Pendengar: kontainer aktif (rencana/di depo) selalu dimuat; yang sudah keluar/ditagih/batal dimuat jendela terbaru.
-export async function bukaData({ onBaris, onGalat, batasKeluar = 400 }) {
+// Arsip (muatArsip) menambah data lama sesuai rentang yang diminta kartu Beranda atau ekspor; pendengar selalu menang atas arsip.
+export async function bukaData({ onBaris, onGalat, batasKeluar = 400, adminUp = false }) {
   const { db } = await mulai();
-  let custNama = new Map(), aktif = new Map(), selesai = new Map();
+  let custNama = new Map(), kegiatan = [], berita = [];
+  const aktif = new Map(), selesai = new Map(), arsip = new Map(), belum = new Set(["cust", "aktif", "selesai"]);
   const cuNama = (id) => custNama.get(id) || id || "–";
   const kirim = () => {
-    const semua = [...aktif, ...selesai].map(([fid, d]) => keBaris(fid, d, cuNama));
-    onBaris(semua.sort((a, b) => (b.din || "").localeCompare(a.din || "") || (b.tin || "").localeCompare(a.tin || "") || b.id - a.id), [...custNama].map(([id, nama]) => ({ id, nama })).sort((a, b) => a.nama.localeCompare(b.nama)));
+    if (belum.has("cust") || belum.has("aktif")) return;
+    const semua = [...new Map([...arsip, ...selesai, ...aktif])].map(([fid, d]) => keBaris(fid, d, cuNama));
+    onBaris({
+      baris: semua.sort((a, b) => (b.din || "").localeCompare(a.din || "") || (b.tin || "").localeCompare(a.tin || "") || b.id - a.id),
+      customer: [...custNama].map(([id, nama]) => ({ id, nama })).sort((a, b) => a.nama.localeCompare(b.nama)), kegiatan, berita, lengkap: !belum.size,
+    });
   };
-  const peta = (m) => (s) => { s.docChanges().forEach((c) => c.type === "removed" ? m.delete(c.doc.id) : m.set(c.doc.id, c.doc.data())); kirim(); };
+  const tiba = (k) => { belum.delete(k); kirim(); };
+  // dokumen yang keluar dari jendela pendengar tetap disimpan di arsip supaya tidak hilang dari hitungan
+  const peta = (m, k) => (s) => { s.docChanges().forEach((c) => { if (c.type === "removed") { m.delete(c.doc.id); arsip.set(c.doc.id, c.doc.data()); } else m.set(c.doc.id, c.doc.data()); }); tiba(k); };
   const gal = (e) => onGalat && onGalat(e);
+  const terbaru = (nama, n) => query(collection(db, nama), orderBy("waktu", "desc"), limit(n));
   const u = [
-    onSnapshot(collection(db, "customers"), (s) => { custNama = new Map(s.docs.map((x) => [x.id, x.data().nama || x.id])); kirim(); }, gal),
-    onSnapshot(query(collection(db, "containers"), where("status", "in", ["plan", "in"])), peta(aktif), gal),
-    onSnapshot(query(collection(db, "containers"), where("status", "in", ["out", "inv", "batal"]), orderBy("diubahAt", "desc"), limit(batasKeluar)), peta(selesai), gal),
+    onSnapshot(collection(db, "customers"), (s) => { custNama = new Map(s.docs.map((x) => [x.id, x.data().nama || x.id])); tiba("cust"); }, gal),
+    onSnapshot(query(collection(db, "containers"), where("status", "in", ["plan", "in"])), peta(aktif, "aktif"), gal),
+    onSnapshot(query(collection(db, "containers"), where("status", "in", ["out", "inv", "batal"]), orderBy("diubahAt", "desc"), limit(batasKeluar)), peta(selesai, "selesai"), gal),
+    onSnapshot(terbaru("kegiatan", 200), (s) => { kegiatan = s.docs.map((x) => { const d = x.data(); return { id: x.id, containerId: d.containerId, no: formatNomor(d.nomor || ""), jenis: d.jenis, tanggal: d.tanggal || "", cara: d.cara || "", catatan: d.catatan || "", status: d.status || "queue" }; }); kirim(); }, gal),
   ];
-  return () => u.forEach((f) => f());
+  if (adminUp) u.push(onSnapshot(terbaru("beritaAcara", 200), (s) => { berita = s.docs.map((x) => { const d = x.data(); return { id: x.id, containerId: d.containerId, no: formatNomor(d.nomor || ""), jenis: d.jenis, ket: d.ket || "", status: d.status || "draft", tgl: waktuStr(d.waktu).slice(0, 10) }; }); kirim(); }, gal));
+  // semua kontainer yang masuk atau keluar pada [sejak, sampai) dibaca bertahap
+  const muatArsip = async (sejak, sampai) => {
+    const baca = async (medan) => {
+      for (let akhir = null; ;) {
+        const s = await getDocs(query(collection(db, "containers"), where(medan, ">=", sejak), ...(sampai ? [where(medan, "<", sampai)] : []), orderBy(medan), ...(akhir ? [startAfter(akhir)] : []), limit(1000)));
+        s.docs.forEach((x) => arsip.set(x.id, x.data()));
+        if (s.size < 1000) return;
+        akhir = s.docs[s.size - 1];
+      }
+    };
+    await Promise.all([baca("tglMasuk"), baca("tglKeluar")]);
+    kirim();
+  };
+  return { muatArsip, tutup: () => u.forEach((f) => f()) };
 }
 
 // Muatan malas untuk laci detail: foto, dokumen, riwayat, komentar (+ kontak sopir untuk Admin ke atas).

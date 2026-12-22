@@ -28,6 +28,9 @@ Acuan: `halaman-kontainer.md`, `model-data-kontainer.md`, `laporan-excel-pdf-cus
 9. Tampilan tersimpan per akun (aturan Firestore sudah ada, antarmuka belum disambung).
 10. Uji E2E Playwright berada di luar repo (skrip lokal sesi); belum ada uji klien otomatis selain `tests/tampilan/kontainer.test.mjs` (kunci kamus, tanpa handler inline, tanpa tulis Firestore dari klien).
 
+## Audit terhadap prototipe (22 Des 2026)
+Diperbaiki: pencarian nomor tanpa spasi, customer, dan nopol keluar; saran consignee mengikuti customer; lembar Tampilan HP lengkap (rencana, repo, komentar, ajuan); seal boleh kosong saat Lengkapi data; tombol yang pasti ditolak server dinonaktifkan dan pembatalan rencana masuk dibuka; slot dan label foto mengikuti sisi sebenarnya; nama dan peran asli di menu akun; shift sama dengan Beranda; pembaruan data tidak lagi menutup dialog atau mengembalikan gulir; jarak dialog, ketebalan tombol, dan tombol nonaktif seperti prototipe. Penghubung Beranda: `beranda-depo.md`.
+
 ## Keputusan kecil yang saya ambil (boleh dikoreksi)
 - Cangkang gabungan memakai gaya header Kontainer (menu akun, tombol tema, jam + shift); hitungan/pencarian Beranda di header dihapus; item menu "Keluar" digabung ke menu akun; pemilih depo dihapus (satu depo HLC).
 - `admin_pusat` disamakan dengan Owner (peringkat 4). Keputusan ajuan hapus: **Kepala Depo ke atas** (aturan lama "hanya Owner" diganti sesuai kesepakatan terbaru).

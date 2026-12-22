@@ -20,9 +20,11 @@ export function serialTanggal(v) {
   return Math.round((t - Date.UTC(1899, 11, 30)) / 86400000);
 }
 
-// Registri gaya sel: font 0 biasa, 1 tebal, 2 merah tua; fill 0 kosong (1 wajib gray125), 2 header, 3 zebra, 4 kuning, 5 merah; border 1 garis atas (pemisah kelompok), 2 garis bawah (header).
+// Registri gaya sel: font 0 biasa, 1 tebal, 2 merah tua; fill 0 kosong (1 wajib gray125), 2 header, 3 zebra, 4 kuning, 5 merah; border 1 garis atas (pemisah kelompok), 2 garis bawah (header), 3 kotak tipis.
 class Gaya {
-  constructor() { this.xf = []; this.peta = new Map(); this.dapat({}); }
+  constructor() { this.xf = []; this.peta = new Map(); this.warna = []; this.dapat({}); }
+  // warna isi bebas (ARGB) di luar palet bawaan
+  isi(c) { let i = this.warna.indexOf(c); if (i < 0) i = this.warna.push(c) - 1; return 6 + i; }
   dapat({ fmt = 0, font = 0, fill = 0, border = 0 }) {
     const k = [fmt, font, fill, border].join();
     if (!this.peta.has(k)) { this.peta.set(k, this.xf.length); this.xf.push({ fmt, font, fill, border }); }
@@ -33,10 +35,10 @@ class Gaya {
     const isi = (c) => `<patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill>`;
     const sisi = (n, w) => `<${n} style="${w}"><color rgb="FF808080"/></${n}>`;
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}">`
-      + `<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>`
+      + `<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="d\\-mmm\\-yy"/></numFmts>`
       + `<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF9C0006"/><name val="Calibri"/></font></fonts>`
-      + `<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill>${isi("FFD9E1F2")}</fill><fill>${isi("FFF3F5F8")}</fill><fill>${isi("FFFFF2CC")}</fill><fill>${isi("FFFFC7CE")}</fill></fills>`
-      + `<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/>${sisi("top", "medium")}<bottom/><diagonal/></border><border><left/><right/><top/>${sisi("bottom", "thin")}<diagonal/></border></borders>`
+      + `<fills count="${6 + this.warna.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill>${isi("FFD9E1F2")}</fill><fill>${isi("FFF3F5F8")}</fill><fill>${isi("FFFFF2CC")}</fill><fill>${isi("FFFFC7CE")}</fill>${this.warna.map((c) => `<fill>${isi(c)}</fill>`).join("")}</fills>`
+      + `<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/>${sisi("top", "medium")}<bottom/><diagonal/></border><border><left/><right/><top/>${sisi("bottom", "thin")}<diagonal/></border><border>${["left", "right", "top", "bottom"].map((n) => sisi(n, "thin")).join("")}<diagonal/></border></borders>`
       + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
       + `<cellXfs count="${this.xf.length}">${xf}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   }
@@ -49,11 +51,20 @@ function sel(ref, s, tipe, v) {
     return Number.isFinite(n) ? `<c r="${ref}"${gaya}><v>${n}</v></c>` : `<c r="${ref}"${gaya}/>`;
   }
   if (tipe === "tanggal") { const n = serialTanggal(v); return n == null ? `<c r="${ref}"${gaya}/>` : `<c r="${ref}"${gaya}><v>${n}</v></c>`; }
+  if (tipe === "jam") { const m = /^([01]?\d|2[0-3])[:.]([0-5]\d)/.exec(String(v ?? "")); return m ? `<c r="${ref}"${gaya}><v>${(+m[1] * 60 + +m[2]) / 1440}</v></c>` : `<c r="${ref}"${gaya}/>`; }
+  // rumus hanya dari kode ({rumus, nilai}), tidak pernah dari isian pengguna
+  if (tipe === "rumus") return v ? `<c r="${ref}"${gaya}${typeof v.nilai === "number" ? "" : ' t="str"'}><f>${esc(v.rumus)}</f><v>${esc(v.nilai)}</v></c>` : `<c r="${ref}"${gaya}/>`;
   if (v == null || v === "") return `<c r="${ref}"${gaya}/>`;
   return `<c r="${ref}"${gaya} t="inlineStr"><is><t xml:space="preserve">${esc(String(v).slice(0, MAKS_TEKS))}</t></is></c>`;
 }
 const teksTampil = (tipe, v) => (v == null ? "" : tipe === "tanggal" ? "dd/mm/yyyy" : String(v));
 const lebarKolom = (judul, nilai, tipe) => Math.min(50, Math.max(8, ...[judul, ...nilai].map((v) => teksTampil(tipe, v).split("\n").reduce((a, b) => Math.max(a, b.length), 0))) + 2);
+
+// beku: [jumlah kolom kiri, jumlah baris atas]; bawaan baris judul saja
+function pane([kx, by] = [0, 1]) {
+  const sudut = huruf(kx) + (by + 1), sisi = kx ? "bottomRight" : "bottomLeft";
+  return `<pane${kx ? ` xSplit="${kx}"` : ""} ySplit="${by}" topLeftCell="${sudut}" activePane="${sisi}" state="frozen"/><selection pane="${sisi}" activeCell="${sudut}" sqref="${sudut}"/>`;
+}
 
 function lembarXml(l, gaya, pertama) {
   const kol = l.kolom;
@@ -62,21 +73,21 @@ function lembarXml(l, gaya, pertama) {
   let baris = l.baris;
   if (gKunci) { const peta = new Map(); for (const b of baris) { const k = String(b[gKunci] ?? ""); (peta.get(k) || peta.set(k, []).get(k)).push(b); } baris = [...peta.values()].flat(); }
   const hdr = gaya.dapat({ font: 1, fill: 2, border: 2 });
-  let xml = `<row r="1">${kol.map((k, i) => sel(huruf(i) + "1", hdr, "teks", k.judul)).join("")}</row>`;
+  let xml = `<row r="1">${kol.map((k, i) => sel(huruf(i) + "1", k.isiJudul ? gaya.dapat({ font: 1, fill: gaya.isi(k.isiJudul), border: l.kotak ? 3 : 2 }) : hdr, "teks", k.judul)).join("")}</row>`;
   baris.forEach((b, i) => {
     const kuning = !!l.gaya?.barisKuning?.(b), awal = gKunci && i > 0 && String(b[gKunci] ?? "") !== String(baris[i - 1][gKunci] ?? "");
     const r = i + 2;
     xml += `<row r="${r}">` + kol.map((k, c) => {
       const merah = !!l.gaya?.selMerah?.(b, k.kunci);
-      const fill = merah ? 5 : kuning ? 4 : i % 2 ? 3 : 0;
-      const s = gaya.dapat({ fmt: k.tipe === "tanggal" ? 164 : 0, font: merah ? 2 : 0, fill, border: awal ? 1 : 0 });
+      const fill = merah ? 5 : kuning ? 4 : k.isi ? gaya.isi(k.isi) : i % 2 && !l.kotak ? 3 : 0;
+      const s = gaya.dapat({ fmt: k.fmt ?? (k.tipe === "tanggal" ? 164 : 0), font: merah ? 2 : 0, fill, border: l.kotak ? 3 : awal ? 1 : 0 });
       return sel(huruf(c) + r, s, k.tipe, b[k.kunci]);
     }).join("") + "</row>";
   });
   const akhir = huruf(kol.length - 1) + (baris.length + 1);
   const cols = kol.map((k, i) => `<col min="${i + 1}" max="${i + 1}" width="${k.lebar ?? lebarKolom(k.judul, baris.map((b) => b[k.kunci]), k.tipe)}" customWidth="1"/>`).join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><dimension ref="A1:${akhir}"/>`
-    + `<sheetViews><sheetView workbookViewId="0"${pertama ? ' tabSelected="1"' : ""}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>`
+    + `<sheetViews><sheetView workbookViewId="0"${pertama ? ' tabSelected="1"' : ""}>${pane(l.beku)}</sheetView></sheetViews>`
     + `<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${xml}</sheetData><autoFilter ref="A1:${akhir}"/></worksheet>`;
 }
 
@@ -98,7 +109,7 @@ function namaLembar(nama, pakai) {
   return n;
 }
 
-/** { lembar:[{nama, kolom:[{kunci,judul,tipe,lebar?}], baris, kelompok?, gaya?:{barisKuning(baris), selMerah(baris,kunci)}}], ringkasan?:{nama, baris:[[label,nilai]]} } → Uint8Array .xlsx */
+/** { lembar:[{nama, kolom:[{kunci,judul,tipe,lebar?}], baris, kelompok?, kotak?, beku?, gaya?:{barisKuning(baris), selMerah(baris,kunci)}}], ringkasan?:{nama, baris:[[label,nilai]]} } → Uint8Array .xlsx */
 export function buatXlsx({ lembar, ringkasan }, { waktu } = {}) {
   const gaya = new Gaya(), pakai = new Set(), sheets = [];
   if (ringkasan) sheets.push({ nama: namaLembar(ringkasan.nama, pakai), xml: ringkasanXml(ringkasan, gaya) });
