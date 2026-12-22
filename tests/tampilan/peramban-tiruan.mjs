@@ -18,14 +18,14 @@ export const httpsCallable=(f,n)=>async(d)=>{const r=await window.__fn(n,d||{});
   "firebase-firestore.js": `export const getFirestore=()=>({}),connectFirestoreEmulator=()=>{};
 export const doc=(db,...p)=>({_p:p.join('/')});
 export const getDoc=async()=>({exists:()=>true,data:()=>({role:window.__TIRU.role,aktif:true,nama:window.__TIRU.nama})});
-export const collection=(db,...p)=>({_c:p[0]}),where=(f,op,v)=>({f,op,v}),orderBy=()=>({}),limit=()=>({});
+export const collection=(db,...p)=>({_c:p[0]}),where=(f,op,v)=>({f,op,v}),orderBy=()=>({}),limit=()=>({}),startAfter=()=>({});
 export const query=(c,...w)=>({...c,w});
 window.__langgan=window.__langgan||[];
 const ubah=(v)=>Array.isArray(v)?v.map(ubah):v&&typeof v==='object'?(v.__ts?{toDate:()=>new Date(v.__ts)}:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ubah(x)]))):v; // penanda waktu {__ts:ISO} menjadi Timestamp tiruan
 const ambil=(q)=>(window.__TIRU.col[q._c]||[]).filter((d)=>(q.w||[]).every((x)=>x.op!=='in'||x.v.includes(d.data[x.f]))).map((d)=>({id:d.id,data:()=>ubah(d.data)}));
 export const onSnapshot=(q,cb)=>{window.__langgan.push(()=>{const docs=ambil(q);cb({docs,docChanges:()=>docs.map((doc)=>({type:'added',doc}))})});window.__langgan[window.__langgan.length-1]();return()=>{}};
 window.__siar=()=>window.__langgan.forEach((f)=>f());
-export const getDocs=async()=>({docs:[]});`,
+export const getDocs=async()=>({docs:[],size:0});`,
 };
 
 export async function bukaPeramban() {
