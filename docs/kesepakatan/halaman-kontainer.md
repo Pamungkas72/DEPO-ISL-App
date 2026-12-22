@@ -35,7 +35,7 @@ Dari tabel `container` lama ditambahkan: arah (`ct_ei`), isi/kosong (`ct_type_2`
 | Jadwalkan stripping/stuffing | Hanya untuk kontainer yang masih di depo; semua pegawai boleh (keputusan 21 Des 2026) |
 | Lebih dari 14 hari | Kontainer "Di depo" dengan lama tinggal > 14 hari ditandai ⏱ |
 | Daftar kosong | Pesan "Tidak ada kontainer yang cocok" + tombol Atur ulang |
-| Foto | Standar 6 (4 sisi, atas, bawah), maks 10 per arah; kecil otomatis ≤ 1 MB (`docs/aturan-upload-berkas.md`); tidak pernah publik |
+| Foto | Standar 6 (4 sisi kontainer, truk depan dengan nopol, truk samping; keputusan 22 Des 2026), maks 10 per arah; kecil otomatis ≤ 1 MB (`docs/aturan-upload-berkas.md`); tidak pernah publik |
 | Bon muat | Cetak A5 (karcis depo A5, 21 Des 2026) |
 
 ## 4. Bahasa dan tampilan
@@ -52,7 +52,7 @@ ID/EN penuh (kamus), tema terang/gelap lewat variabel, status selalu ikon + teks
 Tabel logika tambahan: Krani melihat keterangan "Menerima kontainer lewat layar penerimaan krani" sebagai ganti tombol Terima. Chip status ke-5: Dibatalkan (ikon + teks). Kontainer dibatalkan tidak dihitung di kartu beranda.
 
 ## 6. Status
-Prototipe `kontainer-depo.html` sudah memuat keputusan di atas. **Menunggu "Sepakat, bangun"** dari pemilik; belum ada kode aplikasi.
+Disepakati dan dibangun v1 (22 Des 2026). Keputusan lanjutan: `jawaban-pemilik-kontainer.md`.
 
 ## 7. Perluasan lingkup (permintaan pemilik, 21 Des 2026; DRAF, menunggu komentar pada desain v2)
 Halaman ini menggabungkan **Container In dan Container Out** sistem lama. Fungsi utama: **mencatat kontainer masuk dan keluar**, **dokumentasi** (foto dan dokumen), **laporan dan unduhan**. Prototipe desain: `docs/prototipe/kontainer-depo-usulan-desain-v2.html` (3 desain).

@@ -13,11 +13,11 @@ Metode (jangan diubah):
 3. Bangun lewat skill bangun-fitur dan orkestrasi (Opus kepala; Sonnet pembangun; peninjau Opus sebelum PR). Uji emulator + Playwright HP dan desktop, ID/EN, gelap/terang. Keputusan kecil putuskan sendiri; yang ragu kumpulkan jadi daftar pertanyaan.
 4. Jangan membuat PR kecuali saya minta. Akhiri laporan dengan satu baris jumlah temuan keamanan terbuka.
 
-Urutan kerja yang saya inginkan:
-A. Jawab daftar di pertanyaan-terbuka-kontainer.md satu per satu (pop-up, jawaban rekomendasi di urutan pertama); simpan jawaban ke dokumen kesepakatan terkait; revisi Kontainer v1 sesuai jawaban.
-B. Portal customer tanpa login (tautan bertoken): UI khusus untuk customer menarik data sendiri. Mulai dari prototipe (HP + desktop), lalu sesuaikan public/lihat.html.
-C. Halaman lain yang belum punya prototipe (Dokumen, Hapus, Akun, Tarif, layar Krani untuk laporan Krani): buat prototipenya dulu, revisi lewat komentar, baru bangun.
-D. Pusat laporan (jadwal Excel/PDF + email) dan Excel E2/PDF P2 lengkap; IR/denah/Bon bongkar/karcis stripping.
+Pertanyaan di pertanyaan-terbuka-kontainer.md SUDAH dijawab (lihat jawaban-pemilik-kontainer.md; baca juga koreksi muat/bongkar di sana). Urutan kerja:
+A. Prototipe portal customer tanpa login (seluruh data kontainer milik customer, foto/dokumen, filter, grafik; HP + desktop) dan layar HP Krani untuk laporan Krani; revisi lewat komentar artifak; baru bangun (sesuaikan public/lihat.html, tambah halaman Tautan aktif untuk Admin).
+B. IR masuk/keluar, denah per tipe, bon muat (keluar) dan karcis bongkar (penerimaan), karcis stripping/stuffing: prototipe, revisi, bangun.
+C. Pusat laporan (jadwal Excel/PDF + email Resend) dan Excel E2/PDF P2 lengkap.
+D. Halaman Customer/Tarif (batas hari per customer), Dokumen, Hapus, Akun: buat prototipe dulu.
 
 Aturan penting: repo PUBLIK, jangan tulis data nyata, nomor kontainer nyata, rahasia, atau isi .env/config. Tiap teks UI baru wajib punya terjemahan English di kamus. Customer hanya melihat datanya sendiri; foto/dokumen tidak pernah publik.
 ```

@@ -1,6 +1,6 @@
 # Pertanyaan terbuka halaman Kontainer (untuk dijawab pemilik setelah mencoba aplikasi)
 
-Dibuat 22 Des 2026. Jawaban disalin ke `halaman-kontainer.md` / dokumen terkait, lalu dibangun di revisi berikutnya. Jawaban rekomendasi saya ditulis lebih dulu.
+**SUDAH DIJAWAB 22 Des 2026: lihat `jawaban-pemilik-kontainer.md`** (no. 18 belum dibahas). Dibuat 22 Des 2026. Jawaban disalin ke `halaman-kontainer.md` / dokumen terkait, lalu dibangun di revisi berikutnya. Jawaban rekomendasi saya ditulis lebih dulu.
 
 ## A. Aturan dan alur
 1. **Foto standar**: `CLAUDE.md` (4 sisi + atas + bawah) berbeda dengan `aturan-upload-berkas.md` §2 (4 sisi + truk depan + truk samping). Rekomendasi: pakai **atas+bawah** (kontainer sebagai alat bukti) dan truk depan/samping sebagai foto tambahan opsional. Mana yang dipakai?

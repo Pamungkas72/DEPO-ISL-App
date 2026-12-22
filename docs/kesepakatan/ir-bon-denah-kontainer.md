@@ -3,6 +3,8 @@
 Status: **disepakati pemilik (Ega), 21 Des 2026**. Belum dibangun; acuan untuk tahap pembangunan. Prototipe: `docs/prototipe/kontainer-depo-usulan-bon-ir-alur.html` (dan `...-bon-ir-a5.html`).
 
 ## 1. Dokumen
+> **Koreksi 22 Des 2026 (pemilik):** *muat* = karcis untuk kontainer **keluar** dari depo; *bongkar* = karcis **penerimaan** (masuk). Penempatan "bon muat saat masuk" dan "bon bongkar saat keluar" di bawah tertukar dan akan diselaraskan di sesi IR.
+
 - Semua **A5 landscape**, operasional (tanpa kop penuh), **bingkai U**: pita biru dengan segmen oranye di atas dan bawah, logo ISL di kiri atas, palet logo (biru, oranye, navy). Kaki "PT Indo Sukses Logistik · judul No. · Hal x/n". Kotak TTD: TTD 100% di bawah, cap 30% di atas, di tengah kotak.
 - **Bon muat** (saat masuk): nomor kontainer, ukuran/tipe, forwarder, tanggal, jam masuk, lokasi, trucking, nopol, nama dan HP sopir, catatan. **Tanpa nama shipper/consignee.** TTD: ISL, driver, operator alat.
 - **IR masuk** (pemeriksaan fisik): denah sesuai tipe, foto kecil, legenda kode kerusakan, checklist, temuan. TTD: Krani, driver, Admin/Kepala Depo.

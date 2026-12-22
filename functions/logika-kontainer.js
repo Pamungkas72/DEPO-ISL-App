@@ -105,7 +105,6 @@ export function validasiMasuk(data, sekarang = new Date()) {
     if (!g.isi) tolak(`isi ${g.nomor} wajib`);
     if (!g.arah) tolak(`arah ${g.nomor} wajib`);
     if (status === "in") {
-      if (!g.seal) tolak(`seal ${g.nomor} wajib`);
       if (g.tglMasuk && g.tglMasuk > n.tgl) tolak("tglMasuk tidak boleh di masa depan");
     }
     const { hp, hp2, customerNama, ...utama } = g;

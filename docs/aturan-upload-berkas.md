@@ -15,7 +15,7 @@ Disalin dari aturan ISL Hub (foto dikecilkan otomatis agar penyimpanan tidak mem
 
 | | Aturan |
 |---|---|
-| Standar | **6 foto**: 4 sisi kontainer (depan, belakang, kiri, kanan) + atas + bawah (aplikasi dan `CLAUDE.md`; lihat catatan). Truk depan (nopol) dan truk samping menjadi foto tambahan opsional. *Versi 17 Des 2026 menulis truk depan + truk samping sebagai standar; menunggu konfirmasi pemilik (`pertanyaan-terbuka-kontainer.md` no. 1).* Alasan versi lama: atas/bawah sulit diambil dengan kamera HP (keputusan Ega, 17 Des 2026). |
+| Standar | **6 foto**: 4 sisi kontainer (depan, belakang, kiri, kanan) + truk depan (nopol terlihat) + truk samping (keputusan pemilik 17 Des dan dikonfirmasi 22 Des 2026). Sisi atas/bawah tidak lagi standar; server tetap menerimanya agar data lama aman. |
 | Maksimum | **10 foto** per arah (masuk dan keluar masing-masing): 6 standar + 4 tambahan (mis. kerusakan, seal, plat, detail) |
 | Kurang dari 6 | Boleh disimpan, tetapi UI menampilkan daftar sisi yang belum ada dan meminta alasan singkat (usulan: tersimpan di dokumen sebagai `alasanFotoKurang`) |
 | Lebih dari 10 | Ditolak di UI **dan** di server |

@@ -101,6 +101,7 @@ export const kontainerKeluar = fn("admin", "keluar", 20, async (data, p) => {
     snaps.forEach((s) => {
       if (!s.exists || s.data().dihapus) throw tidakAda();
       if (s.data().status !== "in") throw new HttpsError("failed-precondition", `${s.data().nomor} tidak berstatus di depo`);
+      if (s.data().beda) throw new HttpsError("failed-precondition", `${s.data().nomor} menunggu verifikasi beda data oleh Kepala Depo`);
       if (s.data().tglMasuk && v.tglKeluar < s.data().tglMasuk) throw new HttpsError("invalid-argument", `tglKeluar sebelum tglMasuk ${s.data().nomor}`);
     });
     const ctr = db.doc(`penghitung/bon-${n.yymm}`), cs = await tx.get(ctr);

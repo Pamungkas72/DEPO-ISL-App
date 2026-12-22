@@ -33,10 +33,10 @@ test('catat masuk: bersama + item digabung, bawaan terisi, HP dipisah dari dokum
   assert.equal('hp' in a.doc, false); assert.equal(a.pribadi.hp, '081234567890'); assert.deepEqual(a.pribadi, b.pribadi);
   assert.equal(a.doc.kc, 0); assert.equal(a.doc.nopolKeluar, ''); assert.equal(a.doc.dg, false);
 });
-test('catat masuk: rencana boleh tanpa seal, jam kosong; masuk wajib seal; customerNama atau customerId', () => {
+test('catat masuk: rencana dan masuk boleh tanpa seal, jam kosong; customerNama atau customerId', () => {
   const r = L.validasiMasuk({ bersama: { ...dasar, seal: '', status: 'plan' }, items: [{ nomor: 'ABCU1000031' }] });
   assert.equal(r.status, 'plan'); assert.equal(r.items[0].doc.jamMasuk, '');
-  gagal(() => L.validasiMasuk({ bersama: { ...dasar, seal: '' }, items: [{ nomor: 'ABCU1000031' }] }), /seal/);
+  assert.equal(L.validasiMasuk({ bersama: { ...dasar, seal: '' }, items: [{ nomor: 'ABCU1000031' }] }).items[0].doc.seal, '');
   const { customerId, ...tanpa } = dasar;
   assert.equal(L.validasiMasuk({ bersama: { ...tanpa, customerNama: 'PT Contoh' }, items: [{ nomor: 'ABCU1000031' }] }).items[0].customerNama, 'PT Contoh');
   gagal(() => L.validasiMasuk({ bersama: tanpa, items: [{ nomor: 'ABCU1000031' }] }), /customer/);

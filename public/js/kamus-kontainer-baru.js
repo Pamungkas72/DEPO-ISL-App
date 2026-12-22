@@ -77,6 +77,10 @@ export const KAMUS_KONTAINER_BARU = {
     "k.rp.soon": "Jadwal laporan otomatis (Excel/PDF ke email customer) belum aktif. Sementara, gunakan tombol Kirim ke customer (WhatsApp, email, salin tautan) atau unduh Excel/PDF dari daftar kontainer.",
     "k.sd.msg": "Yth. {c},\n\nBerikut daftar {n} kontainer Anda di Depo ISL beserta foto dan dokumennya:\n{l}\n\nTautan berlaku {x} dan khusus untuk Anda. Jika ada data yang kurang tepat, silakan tulis komentar langsung di halaman tersebut.\n\nHormat kami,\nTim Depo ISL\nPT Indo Sukses Logistik",
     "k.sd.nomatch": "Kontainer yang dipilih bukan milik customer ini. Pilih customer yang sesuai atau kosongkan pilihan untuk semua kontainernya.",
+    "k.p.5": "Truk depan (nopol)",
+    "k.p.6": "Truk samping",
+    "k.needverif": "Menunggu verifikasi beda data oleh Kepala Depo.",
+    "k.in.req": "* wajib diisi. Seal boleh dikosongkan dan dilengkapi nanti.",
   },
   en: {
     "k.shiftn": "Shift {n}",
@@ -155,5 +159,9 @@ export const KAMUS_KONTAINER_BARU = {
     "k.rp.soon": "Scheduled reports (Excel/PDF emailed to customers) are not active yet. For now, use the Send to customer button (WhatsApp, email, copy link) or download Excel/PDF from the container list.",
     "k.sd.msg": "Dear {c},\n\nHere is the list of your {n} containers at ISL Depot with their photos and documents:\n{l}\n\nThis link is valid for {x} and is for you only. If any data looks wrong, please leave a comment on that page.\n\nBest regards,\nISL Depot Team\nPT Indo Sukses Logistik",
     "k.sd.nomatch": "The selected containers do not belong to this customer. Pick the matching customer or clear the selection to share all of theirs.",
+    "k.p.5": "Truck front (plate)",
+    "k.p.6": "Truck side",
+    "k.needverif": "Waiting for the Depot Head to verify the data difference.",
+    "k.in.req": "* required. Seal may be left empty and completed later.",
   },
 };

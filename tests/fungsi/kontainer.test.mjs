@@ -67,7 +67,6 @@ test('catat masuk: dokumen, viewerIds, HP terpisah di pribadi/kontak, riwayat; m
   const buruk = async (body, kode = 'INVALID_ARGUMENT') => assert.equal((await panggil('kontainerCatatMasuk', body, a)).galat, kode, JSON.stringify(body).slice(0, 80));
   await buruk({ bersama: BERSAMA, items: [{ nomor: 'ABC1234567' }] });
   await buruk({ bersama: BERSAMA, items: [{ nomor: 'ABCU123456' }] });
-  await buruk({ bersama: { ...BERSAMA, seal: '' }, items: [{ nomor: 'ABCU2000029' }] });
   await buruk({ bersama: { ...BERSAMA, consignee: '' }, items: [{ nomor: 'ABCU2000029' }] });
   await buruk({ bersama: { ...BERSAMA, ukuran: 30 }, items: [{ nomor: 'ABCU2000029' }] });
   await buruk({ bersama: { ...BERSAMA, hp: 'abc' }, items: [{ nomor: 'ABCU2000029' }] });
@@ -159,6 +158,7 @@ test('ubah: daftar putih, riwayat tanpa HP, ganti customer memperbarui viewerIds
   // beda data: diisi admin, diverifikasi Kepala Depo
   ok(await panggil('kontainerUbah', { id, patch: { beda: { catatan: 'Seal krani dan admin berbeda' } } }, a));
   assert.equal((await baca(id)).beda.catatan, 'Seal krani dan admin berbeda');
+  assert.equal((await panggil('kontainerKeluar', { ids: [id], nopolKeluar: 'B 1 ABC' }, a)).galat, 'FAILED_PRECONDITION'); // ditahan sampai diverifikasi (keputusan pemilik 22 Des 2026)
   assert.equal((await panggil('kontainerVerifikasiBeda', { id, catatan: 'Sudah dicek' }, a)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('kontainerVerifikasiBeda', { id, catatan: 'x' }, head)).galat, 'INVALID_ARGUMENT');
   ok(await panggil('kontainerVerifikasiBeda', { id, catatan: 'Sudah dicek fisik' }, head));
@@ -413,6 +413,9 @@ test('catat masuk dengan customerNama: dipakai ulang tanpa beda huruf, atau dibu
   const h3 = ok(await panggil('kontainerCatatMasuk', { bersama: { ...dasar, customerNama: 'PT CONTOH BARU SEKALI' }, items: [{ nomor: 'ABCU1200046' }] }, a));
   assert.equal((await baca(h3.ids[0])).customerId, baru.customerId); // tidak menggandakan customer
   assert.equal((await panggil('kontainerCatatMasuk', { bersama: dasar, items: [{ nomor: 'ABCU1200053' }] }, a)).galat, 'INVALID_ARGUMENT'); // tanpa customer
+  // seal boleh kosong (keputusan pemilik 22 Des 2026), juga untuk status masuk
+  const k0 = ok(await panggil('kontainerCatatMasuk', { bersama: { ...dasar, seal: '', customerId: 'CUST_A' }, items: [{ nomor: 'ABCU1200079' }] }, a)).ids[0];
+  assert.equal((await baca(k0)).status, 'in');
   // rencana boleh tanpa seal; kc 0-3 lewat ubah dengan riwayat 'kc'
   const p = ok(await panggil('kontainerCatatMasuk', { bersama: { ...dasar, seal: '', customerId: 'CUST_A', status: 'plan' }, items: [{ nomor: 'ABCU1200061' }] }, a)).ids[0];
   assert.equal((await baca(p)).status, 'plan');
