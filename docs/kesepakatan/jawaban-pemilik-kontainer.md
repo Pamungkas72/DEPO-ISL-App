@@ -28,3 +28,8 @@ Sumber: pop-up sesi 22 Des 2026. Daftar asal: `pertanyaan-terbuka-kontainer.md` 
 2. IR masuk/keluar, denah per tipe, Bon bongkar/muat, karcis stripping/stuffing (prototipe lalu bangun).
 3. Pusat laporan + email Resend + Excel E2 + PDF P2.
 4. Halaman Customer/Tarif (batas hari per customer), Dokumen, Hapus, Akun.
+
+## Kemajuan 22 Des 2026 (sesi prototipe)
+- Prototipe **portal customer + Tautan aktif**: `docs/prototipe/portal-customer.html` (artefak privat, menunggu komentar Ega). Pertanyaan ada di halaman prototipe.
+- Prototipe **layar HP Krani (laporan Krani)**: `docs/prototipe/krani-laporan.html` (artefak privat, menunggu komentar Ega).
+- Setelah komentar diselesaikan: tulis `docs/kesepakatan/portal-customer.md` dan `laporan-krani.md`, minta "Sepakat, bangun", lalu bangun (server `tautanDaftar` untuk halaman Tautan aktif belum ada; `tautanCabut` dan `kontainerLaporanKrani` sudah ada).
