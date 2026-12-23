@@ -51,7 +51,7 @@ const T = (o) => ({ dibukaN: 0, dibukaAt: null, koreksiN: 0, dibuatOlehNama: "Ad
 const id = (c) => c.repeat(64);
 const tautan = () => [
   T({ id: id("a"), label: "PT Contoh Alfa", dibuatAt: kini - 2 * H, kedaluwarsa: kini + 4.5 * H, status: "aktif", dibukaN: 3, dibukaAt: kini - H }),
-  T({ id: id("b"), label: "PT Contoh Alfa", dibuatAt: kini - 3 * H, kedaluwarsa: kini + 2.5 * H, status: "aktif", dibukaN: 1, dibukaAt: kini - 2 * H, koreksiN: 2 }),
+  T({ id: id("b"), label: "PT Contoh Alfa", dibuatAt: kini - 3 * H, kedaluwarsa: kini + 2.5 * H, status: "aktif", dibukaN: 1, dibukaAt: kini - 2 * H, koreksiN: 2, tolakLebihN: 7 }),
   T({ id: id("c"), label: "PT Contoh Beta", dibuatAt: kini - 12 * H, kedaluwarsa: kini - 5 * H, status: "lewat", dibukaN: 9, dibukaAt: kini - 6 * H }),
   T({ id: id("d"), label: "PT Contoh Beta", tipe: "grup", dibuatAt: kini - 14 * H, kedaluwarsa: kini - 7 * H, status: "dicabut" }),
   T({ id: id("e"), label: "PT Contoh Beta Dengan Nama Perusahaan Yang Sangat Panjang Sekali Sampai Terpotong", dibuatAt: kini - H, kedaluwarsa: kini + 6.5 * H, status: "aktif" }),
@@ -109,6 +109,17 @@ test("peramban desktop: tabel, hitungan filter, pencarian, jumlah perangkat, tan
   await page.click("[data-tl=reset]"); assert.equal(await page.locator("#tl-al tbody tr").count(), 5);
   assert.equal(await page.locator(".tl-baru .tl-tx").isVisible(), true); // desktop: tombol berteks
   assert.deepEqual(galat, []); await ctx.close();
+});
+
+test("peramban HP dan desktop: tanda banyak percobaan beserta jumlahnya, hanya di tautan yang melewati batas", opsi, async () => {
+  for (const hp of [false, true]) {
+    const { page, galat, ctx } = await buka({ role: "admin", uid: "u2", ...(hp ? { lebar: 390 } : {}), fungsi: fungsiTiruan() });
+    await keTautan(page, hp);
+    const tanda = page.locator("#tl-al .pill", { hasText: "Banyak percobaan" });
+    assert.deepEqual(await tanda.allInnerTexts(), ["Banyak percobaan: +7"]);
+    assert.equal(await tanda.isVisible(), true);
+    assert.deepEqual(galat, []); await ctx.close();
+  }
 });
 
 test("peramban: cabut lewat dialog; Escape menutup tanpa panggilan", opsi, async () => {

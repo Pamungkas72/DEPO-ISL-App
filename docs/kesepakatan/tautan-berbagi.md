@@ -20,6 +20,7 @@ Status: **disetujui pemilik, 22 Des 2026**. Menggantikan bagian akun, Perpanjang
 | Penyedia email belum dipasang | "Kirim report" mati; "Buat tautan" + salin manual tetap bisa; tautan grup belum bisa dibuka |
 | Penerima diubah (email/kode customer) atau dihapus | Tautan aktifnya mati |
 | Perangkat ke-3 membuka | Ditolak dan dicatat |
+| Penolakan ke-51 dan seterusnya pada satu tautan dalam satu hari (WIB) | Tetap ditolak, tidak dicatat satu per satu, hanya dihitung; daftar tautan Admin menampilkan "Banyak percobaan: +jumlah" (keputusan pemilik, 23 Des) |
 | Peramban mode privat / data situs dihapus | Terhitung perangkat baru |
 | Token salah, kedaluwarsa, dicabut | Jawaban "tidak bisa dibuka" yang sama |
 

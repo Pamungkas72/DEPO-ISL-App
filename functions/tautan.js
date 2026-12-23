@@ -10,7 +10,7 @@ import { susunReport, emailKode } from "./laporan.js";
 import {
   wib, stempelWib, idLampiran, buatToken, tokenSah, perangkatSah, validasiPenerima, validasiKomentar, bentukPublik, idSah, samarkanEmail, jenisPerangkat,
   awalJendela, awalDariPeriode, periodeTerluas, lolosJendela, gabungPortal, BATAS_KUERI_PORTAL, batasHariCustomer, validasiDataMinta, validasiPutus, validasiFotoBanyak,
-  MAKS_HARI_TAUTAN, MAKS_PERANGKAT, SIMPAN_AKSES_HARI,
+  MAKS_HARI_TAUTAN, MAKS_PERANGKAT, SIMPAN_AKSES_HARI, MAKS_CATATAN_TOLAK,
 } from "./logika-kontainer.js";
 
 const HARI = 86400_000, KODE_MENIT = 10, MAKS_COBA = 5, MAKS_KIRIM = 20;
@@ -128,7 +128,7 @@ export const tautanDaftar = fn("admin", "tautandaftar", 30, async () => {
       const d = x.data(), kedaluwarsa = ms(d.kedaluwarsa);
       return {
         id: x.id, tipe: d.tipe, sasaran: d.sasaran, label: d.label, dibuatAt: ms(d.dibuatAt), dibuatOlehNama: d.dibuatOlehNama || "", kedaluwarsa,
-        status: d.dicabut === true ? "dicabut" : kedaluwarsa <= nowMs ? "lewat" : "aktif", perangkatN: (d.perangkat || []).length, dibukaN: d.dibukaN || 0, dibukaAt: ms(d.dibukaAt), koreksiN: d.koreksiN || 0,
+        status: d.dicabut === true ? "dicabut" : kedaluwarsa <= nowMs ? "lewat" : "aktif", perangkatN: (d.perangkat || []).length, dibukaN: d.dibukaN || 0, dibukaAt: ms(d.dibukaAt), koreksiN: d.koreksiN || 0, tolakLebihN: d.tolakLebihN || 0,
       };
     }),
     permintaan: ps.docs.map((x) => {
@@ -174,13 +174,27 @@ const penuh = () => tolakAkses("permission-denied", "batas-perangkat", "tautan s
 // Catatan akses: kegagalan tulis tidak boleh menggagalkan baca.
 async function catatAkses(req, t, h, hasil, baru = false) {
   try {
-    const log = db.collection("aksesTautan");
-    // Penolakan berulang dicatat sekali per menit per perangkat, agar tidak menenggelamkan catatan lain.
-    await (hasil === "ditolak" ? log.doc(`${t.kunci.slice(0, 32)}_${h.slice(0, 32)}_${Math.floor(Date.now() / 60_000)}`) : log.doc()).set({
+    const isi = {
       tautanId: t.kunci, sasaran: t.sasaran, label: t.label, hasil, baru, perangkat: jenisPerangkat(req.rawRequest.headers["user-agent"]), tanda: h.slice(0, 6),
       ip: ipKlien(req), waktu: sekarang(), hapusPada: Timestamp.fromMillis(Date.now() + SIMPAN_AKSES_HARI * HARI),
-    });
+    };
+    await (hasil === "ditolak" ? catatTolak(t, h, isi) : db.collection("aksesTautan").doc().set(isi));
   } catch (e) { console.error("catat akses", e.message); }
+}
+// Penolakan: sekali per menit per perangkat, paling banyak MAKS_CATATAN_TOLAK per tautan per hari WIB; selebihnya hanya dihitung.
+async function catatTolak(t, h, isi) {
+  const tref = db.doc(`tautan/${t.kunci}`), lebih = { tolakLebihN: FieldValue.increment(1) };
+  // Kuota hari ini hanya bisa naik, jadi salinan yang sudah penuh cukup dipercaya: banjir tidak berebut transaksi.
+  if (t.tolakHari === wib().tgl && t.tolakHariN >= MAKS_CATATAN_TOLAK) return tref.update(lebih);
+  const ref = db.doc(`aksesTautan/${t.kunci.slice(0, 32)}_${h.slice(0, 32)}_${Math.floor(Date.now() / 60_000)}`);
+  await db.runTransaction(async (tx) => {
+    const [s, l] = [await tx.get(tref), await tx.get(ref)];
+    if (!s.exists || l.exists) return;
+    const hari = wib().tgl, n = s.data().tolakHari === hari ? s.data().tolakHariN : 0;
+    if (n >= MAKS_CATATAN_TOLAK) return void tx.update(tref, lebih);
+    tx.set(ref, isi);
+    tx.update(tref, { tolakHari: hari, tolakHariN: n + 1 });
+  });
 }
 // Daftarkan perangkat dalam transaksi (dua pembukaan serentak tidak boleh melewati batas). Hasil: true bila baru terdaftar.
 async function daftarkan(req, t, h) {
