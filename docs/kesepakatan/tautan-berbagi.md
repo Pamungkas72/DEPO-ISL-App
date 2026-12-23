@@ -23,6 +23,8 @@ Status: **disetujui pemilik, 22 Des 2026**. Menggantikan bagian akun, Perpanjang
 | Peramban mode privat / data situs dihapus | Terhitung perangkat baru |
 | Token salah, kedaluwarsa, dicabut | Jawaban "tidak bisa dibuka" yang sama |
 
+Pelindung biaya (App Check, ringkasan 15 menit, batas buka, saklar darurat, batas catatan penolakan): `pelindung-biaya-tautan.md`.
+
 ## Keputusan terbuka
 - **Penyedia email** (pertanyaan #38 rancangan). `functions/email.js` adalah lapisan yang bisa diganti: pilih penyedia, tambah adaptornya di situ, simpan kuncinya di Secret Manager, set `EMAIL_PENYEDIA`. Diuji dengan tiruan/emulator saja.
 - Kirim report **terjadwal** otomatis belum dibangun.

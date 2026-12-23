@@ -7,6 +7,11 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { sha256 } from '../../functions/logika.js';
 
+// Alamat tiruan: batas yang sudah terlampaui diingat di memori fungsi, jadi membersihkan batas laju juga berganti alamat.
+let ip = '10.0.0.1', nIp = 1;
+const gantiIp = () => { ip = `10.${process.pid % 250}.0.${++nIp}`; };
+// Emulator menerima token App Check tanpa tanda tangan (hanya di emulator).
+const APPCHECK = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${Buffer.from('{"sub":"demo"}').toString('base64url')}.x`;
 const P = 'demo-depo-isl', FN = `http://127.0.0.1:5001/${P}/asia-southeast2`, AUTH = 'http://127.0.0.1:9099';
 initializeApp({ projectId: P, storageBucket: `${P}.appspot.com` });
 const db = getFirestore();
@@ -28,6 +33,7 @@ async function tautan(customerId, u) {
 async function panggil(nama, data, u) {
   if (PORTAL.includes(nama) && !('perangkat' in data)) data = { perangkat: DEV, ...data };
   const h = { 'content-type': 'application/json' }; if (u) h.authorization = `Bearer ${u.token}`;
+  h['x-firebase-appcheck'] = APPCHECK; h['x-forwarded-for'] = ip;
   const r = await fetch(`${FN}/${nama}`, { method: 'POST', headers: h, body: JSON.stringify({ data }) });
   const j = await r.json(); return { status: r.status, hasil: j.result, galat: j.error && j.error.status, pesan: j.error && j.error.message };
 }

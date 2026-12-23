@@ -1,6 +1,6 @@
 # Pekerjaan terbuka DEPO ISL (daftar induk)
 
-**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **22 Des 2026, malam**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **23 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
 ## Cara memakai
 - **Pemilik:** buka sesi baru di repo ini, lalu tulis "lanjutkan" atau sebut nomor (mis. "kerjakan B2").
@@ -33,6 +33,8 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 - Zona tanpa geometri: cukup jarak dan nama zona dari `DI_LUAR_ZONA`.
 - Kontrak terbaru ada di repo ISL HUB, `kontrak-fungsi-absen-depo.md` bagian "Penyelarasan": salin ke sini.
 - Di ISL HUB masih terbuka: halaman HRD setengah jadi, tinjauan keamanan, uji alur HTTP penuh. Belum rilis, jadi absen DEPO belum boleh dinyalakan.
+
+**A4. Pelindung biaya tautan publik** (23 Des 2026): 🔨 selesai di branch `claude/eager-planck-szv1wv`, di atas [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29) (belum digabung). Acuan `pelindung-biaya-tautan.md`. Langkah berikut: gabungkan #29 lalu PR ini; 👤 App Check sebelum deploy fungsi (`docs/keamanan/tugas-pemilik.md`).
 
 ## B. Belum dibangun (urutan keputusan pemilik, 22 Des)
 | No | Pekerjaan | Status | Acuan | Langkah berikut |

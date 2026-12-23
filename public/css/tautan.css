@@ -71,6 +71,7 @@ body.beranda-aktif .frame.hp .tl-bungkus{display:grid;grid-template-columns:repe
 body.beranda-aktif #tl-md input:not([type=checkbox]),body.beranda-aktif #tl-md textarea,body.beranda-aktif #tl-md select{background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:0 12px}
 body.beranda-aktif #tl-md textarea{padding:10px 12px}
 body.beranda-aktif .tl-ingat{padding:12px 14px;font-size:13px;color:var(--wn)}
+body.beranda-aktif .tl-saklar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 body.beranda-aktif #tl-md .dlg{max-height:calc(100dvh - 32px);overflow:auto}
 body.beranda-aktif #tl-md form{display:flex;flex-direction:column;gap:6px}
 body.beranda-aktif #tl-md select,body.beranda-aktif #tl-md input:not([type=checkbox]),body.beranda-aktif #tl-md textarea{width:100%;min-height:44px}

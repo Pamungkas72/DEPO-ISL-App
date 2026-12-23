@@ -6,6 +6,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
+// Alamat tiruan: batas yang sudah terlampaui diingat di memori fungsi, jadi membersihkan batas laju juga berganti alamat.
+let ip = '10.0.0.1', nIp = 1;
+const gantiIp = () => { ip = `10.${process.pid % 250}.0.${++nIp}`; };
+// Emulator menerima token App Check tanpa tanda tangan (hanya di emulator).
+const APPCHECK = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${Buffer.from('{"sub":"demo"}').toString('base64url')}.x`;
 const P = 'demo-depo-isl', FN = `http://127.0.0.1:5001/${P}/asia-southeast2`, AUTH = 'http://127.0.0.1:9099';
 initializeApp({ projectId: P });
 const db = getFirestore();
@@ -20,11 +25,12 @@ async function daftar(role) {
 }
 async function panggil(nama, data, u) {
   const h = { 'content-type': 'application/json' }; if (u) h.authorization = `Bearer ${u.token}`;
+  h['x-firebase-appcheck'] = APPCHECK; h['x-forwarded-for'] = ip;
   const r = await fetch(`${FN}/${nama}`, { method: 'POST', headers: h, body: JSON.stringify({ data }) });
   const j = await r.json(); return { hasil: j.result, galat: j.error && j.error.status, alasan: j.error?.details?.alasan, rinci: j.error?.details };
 }
 const ok = (r) => { assert.equal(r.galat, undefined, `${r.galat} ${r.alasan || ''}`); assert.equal(r.hasil.ok, true); return r.hasil; };
-const bersih = (k) => db.recursiveDelete(db.collection(k));
+const bersih = (k) => { if (k === 'batasLaju') gantiIp(); return db.recursiveDelete(db.collection(k)); };
 const buka = (t, p, lain = {}) => panggil('tautanBaca', { token: t.token, perangkat: p, ...lain });
 const email = async (kepada) => (await db.collection('emailTiruan').where('kepada', '==', kepada).get()).docs.map((d) => d.data()).sort((a, b) => a.waktu.toMillis() - b.waktu.toMillis());
 const tokenDari = (e) => ({ token: e.teks.match(/\/lihat#([A-Za-z0-9_-]{43})/)[1] });

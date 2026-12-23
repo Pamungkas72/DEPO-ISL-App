@@ -41,9 +41,9 @@ test('kunci dinamis kamus lengkap (status, arah, isi, sisi, lama, req, kolom Exc
   for (const d of daftar) assert.ok(K.id['lihat.' + d] && K.en['lihat.' + d], d);
   for (const c of KOLOM) for (const x of ['xl.' + c.kunci, 'xl.ket.' + c.kunci]) assert.ok(K.id['lihat.' + x] && K.en['lihat.' + x], x);
 });
-test('HTML: noindex, tanpa referrer, tanpa skrip inline, tanpa atribut on*, hanya skrip sendiri', () => {
+test('HTML: noindex, referrer hanya asal, tanpa skrip inline, tanpa atribut on*, hanya skrip sendiri', () => {
   assert.match(HTML, /<meta name="robots" content="noindex,nofollow"/);
-  assert.match(HTML, /<meta name="referrer" content="no-referrer"/);
+  assert.match(HTML, /<meta name="referrer" content="strict-origin"/);
   assert.doesNotMatch(HTML, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(HTML, /<script(?![^>]*\bsrc=)[^>]*>/i);
   for (const m of HTML.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)) assert.doesNotMatch(m[1], /^(https?:)?\/\//, m[1]);
@@ -285,4 +285,24 @@ test('alasan galat server, penanda perangkat, filter importir', () => {
   const d = [{ pemilik: 'PT Beta', kelompok: 'depo' }, { pemilik: 'PT Alfa', kelompok: 'depo' }, { pemilik: '', kelompok: 'depo' }, { pemilik: 'PT Beta', kelompok: 'depo' }];
   assert.deepEqual(L.daftarImportir(d), ['PT Alfa', 'PT Beta']);
   assert.equal(L.saring(d, { ...L.filterKosong(), im: 'PT Beta' }, 14).length, 2);
+});
+
+// ---- pelindung biaya (docs/kesepakatan/pelindung-biaya-tautan.md) ----
+test('galat saklar dan App Check punya pesan sendiri, bukan "tautan tidak berlaku"', () => {
+  assert.equal(L.jenisGalat({ code: 'functions/unavailable', details: { alasan: 'saklar' } }), 'saklar');
+  assert.equal(L.jenisGalat({ code: 'functions/unauthenticated' }), 'verifikasi');
+  for (const k of ['lihat.galat.saklar', 'lihat.galat.verifikasi']) assert.ok(K.id[k] && K.en[k], k);
+});
+test('App Check: dipasang di halaman tautan, CSP /lihat mengizinkan reCAPTCHA tanpa melonggarkan halaman lain', () => {
+  const api = readFileSync('public/js/lihat-api.js', 'utf8');
+  assert.match(api, /initializeAppCheck\(app, /);
+  assert.match(api, /ReCaptchaEnterpriseProvider\(KUNCI_APPCHECK\)/);
+  const fb = JSON.parse(readFileSync('firebase.json', 'utf8')).hosting.headers;
+  const csp = (h, n) => h.headers.find((x) => x.key === 'Content-Security-Policy').value.split(';').map((s) => s.trim()).find((s) => s.startsWith(n + ' '));
+  const lihat = fb.find((h) => h.source === '/lihat{,.html}');
+  assert.match(csp(lihat, 'script-src'), /https:\/\/www\.google\.com\/recaptcha\//);
+  assert.match(csp(lihat, 'frame-src'), /recaptcha/);
+  assert.match(csp(lihat, 'connect-src'), /content-firebaseappcheck\.googleapis\.com/);
+  assert.doesNotMatch(csp(lihat, 'script-src'), /unsafe-inline|unsafe-eval/);
+  assert.doesNotMatch(csp(fb[0], 'script-src'), /recaptcha/);
 });

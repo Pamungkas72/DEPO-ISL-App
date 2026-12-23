@@ -242,12 +242,13 @@ export function namaBerkasZip(urutKontainer, k, jenis, i, { sisi = "", judul = "
 }
 
 // Kode galat Firebase -> jenis pesan. not-found = satu pesan generik (tidak membedakan sebab).
-const ALASAN = ["batas-perangkat", "perlu-kode", "kode-salah", "kode-habis", "email-belum-aktif", "kirim-gagal", "perangkat"];
+const ALASAN = ["batas-perangkat", "perlu-kode", "kode-salah", "kode-habis", "email-belum-aktif", "kirim-gagal", "perangkat", "saklar"];
 export function jenisGalat(e) {
   const alasan = e && e.details && e.details.alasan;
   if (ALASAN.includes(alasan)) return alasan === "perangkat" ? "umum" : alasan;
   const c = String((e && e.code) || "").replace("functions/", "");
-  if (["not-found", "invalid-argument", "permission-denied", "unauthenticated", "failed-precondition"].includes(c)) return "tidakberlaku";
+  if (c === "unauthenticated") return "verifikasi"; // App Check menolak: bukan salah tautannya
+  if (["not-found", "invalid-argument", "permission-denied", "failed-precondition"].includes(c)) return "tidakberlaku";
   if (c === "resource-exhausted") return "terlalu";
   if (["unavailable", "deadline-exceeded"].includes(c) || (e && /network|fetch/i.test(e.message || ""))) return "jaringan";
   return "umum";
