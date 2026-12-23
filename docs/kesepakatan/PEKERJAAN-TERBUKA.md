@@ -90,4 +90,4 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## F. Sudah tayang (jangan dibangun ulang)
 Login satu portal, Beranda, dan halaman Kontainer v1 tayang di https://depo-isl-1.web.app (PR #27, 22 Des); menurut sesi deploy, 27 fungsi menjawab, tetapi alur dengan akun asli belum diuji (D1). Rincian: `progres-halaman-kontainer.md`, `progres-depo-isl.md`.
 
-Temuan keamanan terbuka di `main`: 1 tinggi, 2 sedang, 7 rendah (`docs/keamanan/temuan-terbuka.md`). Setelah PR #29 dan perbaikan #18 tergabung: 1 tinggi, 2 sedang, 11 rendah.
+Temuan keamanan terbuka di `main`: 1 tinggi, 2 sedang, 7 rendah (`docs/keamanan/temuan-terbuka.md`). Setelah PR #29 dan perbaikan #18 tergabung: 1 tinggi, 2 sedang, 12 rendah.
