@@ -34,7 +34,7 @@ function toast(teks, ms = 4000) {
   const e = $("lh-toast"); e.textContent = teks; e.classList.add("is-ada");
   clearTimeout(toast.w); toast.w = setTimeout(() => e.classList.remove("is-ada"), ms);
 }
-const pesanGalat = (e, umum) => t(jenisGalat(e) === "terlalu" ? "lihat.galat.terlalu" : jenisGalat(e) === "jaringan" ? "lihat.galat.jaringan" : umum);
+const pesanGalat = (e, umum) => { const j = jenisGalat(e); return t(["terlalu", "jaringan", "saklar", "verifikasi"].includes(j) ? "lihat.galat." + j : umum); };
 
 // ---------- bagian halaman ----------
 function gambarKepala() {

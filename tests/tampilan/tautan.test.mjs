@@ -241,3 +241,29 @@ test("peramban English: halaman dan dialog tanpa teks Indonesia tersisa", opsi, 
   await page.click("[data-tl=tab][data-v=r]"); await periksa("permintaan"); await page.click("[data-tl=rtolak]"); await page.click("#tl-md [data-tl=rjok]"); await periksa("tolak");
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en"); await ctx.close();
 });
+
+test("peramban: tanda banyak percobaan dan saklar darurat; Admin Depo tanpa tombol buka, Kepala Depo membukanya (HP dan desktop, ID/EN)", opsi, async () => {
+  const fungsi = () => {
+    const dasar = fungsiTiruan(); let mati = true;
+    return async (n, d) => {
+      if (n === "tautanSaklarBuka") { mati = false; return { ok: true }; }
+      const r = await dasar(n, d);
+      if (n !== "tautanDaftar") return r;
+      return { ...r, saklar: { mati, n: 3000, ambang: 3000 }, tautan: r.tautan.map((x, i) => (i ? x : { ...x, banyakTolak: { tgl: "2026-12-22", n: 73 } })) };
+    };
+  };
+  for (const [lebar, hp] of [[1280, false], [390, true]]) {
+    const a = await buka({ role: "admin", uid: "u2", fungsi: fungsi(), lebar });
+    await keTautan(a.page, hp);
+    assert.match(await a.page.locator("#tl-al").innerText(), /Banyak percobaan: 73 \(22 Des\)/);
+    assert.match(await a.page.locator(".tl-saklar").innerText(), /melewati 3000 panggilan[\s\S]*Kepala Depo/);
+    assert.equal(await a.page.locator("[data-tl=skbuka]").count(), 0);
+    const h = await buka({ role: "head", uid: "u4", fungsi: fungsi(), lebar, bahasa: "en" });
+    await keTautan(h.page, hp);
+    assert.match(await h.page.locator("#tl-al").innerText(), /Many attempts: 73 \(22 Dec\)/);
+    await h.page.click("[data-tl=skbuka]"); await h.page.waitForSelector(".tl-saklar", { state: "detached" });
+    assert.ok(h.panggilan.some((x) => x[0] === "tautanSaklarBuka"));
+    assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual([...a.galat, ...h.galat], []); await a.ctx.close(); await h.ctx.close();
+  }
+});

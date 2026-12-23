@@ -32,7 +32,7 @@ export function tautanPost(k) { if (!k) return; const q = document.getElementByI
 async function muat() {
   if (S.memuat) return;
   const g = S.gen; S.memuat = true; S.galat = false;
-  try { const r = await api.tautanDaftar(); if (g === S.gen) S.data = { tautan: r.tautan || [], permintaan: r.permintaan || [], penerima: r.penerima || [], emailSiap: r.emailSiap === true }; }
+  try { const r = await api.tautanDaftar(); if (g === S.gen) S.data = { tautan: r.tautan || [], permintaan: r.permintaan || [], penerima: r.penerima || [], emailSiap: r.emailSiap === true, saklar: r.saklar || null }; }
   catch (e) { if (g === S.gen) S.galat = true; }
   if (g === S.gen) { S.memuat = false; C.render(); }
 }
@@ -54,7 +54,13 @@ const hitung = (k) => S.data.tautan.filter((x) => k === "all" || x.status === k)
 const baru = () => S.data.permintaan.filter((p) => p.status === "menunggu").length;
 const saring = () => { const q = S.q.toLowerCase().trim(); return S.data.tautan.filter((x) => (S.f === "all" || x.status === S.f) && (!q || (x.label + " " + jenis(x)).toLowerCase().includes(q))); };
 const pill = (s) => s === "aktif" ? `<span class="pill o">${t("tl.f.aktif")}</span>` : s === "lewat" ? `<span class="pill">${t("tl.f.lewat")}</span>` : `<span class="pill b">${t("tl.f.dicabut")}</span>`;
-const dibuka = (x) => `<span class="sub">${x.dibukaAt ? t("tl.akt.l", { n: x.dibukaN, tgl: tgl(x.dibukaAt) }) : t("tl.akt", { n: x.dibukaN })}</span><span class="sub">${alat(x)}</span>${x.koreksiN ? `<span class="pill w">${koreksi(x.koreksiN)}</span>` : ""}`;
+const dibuka = (x) => `<span class="sub">${x.dibukaAt ? t("tl.akt.l", { n: x.dibukaN, tgl: tgl(x.dibukaAt) }) : t("tl.akt", { n: x.dibukaN })}</span><span class="sub">${alat(x)}</span>${x.koreksiN ? `<span class="pill w">${koreksi(x.koreksiN)}</span>` : ""}${banyak(x)}`;
+// Percobaan perangkat ditolak melebihi batas catatan sehari.
+const banyak = (x) => x.banyakTolak ? `<span class="pill b" title="${esc(t("tl.banyak.ket"))}">${esc(t("tl.banyak", { n: x.banyakTolak.n, tgl: tgl(Date.parse(x.banyakTolak.tgl + "T00:00:00+07:00")) }))}</span>` : "";
+const saklar = () => {
+  const s = S.data.saklar;
+  return s && s.mati ? `<div class="pn tl-ingat tl-saklar" role="alert"><span>${t("tl.sk.isi", { n: s.ambang })}</span>${C.rank() >= 3 ? `<button class="bt s p" data-tl="skbuka"${S.sibuk ? " disabled" : ""}>${t("tl.sk.buka")}</button>` : `<span>${t("tl.sk.head")}</span>`}</div>` : "";
+};
 const aksi = (x) => x.status !== "aktif" ? `<div class="tl-acts"><span class="sub el">${t("tl.mati")}</span></div>`
   : `<div class="tl-acts"><button class="bt s dg" data-tl="cb" data-v="${esc(x.id)}">${ic("x")}${t("tl.cabut")}</button></div>`;
 
@@ -63,7 +69,7 @@ function daftar() {
   const V = saring();
   if (!V.length) return `<div class="empty pn">${t(S.data.tautan.length ? "tl.kosong" : "tl.kosong.baru")}${S.q || S.f !== "all" ? `<br><br><button class="bt s" data-tl="reset">${t("tl.reset")}</button>` : ""}</div>`;
   if (C.hp()) return `<div class="tl-cards">${V.map((x) => `<div class="tl-card${x.status !== "aktif" ? " mut" : ""}"><div class="tl-r"><b class="el">${esc(x.label)}</b>${pill(x.status)}</div><div class="sub el">${esc(jenis(x))}</div>
-<div class="tl-mg"><div><span>${t("tl.th.dibuat")}</span><b class="el">${tgl(x.dibuatAt)}</b><small class="el">${esc(x.dibuatOlehNama)}</small></div><div><span>${t("tl.th.sampai")}</span><b class="el">${tgl(x.kedaluwarsa)}</b><small class="el${mepet(x) ? " wr" : ""}">${sisa(x)}</small></div><div><span>${t("tl.mg.dibuka")}</span><b class="el">${x.dibukaN}×</b><small class="el">${alat(x)}${x.koreksiN ? " · " + koreksi(x.koreksiN) : ""}</small></div></div>${aksi(x)}</div>`).join("")}</div>`;
+<div class="tl-mg"><div><span>${t("tl.th.dibuat")}</span><b class="el">${tgl(x.dibuatAt)}</b><small class="el">${esc(x.dibuatOlehNama)}</small></div><div><span>${t("tl.th.sampai")}</span><b class="el">${tgl(x.kedaluwarsa)}</b><small class="el${mepet(x) ? " wr" : ""}">${sisa(x)}</small></div><div><span>${t("tl.mg.dibuka")}</span><b class="el">${x.dibukaN}×</b><small class="el">${alat(x)}${x.koreksiN ? " · " + koreksi(x.koreksiN) : ""}</small></div></div>${x.banyakTolak ? `<div>${banyak(x)}</div>` : ""}${aksi(x)}</div>`).join("")}</div>`;
   return `<div class="tl-tbw"><table class="tl-tb"><thead><tr><th>${t("tl.th.cu")}</th><th>${t("tl.th.dibuat")}</th><th>${t("tl.th.sampai")}</th><th>${t("tl.th.akt")}</th><th>${t("tl.th.st")}</th><th></th></tr></thead><tbody>${V.map((x) => `<tr class="${x.status !== "aktif" ? "mut" : ""}"><td><b class="el">${esc(x.label)}</b><div class="sub el">${esc(jenis(x))}</div></td><td>${tgl(x.dibuatAt, true)}<div class="sub el">${esc(x.dibuatOlehNama)}</div></td><td>${tgl(x.kedaluwarsa, true)}<div class="sub${mepet(x) ? " wr" : ""}">${sisa(x)}</div></td><td><div class="tl-akt">${dibuka(x)}</div></td><td>${pill(x.status)}</td><td>${x.status === "aktif" ? aksi(x) : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -109,7 +115,7 @@ export function tautanHtml() {
   else if (!S.data) isiHal = `<div class="empty pn" role="status">${t("tl.memuat")}</div>`;
   else {
     const nb = baru(), tabs = [["l", "tl.tab.l", t("tl.tab.aktif", { n: hitung("aktif") })], ["p", "tl.tab.p", ""], ["a", "tl.tab.a", ""], ["r", "tl.tab.r", nb ? t("tl.tab.baru", { n: nb }) : ""]];
-    isiHal = `<div class="tl-tabs" role="tablist" aria-label="${esc(t("tl.tab.aria"))}">${tabs.map((x) => `<button role="tab" data-tl="tab" data-v="${x[0]}" aria-selected="${S.tab === x[0]}">${t(x[1])}${x[2] ? `<small>${x[2]}</small>` : ""}</button>`).join("")}</div>`
+    isiHal = saklar() + `<div class="tl-tabs" role="tablist" aria-label="${esc(t("tl.tab.aria"))}">${tabs.map((x) => `<button role="tab" data-tl="tab" data-v="${x[0]}" aria-selected="${S.tab === x[0]}">${t(x[1])}${x[2] ? `<small>${x[2]}</small>` : ""}</button>`).join("")}</div>`
       + (S.tab === "r" ? permintaan() : S.tab === "p" ? penerima() : S.tab === "a" ? akses() : `<div class="tl-atb"><label class="tl-srch">${ic("se")}<input id="tl-q" type="search" placeholder="${esc(t("tl.cari"))}" aria-label="${esc(t("tl.cari"))}" value="${esc(S.q)}" autocomplete="off"></label><span class="tl-seg" role="group" aria-label="${esc(t("tl.f.aria"))}">${["aktif", "lewat", "dicabut", "all"].map((k) => `<button data-tl="f" data-v="${k}" aria-pressed="${S.f === k}">${t("tl.f." + k)} <small>${hitung(k)}</small></button>`).join("")}</span></div><div id="tl-al">${daftar()}</div><details class="tl-rule"><summary>${t("tl.aturan")}</summary><p>${t("tl.aturan.isi")}</p></details>`);
     if (S.tab === "a" && !S.akses) muatAkses();
   }
@@ -180,6 +186,7 @@ function klik(a, v) {
   else if (a === "reset") { S.q = ""; S.f = "all"; }
   else if (a === "muat") { S.galat = false; S.data = null; }
   else if (a === "akses") S.akses = null;
+  else if (a === "skbuka") return jalan(() => api.tautanSaklarBuka({}), t("tl.toast.sk"));
   else if (a === "ubah" || (a === "baru" && S.data)) {
     const x = a === "ubah" && v ? rek(v) : null;
     S.dlg = { j: "form", id: x ? x.id : "", v: { tipe: x ? x.tipe : "customer", customerId: x && x.tipe === "customer" ? x.customerIds[0] : (C.customers()[0] || {}).id || "", nama: x && x.tipe === "grup" ? x.label : "", customerIds: x && x.tipe === "grup" ? [...x.customerIds] : [], email: x ? x.email.join(", ") : "", bahasa: x ? x.bahasa : "id" } };

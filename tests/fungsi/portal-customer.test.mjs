@@ -8,6 +8,11 @@ import { getStorage } from 'firebase-admin/storage';
 import { sha256 } from '../../functions/logika.js';
 import { awalJendela, mundurBulan, wib, stempelWib } from '../../functions/logika-kontainer.js';
 
+// Alamat tiruan: batas yang sudah terlampaui diingat di memori fungsi, jadi membersihkan batas laju juga berganti alamat.
+let ip = '10.0.0.1', nIp = 1;
+const gantiIp = () => { ip = `10.${process.pid % 250}.0.${++nIp}`; };
+// Emulator menerima token App Check tanpa tanda tangan (hanya di emulator).
+const APPCHECK = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${Buffer.from('{"sub":"demo"}').toString('base64url')}.x`;
 const P = 'demo-depo-isl', FN = `http://127.0.0.1:5001/${P}/asia-southeast2`, AUTH = 'http://127.0.0.1:9099';
 initializeApp({ projectId: P, storageBucket: `${P}.appspot.com` });
 const db = getFirestore(), bucket = getStorage().bucket();
@@ -31,11 +36,12 @@ async function tautan(customerId) {
 async function panggil(nama, data, u) {
   if (PORTAL.includes(nama) && !('perangkat' in data)) data = { perangkat: DEV, ...data };
   const h = { 'content-type': 'application/json' }; if (u) h.authorization = `Bearer ${u.token}`;
+  h['x-firebase-appcheck'] = APPCHECK; h['x-forwarded-for'] = ip;
   const r = await fetch(`${FN}/${nama}`, { method: 'POST', headers: h, body: JSON.stringify({ data }) });
   const j = await r.json(); return { status: r.status, hasil: j.result, galat: j.error && j.error.status, pesan: j.error && j.error.message };
 }
 const ok = (r) => { assert.equal(r.galat, undefined, `${r.galat}: ${r.pesan}`); assert.equal(r.hasil.ok, true); return r.hasil; };
-const bersihLaju = () => db.recursiveDelete(db.collection('batasLaju')); // batas laju per alamat dipakai bersama semua uji
+const bersihLaju = () => { gantiIp(); return db.recursiveDelete(db.collection('batasLaju')); }; // batas laju per alamat dipakai bersama semua uji
 const unggah = (path, isi, contentType) => bucket.file(path).save(isi, { contentType, resumable: false });
 const BERSAMA = { customerId: 'CUST_P1', consignee: 'PT Contoh Penerima', ukuran: 20, isi: 'FCL', arah: 'imp', seal: 'SL0001', nopolMasuk: 'B 1234 XYZ' };
 const hariIni = () => wib().tgl, bulanLalu = (b) => mundurBulan(hariIni(), b);
@@ -62,7 +68,9 @@ before(async () => {
 });
 after(bersihLaju);
 
-const lihat = async (token = T.token, id) => ok(await panggil('tautanBaca', { token, ...(id ? { id } : {}) }));
+// Daftar disimpan 15 menit per tautan; uji yang mengubah data membuangnya dulu.
+const basi = (token) => db.doc(`tautan/${sha256(token)}/ringkasan/daftar`).delete();
+const lihat = async (token = T.token, id) => (await basi(token), ok(await panggil('tautanBaca', { token, ...(id ? { id } : {}) })));
 const ids = (r) => r.kontainer.map((k) => k.id);
 const tglKe = async (token = T.token) => (await lihat(token)).batasMulai;
 
@@ -89,14 +97,14 @@ test('tautanBaca: rencana masuk tidak dikirim, terpotong salah, batasHari dari c
   } finally { await ref.update({ batasHari: FieldValue.delete() }); }
   assert.equal((await lihat()).batasHari, 14);
 });
-test('tautanBaca dengan id: hanya kontainer itu (tanpa memuat daftar), struktur lain tetap; batas laju per token 300/jam', async () => {
+test('tautanBaca dengan id: hanya kontainer itu (tanpa memuat daftar), struktur lain tetap; rincian punya jatah sendiri 120/jam', async () => {
   await bersihLaju();
   const r = await lihat(T.token, K.keluar2);
   assert.deepEqual(r.kontainer.map((k) => k.id), [K.keluar2]); assert.equal(r.rincian.id, K.keluar2); assert.equal(r.terpotong, false);
   for (const f of ['customer', 'kedaluwarsa', 'batasMulai', 'permintaan', 'batasHari']) assert.ok(f in r, f);
   // batas per token: isi penghitung sampai penuh lewat dokumen batasLaju, lalu panggilan berikutnya ditolak
   const t = await tautan('CUST_P2');
-  await db.collection('batasLaju').doc(sha256(`tb:${sha256(t.token)}`)).set({ n: 300, mulai: Date.now(), hapusPada: Timestamp.fromMillis(Date.now() + 7200_000) });
+  await db.collection('batasLaju').doc(sha256(`tbb:${sha256(t.token)}`)).set({ n: 30, mulai: Date.now(), hapusPada: Timestamp.fromMillis(Date.now() + 7200_000) });
   assert.equal((await panggil('tautanBaca', { token: t.token })).galat, 'RESOURCE_EXHAUSTED');
   assert.equal(ok(await panggil('tautanBaca', { token: T.token })).ok, true); // token lain tidak terpengaruh
   await bersihLaju();
@@ -212,7 +220,7 @@ test('tautanDaftar: admin ke atas saja, bentuk sesuai kontrak, tanpa token asli'
     const r = ok(await panggil('tautanDaftar', {}, u)), tx = JSON.stringify(r);
     for (const x of [a, b, c, T]) assert.equal(tx.includes(x.token), false); // token asli tidak pernah tersimpan atau dikirim
     const la = r.tautan.find((x) => x.id === a.id), lb = r.tautan.find((x) => x.id === b.id), lc = r.tautan.find((x) => x.id === c.id);
-    assert.deepEqual(Object.keys(la).sort(), ['dibukaAt', 'dibukaN', 'dibuatAt', 'dibuatOlehNama', 'id', 'kedaluwarsa', 'koreksiN', 'label', 'perangkatN', 'sasaran', 'status', 'tipe'].sort());
+    assert.deepEqual(Object.keys(la).sort(), ['dibukaAt', 'dibukaN', 'dibuatAt', 'dibuatOlehNama', 'id', 'kedaluwarsa', 'koreksiN', 'banyakTolak', 'label', 'perangkatN', 'sasaran', 'status', 'tipe'].sort());
     assert.equal(la.label, 'PT Contoh Portal'); assert.equal(la.status, 'aktif'); assert.equal(la.dibuatOlehNama, admin.nama); assert.equal(la.perangkatN, 1);
     assert.equal(lb.status, 'dicabut'); assert.equal(lc.status, 'lewat'); assert.equal(lc.label, 'PT Contoh Lain');
     assert.ok(r.penerima.some((x) => x.id === 'c_CUST_P1' && x.email[0] === 'pic@contoh.test'));

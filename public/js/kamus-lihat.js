@@ -352,6 +352,8 @@ export const KAMUS_LIHAT = {
     "lihat.galat.jaringan": "Tidak ada koneksi. Periksa jaringan lalu coba lagi.",
     "lihat.galat.terlalu": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
     "lihat.galat.umum": "Terjadi kendala. Coba lagi sebentar lagi.",
+    "lihat.galat.saklar": "Halaman ini sedang dihentikan sementara. Coba lagi besok, atau hubungi admin depo.",
+    "lihat.galat.verifikasi": "Pemeriksaan keamanan peramban gagal. Muat ulang halaman, atau coba peramban lain tanpa pemblokir iklan.",
   },
   en: {
     "lihat.judul": "Your containers — PT Indo Sukses Logistik",
@@ -694,5 +696,7 @@ export const KAMUS_LIHAT = {
     "lihat.galat.jaringan": "No connection. Check your network and try again.",
     "lihat.galat.terlalu": "Too many attempts. Please try again in a few minutes.",
     "lihat.galat.umum": "Something went wrong. Please try again shortly.",
+    "lihat.galat.saklar": "This page is temporarily paused. Please try again tomorrow, or contact the depot admin.",
+    "lihat.galat.verifikasi": "The browser security check failed. Reload the page, or try another browser without an ad blocker.",
   },
 };
