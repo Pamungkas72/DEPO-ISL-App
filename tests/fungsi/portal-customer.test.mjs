@@ -212,7 +212,7 @@ test('tautanDaftar: admin ke atas saja, bentuk sesuai kontrak, tanpa token asli'
     const r = ok(await panggil('tautanDaftar', {}, u)), tx = JSON.stringify(r);
     for (const x of [a, b, c, T]) assert.equal(tx.includes(x.token), false); // token asli tidak pernah tersimpan atau dikirim
     const la = r.tautan.find((x) => x.id === a.id), lb = r.tautan.find((x) => x.id === b.id), lc = r.tautan.find((x) => x.id === c.id);
-    assert.deepEqual(Object.keys(la).sort(), ['dibukaAt', 'dibukaN', 'dibuatAt', 'dibuatOlehNama', 'id', 'kedaluwarsa', 'koreksiN', 'label', 'perangkatN', 'sasaran', 'status', 'tipe'].sort());
+    assert.deepEqual(Object.keys(la).sort(), ['dibukaAt', 'dibukaN', 'dibuatAt', 'dibuatOlehNama', 'id', 'kedaluwarsa', 'koreksiN', 'label', 'perangkatN', 'sasaran', 'status', 'tipe', 'tolakLebihN'].sort());
     assert.equal(la.label, 'PT Contoh Portal'); assert.equal(la.status, 'aktif'); assert.equal(la.dibuatOlehNama, admin.nama); assert.equal(la.perangkatN, 1);
     assert.equal(lb.status, 'dicabut'); assert.equal(lc.status, 'lewat'); assert.equal(lc.label, 'PT Contoh Lain');
     assert.ok(r.penerima.some((x) => x.id === 'c_CUST_P1' && x.email[0] === 'pic@contoh.test'));

@@ -185,6 +185,38 @@ test('catatan akses: pembukaan dan penolakan, 30 hari, Admin ke atas', async () 
   assert.ok(Math.abs(d.hapusPada.toMillis() - Date.now() - 30 * 86400_000) < 60_000);
 });
 
+const tolakan = async (t) => (await db.collection('aksesTautan').where('tautanId', '==', t.id).get()).docs.filter((d) => d.data().hasil === 'ditolak').length;
+const dokTautan = async (t) => (await db.doc(`tautan/${t.id}`).get()).data();
+const asing = (i) => `asing${i}`.padEnd(43, 'z'); // penanda perangkat berganti di tiap panggilan
+const hariWib = (geser = 0) => new Date(Date.now() + 7 * 3600_000 + geser * 86400_000).toISOString().slice(0, 10);
+
+test('penolakan: 50 catatan per tautan per hari WIB, selebihnya hanya dihitung; Admin melihat jumlahnya', async () => {
+  const t = await buat('c_TB_A');
+  ok(await buka(t, dev('a'))); ok(await buka(t, dev('b')));
+  for (let i = 0; i < 53; i++) assert.equal((await buka(t, asing(i))).alasan, 'batas-perangkat', String(i));
+  assert.equal(await tolakan(t), 50);
+  let d = await dokTautan(t);
+  assert.deepEqual([d.tolakHari, d.tolakHariN, d.tolakLebihN, d.perangkat.length], [hariWib(), 50, 3, 2]);
+  ok(await buka(t, dev('a')));
+  const daftarTautan = async () => ok(await panggil('tautanDaftar', {}, admin)).tautan.find((x) => x.id === t.id);
+  assert.equal((await daftarTautan()).tolakLebihN, 3);
+  // Hari WIB berganti: dicatat lagi satu per satu; hitungan lama tetap.
+  await db.doc(`tautan/${t.id}`).update({ tolakHari: hariWib(-1) });
+  assert.equal((await buka(t, asing(100))).alasan, 'batas-perangkat');
+  d = await dokTautan(t);
+  assert.deepEqual([await tolakan(t), d.tolakHari, d.tolakHariN, d.tolakLebihN], [51, hariWib(), 1, 3]);
+});
+
+test('penolakan serentak tidak melewati batas catatan', async () => {
+  const t = await buat('c_TB_A');
+  ok(await buka(t, dev('a'))); ok(await buka(t, dev('b')));
+  await db.doc(`tautan/${t.id}`).update({ tolakHari: hariWib(), tolakHariN: 46 });
+  const r = await Promise.all(Array.from({ length: 10 }, (_, i) => buka(t, asing(i))));
+  assert.ok(r.every((x) => x.alasan === 'batas-perangkat'), JSON.stringify(r.map((x) => x.alasan)));
+  const d = await dokTautan(t);
+  assert.deepEqual([await tolakan(t), d.tolakHariN, d.tolakLebihN], [4, 50, 6]);
+});
+
 test('pembuatan serentak menyisakan tepat satu tautan aktif', async () => {
   const id = await simpan({ tipe: 'customer', customerId: 'TB_A', email: ['serentak@contoh.test'] });
   await Promise.all([buat(id), buat(id), buat(id)]);

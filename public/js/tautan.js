@@ -48,13 +48,14 @@ const galatT = (e) => e && e.alasan ? t("tl.e." + e.alasan) : t(({ "permission-d
 const jenis = (x) => t(x.tipe === "grup" ? "tl.jenis.grup" : "tl.jenis.customer");
 const alat = (x) => t("tl.alat", { n: x.perangkatN });
 const koreksi = (n) => n === 1 ? t("tl.koreksi.1") : t("tl.koreksi", { n });
+const banyak = (x) => x.tolakLebihN ? `<span class="pill b" title="${esc(t("tl.coba.ket", { n: x.tolakLebihN }))}">${t("tl.coba", { n: x.tolakLebihN })}</span>` : "";
 const sisa = (x) => { if (x.status === "dicabut") return t("tl.sisa.cabut"); if (x.status !== "aktif") return t("tl.sisa.lewat"); const n = sisaHari(x.kedaluwarsa); return n > 1 ? t("tl.sisa.n", { n }) : t(n === 1 ? "tl.sisa.besok" : "tl.sisa.hari"); };
 const mepet = (x) => x.status === "aktif" && sisaHari(x.kedaluwarsa) <= 1;
 const hitung = (k) => S.data.tautan.filter((x) => k === "all" || x.status === k).length;
 const baru = () => S.data.permintaan.filter((p) => p.status === "menunggu").length;
 const saring = () => { const q = S.q.toLowerCase().trim(); return S.data.tautan.filter((x) => (S.f === "all" || x.status === S.f) && (!q || (x.label + " " + jenis(x)).toLowerCase().includes(q))); };
 const pill = (s) => s === "aktif" ? `<span class="pill o">${t("tl.f.aktif")}</span>` : s === "lewat" ? `<span class="pill">${t("tl.f.lewat")}</span>` : `<span class="pill b">${t("tl.f.dicabut")}</span>`;
-const dibuka = (x) => `<span class="sub">${x.dibukaAt ? t("tl.akt.l", { n: x.dibukaN, tgl: tgl(x.dibukaAt) }) : t("tl.akt", { n: x.dibukaN })}</span><span class="sub">${alat(x)}</span>${x.koreksiN ? `<span class="pill w">${koreksi(x.koreksiN)}</span>` : ""}`;
+const dibuka = (x) => `<span class="sub">${x.dibukaAt ? t("tl.akt.l", { n: x.dibukaN, tgl: tgl(x.dibukaAt) }) : t("tl.akt", { n: x.dibukaN })}</span><span class="sub">${alat(x)}</span>${x.koreksiN ? `<span class="pill w">${koreksi(x.koreksiN)}</span>` : ""}${banyak(x)}`;
 const aksi = (x) => x.status !== "aktif" ? `<div class="tl-acts"><span class="sub el">${t("tl.mati")}</span></div>`
   : `<div class="tl-acts"><button class="bt s dg" data-tl="cb" data-v="${esc(x.id)}">${ic("x")}${t("tl.cabut")}</button></div>`;
 
@@ -62,7 +63,7 @@ const aksi = (x) => x.status !== "aktif" ? `<div class="tl-acts"><span class="su
 function daftar() {
   const V = saring();
   if (!V.length) return `<div class="empty pn">${t(S.data.tautan.length ? "tl.kosong" : "tl.kosong.baru")}${S.q || S.f !== "all" ? `<br><br><button class="bt s" data-tl="reset">${t("tl.reset")}</button>` : ""}</div>`;
-  if (C.hp()) return `<div class="tl-cards">${V.map((x) => `<div class="tl-card${x.status !== "aktif" ? " mut" : ""}"><div class="tl-r"><b class="el">${esc(x.label)}</b>${pill(x.status)}</div><div class="sub el">${esc(jenis(x))}</div>
+  if (C.hp()) return `<div class="tl-cards">${V.map((x) => `<div class="tl-card${x.status !== "aktif" ? " mut" : ""}"><div class="tl-r"><b class="el">${esc(x.label)}</b>${pill(x.status)}</div><div class="tl-r tl-jn"><span class="sub el">${esc(jenis(x))}</span>${banyak(x)}</div>
 <div class="tl-mg"><div><span>${t("tl.th.dibuat")}</span><b class="el">${tgl(x.dibuatAt)}</b><small class="el">${esc(x.dibuatOlehNama)}</small></div><div><span>${t("tl.th.sampai")}</span><b class="el">${tgl(x.kedaluwarsa)}</b><small class="el${mepet(x) ? " wr" : ""}">${sisa(x)}</small></div><div><span>${t("tl.mg.dibuka")}</span><b class="el">${x.dibukaN}×</b><small class="el">${alat(x)}${x.koreksiN ? " · " + koreksi(x.koreksiN) : ""}</small></div></div>${aksi(x)}</div>`).join("")}</div>`;
   return `<div class="tl-tbw"><table class="tl-tb"><thead><tr><th>${t("tl.th.cu")}</th><th>${t("tl.th.dibuat")}</th><th>${t("tl.th.sampai")}</th><th>${t("tl.th.akt")}</th><th>${t("tl.th.st")}</th><th></th></tr></thead><tbody>${V.map((x) => `<tr class="${x.status !== "aktif" ? "mut" : ""}"><td><b class="el">${esc(x.label)}</b><div class="sub el">${esc(jenis(x))}</div></td><td>${tgl(x.dibuatAt, true)}<div class="sub el">${esc(x.dibuatOlehNama)}</div></td><td>${tgl(x.kedaluwarsa, true)}<div class="sub${mepet(x) ? " wr" : ""}">${sisa(x)}</div></td><td><div class="tl-akt">${dibuka(x)}</div></td><td>${pill(x.status)}</td><td>${x.status === "aktif" ? aksi(x) : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }

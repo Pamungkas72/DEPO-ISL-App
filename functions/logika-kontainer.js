@@ -228,6 +228,8 @@ export function validasiBeritaAcara(data) {
 export const buatToken = () => randomBytes(32).toString("base64url"); // 43 karakter
 export const tokenSah = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{43}$/.test(t);
 export const MAKS_HARI_TAUTAN = 7, MAKS_PERANGKAT = 2, SIMPAN_AKSES_HARI = 30;
+// Catatan penolakan per tautan per hari WIB; selebihnya hanya dihitung (temuan keamanan #18).
+export const MAKS_CATATAN_TOLAK = 50;
 export const perangkatSah = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{32,64}$/.test(t);
 const emailSah = (e) => { const t = bersih(e, { maks: 120, nama: "email" }).toLowerCase(); return EMAIL.test(t) ? t : tolak("email penerima tidak sah"); };
 // Penerima report: satu kode customer (tanpa kode verifikasi) atau grup forwarder berisi beberapa kode customer (dengan kode).
