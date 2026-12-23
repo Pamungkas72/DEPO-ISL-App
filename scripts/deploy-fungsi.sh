@@ -11,8 +11,8 @@ catat() { echo "$*" | tee -a "$HASIL"; }
 mapfile -t SEMUA < <(grep -hoE '^export const [A-Za-z]+ = (fn|onCall)\(' functions/index.js functions/kontainer.js functions/tautan.js | awk '{print $3}')
 [ "${#SEMUA[@]}" -gt 0 ] || { catat "daftar fungsi kosong"; exit 1; }
 
-# Fungsi tautan publik mewajibkan App Check: tanpa kunci situs, semua tautan customer akan ditolak.
-! grep -q '^export const KUNCI_APPCHECK = "";' public/js/konfigurasi.js || { catat "KUNCI_APPCHECK kosong: selesaikan App Check dulu (docs/keamanan/tugas-pemilik.md)"; exit 1; }
+# Fungsi tautan publik mewajibkan App Check: halaman yang sudah tayang harus membawa kunci situs, kalau tidak semua tautan customer ditolak.
+curl -sf -m 30 "https://$PROYEK.web.app/js/konfigurasi.js" | grep -q '^export const KUNCI_APPCHECK = "..*";' || { catat "situs tayang belum memuat KUNCI_APPCHECK: selesaikan App Check dulu (docs/keamanan/tugas-pemilik.md)"; exit 1; }
 
 pasang() { npx firebase deploy --only "$(printf 'functions:%s,' "$@" | sed 's/,$//')" --non-interactive --project "$PROYEK"; }
 sisa=("${SEMUA[@]}")

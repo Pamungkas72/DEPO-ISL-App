@@ -180,7 +180,7 @@ test('unggah.js: tanpa teks UI Indonesia, tanpa getDownloadURL', () => {
   assert.doesNotMatch(src, /\b(gagal mengunggah|silakan|tidak dapat)\b/i);
 });
 
-test('firebase.json: CSP izinkan Storage tanpa unsafe-inline di script; Referrer-Policy no-referrer untuk /lihat', () => {
+test('firebase.json: CSP izinkan Storage tanpa unsafe-inline di script; Referrer-Policy strict-origin untuk /lihat', () => {
   const fb = JSON.parse(readFileSync('firebase.json', 'utf8'));
   const csp = fb.hosting.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
   const dir = (n) => csp.split(';').map((s) => s.trim()).find((s) => s.startsWith(n + ' '));
@@ -192,5 +192,5 @@ test('firebase.json: CSP izinkan Storage tanpa unsafe-inline di script; Referrer
   assert.ok(idx > 0, 'aturan /lihat harus sesudah aturan ** agar menang');
   const h = fb.hosting.headers[idx];
   assert.match(h.source, /^\/lihat\{,\.html\}$/);
-  assert.equal(h.headers.find((x) => x.key === 'Referrer-Policy').value, 'no-referrer');
+  assert.equal(h.headers.find((x) => x.key === 'Referrer-Policy').value, 'strict-origin'); // bukan no-referrer: kunci API App Check yang dibatasi per domain butuh Referer; token ada di #fragment
 });

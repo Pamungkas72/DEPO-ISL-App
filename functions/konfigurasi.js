@@ -4,7 +4,7 @@ export const ASAL_PORTAL = ["https://system-marketing-bd-isl-2026.web.app"]; // 
 export const ALAMAT_TAUTAN = "https://depo-isl-1.web.app/lihat";
 
 // Pelindung biaya tautan publik (docs/kesepakatan/pelindung-biaya-tautan.md).
-export const AMBANG_HARIAN = 3000; // panggilan per hari (WIB) sebelum saklar mati; bisa ditimpa field `ambang` di Firestore sistem/tautanPublik
+export const AMBANG_HARIAN = 5000; // satuan (±5 pembacaan) per hari WIB sebelum saklar mati; bisa ditimpa field `ambang` di Firestore sistem/tautanPublik
 export const BATAS_BUKA_JAM = 30; // buka daftar per tautan
 export const BATAS_RINCIAN_JAM = 120; // buka rincian satu kontainer per tautan
 export const BATAS_FOTO_JAM = 300; // unduh satu berkas per tautan

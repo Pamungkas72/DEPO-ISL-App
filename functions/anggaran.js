@@ -20,20 +20,29 @@ export async function keadaanSaklar() {
   const amb = a.exists ? a.data().ambang : null, d = h.exists ? h.data() : {};
   return { tgl, n: d.n || 0, mati: d.mati === true, ambang: Number.isInteger(amb) && amb > 0 ? amb : AMBANG_HARIAN };
 }
-// Dipanggil tiap permintaan publik sebelum menyentuh data: tolak bila saklar mati, selain itu hitung satu.
-export async function hitungPakai() {
-  if (!simpan || simpan.tgl !== wib().tgl || Date.now() - simpan.baca >= SEGAR_MS) simpan = { ...(await keadaanSaklar()), baca: Date.now() };
-  if (simpan.mati) throw jeda();
-  const tulis = (isi) => harian(simpan.tgl).set(isi, { merge: true }).catch((e) => console.error("saklar", e.message));
-  if (simpan.n >= simpan.ambang) {
-    simpan.mati = true;
-    console.error(`SAKLAR tautan publik mati: ${simpan.n} panggilan, ambang ${simpan.ambang}`);
-    await tulis({ mati: true, matiAt: sekarang() });
-    throw jeda();
+const tulisHarian = (tgl, isi) => harian(tgl).set(isi, { merge: true }).catch((e) => console.error("saklar", e.message));
+const muat = async () => { simpan = { ...(await keadaanSaklar()), baca: Date.now() }; };
+// Tolak bila saklar mati. Tidak menghitung apa pun: panggilan yang ditolak tidak boleh menulis atau menambah hitungan.
+export async function cekSaklar() {
+  if (!simpan || simpan.tgl !== wib().tgl || Date.now() - simpan.baca >= SEGAR_MS) await muat();
+  if (!simpan.mati && simpan.n >= simpan.ambang) {
+    await muat(); // Head mungkin baru membukanya lewat instans lain: baca ulang sebelum mematikan.
+    if (!simpan.mati && simpan.n >= simpan.ambang) {
+      simpan.mati = true;
+      console.error(`SAKLAR tautan publik mati: ${simpan.n} satuan, ambang ${simpan.ambang}`);
+      await tulisHarian(simpan.tgl, { mati: true, matiAt: sekarang() });
+    }
   }
-  simpan.n++;
-  await tulis({ n: FieldValue.increment(1) });
+  if (simpan.mati) throw jeda();
 }
+// Satu satuan kira-kira 5 pembacaan: tiap panggilan 1, ditambah menurut banyaknya dokumen yang dibaca.
+export async function pakai(satuan) {
+  if (satuan <= 0) return;
+  if (!simpan) await muat();
+  simpan.n += satuan;
+  await tulisHarian(simpan.tgl, { n: FieldValue.increment(satuan) });
+}
+export const satuanBaca = (dokumen) => Math.ceil(dokumen / 5);
 // Dibuka Head: hitungan hari ini diulang dari nol, jadi saklar mati lagi bila ambang terlampaui sekali lagi.
 export async function bukaSaklar(p) {
   await harian(wib().tgl).set({ n: 0, mati: false, dibukaOleh: p.uid, dibukaOlehNama: p.nama, dibukaAt: sekarang() }, { merge: true });

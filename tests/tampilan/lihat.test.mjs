@@ -41,9 +41,9 @@ test('kunci dinamis kamus lengkap (status, arah, isi, sisi, lama, req, kolom Exc
   for (const d of daftar) assert.ok(K.id['lihat.' + d] && K.en['lihat.' + d], d);
   for (const c of KOLOM) for (const x of ['xl.' + c.kunci, 'xl.ket.' + c.kunci]) assert.ok(K.id['lihat.' + x] && K.en['lihat.' + x], x);
 });
-test('HTML: noindex, tanpa referrer, tanpa skrip inline, tanpa atribut on*, hanya skrip sendiri', () => {
+test('HTML: noindex, referrer hanya asal, tanpa skrip inline, tanpa atribut on*, hanya skrip sendiri', () => {
   assert.match(HTML, /<meta name="robots" content="noindex,nofollow"/);
-  assert.match(HTML, /<meta name="referrer" content="no-referrer"/);
+  assert.match(HTML, /<meta name="referrer" content="strict-origin"/);
   assert.doesNotMatch(HTML, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(HTML, /<script(?![^>]*\bsrc=)[^>]*>/i);
   for (const m of HTML.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)) assert.doesNotMatch(m[1], /^(https?:)?\/\//, m[1]);

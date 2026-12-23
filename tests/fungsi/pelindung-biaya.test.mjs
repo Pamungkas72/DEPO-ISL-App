@@ -135,3 +135,18 @@ test('dokumen saklar tidak bisa dibaca atau ditulis klien', async () => {
     assert.equal(r.status, 403, metode);
   }
 });
+
+test('hitungan saklar: panggilan yang ditolak tidak menambah; unduhan banyak dihitung menurut dokumen yang dibaca', async () => {
+  const c = await kontainer('PBXU1000009'), t = await tautanBaru(), n = async () => (await hari().get()).data()?.n || 0;
+  await Promise.all(Array.from({ length: 9 }, (_, i) => c.collection('photos').add({ path: `containers/${c.id}/photos/foto000${i}.jpg`, arah: 'masuk', sisi: 'depan', urut: i, waktu: Timestamp.now(), dibatalkan: true })));
+  ok(await t.buka());
+  assert.equal(await n(), 2); // 1 panggilan + 1 untuk menyusun daftar
+  ok(await panggil('tautanFotoBanyak', { token: t.token, perangkat: dev('a'), ids: [c.id] }));
+  assert.equal(await n(), 5); // 1 panggilan + 10 dokumen
+  await db.doc(`batasLaju/${sha256(`tbb:${sha256(t.token)}`)}`).set({ n: 30, mulai: Date.now() });
+  assert.equal((await t.buka()).galat, 'RESOURCE_EXHAUSTED'); // ditolak Firestore: masih dihitung
+  const sesudah = await n();
+  for (let i = 0; i < 3; i++) assert.equal((await t.buka()).galat, 'RESOURCE_EXHAUSTED');
+  assert.equal(await n(), sesudah); // ditolak dari memori: tidak dihitung
+  await c.delete();
+});
