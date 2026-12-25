@@ -34,6 +34,8 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 - Kontrak terbaru ada di repo ISL HUB, `kontrak-fungsi-absen-depo.md` bagian "Penyelarasan": salin ke sini.
 - Di ISL HUB masih terbuka: halaman HRD setengah jadi, tinjauan keamanan, uji alur HTTP penuh. Belum rilis, jadi absen DEPO belum boleh dinyalakan.
 
+**Alat bantu Claude Code** (25 Des, branch `claude/modest-cray-nslibx`): Ponytail, unslop, dan EGM dipasang untuk sesi cloud lewat PR #32, menunggu digabung. ISL Hub: Ponytail setara, unslop dan EGM belum ada di sana saat diperiksa. Rincian: `docs/alat-claude.md`. Belum dicocokkan ke daftar ini: PR #29, #30, #31 (tautan berbagi) masih terbuka.
+
 ## B. Belum dibangun (urutan keputusan pemilik, 22 Des)
 | No | Pekerjaan | Status | Acuan | Langkah berikut |
 |---|---|---|---|---|
