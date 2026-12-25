@@ -9,7 +9,7 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 | Berkas | Isi | Status |
 |---|---|---|
 | `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
-| `portal-customer.html` | Portal customer tanpa login (tautan bertoken): kartu angka, grafik, filter, detail dengan foto/dokumen/kondisi + halaman Tautan aktif untuk Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
+| `portal-customer.html` | Portal customer tanpa login (tautan, kode verifikasi, 2 perangkat) + halaman Tautan berbagi untuk Admin | Draf 19 (25 Des 2026), disamakan dengan versi yang dibangun; menunggu revisi Ega |
 | `krani-laporan.html` | Layar HP Krani untuk laporan Krani (foto/dokumen/seal kurang, kerusakan) + tindak lanjut Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
 | `beranda-depo.html` | Beranda sistem depo untuk owner, admin pusat, kepala depo, admin depo (desain 2C, palet Navy Oranye): kartu angka, peta penumpukan, peringatan menurut peran, customer terbanyak, tren 14 hari. Acuan: `docs/kesepakatan/beranda-depo.md` | Draf 1 (20 Des 2026), menunggu revisi Ega per halaman |
 | `beranda-depo-usulan-info.html` | 3 usulan desain desktop beranda yang lebih kaya informasi (komposisi stok, top customer, stripping/stuffing, BA kerusakan; peta di bawah) | Menunggu pilihan Ega (21 Des 2026) |

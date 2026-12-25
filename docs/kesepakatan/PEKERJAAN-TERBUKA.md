@@ -1,6 +1,6 @@
 # Pekerjaan terbuka DEPO ISL (daftar induk)
 
-**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **23 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **25 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
 ## Cara memakai
 - **Pemilik:** buka sesi baru di repo ini, lalu tulis "lanjutkan" atau sebut nomor (mis. "kerjakan B2").
@@ -23,7 +23,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## A. Sedang berjalan (belum digabung ke `main`)
 | No | Pekerjaan | Status | Lokasi | Langkah berikut |
 |---|---|---|---|---|
-| A1 | **Portal customer tanpa login, Tautan berbagi (2 jenis, kode, 2 perangkat, 7 hari, catatan akses), layar Krani melapor** | 🔨 Kode dan uji selesai di satu branch; menunggu PR/gabung | Branch `claude/dreamy-goodall-xr9uw0` (memuat `claude/awesome-maxwell-puc30y`): `tautan-berbagi.md`, `portal-customer.md` | Gabungkan PR, deploy (`tugas-pemilik.md`), pilih penyedia email (#38), ubah portal ISL HUB (hapus "Daftar akun") |
+| A1 | **Portal customer tanpa login, Tautan berbagi, layar Krani melapor** | ✏️ Kode selesai; **pemilik meninjau dan merevisi prototipe** (25 Des) sebelum digabung | Branch `claude/brave-bell-ep58zs` (memuat PR #29 dan #31): `docs/prototipe/portal-customer.html`, `tautan-berbagi.md`, `portal-customer.md` | Terima revisi → terapkan ke prototipe dan kode → gabungkan (termasuk PR #30) → deploy. Setelah itu baru halaman Kontainer |
 | A2 | **Absen DEPO** (layar absen, klien API, pengirim jadwal) | 🔨 Kode selesai, sakelar `ABSEN_AKTIF=false` | [PR #16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16), branch `claude/stoic-albattani-x9gjox`, `progres-absen-depo.md` di branch itu | Konflik dengan `main` di 6 berkas (`firebase.json`, `functions/index.js`, `kamus.js`, 3 dokumen). Selaraskan (lihat catatan A2), uji ulang, tinjau. Menyentuh aturan akses |
 | A3 | **Beranda: Top Customer tampil sebanyak yang muat (maks 10)** | 🔨 Selesai di branch, belum ada PR | Branch `claude/clever-hopper-y9nru7` (1 commit) | Konflik dengan `main` (`beranda.js`, `beranda.css`) karena beranda kini memakai data asli: terapkan ulang di atas `main`. Keputusan C1 |
 
