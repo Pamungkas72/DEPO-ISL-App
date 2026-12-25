@@ -33,6 +33,13 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 - **Foto per kontainer: standar 6 (4 sisi kontainer + truk depan dengan nopol + truk samping; keputusan pemilik 22 Des 2026), maksimal 10 per arah (masuk/keluar).**
 - Rincian, jenis file, dan penamaan path: `docs/aturan-upload-berkas.md`. Jangan membuat jalur unggah sendiri; pakai satu fungsi unggah bersama.
 
+## Alat bantu (Ponytail, unslop, EGM)
+Versi, batasan, dan risiko: `docs/alat-claude.md`. **Aturan repo ini selalu menang** atas saran alat.
+- **Ponytail** (aktif otomatis): kerja kode sehari-hari. Tidak boleh mengurangi validasi, keamanan, aturan akses, i18n, tes, atau tinjauan `peninjau`.
+- **unslop**: hanya saat mengerjakan tampilan. Tetap ikut desain yang disepakati (warna, font, sapaan beranda), variabel tema, HP + desktop, ID/EN, dan data tiruan jelas fiktif; perubahan arah desain lewat "Sepakati dulu".
+- **EGM** (`/egm:egm-brainstorm`, `-draft`, `-review`): hanya fitur besar atau perubahan arsitektur, atas permintaan pemilik. Melengkapi "Sepakati dulu", tidak menggantikan persetujuan.
+  EGM artifact directory: docs/kesepakatan
+
 ## Konsistensi tampilan
 - Setiap perubahan tampilan berlaku dan diperiksa di **HP dan desktop**. Warna komponen memakai variabel tema (tema gelap dan terang bila ada); jangan menulis warna latar langsung.
 - Usulan desain tampilan disajikan **dua versi: HP dan desktop**. Pilihan UX/isi tampilan disertai gambar. Pertanyaan ke pemilik lewat pop-up pilihan dengan jawaban yang direkomendasikan di urutan pertama.
