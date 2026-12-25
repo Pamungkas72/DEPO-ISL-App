@@ -14,7 +14,7 @@ Aturan pemakaian ada di `CLAUDE.md` bagian "Alat bantu". Diperiksa 25 Des 2026.
 - `settings.json` saja (`extraKnownMarketplaces`) tidak cukup: sesi cloud tidak membacanya.
 
 ## Catatan pemeriksaan
-- **Ponytail** menjalankan hook Node saat sesi mulai, tiap prompt, dan tiap sub-agent, serta modul panel yang mencatat token dan biaya ke berkas lokal container. Modul itu bisa mengirim ke webhook bila diisi pemiliknya; bawaan **kosong, jangan diisi** untuk repo ini. Ia juga menyisipkan peta ringkas nama fungsi (menambah token).
+- **Ponytail** menjalankan hook Node saat sesi mulai, tiap prompt, dan tiap sub-agent, serta modul panel yang mencatat nama tugas, token, dan biaya ke berkas lokal container. Modul itu bisa mengirim ke webhook bila diisi pemiliknya; bawaan **kosong, jangan diisi** untuk repo ini. Ia juga menyisipkan peta ringkas nama fungsi (menambah token).
 - `/ponytail-task-to-pr` membuat branch, PR, dan menyelesaikan komentar; hanya jalan bila dipanggil, dan memakai GraphQL yang ditolak di sesi cloud. Jangan dipakai; ikuti alur PR `CLAUDE.md`.
 - **unslop**: skrip `snapshot.mjs` (menyimpan halaman dari URL) dan `story.mjs` (video, server lokal) hanya jalan bila diminta. Jangan arahkan ke halaman berisi data customer. Pembuatan gambar berbayar: tanya pemilik dulu.
 - **EGM**: tanpa hook dan MCP; semua skill hanya bila dipanggil. Reviewer "goldfish" hanya baca dan tidak menerima `CLAUDE.md`. `egm-bootstrap` bisa menulis banyak `README.md`.

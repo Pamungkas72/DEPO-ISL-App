@@ -38,7 +38,7 @@ Versi, batasan, dan risiko: `docs/alat-claude.md`. **Aturan repo ini selalu mena
 - **Ponytail** (aktif otomatis): kerja kode sehari-hari. Tidak boleh mengurangi validasi, keamanan, aturan akses, i18n, tes, atau tinjauan `peninjau`.
 - **unslop**: hanya saat mengerjakan tampilan. Tetap ikut desain yang disepakati (warna, font, sapaan beranda), variabel tema, HP + desktop, ID/EN, dan data tiruan jelas fiktif; perubahan arah desain lewat "Sepakati dulu".
 - **EGM** (`/egm:egm-brainstorm`, `-draft`, `-review`): hanya fitur besar atau perubahan arsitektur, atas permintaan pemilik. Melengkapi "Sepakati dulu", tidak menggantikan persetujuan.
-  EGM artifact directory: docs/kesepakatan
+  EGM artifact directory: docs/kesepakatan/draf-egm
 
 ## Konsistensi tampilan
 - Setiap perubahan tampilan berlaku dan diperiksa di **HP dan desktop**. Warna komponen memakai variabel tema (tema gelap dan terang bila ada); jangan menulis warna latar langsung.

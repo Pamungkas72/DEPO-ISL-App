@@ -8,7 +8,8 @@ mkdir -p "$d" && touch "$d/.ponytail-statusline-nudged"
 # Satu gagal tidak menghalangi yang lain; kegagalan diberitahukan ke sesi.
 gagal=""
 pasang() {
-  claude plugin marketplace add "$1" --scope user >&2 && claude plugin install "$2" --scope user >&2 || gagal="$gagal $2"
+  # Batas per perintah agar pesan gagal sempat terkirim sebelum batas hook (300 dtk).
+  timeout 70 claude plugin marketplace add "$1" --scope user >&2 && timeout 70 claude plugin install "$2" --scope user >&2 || gagal="$gagal $2"
 }
 pasang DietrichGebert/ponytail@4b36f09c2754e7663f93afe1ee8b79b684e59356 ponytail@ponytail # v5.4.0
 pasang google/elephant-goldfish-model@95a088f4348798a1e0053d026d27d9b4b81ec613 egm@egm   # v0.2.0
