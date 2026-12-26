@@ -61,7 +61,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## C. Keputusan yang ditunggu dari pemilik
 | No | Pertanyaan | Rekomendasi |
 |---|---|---|
-| C11 | Hapus massal (usulan 26 Des, prototipe portal bagian 3): Kepala Depo hanya mengajukan, Admin Pusat/Owner memutuskan? Mengganti keputusan 22 Des ("Kepala Depo ke atas memutus") | Ya; satu penyetuju cukup, data bisa dipulihkan 30 hari |
+| C11 | Hapus massal (**diputuskan 26 Des**: `halaman-kontainer.md`, bagian Hapus massal). Tersisa: data terhapus bisa dipulihkan 30 hari? | Ya, karena foto adalah alat bukti |
 | C1 | Top Customer: apakah "Customer lain" ikut dihitung dalam 10 baris? | Tidak ikut |
 | C2 | IR/bon: apakah forwarder, B/L, dan seal tampil di bon? Siapa pemberi tabel kode kerusakan standar? Lembar bertanda tangan dipindai atau difoto, dan disimpan berapa lama? | Belum ada |
 | C3 | Urutan halaman Dokumen, Hapus, Akun, Tarif | Customer/Tarif dulu, karena batas hari per customer menunggunya |

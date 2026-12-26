@@ -122,3 +122,9 @@ Di prototipe, pilihan menu akun baru menampilkan pesan "belum dibuat". Dicatat s
 - **Pengaturan notifikasi** (jadwal dan penerima laporan; terkait Pusat laporan).
 - **Pengaturan akun** (bahasa ID/EN dan tema per akun).
 - **Bantuan**.
+
+## Hapus massal (keputusan pemilik, 26 Des 2026)
+Menggantikan "Kepala Depo ke atas memutus ajuan hapus" (`jawaban-pemilik-kontainer.md` #5). Belum dibangun; prototipe: `docs/prototipe/portal-customer.html` bagian 3. Hanya layar pegawai, tidak pernah di portal customer.
+- Kepala Depo: hanya **mengajukan** hapus.
+- **Admin Pusat atau Owner (cukup salah satu)**: menyetujui ajuan atau menghapus langsung.
+- Belum diputuskan: ajuan hapus per kontainer oleh Admin Depo tetap ada atau tidak; data terhapus bisa dipulihkan 30 hari atau tidak.
