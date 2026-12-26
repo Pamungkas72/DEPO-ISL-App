@@ -117,7 +117,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin:0;font-size:
 </style>
 </head>
 <body>
-<div class="ctl"><h1>Prototipe portal customer tanpa login + halaman Tautan berbagi<small>Desktop dan HP berdampingan, keduanya bisa diklik. Seluruh data fiktif (PT Contoh Satu, nomor ABCU…). Draf 21, 26 Des 2026: geser dan tekan lama di HP.</small></h1>
+<div class="ctl"><h1>Prototipe portal customer tanpa login + halaman Tautan berbagi<small>Desktop dan HP berdampingan, keduanya bisa diklik. Seluruh data fiktif (PT Contoh Satu, nomor ABCU…). Draf 22, 26 Des 2026: usulan hapus massal untuk pegawai (bagian 3).</small></h1>
 <div class="seg" role="group" aria-label="Keadaan tautan" id="lks"><button aria-pressed="true" data-l="ok">Tautan aktif</button><button aria-pressed="false" data-l="mati">Tidak berlaku</button><button aria-pressed="false" data-l="laju">Terlalu sering</button><button aria-pressed="false" data-l="kode">Kode verifikasi</button><button aria-pressed="false" data-l="alat">Perangkat ke-3</button></div>
 <div class="seg" role="group" aria-label="Peran di bagian 2" id="rls"><button aria-pressed="true" data-r="admin">Admin Depo</button><button aria-pressed="false" data-r="head">Kepala Depo</button></div>
 <div class="seg" role="group" aria-label="Saklar darurat di bagian 2" id="sks"><button aria-pressed="true" data-k="0">Normal</button><button aria-pressed="false" data-k="1">Saklar mati</button></div>
@@ -140,6 +140,9 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin:0;font-size:
 <div class="pair"><div><div class="lbl">Desktop</div><div class="frame" id="pd"></div></div><div class="hp"><div class="lbl">HP</div><div class="frame" id="ph"></div></div></div>
 <h2>2. Tautan berbagi (Admin Depo ke atas)</h2><p>Tab Tautan, Penerima, Catatan akses, dan Permintaan data. Tautan baru dibuat dari tab Penerima.</p>
 <div class="pair"><div><div class="lbl">Desktop</div><div class="frame" id="ad"></div></div><div class="hp"><div class="lbl">HP</div><div class="frame" id="ah"></div></div></div>
+<h2>3. Hapus massal (usulan, layar pegawai)</h2><p>Bukan untuk customer. Nantinya di halaman Kontainer. Pilih peran, lalu centang judul tabel (desktop) atau tekan lama kartu (HP).</p>
+<div class="seg" role="group" aria-label="Peran di bagian 3" id="hps" style="margin-bottom:12px;flex-wrap:wrap"><button aria-pressed="false" data-r="ad">Admin Depo</button><button aria-pressed="true" data-r="kd">Kepala Depo</button><button aria-pressed="false" data-r="ap">Admin Pusat</button><button aria-pressed="false" data-r="ow">Owner</button></div>
+<div class="pair"><div><div class="lbl">Desktop</div><div class="frame" id="hd"></div></div><div class="hp"><div class="lbl">HP</div><div class="frame" id="hh"></div></div></div>
 </div>
 
 <script>
@@ -321,6 +324,36 @@ function Admin(root){
  root.adm=true;root.addEventListener('input',e=>{if(e.target.id=='aq'){S.q=e.target.value;root.querySelector('#al').innerHTML=alist()}});root.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a||a.disabled)return;A[a.dataset.a](a.dataset.v);root.draw()});roots.push(root);root.draw();
 }
 Portal(document.getElementById('pd'));Portal(document.getElementById('ph'));Admin(document.getElementById('ad'));Admin(document.getElementById('ah'));
+// Bagian 3: hapus massal. Kepala Depo mengajukan; Admin Pusat/Owner memutuskan atau menghapus langsung.
+const HN={ad:'Admin Depo',kd:'Kepala Depo',ap:'Admin Pusat',ow:'Owner'};
+let HR='kd',HL=CX.slice(0,12).map(c=>({no:c.no,uk:c.uk+"' "+c.tp,st:c.kel?'Sudah keluar':'Di depo',tg:fd(c.msk),aju:0})),HA=[];
+function Hapus(root){
+ const S={pk:[],tab:'k',dlg:null,err:'',toast:''};
+ root.draw=function(){
+  const boleh=HR!='ad',putus=HR=='ap'||HR=='ow',tab=boleh?S.tab:'k';if(!boleh)S.pk=[];
+  const al=HL.length&&S.pk.length==HL.length,pb=c=>`<button class="pk" data-a="pk" data-v="${c.no}" aria-pressed="${S.pk.includes(c.no)}" aria-label="Pilih ${c.no}">${S.pk.includes(c.no)?ic('ok'):''}</button>`,
+  lbl=c=>c.aju?'<span class="pill w">Diajukan hapus</span>':`<span class="pill o">${c.st}</span>`,
+  bar=S.pk.length?`<div class="selbar"><b>${S.pk.length} dipilih</b><button class="bt s" data-a="all">${al?'Kosongkan':'Pilih semua'}</button><button class="bt p s" data-a="hapus">${putus?'Hapus':'Ajukan hapus'} (${S.pk.length})</button><button class="bt s" data-a="batal">Batal pilih</button></div>`:'',
+  daftar=`${bar}<div class="cds">${HL.map((c,k)=>`<div class="cdw">${S.pk.length?pb(c):''}<button class="cd" data-a="${S.pk.length?'pk':'x'}" data-v="${c.no}"><div class="r1"><b>${S.pk.length?'':`<span class="nr">${k+1}.</span> `}${c.no}</b>${lbl(c)}</div><div class="r2">${c.uk}</div><div class="r3"><span>Masuk ${c.tg}</span></div></button></div>`).join('')}</div>
+  <div class="tbw"><table><thead><tr><th>${boleh?`<button class="pk" data-a="all" aria-pressed="${!!al}" aria-label="Pilih semua">${al?ic('ok'):''}</button>`:'No'}</th><th>Nomor</th><th>Ukuran</th><th>Masuk</th><th>Status</th></tr></thead><tbody>${HL.map((c,k)=>`<tr><td>${S.pk.length?pb(c):boleh?`<span class="no"><span>${k+1}</span>${pb(c)}</span>`:k+1}</td><td class="m">${c.no}</td><td>${c.uk}</td><td>${c.tg}</td><td>${lbl(c)}</td></tr>`).join('')}</tbody></table></div>`,
+  ajuan=HA.length?HA.map((a,i)=>`<div class="pn"><div style="display:flex;justify-content:space-between;gap:8px"><b>${a.nos.length} kontainer</b><span class="pill ${a.st=='Menunggu'?'w':a.st=='Ditolak'?'r':'o'}">${a.st}</span></div><p class="sub">${a.nos.join(', ')}</p><dl><dt>Pemohon</dt><dd>${a.oleh}</dd><dt>Alasan</dt><dd>${esc(a.al)}</dd>${a.putus?`<dt>Diputus</dt><dd>${a.putus}</dd>`:''}</dl>${a.st=='Menunggu'&&putus?`<div class="act"><button class="bt p s" data-a="setuju" data-v="${i}">Setujui dan hapus</button><button class="bt s" data-a="tolak" data-v="${i}">Tolak</button></div>`:''}</div>`).join(''):'<div class="emp pn">Belum ada ajuan hapus.</div>';
+  const sc=root.querySelector('.scr'),y=sc?sc.scrollTop:0;
+  root.innerHTML=`<div class="scr"><div class="top" style="background:var(--sf);color:var(--ink);border-bottom:1px solid var(--bd)"><b class="tt">Kontainer</b><span style="flex:1"></span><span class="sub">${HN[HR]}</span></div><div class="main ad">${boleh?`<div class="tb2" role="tablist">${[['k','Daftar'],['a','Ajuan hapus']].map(x=>`<button role="tab" data-a="tab" data-v="${x[0]}" aria-selected="${tab==x[0]}">${x[1]}${x[0]=='a'&&HA.some(a=>a.st=='Menunggu')?`<small>${HA.filter(a=>a.st=='Menunggu').length} baru</small>`:''}</button>`).join('')}</div>`:'<div class="note"><span>Peran ini tidak punya pilihan hapus massal.</span></div>'}${tab=='a'?ajuan:daftar}</div></div>
+  ${S.dlg?`<div class="ov c"><div class="dlg"><h4>${putus?'Hapus':'Ajukan hapus'} ${S.pk.length} kontainer?</h4><p class="sub" style="margin:0">${S.pk.join(', ')}</p><label>Alasan (wajib)<textarea class="al" rows="3" maxlength="200"></textarea></label>${putus?`<label>Ketik HAPUS untuk memastikan<input class="ok"></label>`:'<span class="sub">Menunggu persetujuan Admin Pusat atau Owner.</span>'}<span class="er" role="alert">${S.err}</span><div class="act" style="justify-content:flex-end"><button class="bt" data-a="tutup">Batal</button><button class="bt p" data-a="kirim">${putus?'Hapus':'Kirim ajuan'}</button></div></div></div>`:''}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
+  const n=root.querySelector('.scr');if(n)n.scrollTop=y;if(S.toast){clearTimeout(root.tt);root.tt=setTimeout(()=>{S.toast='';root.draw()},2400)}};
+ const buang=nos=>{HL=HL.filter(c=>!nos.includes(c.no))},semua=()=>roots.filter(r=>r.hp).forEach(r=>r.draw());
+ root.hp=true;root.addEventListener('click',e=>{if(root.lpd){root.lpd=false;return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,putus=HR=='ap'||HR=='ow';
+  if(a=='pk')S.pk=S.pk.includes(v)?S.pk.filter(x=>x!=v):[...S.pk,v];else if(a=='all')S.pk=S.pk.length==HL.length?[]:HL.map(c=>c.no);else if(a=='batal')S.pk=[];else if(a=='tab'){S.tab=v;S.pk=[]}else if(a=='hapus'){S.dlg=true;S.err=''}else if(a=='tutup')S.dlg=null;
+  else if(a=='kirim'){const al=root.querySelector('.al').value.trim(),ok=root.querySelector('.ok');if(!al||(ok&&ok.value.trim()!='HAPUS')){const er=root.querySelector('.er');er.textContent=!al?'Tulis alasan.':'Ketik HAPUS (huruf besar).';return}
+   if(putus){buang(S.pk);S.toast=S.pk.length+' kontainer dihapus (contoh)'}else{HA.unshift({nos:[...S.pk],al,oleh:HN[HR],st:'Menunggu'});HL.forEach(c=>{if(S.pk.includes(c.no))c.aju=1});S.toast='Ajuan terkirim'}S.pk=[];S.dlg=null}
+  else if(a=='setuju'||a=='tolak'){const j=HA[+v];j.st=a=='setuju'?'Disetujui':'Ditolak';j.putus=HN[HR];if(a=='setuju')buang(j.nos);else HL.forEach(c=>{if(j.nos.includes(c.no))c.aju=0})}
+  semua()});
+ let t;root.addEventListener('pointerdown',e=>{root.lpd=false;const c=e.target.closest('.cd');if(!c||S.pk.length||HR=='ad')return;t=setTimeout(()=>{root.lpd=true;S.pk=[c.dataset.v];root.draw()},500)});
+ ['pointerup','pointercancel','pointerleave','pointermove'].forEach(n=>root.addEventListener(n,e=>{if(n!='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(t)}));
+ roots.push(root);root.draw();
+}
+Hapus(document.getElementById('hd'));Hapus(document.getElementById('hh'));
+document.getElementById('hps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HR=b.dataset.r;document.querySelectorAll('#hps button').forEach(x=>x.setAttribute('aria-pressed',x==b));rerender()});
 document.getElementById('lks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LINK=b.dataset.l;document.querySelectorAll('#lks button').forEach(x=>x.setAttribute('aria-pressed',x==b));rerender()});
 document.getElementById('rls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ROLE=b.dataset.r;document.querySelectorAll('#rls button').forEach(x=>x.setAttribute('aria-pressed',x==b));rerender()});
 document.getElementById('sks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MATI=b.dataset.k=='1';document.querySelectorAll('#sks button').forEach(x=>x.setAttribute('aria-pressed',x==b));rerender()});
