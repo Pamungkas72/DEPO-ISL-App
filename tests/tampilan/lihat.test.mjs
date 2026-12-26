@@ -37,7 +37,7 @@ test('lihat.html dan semua lihat*.js hanya memakai kunci kamus yang ada', () => 
   }
 });
 test('kunci dinamis kamus lengkap (status, arah, isi, sisi, lama, req, kolom Excel, galat, sapaan)', () => {
-  const daftar = ['status.in', 'status.plan', 'status.out', 'arah.imp', 'arah.exp', 'arah.dom', 'isi.FCL', 'isi.MTY', 'lama.a', 'lama.b', 'lama.c', 'lama.a.ket', 'lama.b.ket', 'lama.c.ket', 'det.foto.masuk', 'det.foto.keluar', 'det.arah.masuk', 'det.arah.keluar', 'req.6', 'req.12', 'req.all', 'req.6.lb', 'req.12.lb', 'req.all.lb', 'galat.tidakberlaku', 'galat.jaringan', 'galat.terlalu', 'galat.umum', 'tk.sapa.pagi', 'tk.sapa.siang', 'tk.sapa.sore', 'tk.sapa.malam', 'xl.tipe.teks', 'xl.tipe.angka', 'xl.tipe.tanggal', 'xl.kms.nama', 'xl.kms.id', 'xl.kms.tipe', 'xl.kms.contoh', 'xl.kms.wajib', 'xl.kms.arti', ...['depan', 'belakang', 'kiri', 'kanan', 'atas', 'bawah', 'trukDepan', 'trukSamping', 'tambahan'].map((x) => 'sisi.' + x)];
+  const daftar = ['status.in', 'status.plan', 'status.out', 'arah.imp', 'arah.exp', 'arah.dom', 'isi.FCL', 'isi.MTY', 'lama.a', 'lama.b', 'lama.c', 'lama.a.ket', 'lama.b.ket', 'lama.c.ket', 'det.foto.masuk', 'det.foto.keluar', 'det.arah.masuk', 'det.arah.keluar', 'req.batas', 'req.err.tgl', 'note.buka', 'geser.zip', 'geser.foto', 'geser.kor', 'f.importir.cari', 'f.importir.semua', 'f.importir.kosong', 'galat.tidakberlaku', 'galat.jaringan', 'galat.terlalu', 'galat.umum', 'tk.sapa.pagi', 'tk.sapa.siang', 'tk.sapa.sore', 'tk.sapa.malam', 'xl.tipe.teks', 'xl.tipe.angka', 'xl.tipe.tanggal', 'xl.kms.nama', 'xl.kms.id', 'xl.kms.tipe', 'xl.kms.contoh', 'xl.kms.wajib', 'xl.kms.arti', ...['depan', 'belakang', 'kiri', 'kanan', 'atas', 'bawah', 'trukDepan', 'trukSamping', 'tambahan'].map((x) => 'sisi.' + x)];
   for (const d of daftar) assert.ok(K.id['lihat.' + d] && K.en['lihat.' + d], d);
   for (const c of KOLOM) for (const x of ['xl.' + c.kunci, 'xl.ket.' + c.kunci]) assert.ok(K.id['lihat.' + x] && K.en['lihat.' + x], x);
 });
@@ -157,8 +157,11 @@ test('saring: status, arah, ukuran, lama di depo, tanggal masuk, dan cari umum b
 test('rentang 3 bulan: tanggal sebelum batasMulai memicu dialog; chip cepat tidak melewati batas', () => {
   assert.ok(L.terlaluAwal('2026-06-01', R.batasMulai));
   assert.ok(!L.terlaluAwal(R.batasMulai, R.batasMulai) && !L.terlaluAwal('', R.batasMulai));
-  assert.equal(L.periodeUntuk('2026-06-01', SEKARANG), '12'); // lebih dari 6 bulan
-  assert.equal(L.periodeUntuk('2026-08-01', SEKARANG), '6');
+  assert.equal(L.awalSetahun(SEKARANG), '2025-12-22');
+  assert.deepEqual(L.rentangAwalMinta('2026-07-01', '', SEKARANG), { dari: '2026-07-01', sampai: '2026-09-22' });
+  assert.deepEqual(L.rentangAwalMinta('2020-01-01', '2026-03-01', SEKARANG), { dari: '2025-12-22', sampai: '2026-03-01' });
+  assert.equal(L.rentangSah('2025-12-22', '2026-12-22', SEKARANG), true);
+  for (const [a, b] of [['2025-12-21', '2026-01-01'], ['2026-02-01', '2026-01-01'], ['2026-01-01', '2026-12-23'], ['', '2026-01-01']]) assert.equal(L.rentangSah(a, b, SEKARANG), false, a + b);
   const c = L.tanggalCepat('90', R.batasMulai, SEKARANG);
   assert.ok(!L.terlaluAwal(c.d1, R.batasMulai));
 });

@@ -3,7 +3,7 @@ import { KAMUS } from "./kamus.js";
 import { KAMUS_LIHAT } from "./kamus-lihat.js";
 import { t, bahasa, terapkan, pasangSakelar } from "./bahasa.js";
 import {
-  ambilToken, fmtTgl, sisaHari, hitungKpi, teksBerjalan, filterKosong, jenisGalat, validasiKomentar, terlaluAwal, periodeUntuk, tanggalCepat, samaPeriode,
+  ambilToken, fmtTgl, sisaHari, hitungKpi, teksBerjalan, filterKosong, jenisGalat, validasiKomentar, terlaluAwal, rentangAwalMinta, rentangSah, fmtIso, tanggalCepat, samaPeriode,
   UKURAN_HALAMAN, bolehZip, jumlahFilter, binGrafik,
 } from "./lihat-logika.js";
 import { bacaTautan, kirimKomentar, mintaData } from "./lihat-api.js";
@@ -12,7 +12,7 @@ import { h, ikon, tombol, tampil, kosongkan, simpanIsian } from "./lihat-dom.js"
 import { S, hook, MQ, sempit, semua, tersaring, kontainerById, diperluas } from "./lihat-keadaan.js";
 import { isiDaftar } from "./lihat-daftar.js";
 import { blokGrafik, opsiBin } from "./lihat-grafik.js";
-import { isiFilter } from "./lihat-filter.js";
+import { isiFilter, cariImportir } from "./lihat-filter.js";
 import { isiDetail, isiPenampil, pasangGeser, perbaruiGambar } from "./lihat-penampil.js";
 import { isiModal } from "./lihat-dialog.js";
 import { rincianDari, lepasBlob, unduhSatu, ulangGambar } from "./lihat-berkas.js";
@@ -54,11 +54,12 @@ function gambarKepala() {
 function gambarBanner() {
   const p = S.data.permintaan, e = kosongkan($("lh-note"));
   if (S.data.terpotong) e.append(h("div", "note", h("span", "", t("lihat.terpotong", { n: S.data.kontainer.length }))));
-  if (!p) return;
-  const lb = t("lihat.req." + p.periode + ".lb");
+  const sejak = () => fmtTgl(Date.parse(S.data.batasMulai + "T00:00:00Z"), bahasa());
+  if (!p) { if (S.data.rentang) e.append(h("div", "note", h("span", "", t("lihat.note.buka", { tgl: sejak() })))); return; }
+  const lb = fmtIso(p.dari, bahasa()) + " – " + fmtIso(p.sampai, bahasa());
   if (p.status === "disetujui") e.append(h("div", "note", h("span", "", ikon("ok"), " ", t("lihat.note.ok", { periode: lb, tgl: fmtTgl(S.data.kedaluwarsa, bahasa()) }))));
   else if (p.status === "menunggu") e.append(h("div", "note", h("span", "", t("lihat.note.menunggu", { periode: lb }))));
-  else e.append(h("div", "note", h("span", "", (p.alasanTolak ? t("lihat.note.ditolak", { alasan: p.alasanTolak }) + " " : "") + t("lihat.note.tiga", { tgl: fmtTgl(Date.parse(S.data.batasMulai + "T00:00:00Z"), bahasa()) })), tombol("req", "bt s", t("lihat.f.tgl.ajukan"))));
+  else e.append(h("div", "note", h("span", "", (p.alasanTolak ? t("lihat.note.ditolak", { alasan: p.alasanTolak }) + " " : "") + t("lihat.note.tiga", { tgl: sejak() })), tombol("req", "bt s", t("lihat.f.tgl.ajukan"))));
 }
 function gambarKpi() {
   const d = S.data, k = hitungKpi(semua(), d.batasHari), box = kosongkan($("lh-kpi")), tampilKpi = !sempit() || S.kp;
@@ -149,6 +150,7 @@ async function muat() {
 }
 
 // ---------- aksi ----------
+const mintaBaru = () => { S.dlg = "req"; S.rd = rentangAwalMinta(S.f.d1, S.f.d2); };
 const buka = (id, tab = "info") => { const k = kontainerById(id); S.sel = id; S.tab = tab; S.dir = !k.nFotoMasuk && k.nFotoKeluar ? "keluar" : "masuk"; S.vw = S.dk = null; S.zoom = false; };
 const tutupDetail = () => { if (S.sel != null) lepasBlob(S.sel); S.sel = S.vw = S.dk = null; };
 const setFilter = (p) => { Object.assign(S.f, p); S.lim = UKURAN_HALAMAN; };
@@ -177,8 +179,9 @@ const AKSI = {
   pkx: () => { S.pk = []; S.sm = false; },
   bar: (v, e) => pilihPer(e.dataset.g, +e.dataset.j, e.dataset.w),
   kp: () => { S.kp = !S.kp; },
-  kor: () => { S.dlg = "kor"; }, req: () => { S.dlg = "req"; S.rp = "6"; }, reqd: () => { S.dlg = "req"; S.fp = false; S.rp = periodeUntuk(S.f.d1); },
-  limx: () => { S.f.d1 = S.data.batasMulai; S.dlg = null; S.lim = UKURAN_HALAMAN; }, limok: () => { S.dlg = "req"; S.rp = periodeUntuk(S.f.d1); },
+  kor: () => { S.dlg = "kor"; }, req: mintaBaru, reqd: () => { S.fp = false; mintaBaru(); },
+  swzip: (v) => { S.zs = [v]; S.dlg = "zip"; S.zipStatus = ""; S.zipGalat = false; }, swkor: (v) => { buka(v); S.dlg = "kor"; },
+  limx: () => { S.f.d1 = S.data.batasMulai; S.dlg = null; S.lim = UKURAN_HALAMAN; }, limok: mintaBaru,
   dlgx: () => { if (!S.zipJalan) S.dlg = null; },
   menu: () => { S.menu = !S.menu; S.fp = false; }, mexcel: () => { S.menu = false; S.dlg = "xl"; }, mpdf: () => { S.menu = false; unduhPdf().then(() => toast(t("lihat.pdf.mulai")), () => toast(t("lihat.unduh.gagal"))); },
   xlp: (v) => { S.xp = v; try { localStorage.setItem("lihat-xl", v); } catch (e) { /* abaikan */ } }, xlok: () => jalankanExcel(),
@@ -216,6 +219,7 @@ document.addEventListener("click", (ev) => {
   const fn = AKSI[a.dataset.a];
   if (!fn) return;
   ev.stopPropagation();
+  S.sw = null;
   fn(a.dataset.v, a);
   gambar();
 }, true);
@@ -225,15 +229,29 @@ document.addEventListener("keydown", (ev) => {
   const pv = $("lh-penampil");
   if (pv.open && S.vw != null && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) { arah(ev.key === "ArrowRight" ? 1 : -1); gambarOverlay(); }
 });
-// Tekan lama 500 ms pada kartu (HP) masuk mode pilih.
+// Gestur kartu (HP): tekan lama 500 ms = mode pilih; geser kanan = Unduh ZIP, geser kiri = Foto dan Koreksi.
+let geser = null;
 document.addEventListener("pointerdown", (ev) => {
-  const c = ev.target.closest(".cd"); if (!c || S.sm || !sempit()) return;
+  const c = ev.target.closest(".cd"); geser = c && !S.sm && sempit() ? { x: ev.clientX, y: ev.clientY, id: c.dataset.kartu } : null;
+  if (!geser) return;
   clearTimeout(timerTekan);
-  timerTekan = setTimeout(() => { tekanLama = true; S.sm = true; if (!S.pk.includes(c.dataset.kartu)) S.pk = [...S.pk, c.dataset.kartu]; gambarDaftar(); setTimeout(() => { tekanLama = false; }, 600); }, 500);
+  timerTekan = setTimeout(() => { const id = geser.id; geser = null; tekanLama = true; S.sw = null; S.sm = true; if (!S.pk.includes(id)) S.pk = [...S.pk, id]; gambarDaftar(); }, 500);
 });
-for (const tp of ["pointerup", "pointermove", "pointercancel", "pointerleave"]) document.addEventListener(tp, () => clearTimeout(timerTekan));
+document.addEventListener("pointermove", (ev) => { if (geser && Math.hypot(ev.clientX - geser.x, ev.clientY - geser.y) > 10) clearTimeout(timerTekan); });
+document.addEventListener("pointerup", (ev) => {
+  clearTimeout(timerTekan);
+  if (tekanLama) setTimeout(() => { tekanLama = false; }, 80); // hanya klik dari jari yang menahan yang ditelan
+  if (!geser) return;
+  const dx = ev.clientX - geser.x, dy = ev.clientY - geser.y, id = geser.id; geser = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const s = dx > 0 ? "kanan" : "kiri";
+  S.sw = S.sw && S.sw.id === id && S.sw.s !== s ? null : { id, s }; // geser balik = tutup
+  tekanLama = true; setTimeout(() => { tekanLama = false; }, 80); gambarDaftar(); // klik ikutan geser ditelan
+});
+for (const tp of ["pointercancel", "pointerleave"]) document.addEventListener(tp, () => clearTimeout(timerTekan));
 document.addEventListener("contextmenu", (ev) => { if (ev.target.closest(".cd")) ev.preventDefault(); });
 document.addEventListener("input", (ev) => {
+  if (ev.target.id === "lh-iq") return cariImportir(ev.target);
   if (ev.target.id !== "lh-cari") return;
   setFilter({ q: ev.target.value }); gambarDaftar();
 });
@@ -248,17 +266,18 @@ document.addEventListener("submit", async (ev) => {
   const f = ev.target.closest("form[data-f]"); if (!f) return;
   ev.preventDefault();
   const v = Object.fromEntries(new FormData(f)), er = validasiKomentar(v), jenis = f.dataset.f;
+  if (jenis === "req" && !rentangSah(v.dari, v.sampai)) er.dari = "lihat.req.err.tgl";
   f.querySelectorAll("[data-e]").forEach((x) => { x.textContent = er[x.dataset.e] ? t(er[x.dataset.e]) : ""; });
   const ge = $("lh-form-galat"); ge.textContent = "";
   if (Object.keys(er).length) { f.querySelector("[data-e]:not(:empty)")?.previousElementSibling?.focus(); return; }
   const tb = $("lh-kirim"), awal = tb.textContent; tb.disabled = true; tb.textContent = t("lihat.kom.proses");
   try {
     if (jenis === "kor") { await kirimKomentar(token, S.sel, v); S.dlg = null; toast(t("lihat.kom.ok")); }
-    else { await mintaData(token, { ...v, periode: v.periode }); S.data.permintaan = { status: "menunggu", periode: v.periode, alasanTolak: "" }; S.dlg = null; toast(t("lihat.req.ok")); }
+    else { await mintaData(token, v); S.data.permintaan = { status: "menunggu", dari: v.dari, sampai: v.sampai, alasanTolak: "" }; S.dlg = null; toast(t("lihat.req.ok")); }
     gambar();
   } catch (e) {
     const c = String((e && e.code) || ""), sudah = jenis === "req" && /failed-precondition|already-exists/.test(c);
-    if (sudah) { S.data.permintaan = { status: "menunggu", periode: v.periode, alasanTolak: "" }; S.dlg = null; toast(t("lihat.req.sudah")); gambar(); return; }
+    if (sudah) { S.data.permintaan = { status: "menunggu", dari: v.dari, sampai: v.sampai, alasanTolak: "" }; S.dlg = null; toast(t("lihat.req.sudah")); gambar(); return; }
     ge.textContent = pesanGalat(e, jenis === "kor" ? "lihat.kom.gagal" : "lihat.req.gagal"); tb.textContent = awal; tb.disabled = false;
   }
 });

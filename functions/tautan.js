@@ -10,7 +10,7 @@ import { kirimEmail, emailSiap } from "./email.js";
 import { susunReport, emailKode } from "./laporan.js";
 import {
   wib, stempelWib, idLampiran, buatToken, tokenSah, perangkatSah, validasiPenerima, validasiKomentar, bentukPublik, idSah, samarkanEmail, jenisPerangkat,
-  awalJendela, awalDariPeriode, periodeTerluas, lolosJendela, gabungPortal, BATAS_KUERI_PORTAL, batasHariCustomer, validasiDataMinta, validasiPutus, validasiFotoBanyak,
+  awalJendela, awalSetahun, gabungRentang, lolosJendela, gabungPortal, BATAS_KUERI_PORTAL, batasHariCustomer, validasiDataMinta, validasiPutus, validasiFotoBanyak,
   MAKS_HARI_TAUTAN, MAKS_PERANGKAT, SIMPAN_AKSES_HARI,
 } from "./logika-kontainer.js";
 
@@ -58,7 +58,7 @@ export const penerimaHapus = fn("admin", "penerimahapus", 30, async (data, p) =>
 
 // ---------- buat, cabut, kirim ----------
 // Tulis tautan baru dari data penerima terkini; matikanLama sekaligus mencabut yang lain.
-async function tulisTautan(penerimaId, p, matikanLama) {
+async function tulisTautan(penerimaId, p, matikanLama, rentang = null) {
   const ref = db.doc(`penerimaReport/${idSah(penerimaId)}`);
   const token = buatToken(), id = sha256(token), dibuat = Date.now(), kedaluwarsa = dibuat + MAKS_HARI_TAUTAN * HARI;
   const r = await db.runTransaction(async (tx) => {
@@ -68,7 +68,7 @@ async function tulisTautan(penerimaId, p, matikanLama) {
     tx.set(db.doc(`tautan/${id}`), {
       tipe: d.tipe, sasaran: s.id, customerIds: d.customerIds, label: d.label, email: d.email, bahasa: d.bahasa,
       dibuatOleh: p.uid, dibuatOlehNama: p.nama, dibuatAt: Timestamp.fromMillis(dibuat), kedaluwarsa: Timestamp.fromMillis(kedaluwarsa),
-      perangkat: [], dibukaN: 0, dibukaAt: null, koreksiN: 0, kodeKirimN: 0, dicabut: false, hapusPada: Timestamp.fromMillis(kedaluwarsa + 23 * HARI),
+      rentang, perangkat: [], dibukaN: 0, dibukaAt: null, koreksiN: 0, kodeKirimN: 0, dicabut: false, hapusPada: Timestamp.fromMillis(kedaluwarsa + 23 * HARI),
     });
     cabut(tx, lama, p.uid);
     tx.update(ref, { tautanAt: sekarang() });
@@ -85,7 +85,8 @@ const selesaiKirim = (t, uid, berhasil) => db.runTransaction(async (tx) => {
 });
 // Tautan baru tanpa email (Admin menyalin sendiri): tautan lama penerima itu mati.
 export const tautanBuat = fn("admin", "tautanbuat", 20, async (data, p) => {
-  const { token, id, kedaluwarsa } = await tulisTautan(data.penerimaId, p, true);
+  const rentang = data.setahun === true ? { dari: awalSetahun(), sampai: wib().tgl } : null;
+  const { token, id, kedaluwarsa } = await tulisTautan(data.penerimaId, p, true, rentang);
   return { ok: true, token, id, kedaluwarsa, url: `${ALAMAT_TAUTAN}#${token}` };
 });
 export const tautanCabut = fn("admin", "tautancabut", 30, async (data, p) => {
@@ -101,7 +102,7 @@ export const laporanKirim = fn("admin", "laporankirim", 10, async (data, p) => {
   const t = await tulisTautan(data.penerimaId, p, false), { r } = t;
   let terkirim = 0, terpotong = false;
   try {
-    const isi = await isiCakupan(r.customerIds, awalJendela());
+    const isi = await isiCakupan(r.customerIds, { awal: awalJendela() });
     terpotong = isi.terpotong;
     const pesan = susunReport({ bahasa: r.bahasa, nama: r.label, daftar: isi.daftar.map((s) => bentukPublik(s.id, s.data())), terpotong, hariIni: wib().tgl, tautan: `${ALAMAT_TAUTAN}#${t.token}`, kedaluwarsa: t.kedaluwarsa });
     for (const kepada of r.email) {
@@ -135,7 +136,7 @@ export const tautanDaftar = fn("admin", "tautandaftar", 30, async () => {
     }),
     permintaan: ps.docs.map((x) => {
       const d = x.data();
-      return { id: x.id, tautanId: d.tautanId, customerNama: d.customerNama || "", periode: d.periode, nama: d.nama, kontak: d.kontak, alasan: d.alasan, status: d.status, dibuatAt: ms(d.dibuatAt), diputusOlehNama: d.diputusOlehNama || "", alasanTolak: d.alasanTolak || null };
+      return { id: x.id, tautanId: d.tautanId, customerNama: d.customerNama || "", dari: d.dari, sampai: d.sampai, nama: d.nama, kontak: d.kontak, alasan: d.alasan, status: d.status, dibuatAt: ms(d.dibuatAt), diputusOlehNama: d.diputusOlehNama || "", alasanTolak: d.alasanTolak || null };
     }),
   };
 });
@@ -148,7 +149,7 @@ export const tautanAkses = fn("admin", "tautanakses", 30, async () => {
 // Kepala Depo ke atas membuka lagi halaman tautan yang dihentikan saklar darurat.
 export const tautanSaklarBuka = fn("head", "saklar", 10, async (data, p) => { await bukaSaklar(p); return { ok: true }; });
 
-// Keputusan permintaan data lama: setuju memperluas jendela tautan (yang terluas menang); tolak wajib beralasan. Dicatat di permintaan dan salinannya di tautan.
+// Keputusan permintaan data lama: setuju membuka rentang itu di tautan (rentang lama digabung); tolak wajib beralasan. Dicatat di permintaan dan salinannya di tautan.
 export const tautanDataPutus = fn("admin", "tautanputus", 60, async (data, p) => {
   const v = validasiPutus(data), pref = db.doc(`permintaanData/${v.id}`);
   await db.runTransaction(async (tx) => {
@@ -158,7 +159,7 @@ export const tautanDataPutus = fn("admin", "tautanputus", 60, async (data, p) =>
     if (x.status !== "menunggu") throw new HttpsError("failed-precondition", "permintaan sudah diputuskan");
     const tref = db.doc(`tautan/${x.tautanId}`), ts = await tx.get(tref), status = v.setuju ? "disetujui" : "ditolak", alasanTolak = v.setuju ? null : v.alasan;
     tx.update(pref, { status, alasanTolak, diputusOleh: p.uid, diputusOlehNama: p.nama, diputusAt: sekarang() });
-    if (ts.exists) tx.update(tref, { permintaan: { id: v.id, status, periode: x.periode, alasanTolak }, ...(v.setuju ? { jendelaPeriode: periodeTerluas(ts.data().jendelaPeriode, x.periode) } : {}) });
+    if (ts.exists) tx.update(tref, { permintaan: { id: v.id, status, dari: x.dari, sampai: x.sampai, alasanTolak }, ...(v.setuju ? { rentang: gabungRentang(ts.data().rentang, { dari: x.dari, sampai: x.sampai }) } : {}) });
   });
   return { ok: true };
 });
@@ -265,25 +266,28 @@ export const tautanKodeCek = onCall(opsiPublik, (req) => publik(req, { awalan: "
   return { ok: true };
 }));
 
-// Awal jendela data tautan: 3 bulan, atau lebih lama bila ada permintaan data yang disetujui.
-const awalTautan = (t) => { const a = awalJendela(); return t.jendelaPeriode ? [a, awalDariPeriode(t.jendelaPeriode)].sort()[0] : a; };
+// Jendela data tautan: 3 bulan terakhir, ditambah rentang lama bila disetujui (atau tautan dibuat dengan data 1 tahun).
+const jendelaTautan = (t) => ({ awal: awalJendela(), rentang: t.rentang || null });
 // Satu-satunya syarat kontainer boleh sampai ke customer: kodenya ada di cakupan, tidak dihapus/batal, di depo atau keluar di dalam jendela.
-const dapatDilihat = (ids, awal, s) => s.exists && !s.data().dihapus && s.data().status !== "batal" && ids.includes(s.data().customerId) && lolosJendela(s.data(), awal);
-// Isi cakupan: per kode customer dua kueri (di depo, dan keluar sejak awal jendela); yang di depo didahulukan saat dipotong.
-async function isiCakupan(customerIds, awal) {
-  const dp = [], kl = []; let kueriPenuh = false;
+const dapatDilihat = (ids, { awal, rentang }, s) => s.exists && !s.data().dihapus && s.data().status !== "batal" && ids.includes(s.data().customerId) && lolosJendela(s.data(), awal, rentang);
+// Isi cakupan: per kode customer di depo, keluar sejak awal jendela, dan (bila ada) hanya rentang lama yang disetujui; yang di depo didahulukan saat dipotong.
+async function isiCakupan(customerIds, jendela) {
+  const { awal, rentang } = jendela, dp = [], kl = []; let kueriPenuh = false;
   for (const c of customerIds) {
     const q = db.collection("containers").where("customerId", "==", c);
-    const [a, b] = await Promise.all([q.where("status", "==", "in").limit(BATAS_KUERI_PORTAL).get(), q.where("tglKeluar", ">=", awal).orderBy("tglKeluar", "desc").limit(BATAS_KUERI_PORTAL).get()]);
-    kueriPenuh ||= a.size >= BATAS_KUERI_PORTAL || b.size >= BATAS_KUERI_PORTAL;
-    dp.push(...a.docs.filter((s) => dapatDilihat(customerIds, awal, s))); kl.push(...b.docs.filter((s) => dapatDilihat(customerIds, awal, s)));
+    const keluar = (dari, sampai) => (sampai ? q.where("tglKeluar", ">=", dari).where("tglKeluar", "<=", sampai) : q.where("tglKeluar", ">=", dari)).orderBy("tglKeluar", "desc").limit(BATAS_KUERI_PORTAL).get();
+    const lama = rentang && rentang.dari < awal ? keluar(rentang.dari, rentang.sampai < awal ? rentang.sampai : awal) : null;
+    const [a, ...bs] = await Promise.all([q.where("status", "==", "in").limit(BATAS_KUERI_PORTAL).get(), keluar(awal), ...(lama ? [lama] : [])]);
+    kueriPenuh ||= [a, ...bs].some((x) => x.size >= BATAS_KUERI_PORTAL);
+    const unik = new Map(bs.flatMap((x) => x.docs).map((s) => [s.id, s])); // hari batas bisa terbaca dua kali
+    dp.push(...a.docs.filter((s) => dapatDilihat(customerIds, jendela, s))); kl.push(...[...unik.values()].filter((s) => dapatDilihat(customerIds, jendela, s)));
   }
   return gabungPortal(dp, kl, { kueriPenuh });
 }
 async function kontainerTautan(t, id) {
   if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw tidakAda();
   const s = await db.doc(`containers/${id}`).get();
-  if (!dapatDilihat(t.customerIds, awalTautan(t), s)) throw tidakAda();
+  if (!dapatDilihat(t.customerIds, jendelaTautan(t), s)) throw tidakAda();
   return s;
 }
 // Hitung pembukaan: ditulis paling sering sekali per menit per tautan.
@@ -322,8 +326,8 @@ const publik = async (req, { awalan, maks, jendela }, isi) => {
 
 // Daftar disusun paling sering sekali per RINGKASAN_MENIT per tautan; di antaranya cukup dokumen tautan + ringkasan.
 const batasHariTautan = async (t) => { const cs = await namaCustomer(t.customerIds); return batasHariCustomer(cs.length === 1 && cs[0].exists ? cs[0].data() : null); };
-const susunDaftar = (t, awal) => async () => {
-  const [{ daftar, terpotong }, batasHari] = await Promise.all([isiCakupan(t.customerIds, awal), batasHariTautan(t)]);
+const susunDaftar = (t, jendela) => async () => {
+  const [{ daftar, terpotong }, batasHari] = await Promise.all([isiCakupan(t.customerIds, jendela), batasHariTautan(t)]);
   await pakai(satuanBaca(daftar.length));
   return { kontainer: daftar.map((s) => bentukPublik(s.id, s.data())), terpotong, batasHari };
 };
@@ -332,12 +336,12 @@ export const tautanBaca = onCall(opsiPublik, (req) => publik(req, { awalan: "tb"
   const { t, h, baru } = satu ? { t: await bukaPerangkat(req, d) } : await masuk(req, d);
   // Batas per tautan sesudah perangkat dikenali: perangkat yang ditolak tidak bisa menghabiskan jatah yang sah.
   await batasi(per, satu ? BATAS_RINCIAN_JAM : BATAS_BUKA_JAM, 3600_000);
-  const awal = awalTautan(t);
+  const jendela = jendelaTautan(t), { awal, rentang } = jendela, mulai = rentang && rentang.dari < awal ? rentang.dari : awal;
   // Rincian satu kontainer tidak memuat daftar sama sekali.
   const s = satu ? await kontainerTautan(t, d.id) : null;
-  const isi = s ? { kontainer: [bentukPublik(s.id, s.data())], terpotong: false, batasHari: await batasHariTautan(t) } : await ringkasan(t, awal, susunDaftar(t, awal));
+  const isi = s ? { kontainer: [bentukPublik(s.id, s.data())], terpotong: false, batasHari: await batasHariTautan(t) } : await ringkasan(t, [awal, rentang?.dari, rentang?.sampai].join("|"), susunDaftar(t, jendela));
   const hasil = { ok: true, tipe: t.tipe, customer: { nama: t.label }, batasHari: isi.batasHari, kedaluwarsa: t.kedaluwarsa.toMillis(),
-    batasMulai: stempelWib(awal, "00:00").getTime(), permintaan: t.permintaan ? { status: t.permintaan.status, periode: t.permintaan.periode, alasanTolak: t.permintaan.alasanTolak || null } : null,
+    batasMulai: stempelWib(mulai, "00:00").getTime(), rentang, permintaan: t.permintaan ? { status: t.permintaan.status, dari: t.permintaan.dari, sampai: t.permintaan.sampai, alasanTolak: t.permintaan.alasanTolak || null } : null,
     kontainer: isi.kontainer, terpotong: isi.terpotong };
   if (!s) { await catatBuka(t); await catatAkses(req, t, h, "dibuka", baru); }
   else { // daftar foto, dokumen, komentar customer (tanpa kontak pengomentar)
@@ -381,7 +385,7 @@ export const tautanDataMinta = onCall(opsiPublik, (req) => publik(req, { awalan:
       ...v, tautanId: t.kunci, sasaran: t.sasaran, customerNama, status: "menunggu", dibuatAt: sekarang(), diputusOleh: null, diputusOlehNama: null, diputusAt: null, alasanTolak: null,
       hapusPada: Timestamp.fromMillis(Date.now() + 90 * 86400_000),
     });
-    tx.update(tref, { permintaan: { id: pref.id, status: "menunggu", periode: v.periode, alasanTolak: null } });
+    tx.update(tref, { permintaan: { id: pref.id, status: "menunggu", dari: v.dari, sampai: v.sampai, alasanTolak: null } });
   });
   return { ok: true };
 }));
@@ -403,9 +407,9 @@ export const tautanFoto = onCall(opsiPublik, (req) => publik(req, { awalan: "tf"
 const MAKS_BERKAS_ZIP = 500;
 export const tautanFotoBanyak = onCall(opsiPublik, (req) => publik(req, { awalan: "tfb", maks: 20, jendela: 60_000 }, async (d) => {
   const ids = validasiFotoBanyak(d);
-  const t = await bukaPerangkat(req, d), awal = awalTautan(t);
+  const t = await bukaPerangkat(req, d), jendela = jendelaTautan(t);
   await batasi(`tfb:${sha256(d.token)}`, 60, 3600_000);
-  const cs = (await db.getAll(...ids.map((i) => db.doc(`containers/${i}`)))).filter((s) => dapatDilihat(t.customerIds, awal, s)).sort((a, b) => a.data().nomor.localeCompare(b.data().nomor));
+  const cs = (await db.getAll(...ids.map((i) => db.doc(`containers/${i}`)))).filter((s) => dapatDilihat(t.customerIds, jendela, s)).sort((a, b) => a.data().nomor.localeCompare(b.data().nomor));
   const daftar = [];
   let dibaca = ids.length;
   for (const s of cs) {

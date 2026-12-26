@@ -96,7 +96,6 @@ export function petaKontainer(k, sekarang = new Date()) {
   };
 }
 const msKeIso = (v) => (Number.isFinite(+v) && v != null ? tglIso(+v) : "");
-const PERIODE = new Set(["6", "12", "all"]);
 // Penanda perangkat acak (43 karakter base64url) yang disimpan peramban; server hanya menyimpan hash-nya.
 export const penandaSah = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{32,64}$/.test(x);
 export const buatPenanda = (acak = (b) => crypto.getRandomValues(b)) => btoa(String.fromCharCode(...acak(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -109,7 +108,8 @@ export function petaRespons(r, sekarang = new Date()) {
     batasHari: r.batasHari > 0 ? r.batasHari : r.customer && r.customer.batasHari > 0 ? r.customer.batasHari : BATAS_HARI_BAWAAN, // batas impor lewat hari dari server (per customer)
     // awal jendela data (tanggal WIB); kosong bila server tidak mengirim
     batasMulai: msKeIso(r.batasMulai) || batasMulaiBawaan(sekarang),
-    permintaan: p && { status: p.status, periode: PERIODE.has(String(p.periode)) ? String(p.periode) : "6", alasanTolak: String(p.alasanTolak || "").slice(0, 200) },
+    permintaan: p && { status: p.status, dari: String(p.dari || "").slice(0, 10), sampai: String(p.sampai || "").slice(0, 10), alasanTolak: String(p.alasanTolak || "").slice(0, 200) },
+    rentang: !!r.rentang, // data lebih lama dari 3 bulan dibuka (disetujui, atau tautan data 1 tahun)
     terpotong: r.terpotong === true,
     kontainer: (Array.isArray(r.kontainer) ? r.kontainer : []).map((k) => petaKontainer(k, sekarang)).filter((k) => k.kelompok)
       .sort((a, b) => (b.masuk || "").localeCompare(a.masuk || "") || a.nomor.localeCompare(b.nomor)),
@@ -159,12 +159,13 @@ export const jumlahFilter = (f, sempit) => [f.im, f.ar, f.uk, f.lm].filter(Boole
 // ---------- jendela data 3 bulan ----------
 export const batasMulaiBawaan = (sekarang = new Date()) => tambahBulan(hariIni(sekarang), -3);
 export const terlaluAwal = (d1, batasMulai) => !!(d1 && batasMulai && d1 < batasMulai);
-// Periode permintaan terkecil yang menutup tanggal yang dipilih.
-export function periodeUntuk(d1, sekarang = new Date()) {
-  const h = hariIni(sekarang);
-  return d1 >= tambahBulan(h, -6) ? "6" : d1 >= tambahBulan(h, -12) ? "12" : "all";
+// Permintaan data lama: paling jauh 1 tahun ke belakang (server memeriksa lagi).
+export const awalSetahun = (sekarang = new Date()) => tambahBulan(hariIni(sekarang), -12);
+export function rentangAwalMinta(d1, d2, sekarang = new Date()) {
+  const min = awalSetahun(sekarang), dari = d1 && d1 > min ? d1 : min, h = hariIni(sekarang);
+  return { dari, sampai: d2 && d2 >= dari && d2 <= h ? d2 : [tambahBulan(h, -3), dari].sort()[1] };
 }
-export const awalPeriode = (p, sekarang = new Date()) => (p === "6" ? tambahBulan(hariIni(sekarang), -6) : p === "12" ? tambahBulan(hariIni(sekarang), -12) : "");
+export const rentangSah = (dari, sampai, sekarang = new Date()) => !!dari && !!sampai && dari <= sampai && dari >= awalSetahun(sekarang) && sampai <= hariIni(sekarang);
 export function tanggalCepat(kode, batasMulai, sekarang = new Date()) {
   const h = hariIni(sekarang);
   let d1 = kode === "m" ? h.slice(0, 8) + "01" : kode === "90" ? tambahBulan(h, -3) : tambahHari(h, -Number(kode));
@@ -263,7 +264,7 @@ export function validasiKomentar(v) {
   return er;
 }
 export const bersihKomentar = (v) => ({ nama: v.nama.trim().slice(0, 80), kontak: v.kontak.trim().slice(0, 20), teks: v.teks.trim().slice(0, 500) });
-export const bersihPermintaan = (v) => ({ periode: PERIODE.has(v.periode) ? v.periode : "6", nama: v.nama.trim().slice(0, 80), kontak: v.kontak.trim().slice(0, 20), alasan: v.teks.trim().slice(0, 300) });
+export const bersihPermintaan = (v) => ({ dari: v.dari, sampai: v.sampai, nama: v.nama.trim().slice(0, 80), kontak: v.kontak.trim().slice(0, 20), alasan: v.teks.trim().slice(0, 300) });
 
 // Hanya https (http hanya untuk emulator lokal) sebelum membuka tautan unduh dari server.
 export function urlAman(u, lokal = false) {

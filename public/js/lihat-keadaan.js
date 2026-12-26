@@ -14,7 +14,8 @@ export const S = {
   fp: false, // filter terbuka
   rin: new Map(), // id -> {foto, dokumen, urls:Map, blob:Map, mulai:bool}
   xp: "standar", xs: true, // preset kolom Excel dan sertakan ringkasan di ZIP
-  rp: "6", go: false,
+  rd: { dari: "", sampai: "" }, go: false, // rentang awal dialog minta data
+  sw: null, iq: "", // HP: kartu yang sedang digeser; kata cari importir
 };
 export const hook = { gambar: () => {}, gambarDaftar: () => {}, gambarOverlay: () => {}, gambarGambar: () => {}, toast: () => {}, galat: () => {} };
 export const MQ = typeof matchMedia === "function" ? matchMedia("(min-width: 720px)") : { matches: true, addEventListener() {} };
@@ -23,4 +24,4 @@ export const semua = () => (S.data ? S.data.kontainer : []);
 export const tersaring = () => saring(semua(), S.f, S.data.batasHari);
 export const kontainerById = (id) => semua().find((k) => k.id === id) || null;
 export const permintaanMenunggu = () => !!(S.data && S.data.permintaan && S.data.permintaan.status === "menunggu");
-export const diperluas = () => !!(S.data && S.data.permintaan && S.data.permintaan.status === "disetujui");
+export const diperluas = () => !!(S.data && S.data.rentang);

@@ -13,6 +13,7 @@ const ic = (n) => `<svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true">${S
 const wib = (ms) => new Intl.DateTimeFormat("sv-SE", { timeZone: WIB }).format(new Date(ms));
 const tgl = (ms, tahun) => { const [y, m, d] = wib(ms).split("-"); return `${+d} ${BLN[bahasa()][+m - 1]}${tahun ? " " + y : ""}`; };
 const tglJam = (ms) => `${tgl(ms, true)} ${new Intl.DateTimeFormat("sv-SE", { timeZone: WIB, hour: "2-digit", minute: "2-digit" }).format(new Date(ms))}`;
+const tglIso = (s) => (s ? tgl(Date.parse(s + "T00:00:00+07:00"), true) : "–");
 const sisaHari = (ms) => Math.round((Date.parse(wib(ms) + "T00:00:00Z") - Date.parse(hariIni() + "T00:00:00Z")) / HARI);
 
 // dlg: dialog penerima yang terbuka {j: "form"|"kirim"|"hapus"|"url", id, ...}; akses: catatan akses (dimuat saat tabnya dibuka).
@@ -98,7 +99,7 @@ function permintaan() {
   const P = [...S.data.permintaan].sort((a, b) => (b.status === "menunggu") - (a.status === "menunggu") || b.dibuatAt - a.dibuatAt);
   if (!P.length) return `<div class="empty pn">${t("tl.req.kosong")}</div>`;
   return `<div class="tl-reqs">${P.map((p) => { const x = S.data.tautan.find((y) => y.id === p.tautanId);
-    return `<div class="pn tl-rq"><div class="tl-r"><b class="el">${esc(p.customerNama)}</b>${pillReq(p.status)}</div><dl><dt>${t("tl.req.tautan")}</dt><dd>${x ? esc(t("tl.req.tautan.isi", { isi: jenis(x), tgl: tgl(x.kedaluwarsa) })) : "–"}</dd><dt>${t("tl.req.minta")}</dt><dd>${t("tl.req.sejak", { p: t("tl.per." + p.periode) })}</dd><dt>${t("tl.req.pemohon")}</dt><dd>${esc(p.nama)} · ${esc(p.kontak)}</dd><dt>${t("tl.req.alasan")}</dt><dd>${esc(p.alasan)}</dd><dt>${t("tl.req.diajukan")}</dt><dd>${tglJam(p.dibuatAt)}</dd>${p.status !== "menunggu" ? `<dt>${t("tl.req.diputus")}</dt><dd>${esc(p.diputusOlehNama)}${p.alasanTolak ? " · " + esc(p.alasanTolak) : ""}</dd>` : ""}</dl>${p.status === "menunggu" ? `<div class="tl-acts"><button class="bt p" data-tl="rsetuju" data-v="${esc(p.id)}">${t("tl.req.setuju")}</button><button class="bt" data-tl="rtolak" data-v="${esc(p.id)}">${t("tl.req.tolak")}</button></div><span class="sub">${t("tl.req.catatan")}</span>` : ""}</div>`; }).join("")}</div>`;
+    return `<div class="pn tl-rq"><div class="tl-r"><b class="el">${esc(p.customerNama)}</b>${pillReq(p.status)}</div><dl><dt>${t("tl.req.tautan")}</dt><dd>${x ? esc(t("tl.req.tautan.isi", { isi: jenis(x), tgl: tgl(x.kedaluwarsa) })) : "–"}</dd><dt>${t("tl.req.minta")}</dt><dd>${tglIso(p.dari)} – ${tglIso(p.sampai)}</dd><dt>${t("tl.req.pemohon")}</dt><dd>${esc(p.nama)} · ${esc(p.kontak)}</dd><dt>${t("tl.req.alasan")}</dt><dd>${esc(p.alasan)}</dd><dt>${t("tl.req.diajukan")}</dt><dd>${tglJam(p.dibuatAt)}</dd>${p.status !== "menunggu" ? `<dt>${t("tl.req.diputus")}</dt><dd>${esc(p.diputusOlehNama)}${p.alasanTolak ? " · " + esc(p.alasanTolak) : ""}</dd>` : ""}</dl>${p.status === "menunggu" ? `<div class="tl-acts"><button class="bt p" data-tl="rsetuju" data-v="${esc(p.id)}">${t("tl.req.setuju")}</button><button class="bt" data-tl="rtolak" data-v="${esc(p.id)}">${t("tl.req.tolak")}</button></div><span class="sub">${t("tl.req.catatan")}</span>` : ""}</div>`; }).join("")}</div>`;
 }
 
 // ---- halaman ----
@@ -161,11 +162,17 @@ function dlgTanya(j) {
   const judul = t("tl." + j + ".t");
   dialog(`<h2>${judul}</h2><p class="sub tl-p">${esc(t("tl." + j + ".isi", { c: x.label, n: x.email.length }))}</p>${acts(j + "ok", t("tl." + j + ".ok"))}`, judul, '[data-tl="dx"]');
 }
+// Tautan baru disalin sendiri; bila customer minta data lama dan tautannya sudah mati, centang data 1 tahun.
+function dlgBuat() {
+  const x = rek(S.dlg.id); if (!x) return tutup();
+  const judul = t("tl.buat.t"), c = document.getElementById("tl-th"); if (c) S.dlg.th = c.checked;
+  dialog(`<h2>${judul}</h2><p class="sub tl-p">${esc(t("tl.buat.isi", { c: x.label }))}</p><label class="tl-th"><input type="checkbox" id="tl-th"${S.dlg.th ? " checked" : ""}> <span>${t("tl.buat.tahun")}</span></label>${acts("buatok", t("tl.buat.ok"))}`, judul, '[data-tl="dx"]');
+}
 function dlgUrl() {
   const d = S.dlg;
-  dialog(`<h2>${t("tl.url.t")}</h2><p class="sub tl-p">${esc(t("tl.url.isi", { tgl: tgl(d.kedaluwarsa, true) }))}</p><input id="tl-url" readonly value="${esc(d.url)}" aria-label="${esc(t("tl.url.t"))}"><div class="acts"><button type="button" class="bt" data-tl="dx">${t("tl.tutup")}</button><button type="button" class="bt p" data-tl="salin">${t("tl.url.salin")}</button></div>`, t("tl.url.t"), "#tl-url");
+  dialog(`<h2>${t("tl.url.t")}</h2><p class="sub tl-p">${esc(t("tl.url.isi", { tgl: tgl(d.kedaluwarsa, true) }))} ${t(d.setahun ? "tl.url.tahun" : "tl.url.bulan")}</p><input id="tl-url" readonly value="${esc(d.url)}" aria-label="${esc(t("tl.url.t"))}"><div class="acts"><button type="button" class="bt" data-tl="dx">${t("tl.tutup")}</button><button type="button" class="bt p" data-tl="salin">${t("tl.url.salin")}</button></div>`, t("tl.url.t"), "#tl-url");
 }
-function gambarDlg() { const d = S.dlg; if (d.j === "form") dlgForm(); else if (d.j === "url") dlgUrl(); else dlgTanya(d.j); }
+function gambarDlg() { const d = S.dlg; if (d.j === "form") dlgForm(); else if (d.j === "url") dlgUrl(); else if (d.j === "buat") dlgBuat(); else dlgTanya(d.j); }
 function dlgRj() {
   dialog(`<h2>${t("tl.rj.t")}</h2><label class="f" for="tl-rj">${t("tl.rj.alasan")}</label><textarea id="tl-rj" rows="3" maxlength="200">${esc(S.rjTeks || "")}</textarea><span class="sub">${t("tl.rj.maks")}</span><span class="err" id="tl-er" role="alert">${esc(S.rjErr)}</span><div class="acts"><button type="button" class="bt" data-tl="dx">${t("tl.batal")}</button><button type="button" class="bt p" data-tl="rjok"${S.sibuk ? " disabled" : ""}>${t("tl.rj.ok")}</button></div>`, t("tl.rj.t"), "#tl-rj");
 }
@@ -196,7 +203,8 @@ function klik(a, v) {
   else if (a === "kirim" || a === "hapus") { S.dlg = { j: a, id: v }; return gambarDlg(); }
   else if (a === "kirimok") return jalan(() => api.laporanKirim({ penerimaId: S.dlg.id }), (r) => t(r.gagal ? "tl.toast.sebagian" : "tl.toast.kirim", { n: r.terkirim, m: r.gagal }));
   else if (a === "hapusok") return jalan(() => api.penerimaHapus({ id: S.dlg.id }), t("tl.toast.hapus"));
-  else if (a === "buat") return jalan(() => api.tautanBuat({ penerimaId: v })).then((r) => { if (r) { S.dlg = { j: "url", url: r.url, kedaluwarsa: r.kedaluwarsa }; dlgUrl(); } });
+  else if (a === "buat") { S.dlg = { j: "buat", id: v, th: false }; return gambarDlg(); }
+  else if (a === "buatok") { const setahun = document.getElementById("tl-th").checked, penerimaId = S.dlg.id; S.dlg.th = setahun; return jalan(() => api.tautanBuat({ penerimaId, setahun })).then((r) => { if (r) { S.dlg = { j: "url", url: r.url, kedaluwarsa: r.kedaluwarsa, setahun }; dlgUrl(); } }); }
   else if (a === "salin") { const d = S.dlg; return navigator.clipboard.writeText(d.url).then(() => C.toast(t("tl.toast.salin")), () => { const u = document.getElementById("tl-url"); if (u) u.select(); }); }
   else if (a === "cb") { S.cb = v; return dlgCb(); }
   else if (a === "cbok") return jalan(() => api.tautanCabut({ id: S.cb }), t("tl.toast.cb"));

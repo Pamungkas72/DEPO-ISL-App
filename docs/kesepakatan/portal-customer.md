@@ -58,9 +58,15 @@ Semua fungsi admin: sesi, akun aktif, peran minimal, batas laju (pola `fn()` di 
 ## 7. Uji wajib
 Fungsi (jendela 3 bulan, permintaan, perpanjang, ZIP, kebocoran lintas customer), Rules (koleksi baru tertutup), tampilan (`tests/tampilan/lihat.test.mjs`: bahasa English tanpa sisa Indonesia, kontrak login tetap lulus), HP dan desktop, tema.
 
-## 8. Batas data lama (keputusan pemilik, 26 Des 2026; belum dibangun)
+## 8. Batas data lama (keputusan pemilik, 26 Des 2026; sudah dibangun)
 Mengganti pilihan periode 6 bulan / 1 tahun / semua di §1.4 dan §2.
 - Keluar **3 bulan terakhir**: tanpa izin. Lebih lama: perlu persetujuan admin depo.
 - Customer memilih **rentang tanggal**, paling jauh **1 tahun ke belakang**. Tidak ada pilihan "semua data".
 - Akses diberikan lewat **tautan yang sama**, atau bila tautan sudah mati, **tautan baru** yang sudah memuat data 1 tahun.
-- Alasan: menekan biaya Firebase. Saat dibangun: server hanya membaca rentang yang disetujui, bukan seluruh 1 tahun.
+- Alasan: menekan biaya Firebase. Server hanya membaca 3 bulan terakhir ditambah rentang yang disetujui; bila satu tautan punya dua rentang disetujui, keduanya digabung menjadi satu (dari paling awal sampai paling akhir).
+
+## 9. Revisi tampilan (disepakati lewat prototipe draf 24, 26 Des 2026)
+- Daftar bernomor urut; di tabel, kotak centang muncul saat disorot atau setelah judul dicentang.
+- HP: geser kanan = Unduh ZIP, geser kiri = Foto dan Koreksi (hanya membuka tombol); tekan lama = mode pilih dengan Pilih semua.
+- Filter importir: kotak cari dan daftar yang bisa digulir.
+- Admin: saat membuat tautan bisa mencentang "data sampai 1 tahun".

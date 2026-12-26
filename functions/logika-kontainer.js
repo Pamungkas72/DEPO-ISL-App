@@ -275,15 +275,13 @@ export function mundurBulan(tglIso, bulan) {
   return `${String(ny).padStart(4, "0")}-${dua(nm + 1)}-${dua(Math.min(d, new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate()))}`;
 }
 export const awalJendela = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 3);
-export const PERIODE_DATA = ["6", "12", "all"];
-const LEBAR_PERIODE = { 6: 1, 12: 2, all: 3 };
-export const periodeTerluas = (a, b) => (!a ? b : !b ? a : (LEBAR_PERIODE[b] > LEBAR_PERIODE[a] ? b : a));
-// Awal jendela untuk permintaan data yang disetujui; 'all' = sejak awal pencatatan.
-export const awalDariPeriode = (periode, sekarang = new Date()) => (periode === "all" ? "2000-01-01" : mundurBulan(wib(sekarang).tgl, periode === "12" ? 12 : periode === "6" ? 6 : tolak("periode tidak sah")));
-// Di depo (in) selalu lolos; rencana masuk tidak dibagikan; yang sudah keluar hanya bila tanggal keluarnya sejak awal jendela.
-export function lolosJendela(d, awal) {
+// Data lama: customer memilih rentang tanggal, paling jauh 1 tahun ke belakang (keputusan 26 Des 2026).
+export const awalSetahun = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 12);
+export const gabungRentang = (a, b) => (!a ? b : { dari: a.dari < b.dari ? a.dari : b.dari, sampai: a.sampai > b.sampai ? a.sampai : b.sampai });
+// Di depo (in) selalu lolos; rencana masuk tidak dibagikan; yang sudah keluar hanya bila tanggal keluarnya sejak awal jendela atau di dalam rentang yang disetujui.
+export function lolosJendela(d, awal, rentang) {
   if (d.status === "in") return true;
-  return (d.status === "out" || d.status === "inv") && typeof d.tglKeluar === "string" && d.tglKeluar !== "" && d.tglKeluar >= awal;
+  return (d.status === "out" || d.status === "inv") && typeof d.tglKeluar === "string" && d.tglKeluar !== "" && (d.tglKeluar >= awal || (!!rentang && d.tglKeluar >= rentang.dari && d.tglKeluar <= rentang.sampai));
 }
 // Gabung kontainer di depo dan yang keluar dalam jendela (masing-masing `{id, data()}` yang sudah lolos saringan): bila lebih dari `batas`, yang di depo didahulukan.
 // `terpotong` juga benar bila salah satu kueri sampai ke batasnya (`kueriPenuh`), karena sisanya tidak terbaca.
@@ -295,10 +293,10 @@ export function gabungPortal(depo, keluar, { kueriPenuh = false, batas = BATAS_P
 }
 // Batas hari lewat tinggal impor per customer: bilangan bulat 1-365, selain itu 14.
 export const batasHariCustomer = (d) => (d && Number.isInteger(d.batasHari) && d.batasHari >= 1 && d.batasHari <= 365 ? d.batasHari : 14);
-export function validasiDataMinta(data) {
-  const periode = data && data.periode;
-  if (!PERIODE_DATA.includes(periode)) tolak("periode harus 6, 12, atau all");
-  return { periode, nama: bersih(data.nama, { min: 2, maks: 80, nama: "nama" }), kontak: bersih(data.kontak, { min: 3, maks: 120, nama: "kontak" }), alasan: bersih(data.alasan, { min: 2, maks: 300, nama: "alasan" }) };
+export function validasiDataMinta(data, sekarang = new Date()) {
+  const { dari, sampai } = data || {};
+  if (!tglSah(dari) || !tglSah(sampai) || dari > sampai || dari < awalSetahun(sekarang) || sampai > wib(sekarang).tgl) tolak("rentang tanggal harus di dalam 1 tahun terakhir");
+  return { dari, sampai, nama: bersih(data.nama, { min: 2, maks: 80, nama: "nama" }), kontak: bersih(data.kontak, { min: 3, maks: 120, nama: "kontak" }), alasan: bersih(data.alasan, { min: 2, maks: 300, nama: "alasan" }) };
 }
 export function validasiPutus(data) {
   const d = data || {}, setuju = bool(d.setuju, "setuju"), v = { id: idSah(d.id), setuju };

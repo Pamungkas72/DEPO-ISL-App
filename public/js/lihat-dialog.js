@@ -2,7 +2,7 @@
 import { t, bahasa } from "./bahasa.js";
 import { h, tombol } from "./lihat-dom.js";
 import { S, kontainerById, permintaanMenunggu } from "./lihat-keadaan.js";
-import { MAKS_ZIP, fmtIso } from "./lihat-logika.js";
+import { MAKS_ZIP, fmtIso, awalSetahun, hariIni } from "./lihat-logika.js";
 import { PRESET, kolomPreset } from "./lihat-laporan.js";
 
 const medan = (nama, label, kontrol) => h("label", "lh-fl", h("span", "", label), kontrol, h("small", { class: "lh-er", "data-e": nama }));
@@ -19,9 +19,10 @@ function formKoreksi() {
     aksi(tombol("dlgx", "lh-btn", t("lihat.kom.batal")), h("button", { type: "submit", class: "lh-btn lh-utama", id: "lh-kirim" }, t("lihat.kom.kirim"))));
 }
 function formMinta() {
-  const opsi = [["6", "lihat.req.6"], ["12", "lihat.req.12"], ["all", "lihat.req.all"]];
+  const tgl = (nama, label) => medan(nama, t(label), h("input", { type: "date", name: nama, min: awalSetahun(), max: hariIni(), value: S.rd[nama] }));
   return h("form", { class: "dlg", "data-f": "req", novalidate: true }, h("h2", "", t("lihat.req.judul")),
-    medan("periode", t("lihat.req.sejak"), h("select", { name: "periode" }, opsi.map(([v, k]) => h("option", { value: v, selected: S.rp === v }, t(k))))),
+    h("div", "lh-dr", tgl("dari", "lihat.f.dari"), tgl("sampai", "lihat.f.sampai")),
+    h("p", "lh-sub", t("lihat.req.batas", { tgl: fmtIso(awalSetahun(), bahasa()) })),
     medan("nama", t("lihat.kom.nama"), teks("nama", { autocomplete: "name" })),
     medan("kontak", t("lihat.kom.kontak"), h("input", { type: "tel", name: "kontak", autocomplete: "tel", inputmode: "tel", maxlength: "20", placeholder: "+62 …" })),
     medan("teks", t("lihat.req.alasan"), h("textarea", { name: "teks", rows: "3", maxlength: "300" })),

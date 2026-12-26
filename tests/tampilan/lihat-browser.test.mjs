@@ -108,13 +108,13 @@ test("peramban: tanggal sebelum batas 3 bulan membuka dialog, form permintaan, l
   await page.click("#lh-kirim"); await page.waitForSelector("#lh-note .note");
   assert.match(await page.locator("#lh-note").innerText(), /menunggu persetujuan/);
   const kirim = await page.evaluate(() => globalThis.__MINTA);
-  assert.equal(kirim.periode, "12"); assert.equal(kirim.nama, "Budi Contoh");
+  assert.equal(kirim.dari, "2026-06-01"); assert.ok(kirim.sampai >= kirim.dari); assert.equal(kirim.nama, "Budi Contoh");
   assert.deepEqual(galat, []); await ctx.close();
 });
 test("peramban: kartu angka, spanduk ditolak/disetujui, status keadaan galat dan tautan salah", opsi, async () => {
-  let s = await buka({ sk: { data: { permintaan: { status: "ditolak", periode: "6", alasanTolak: "Belum diperlukan" } } } });
+  let s = await buka({ sk: { data: { permintaan: { status: "ditolak", dari: "2026-03-01", sampai: "2026-06-01", alasanTolak: "Belum diperlukan" } } } });
   await siap(s.page); assert.match(await s.page.locator("#lh-note").innerText(), /ditolak: Belum diperlukan/); await s.ctx.close();
-  s = await buka({ sk: { data: { permintaan: { status: "disetujui", periode: "6" } }, } });
+  s = await buka({ sk: { data: { rentang: true, permintaan: { status: "disetujui", dari: "2026-03-01", sampai: "2026-06-01" } }, } });
   await siap(s.page); assert.match(await s.page.locator("#lh-note").innerText(), /dibuka oleh admin depo/); await s.ctx.close();
   s = await buka({ sk: { galat: "not-found" } });
   await s.page.waitForSelector("#lh-galat:not(.hidden)"); assert.match(await s.page.locator("#lh-galat").innerText(), /tidak berlaku atau sudah kedaluwarsa/); await s.ctx.close();
@@ -348,10 +348,42 @@ test("peramban desktop: filter per importir", opsi, async () => {
   const { page, ctx } = await buka();
   await siap(page);
   await page.click("#lh-fbtn");
-  const nama = await page.locator("#lh-filter select[data-d=im] option").nth(1).textContent();
-  await page.selectOption("#lh-filter select[data-d=im]", nama);
+  const pilihan = page.locator("#lh-filter .ils button:visible"), nama = await pilihan.nth(1).innerText();
+  await page.fill("#lh-iq", "zzz"); assert.equal(await pilihan.count(), 1); assert.ok(await page.locator("#lh-filter .ils p").isVisible());
+  await page.fill("#lh-iq", nama.toLowerCase()); assert.equal(await pilihan.count(), 2);
+  await pilihan.nth(1).click(); assert.equal(await page.inputValue("#lh-iq"), nama.toLowerCase());
   await page.click("#lh-filter [data-a=fx].p");
   assert.equal(await page.locator(".tg").count(), 1);
   const [n, semua] = (await page.locator("#lh-hitung").innerText()).match(/\d+/g).map(Number);
   assert.ok(n > 0 && n < semua); await ctx.close();
+});
+test("peramban desktop: nomor urut; kotak centang menggantikan nomor saat judul dicentang", opsi, async () => {
+  const { page, ctx, galat } = await buka();
+  await siap(page);
+  assert.equal(await page.locator("tbody .nr").first().innerText(), "1");
+  await page.click("[data-a=more]"); assert.equal(await page.locator("tbody .nr").last().innerText(), String(await page.locator("tbody tr").count()));
+  await page.click("thead .pk"); assert.equal(await page.locator("tbody .nr").count(), 0);
+  assert.equal(await page.locator("#lh-daftar .selbar [data-a=pkall]").count(), 0); // pilih semua lewat judul tabel
+  await page.click("thead .pk"); assert.ok((await page.locator("tbody .nr").count()) > 0);
+  assert.deepEqual(galat, []); await ctx.close();
+});
+test("peramban HP: geser membuka tombol tanpa langsung menjalankan; tekan lama lalu pilih semua", opsi, async () => {
+  const { page, ctx, galat } = await buka({ w: 390, h: 844 });
+  await siap(page);
+  const tarik = async (i, dx, tahan) => {
+    await page.waitForTimeout(200); const c = page.locator(".cd").nth(i); await c.scrollIntoViewIfNeeded(); const r = await c.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); if (tahan) await page.waitForTimeout(700); else await page.mouse.move(x + dx, y, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(250);
+  };
+  await tarik(0, 120); assert.equal(await page.locator(".swa.l [data-a=swzip]").count(), 1); assert.ok(!(await page.locator("#lh-detail").isVisible()));
+  await page.click("[data-a=swzip]"); assert.ok(await page.locator("#lh-modal [data-a=zipok]").isVisible()); await page.click("#lh-modal [data-a=dlgx]");
+  await tarik(1, -120); assert.equal(await page.locator(".swa.r button").count(), 2);
+  await tarik(1, 120); assert.equal(await page.locator(".swa").count(), 0);
+  await tarik(1, -120); await page.click("[data-a=swkor]"); assert.ok(await page.locator("#lh-modal form[data-f=kor]").isVisible());
+  await page.click("#lh-modal [data-a=dlgx]"); await page.click("#lh-detail [data-a=close]");
+  await tarik(2, 0, true); assert.match(await page.locator(".selbar b").innerText(), /^1 /);
+  await page.click(".selbar [data-a=pkall]"); assert.equal(await page.locator(".cd.pilih").count(), await page.locator(".cd").count());
+  await page.click(".selbar [data-a=pkall]"); assert.ok(await page.locator(".selbar [data-a=zip2]").isDisabled());
+  await page.click(".selbar [data-a=pkx]"); await page.locator(".cd").first().click(); assert.ok(await page.locator("#lh-detail").isVisible());
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  assert.deepEqual(galat, []); await ctx.close();
 });

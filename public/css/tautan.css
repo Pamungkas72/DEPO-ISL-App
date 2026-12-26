@@ -77,3 +77,4 @@ body.beranda-aktif #tl-md form{display:flex;flex-direction:column;gap:6px}
 body.beranda-aktif #tl-md select,body.beranda-aktif #tl-md input:not([type=checkbox]),body.beranda-aktif #tl-md textarea{width:100%;min-height:44px}
 body.beranda-aktif .tl-pilih{border:1px solid var(--bd);border-radius:10px;max-height:180px;overflow:auto;padding:4px 10px;margin:0}
 body.beranda-aktif .tl-pilih label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:13px}
+.tl-th{display:flex;gap:10px;align-items:flex-start;margin:8px 0;min-height:44px}.tl-th input{width:20px;height:20px;flex:none}

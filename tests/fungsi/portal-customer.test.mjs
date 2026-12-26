@@ -143,16 +143,17 @@ test('tautan model lama (tanpa jenis) mati dan tidak muncul di daftar', async ()
   await db.doc(`tautan/${id}`).delete();
 });
 
-test('permintaan data: minta, ganda ditolak, tolak dengan alasan, setuju memundurkan jendela, yang terluas menang', async () => {
+test('permintaan data: minta, ganda ditolak, tolak dengan alasan, setuju membuka rentang tanggal (maks 1 tahun), rentang lama digabung', async () => {
   await bersihLaju();
   const t = await tautan('CUST_P1'), token = t.token;
-  const minta = (periode, lebih = {}) => panggil('tautanDataMinta', { token, periode, nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu untuk rekonsiliasi', ...lebih });
-  for (const b of [{ periode: '3' }, { nama: 'B' }, { kontak: 'x' }, { alasan: '' }, { alasan: 'x'.repeat(301) }]) assert.equal((await minta('6', b)).galat, 'INVALID_ARGUMENT', JSON.stringify(b).slice(0, 30));
-  assert.equal((await panggil('tautanDataMinta', { token: 'z'.repeat(43), periode: '6', nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu' })).galat, 'NOT_FOUND');
+  const sejak = (b, sampai = bulanLalu(3)) => ({ dari: bulanLalu(b), sampai });
+  const minta = (b, lebih = {}) => panggil('tautanDataMinta', { token, ...sejak(b), nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu untuk rekonsiliasi', ...lebih });
+  for (const b of [{ dari: bulanLalu(13) }, { dari: undefined }, { nama: 'B' }, { kontak: 'x' }, { alasan: '' }, { alasan: 'x'.repeat(301) }]) assert.equal((await minta(6, b)).galat, 'INVALID_ARGUMENT', JSON.stringify(b).slice(0, 30));
+  assert.equal((await panggil('tautanDataMinta', { token: 'z'.repeat(43), ...sejak(6), nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Perlu' })).galat, 'NOT_FOUND');
   assert.equal((await db.collection('permintaanData').where('tautanId', '==', t.id).get()).size, 0);
-  ok(await minta('6'));
-  assert.deepEqual((await lihat(token)).permintaan, { status: 'menunggu', periode: '6', alasanTolak: null });
-  assert.equal((await minta('12')).galat, 'ALREADY_EXISTS'); // satu menunggu per tautan
+  ok(await minta(6));
+  assert.deepEqual((await lihat(token)).permintaan, { status: 'menunggu', ...sejak(6), alasanTolak: null });
+  assert.equal((await minta(12)).galat, 'ALREADY_EXISTS'); // satu menunggu per tautan
   const q = (await db.collection('permintaanData').where('tautanId', '==', t.id).get()).docs; assert.equal(q.length, 1);
   const p1 = q[0]; assert.equal(p1.data().status, 'menunggu'); assert.equal(p1.data().sasaran, 'c_CUST_P1'); assert.equal(p1.data().nama, 'Budi Contoh'); assert.ok(p1.data().dibuatAt && p1.data().hapusPada);
   // keluar 5 bulan belum tampil selama menunggu
@@ -167,31 +168,46 @@ test('permintaan data: minta, ganda ditolak, tolak dengan alasan, setuju memundu
   assert.equal((await panggil('tautanDataPutus', { id: 'tidakada', setuju: true }, admin)).galat, 'NOT_FOUND');
   ok(await panggil('tautanDataPutus', { id: p1.id, setuju: false, alasan: 'Data belum perlu dibuka' }, admin));
   const d1 = (await p1.ref.get()).data(); assert.equal(d1.status, 'ditolak'); assert.equal(d1.alasanTolak, 'Data belum perlu dibuka'); assert.equal(d1.diputusOleh, admin.uid); assert.equal(d1.diputusOlehNama, admin.nama); assert.ok(d1.diputusAt);
-  assert.deepEqual((await lihat(token)).permintaan, { status: 'ditolak', periode: '6', alasanTolak: 'Data belum perlu dibuka' });
+  assert.deepEqual((await lihat(token)).permintaan, { status: 'ditolak', ...sejak(6), alasanTolak: 'Data belum perlu dibuka' });
   assert.equal((await panggil('tautanDataPutus', { id: p1.id, setuju: true }, head)).galat, 'FAILED_PRECONDITION'); // sudah diputuskan
   assert.equal(ids(await lihat(token)).includes(K.keluar5), false);
-  // ajukan ulang setelah ditolak, disetujui 6 bulan: keluar 5 bulan tampil, 9 bulan belum
-  ok(await minta('6'));
+  // ajukan ulang setelah ditolak, disetujui sejak 6 bulan: keluar 5 bulan tampil, 9 bulan belum
+  ok(await minta(6));
   const p2 = (await db.collection('permintaanData').where('tautanId', '==', t.id).where('status', '==', 'menunggu').get()).docs[0];
   ok(await panggil('tautanDataPutus', { id: p2.id, setuju: true }, head));
-  let r = await lihat(token); assert.deepEqual(r.permintaan, { status: 'disetujui', periode: '6', alasanTolak: null });
+  let r = await lihat(token); assert.deepEqual(r.permintaan, { status: 'disetujui', ...sejak(6), alasanTolak: null });
   assert.equal(r.batasMulai, stempelWib(mundurBulan(hariIni(), 6), '00:00').getTime());
   assert.ok(ids(r).includes(K.keluar5)); assert.equal(ids(r).includes(K.keluar9), false); assert.equal(ids(r).includes(K.keluar14), false);
   assert.equal((await lihat(token, K.keluar5)).rincian.id, K.keluar5); assert.equal((await panggil('tautanBaca', { token, id: K.keluar9 })).galat, 'NOT_FOUND');
-  // 12 bulan, lalu 'all'; permintaan 6 bulan sesudahnya tidak menyempitkan lagi
+  // rentang yang lebih jauh digabung; rentang lebih sempit sesudahnya tidak menyempitkan lagi
   await bersihLaju();
-  for (const [periode, tampil, tidak] of [['12', ['keluar9', 'tagihLama'], ['keluar14']], ['all', ['keluar14'], []], ['6', ['keluar14'], []]]) {
-    ok(await minta(periode));
+  for (const bln of [12, 6]) {
+    ok(await minta(bln));
     const m = (await db.collection('permintaanData').where('tautanId', '==', t.id).where('status', '==', 'menunggu').get()).docs[0];
     ok(await panggil('tautanDataPutus', { id: m.id, setuju: true }, admin));
     r = await lihat(token);
-    for (const x of tampil) assert.ok(ids(r).includes(K[x]), `${periode} ${x}`);
-    for (const x of tidak) assert.equal(ids(r).includes(K[x]), false, `${periode} ${x}`);
+    for (const x of ['keluar5', 'keluar9', 'tagihLama']) assert.ok(ids(r).includes(K[x]), `${bln} ${x}`);
+    assert.equal(ids(r).includes(K.keluar14), false); // lebih dari 1 tahun tidak pernah terbuka
   }
-  assert.equal(r.batasMulai, stempelWib('2000-01-01', '00:00').getTime());
+  assert.deepEqual(r.rentang, sejak(12));
+  assert.equal(r.batasMulai, stempelWib(bulanLalu(12), '00:00').getTime());
   // tautan baru kembali ke jendela 3 bulan
   T = await tautan('CUST_P1');
   assert.equal(ids(await lihat(T.token)).includes(K.keluar5), false);
+
+  // hanya rentang yang diminta yang dibaca: 8-10 bulan lalu tidak membuka yang 5 bulan
+  await bersihLaju();
+  ok(await panggil('tautanDataMinta', { token: T.token, ...sejak(10, bulanLalu(8)), nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Audit' }));
+  const c = (await db.collection('permintaanData').where('tautanId', '==', T.id).where('status', '==', 'menunggu').get()).docs[0];
+  ok(await panggil('tautanDataPutus', { id: c.id, setuju: true }, admin));
+  const rc = await lihat(T.token);
+  assert.ok(ids(rc).includes(K.keluar9)); assert.ok(ids(rc).includes(K.keluar2)); assert.equal(ids(rc).includes(K.keluar5), false);
+  // tautan baru dengan data 1 tahun
+  const th = ok(await panggil('tautanBuat', { penerimaId: 'c_CUST_P1', setahun: true }, admin));
+  ok(await panggil('tautanBaca', { token: th.token }));
+  const rt = await lihat(th.token);
+  assert.ok(ids(rt).includes(K.keluar9)); assert.equal(ids(rt).includes(K.keluar14), false); assert.equal(rt.permintaan, null);
+  T = await tautan('CUST_P1');
 });
 test('permintaan data dibatasi laju per alamat', async () => {
   await bersihLaju();
@@ -199,7 +215,7 @@ test('permintaan data dibatasi laju per alamat', async () => {
   T = t;
   let kena = null;
   for (let i = 0; i < 14 && kena === null; i++) {
-    const g = await panggil('tautanDataMinta', { token: t.token, periode: '6', nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: `Alasan ${i}` });
+    const g = await panggil('tautanDataMinta', { token: t.token, dari: bulanLalu(6), sampai: hariIni(), nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: `Alasan ${i}` });
     if (g.galat === 'RESOURCE_EXHAUSTED') kena = i; else assert.ok(g.hasil || g.galat === 'ALREADY_EXISTS', `${g.galat} ${g.pesan}`);
   }
   assert.ok(kena !== null && kena <= 10, `batas laju tidak aktif: ${kena}`);
@@ -211,7 +227,7 @@ test('tautanDaftar: admin ke atas saja, bentuk sesuai kontrak, tanpa token asli'
   const a = await tautan('CUST_P1');
   const b = await tautan('CUST_P2'); ok(await panggil('tautanCabut', { id: b.id }, admin));
   const c = await tautan('CUST_P2'); await db.doc(`tautan/${c.id}`).update({ kedaluwarsa: Timestamp.fromMillis(Date.now() - 1000) });
-  await bersihLaju(); ok(await panggil('tautanDataMinta', { token: a.token, periode: '12', nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Audit tahunan' }));
+  await bersihLaju(); ok(await panggil('tautanDataMinta', { token: a.token, dari: bulanLalu(12), sampai: hariIni(), nama: 'Budi Contoh', kontak: 'budi@contoh.test', alasan: 'Audit tahunan' }));
   assert.equal((await panggil('tautanDaftar', {}, krani)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('tautanDaftar', {}, cust)).galat, 'PERMISSION_DENIED');
   assert.equal((await panggil('tautanDaftar', {})).galat, 'UNAUTHENTICATED');
@@ -226,8 +242,8 @@ test('tautanDaftar: admin ke atas saja, bentuk sesuai kontrak, tanpa token asli'
     assert.ok(r.penerima.some((x) => x.id === 'c_CUST_P1' && x.email[0] === 'pic@contoh.test'));
     assert.ok(r.tautan.length <= 200 && r.permintaan.length <= 100);
     const pm = r.permintaan.find((x) => x.tautanId === a.id);
-    assert.deepEqual(Object.keys(pm).sort(), ['alasan', 'alasanTolak', 'customerNama', 'dibuatAt', 'diputusOlehNama', 'id', 'kontak', 'nama', 'periode', 'status', 'tautanId'].sort());
-    assert.equal(pm.status, 'menunggu'); assert.equal(pm.customerNama, 'PT Contoh Portal'); assert.equal(pm.periode, '12');
+    assert.deepEqual(Object.keys(pm).sort(), ['alasan', 'alasanTolak', 'customerNama', 'dibuatAt', 'diputusOlehNama', 'id', 'kontak', 'nama', 'dari', 'sampai', 'status', 'tautanId'].sort());
+    assert.equal(pm.status, 'menunggu'); assert.equal(pm.customerNama, 'PT Contoh Portal'); assert.equal(pm.dari, bulanLalu(12));
   }
   const urut = ok(await panggil('tautanDaftar', {}, admin)).tautan.map((x) => x.dibuatAt); assert.deepEqual(urut, [...urut].sort((x, y) => y - x)); // terbaru dulu
   T = a;
