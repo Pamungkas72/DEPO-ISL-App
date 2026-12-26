@@ -277,7 +277,9 @@ export function mundurBulan(tglIso, bulan) {
 export const awalJendela = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 3);
 // Data lama: customer memilih rentang tanggal, paling jauh 1 tahun ke belakang (keputusan 26 Des 2026).
 export const awalSetahun = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 12);
-export const gabungRentang = (a, b) => (!a ? b : { dari: a.dari < b.dari ? a.dari : b.dari, sampai: a.sampai > b.sampai ? a.sampai : b.sampai });
+// Digabung hanya bila bertumpuk atau bersambung, supaya tidak ada bulan yang terbuka tanpa disetujui; bila terpisah, yang terbaru menggantikan.
+const besok = (tgl) => new Date(Date.parse(tgl + "T00:00:00Z") + 86400_000).toISOString().slice(0, 10);
+export const gabungRentang = (a, b) => (!a || b.dari > besok(a.sampai) || a.dari > besok(b.sampai) ? b : { dari: a.dari < b.dari ? a.dari : b.dari, sampai: a.sampai > b.sampai ? a.sampai : b.sampai });
 // Di depo (in) selalu lolos; rencana masuk tidak dibagikan; yang sudah keluar hanya bila tanggal keluarnya sejak awal jendela atau di dalam rentang yang disetujui.
 export function lolosJendela(d, awal, rentang) {
   if (d.status === "in") return true;

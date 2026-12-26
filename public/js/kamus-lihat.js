@@ -39,7 +39,7 @@ export const KAMUS_LIHAT = {
     "lihat.tk.tiga": "Data yang tampil: 3 bulan terakhir. Perlu lebih lama? Gunakan Minta data lebih lama.",
     // banner permintaan data
     "lihat.note.ok": "Data {periode} dibuka oleh admin depo, berlaku sampai tautan ini berakhir ({tgl}).",
-    "lihat.note.menunggu": "Permintaan data {periode} menunggu persetujuan admin depo. Sementara, data 3 bulan terakhir tetap tampil.",
+    "lihat.note.menunggu": "Permintaan data {periode} menunggu persetujuan admin depo. Sementara, data yang sudah terbuka tetap tampil.",
     "lihat.note.buka": "Data sejak {tgl} dibuka untuk tautan ini.",
     "lihat.note.ditolak": "Permintaan data lama ditolak: {alasan}.",
     "lihat.note.tiga": "Menampilkan data 3 bulan terakhir (sejak {tgl}). Kontainer yang masih di depo selalu tampil.",
@@ -398,7 +398,7 @@ export const KAMUS_LIHAT = {
     "lihat.tk.berkas": "Tap the photos or documents of a container to view them without downloading.",
     "lihat.tk.tiga": "Data shown: the last 3 months. Need older data? Use Request older data.",
     "lihat.note.ok": "Data for {periode} has been opened by the depot admin, valid until this link ends ({tgl}).",
-    "lihat.note.menunggu": "Your request for data for {periode} is waiting for the depot admin. Meanwhile, the last 3 months are still shown.",
+    "lihat.note.menunggu": "Your request for data for {periode} is waiting for the depot admin. Meanwhile, the data already open is still shown.",
     "lihat.note.buka": "Data since {tgl} is open for this link.",
     "lihat.note.ditolak": "Your request for older data was declined: {alasan}.",
     "lihat.note.tiga": "Showing the last 3 months of data (since {tgl}). Containers still at the depot are always shown.",

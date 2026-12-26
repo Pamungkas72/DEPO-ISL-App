@@ -114,7 +114,7 @@ test("peramban: tanggal sebelum batas 3 bulan membuka dialog, form permintaan, l
 test("peramban: kartu angka, spanduk ditolak/disetujui, status keadaan galat dan tautan salah", opsi, async () => {
   let s = await buka({ sk: { data: { permintaan: { status: "ditolak", dari: "2026-03-01", sampai: "2026-06-01", alasanTolak: "Belum diperlukan" } } } });
   await siap(s.page); assert.match(await s.page.locator("#lh-note").innerText(), /ditolak: Belum diperlukan/); await s.ctx.close();
-  s = await buka({ sk: { data: { rentang: true, permintaan: { status: "disetujui", dari: "2026-03-01", sampai: "2026-06-01" } }, } });
+  s = await buka({ sk: { data: { rentang: { dari: "2026-03-01", sampai: "2026-06-01" }, permintaan: { status: "disetujui", dari: "2026-03-01", sampai: "2026-06-01" } }, } });
   await siap(s.page); assert.match(await s.page.locator("#lh-note").innerText(), /dibuka oleh admin depo/); await s.ctx.close();
   s = await buka({ sk: { galat: "not-found" } });
   await s.page.waitForSelector("#lh-galat:not(.hidden)"); assert.match(await s.page.locator("#lh-galat").innerText(), /tidak berlaku atau sudah kedaluwarsa/); await s.ctx.close();

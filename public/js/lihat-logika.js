@@ -109,7 +109,7 @@ export function petaRespons(r, sekarang = new Date()) {
     // awal jendela data (tanggal WIB); kosong bila server tidak mengirim
     batasMulai: msKeIso(r.batasMulai) || batasMulaiBawaan(sekarang),
     permintaan: p && { status: p.status, dari: String(p.dari || "").slice(0, 10), sampai: String(p.sampai || "").slice(0, 10), alasanTolak: String(p.alasanTolak || "").slice(0, 200) },
-    rentang: !!r.rentang, // data lebih lama dari 3 bulan dibuka (disetujui, atau tautan data 1 tahun)
+    rentang: r.rentang ? { dari: String(r.rentang.dari), sampai: String(r.rentang.sampai) } : null, // data lebih lama dari 3 bulan dibuka (disetujui, atau tautan data 1 tahun)
     terpotong: r.terpotong === true,
     kontainer: (Array.isArray(r.kontainer) ? r.kontainer : []).map((k) => petaKontainer(k, sekarang)).filter((k) => k.kelompok)
       .sort((a, b) => (b.masuk || "").localeCompare(a.masuk || "") || a.nomor.localeCompare(b.nomor)),
@@ -158,7 +158,8 @@ export const jumlahFilter = (f, sempit) => [f.im, f.ar, f.uk, f.lm].filter(Boole
 
 // ---------- jendela data 3 bulan ----------
 export const batasMulaiBawaan = (sekarang = new Date()) => tambahBulan(hariIni(sekarang), -3);
-export const terlaluAwal = (d1, batasMulai) => !!(d1 && batasMulai && d1 < batasMulai);
+// Juga benar untuk tanggal di celah antara rentang lama yang dibuka dan 3 bulan terakhir.
+export const terlaluAwal = (d1, batasMulai, rentang = null, sekarang = new Date()) => !!(d1 && batasMulai && (d1 < batasMulai || (rentang && d1 > rentang.sampai && d1 < batasMulaiBawaan(sekarang))));
 // Permintaan data lama: paling jauh 1 tahun ke belakang (server memeriksa lagi).
 export const awalSetahun = (sekarang = new Date()) => tambahBulan(hariIni(sekarang), -12);
 export function rentangAwalMinta(d1, d2, sekarang = new Date()) {

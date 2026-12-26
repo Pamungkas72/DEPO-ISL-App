@@ -137,6 +137,8 @@ test('jendela 3 bulan: mundur bulan kalender (WIB), tanggal dipotong ke akhir bu
   assert.equal(L.awalSetahun(s), '2025-12-22');
   assert.deepEqual(L.gabungRentang(undefined, { dari: '2026-01-01', sampai: '2026-02-01' }), { dari: '2026-01-01', sampai: '2026-02-01' });
   assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-02-01' }, { dari: '2025-12-30', sampai: '2026-01-15' }), { dari: '2025-12-30', sampai: '2026-02-01' });
+  assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-01-31' }, { dari: '2026-02-01', sampai: '2026-02-05' }), { dari: '2026-01-01', sampai: '2026-02-05' }); // bersambung
+  assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-01-31' }, { dari: '2026-05-01', sampai: '2026-05-05' }), { dari: '2026-05-01', sampai: '2026-05-05' }); // terpisah
 });
 test('lolosJendela: di depo selalu lolos; keluar/ditagih hanya bila tglKeluar >= awal; lainnya tidak', () => {
   const awal = '2026-09-22';

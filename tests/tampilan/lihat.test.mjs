@@ -158,6 +158,9 @@ test('rentang 3 bulan: tanggal sebelum batasMulai memicu dialog; chip cepat tida
   assert.ok(L.terlaluAwal('2026-06-01', R.batasMulai));
   assert.ok(!L.terlaluAwal(R.batasMulai, R.batasMulai) && !L.terlaluAwal('', R.batasMulai));
   assert.equal(L.awalSetahun(SEKARANG), '2025-12-22');
+  const rt = { dari: '2026-01-01', sampai: '2026-02-01' };
+  assert.equal(L.terlaluAwal('2026-03-01', '2026-01-01', rt, SEKARANG), true); // celah
+  assert.equal(L.terlaluAwal('2026-01-15', '2026-01-01', rt, SEKARANG), false);
   assert.deepEqual(L.rentangAwalMinta('2026-07-01', '', SEKARANG), { dari: '2026-07-01', sampai: '2026-09-22' });
   assert.deepEqual(L.rentangAwalMinta('2020-01-01', '2026-03-01', SEKARANG), { dari: '2025-12-22', sampai: '2026-03-01' });
   assert.equal(L.rentangSah('2025-12-22', '2026-12-22', SEKARANG), true);

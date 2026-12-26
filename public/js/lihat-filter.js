@@ -27,7 +27,7 @@ export function isiFilter(dlg) {
   const nar = sempit(), batas = S.data.batasHari, d = semua(), nd = d.filter((k) => k.kelompok === "depo").length, nf = jumlahFilter(S.f, nar);
   const cn = { all: d.length, depo: nd, keluar: d.length - nd };
   const lama = [["", t("lihat.f.semua"), t("lihat.lama.semua")], ["a", t("lihat.lama.a"), t("lihat.lama.a.ket")], ["b", t("lihat.lama.b", { n: batas }), t("lihat.lama.b.ket")], ["c", t("lihat.lama.c", { n: batas }), t("lihat.lama.c.ket")]];
-  const awal = S.data.batasMulai, panjang = terlaluAwal(S.f.d1, awal);
+  const awal = S.data.batasMulai, panjang = terlaluAwal(S.f.d1, awal, S.data.rentang);
   const peringatan = panjang ? h("div", "wn", t("lihat.f.tgl.lebih"), permintaanMenunggu() ? h("span", "sub", t("lihat.f.tgl.menunggu")) : tombol("reqd", "bt s", t("lihat.f.tgl.ajukan"))) : null;
   const imp = daftarImportir(d);
   dlg.setAttribute("aria-label", t("lihat.f.judul"));

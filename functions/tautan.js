@@ -272,17 +272,18 @@ const jendelaTautan = (t) => ({ awal: awalJendela(), rentang: t.rentang || null 
 const dapatDilihat = (ids, { awal, rentang }, s) => s.exists && !s.data().dihapus && s.data().status !== "batal" && ids.includes(s.data().customerId) && lolosJendela(s.data(), awal, rentang);
 // Isi cakupan: per kode customer di depo, keluar sejak awal jendela, dan (bila ada) hanya rentang lama yang disetujui; yang di depo didahulukan saat dipotong.
 async function isiCakupan(customerIds, jendela) {
-  const { awal, rentang } = jendela, dp = [], kl = []; let kueriPenuh = false;
+  const { awal, rentang } = jendela, dp = [], kl = []; let kueriPenuh = false, dibaca = 0;
   for (const c of customerIds) {
     const q = db.collection("containers").where("customerId", "==", c);
     const keluar = (dari, sampai) => (sampai ? q.where("tglKeluar", ">=", dari).where("tglKeluar", "<=", sampai) : q.where("tglKeluar", ">=", dari)).orderBy("tglKeluar", "desc").limit(BATAS_KUERI_PORTAL).get();
     const lama = rentang && rentang.dari < awal ? keluar(rentang.dari, rentang.sampai < awal ? rentang.sampai : awal) : null;
     const [a, ...bs] = await Promise.all([q.where("status", "==", "in").limit(BATAS_KUERI_PORTAL).get(), keluar(awal), ...(lama ? [lama] : [])]);
     kueriPenuh ||= [a, ...bs].some((x) => x.size >= BATAS_KUERI_PORTAL);
+    dibaca += [a, ...bs].reduce((n, x) => n + x.size, 0);
     const unik = new Map(bs.flatMap((x) => x.docs).map((s) => [s.id, s])); // hari batas bisa terbaca dua kali
     dp.push(...a.docs.filter((s) => dapatDilihat(customerIds, jendela, s))); kl.push(...[...unik.values()].filter((s) => dapatDilihat(customerIds, jendela, s)));
   }
-  return gabungPortal(dp, kl, { kueriPenuh });
+  return { ...gabungPortal(dp, kl, { kueriPenuh }), dibaca };
 }
 async function kontainerTautan(t, id) {
   if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw tidakAda();
@@ -327,8 +328,8 @@ const publik = async (req, { awalan, maks, jendela }, isi) => {
 // Daftar disusun paling sering sekali per RINGKASAN_MENIT per tautan; di antaranya cukup dokumen tautan + ringkasan.
 const batasHariTautan = async (t) => { const cs = await namaCustomer(t.customerIds); return batasHariCustomer(cs.length === 1 && cs[0].exists ? cs[0].data() : null); };
 const susunDaftar = (t, jendela) => async () => {
-  const [{ daftar, terpotong }, batasHari] = await Promise.all([isiCakupan(t.customerIds, jendela), batasHariTautan(t)]);
-  await pakai(satuanBaca(daftar.length));
+  const [{ daftar, terpotong, dibaca }, batasHari] = await Promise.all([isiCakupan(t.customerIds, jendela), batasHariTautan(t)]);
+  await pakai(satuanBaca(dibaca));
   return { kontainer: daftar.map((s) => bentukPublik(s.id, s.data())), terpotong, batasHari };
 };
 export const tautanBaca = onCall(opsiPublik, (req) => publik(req, { awalan: "tb", maks: 60, jendela: 60_000 }, async (d, per) => {

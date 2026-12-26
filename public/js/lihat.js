@@ -55,11 +55,12 @@ function gambarBanner() {
   const p = S.data.permintaan, e = kosongkan($("lh-note"));
   if (S.data.terpotong) e.append(h("div", "note", h("span", "", t("lihat.terpotong", { n: S.data.kontainer.length }))));
   const sejak = () => fmtTgl(Date.parse(S.data.batasMulai + "T00:00:00Z"), bahasa());
-  if (!p) { if (S.data.rentang) e.append(h("div", "note", h("span", "", t("lihat.note.buka", { tgl: sejak() })))); return; }
+  const minta = () => tombol("req", "bt s", t("lihat.f.tgl.ajukan"));
+  if (!p) { if (S.data.rentang) e.append(h("div", "note", h("span", "", t("lihat.note.buka", { tgl: sejak() })), minta())); return; }
   const lb = fmtIso(p.dari, bahasa()) + " – " + fmtIso(p.sampai, bahasa());
-  if (p.status === "disetujui") e.append(h("div", "note", h("span", "", ikon("ok"), " ", t("lihat.note.ok", { periode: lb, tgl: fmtTgl(S.data.kedaluwarsa, bahasa()) }))));
+  if (p.status === "disetujui") e.append(h("div", "note", h("span", "", ikon("ok"), " ", t("lihat.note.ok", { periode: lb, tgl: fmtTgl(S.data.kedaluwarsa, bahasa()) })), minta()));
   else if (p.status === "menunggu") e.append(h("div", "note", h("span", "", t("lihat.note.menunggu", { periode: lb }))));
-  else e.append(h("div", "note", h("span", "", (p.alasanTolak ? t("lihat.note.ditolak", { alasan: p.alasanTolak }) + " " : "") + t("lihat.note.tiga", { tgl: sejak() })), tombol("req", "bt s", t("lihat.f.tgl.ajukan"))));
+  else e.append(h("div", "note", h("span", "", (p.alasanTolak ? t("lihat.note.ditolak", { alasan: p.alasanTolak }) + " " : "") + t(S.data.rentang ? "lihat.note.buka" : "lihat.note.tiga", { tgl: sejak() })), minta()));
 }
 function gambarKpi() {
   const d = S.data, k = hitungKpi(semua(), d.batasHari), box = kosongkan($("lh-kpi")), tampilKpi = !sempit() || S.kp;
@@ -232,9 +233,9 @@ document.addEventListener("keydown", (ev) => {
 // Gestur kartu (HP): tekan lama 500 ms = mode pilih; geser kanan = Unduh ZIP, geser kiri = Foto dan Koreksi.
 let geser = null;
 document.addEventListener("pointerdown", (ev) => {
+  clearTimeout(timerTekan);
   const c = ev.target.closest(".cd"); geser = c && !S.sm && sempit() ? { x: ev.clientX, y: ev.clientY, id: c.dataset.kartu } : null;
   if (!geser) return;
-  clearTimeout(timerTekan);
   timerTekan = setTimeout(() => { const id = geser.id; geser = null; tekanLama = true; S.sw = null; S.sm = true; if (!S.pk.includes(id)) S.pk = [...S.pk, id]; gambarDaftar(); }, 500);
 });
 document.addEventListener("pointermove", (ev) => { if (geser && Math.hypot(ev.clientX - geser.x, ev.clientY - geser.y) > 10) clearTimeout(timerTekan); });
@@ -249,6 +250,7 @@ document.addEventListener("pointerup", (ev) => {
   tekanLama = true; setTimeout(() => { tekanLama = false; }, 80); gambarDaftar(); // klik ikutan geser ditelan
 });
 for (const tp of ["pointercancel", "pointerleave"]) document.addEventListener(tp, () => clearTimeout(timerTekan));
+document.addEventListener("pointercancel", () => { tekanLama = false; });
 document.addEventListener("contextmenu", (ev) => { if (ev.target.closest(".cd")) ev.preventDefault(); });
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "lh-iq") return cariImportir(ev.target);
@@ -259,7 +261,7 @@ document.addEventListener("change", (ev) => {
   const k = ev.target.dataset && ev.target.dataset.d;
   if (!k) return;
   setFilter({ [k]: ev.target.value });
-  if (k === "d1" && terlaluAwal(S.f.d1, S.data.batasMulai)) { S.dlg = "lim"; S.fp = false; }
+  if (k === "d1" && terlaluAwal(S.f.d1, S.data.batasMulai, S.data.rentang)) { S.dlg = "lim"; S.fp = false; }
   gambar();
 });
 document.addEventListener("submit", async (ev) => {
