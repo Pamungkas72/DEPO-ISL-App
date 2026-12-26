@@ -16,3 +16,22 @@ Tanpa nilai rahasia di berkas ini; hanya daftar langkah.
 - [ ] Putuskan penyedia email pengirim (mis. Resend), verifikasi domain ISL, simpan kuncinya lewat Secret Manager (bukan di repo) sebelum jadwal laporan email diaktifkan.
 - [ ] Sediakan **domain pendek** (mis. subdomain ISL) untuk tautan berbagi customer dan arahkan ke Hosting; setelah itu fungsi pembentuk tautan memakainya (`temuan-terbuka.md` #9).
 - [ ] Putuskan: metadata EXIF foto dibuang atau dipertahankan sebagai bukti (`temuan-terbuka.md` #10).
+- [ ] Tambahkan TTL Firestore untuk koleksi `permintaanData` (field `hapusPada`; memuat nama dan kontak pemohon, `temuan-terbuka.md` #12).
+- [ ] Sesudah PR tautan berbagi digabung (Rules, indeks, dan Hosting ter-deploy otomatis): selesaikan bagian App Check di bawah, **lalu** jalankan "Deploy fungsi". Sampai itu selesai, halaman Tautan berbagi galat dan tautan baru belum bisa dibuat. Hapus fungsi lama `tautanPerpanjang` (`firebase functions:delete`). Tautan lama otomatis tidak berlaku.
+- [ ] Nonaktifkan/hapus akun lama berperan customer di Authentication (bila ada).
+- [ ] TTL Firestore field `hapusPada` untuk `aksesTautan` dan subkoleksi `kode`.
+- [ ] Ubah portal ISL HUB: hapus "Daftar akun" pada chip DEPO (`login-satu-portal.md` baris 5).
+- [ ] Sebelum deploy fungsi: periksa kuota CPU Cloud Run (38 fungsi x 0,5 = 19 CPU).
+- [ ] Deploy indeks komposit `containers`: `customerId` + `tglKeluar` (setelah perbaikan `temuan-terbuka.md` #13).
+
+## App Check halaman tautan (WAJIB sebelum deploy fungsi)
+Tanpa langkah ini, deploy fungsi berhenti sendiri; bila dipaksa, semua tautan customer ditolak.
+- [ ] Google Cloud Console (project `depo-isl-1`) → **reCAPTCHA** → aktifkan reCAPTCHA Enterprise API → buat kunci jenis **Website** berbasis skor (tanpa kotak centang), domain `depo-isl-1.web.app` dan `depo-isl-1.firebaseapp.com` (tambah domain pendek bila sudah ada). Jangan daftarkan `localhost`.
+- [ ] Firebase Console → **App Check** → tab Apps → aplikasi web → **reCAPTCHA Enterprise** → tempel kunci tadi → TTL 1 jam → Save.
+- [ ] Bila kunci API web dibatasi: izinkan juga **Firebase App Check API**, dan domain `depo-isl-1.web.app` di pembatasan HTTP referrer.
+- [ ] **Jangan tekan "Enforce"** untuk Firestore, Storage, atau Authentication: aplikasi internal dan portal belum mengirim token App Check dan akan terkunci.
+- [ ] Isi kunci situs itu (publik, bukan rahasia) di `public/js/konfigurasi.js` → `KUNCI_APPCHECK`, gabungkan ke `main`, tunggu Hosting ter-deploy, **baru** jalankan "Deploy fungsi".
+- [ ] Buka satu tautan asli dari HP untuk memastikan lolos. Pantau Firebase Console → App Check → metrik Cloud Functions.
+- [ ] Pasang budget alert (lihat di atas) dan periksa kuota harga reCAPTCHA.
+- [ ] TTL Firestore field `hapusPada` untuk collection group `ringkasan`.
+- [ ] Opsional: atur ambang saklar di Firestore `sistem/tautanPublik` field `ambang` (bawaan 5000).

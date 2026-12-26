@@ -46,7 +46,7 @@
   <div class="login-form-side">
     <div class="login-form-wrap">
       <h2 id="judul" data-i18n="masuk.judul">Masuk</h2>
-      <p class="login-sub" id="sub" data-i18n="masuk.sub">Gunakan akun yang sudah terdaftar. Belum punya? Daftar akun.</p>
+      <p class="login-sub" id="sub" data-i18n="masuk.sub">Gunakan akun pegawai yang sudah terdaftar.</p>
       <div class="login-error hidden" id="login-error" role="alert"></div>
 
       <form id="login-form" novalidate>
@@ -61,15 +61,6 @@
         <div class="login-aksi"><button type="submit" class="btn-primary" id="btn-submit" data-i18n="masuk.tombol">Masuk</button></div>
       </form>
 
-      <form id="minta-form" class="hidden" novalidate>
-        <div class="field"><label for="mk-nama" data-i18n="minta.nama">Nama lengkap</label><input type="text" id="mk-nama" autocomplete="name" maxlength="80" required /></div>
-        <div class="field"><label for="mk-email" data-i18n="minta.email">Email</label><input type="email" id="mk-email" autocomplete="email" maxlength="120" required /></div>
-        <div class="field"><label for="mk-pt" data-i18n="minta.perusahaan">Perusahaan</label><input type="text" id="mk-pt" autocomplete="organization" maxlength="120" required /></div>
-        <div class="field"><label for="mk-wa" data-i18n="minta.wa">Nomor WhatsApp</label><input type="tel" id="mk-wa" inputmode="tel" autocomplete="tel" maxlength="20" required /><small class="df-bantu" data-i18n="minta.wa_bantu">Contoh: 08123456789</small></div>
-        <div class="login-aksi"><button type="submit" class="btn-primary" id="mk-kirim" data-i18n="minta.kirim">Kirim permintaan</button></div>
-      </form>
-      <p class="login-hint"><a href="#" id="tog-minta" data-i18n="masuk.minta_tautan">Belum punya akun? Daftar akun</a></p>
-      <p class="login-hint hidden"><a href="#" id="tog-masuk" data-i18n="minta.kembali">Sudah punya akun? Masuk</a></p>
       <p class="login-hint"><a href="#" id="lupa-sandi" data-i18n="masuk.lupa_tautan">Lupa kata sandi?</a></p>
       <p class="login-hint hidden" id="lupa-info" role="status"></p>
     </div>

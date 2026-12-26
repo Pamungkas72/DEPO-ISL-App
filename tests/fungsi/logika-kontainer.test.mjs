@@ -105,13 +105,10 @@ test('laporan krani, kegiatan, berita acara', () => {
   assert.deepEqual(L.validasiBeritaAcara({ jenis: 'DT', ket: 'Penyok' }), { jenis: 'DT', ket: 'Penyok' });
   gagal(() => L.validasiBeritaAcara({ jenis: 'TERLALUPANJANG', ket: 'Penyok' })); gagal(() => L.validasiBeritaAcara({ jenis: 'DT', ket: 'x'.repeat(301) })); gagal(() => L.validasiBeritaAcara({ jenis: 'DT', ket: '' }));
 });
-test('tautan: token 43 karakter acak, hari 1-7, ids unik; komentar dan bentuk publik tanpa data pribadi', () => {
+test('tautan: token 43 karakter acak; komentar dan bentuk publik tanpa data pribadi', () => {
   const a = L.buatToken(), b = L.buatToken();
   assert.equal(a.length, 43); assert.notEqual(a, b); assert.ok(L.tokenSah(a));
   for (const x of ['', 'pendek', 'x'.repeat(44), 'x'.repeat(42) + '!', null, 5, undefined]) assert.equal(L.tokenSah(x), false);
-  assert.deepEqual(L.validasiTautan({ customerId: 'C1', hari: 7, ids: ['a', 'a', 'b'] }), { customerId: 'C1', hari: 7, ids: ['a', 'b'] });
-  for (const h of [0, 8, 1.5, '3', null]) gagal(() => L.validasiTautan({ customerId: 'C1', hari: h }));
-  gagal(() => L.validasiTautan({ customerId: 'C1', hari: 3, ids: [] })); gagal(() => L.validasiTautan({ customerId: '../x', hari: 3 }));
   assert.deepEqual(L.validasiKomentar({ nama: ' Budi ', kontak: 'budi@contoh.test', teks: 'Mohon dicek' }), { nama: 'Budi', kontak: 'budi@contoh.test', teks: 'Mohon dicek' });
   gagal(() => L.validasiKomentar({ nama: 'B', kontak: 'x@y.zz', teks: 'ok ok' })); gagal(() => L.validasiKomentar({ nama: 'Budi', kontak: 'x@y.zz', teks: 'x'.repeat(1001) })); gagal(() => L.validasiKomentar(null));
   const p = L.bentukPublik('id1', { nomor: 'ABCU1000031', hp: '0812', sopir: 'S', lapKrani: { a: 1 }, catatan: 'internal', viewerIds: ['X'], customerId: 'X', status: 'in', srepo: true, bonMuat: {}, beda: {} });
@@ -121,12 +118,79 @@ test('tautan: token 43 karakter acak, hari 1-7, ids unik; komentar dan bentuk pu
 test('jadwal laporan: bentuk, batas jam/penerima/masa tautan, normalisasi', () => {
   const j = { tipe: 'customer', customerId: 'C1', frekuensi: 'harian', jam: ['17:00', '08:00', '08:00'], penerima: ['PIC@Contoh.test'] };
   const v = L.validasiJadwal(j);
-  assert.deepEqual(v.jam, ['08:00', '17:00']); assert.deepEqual(v.penerima, ['pic@contoh.test']); assert.deepEqual(v.hari, { mode: 'setiap' }); assert.equal(v.masaTautan, 7); assert.equal(v.aktif, true); assert.equal(v.syarat, 'selalu');
+  assert.deepEqual(v.jam, ['08:00', '17:00']); assert.deepEqual(v.penerima, ['pic@contoh.test']); assert.deepEqual(v.hari, { mode: 'setiap' }); assert.equal(v.masaTautan, 7); assert.equal(L.validasiJadwal({ ...j, masaTautan: 1 }).masaTautan, 7); assert.equal(v.aktif, true); assert.equal(v.syarat, 'selalu');
   assert.equal(L.validasiJadwal({ ...j, tipe: 'kelompok', kelompok: 'Grup Contoh' }).kelompok, 'Grup Contoh');
-  for (const b of [{ masaTautan: 8 }, { masaTautan: 0 }, { jam: [] }, { jam: Array(7).fill('08:00').map((x, i) => `0${i}:00`) }, { penerima: Array(6).fill('a@b.cc').map((x, i) => `u${i}@b.cc`) }, { penerima: ['x'] }, { penerima: undefined },
+  for (const b of [{ jam: [] }, { jam: Array(7).fill('08:00').map((x, i) => `0${i}:00`) }, { penerima: Array(6).fill('a@b.cc').map((x, i) => `u${i}@b.cc`) }, { penerima: ['x'] }, { penerima: undefined },
     { frekuensi: 'x' }, { tipe: 'x' }, { hari: { mode: 'tertentu', dow: [7] } }, { hari: { mode: 'rentang', dari: '2026-12-10', sampai: '2026-12-01' } }, { lampiran: ['doc'] }, { syarat: 'x' }]) gagal(() => L.validasiJadwal({ ...j, ...b }), undefined);
 });
 test('peran: krani < admin < head < admin_pusat = owner; customer tidak punya tingkat', () => {
   assert.ok(L.adaPeran('owner', 'head') && L.adaPeran('head', 'admin') && L.adaPeran('krani', 'krani') && L.adaPeran('admin_pusat', 'head'));
   assert.equal(L.adaPeran('krani', 'admin'), false); assert.equal(L.adaPeran('admin', 'head'), false); assert.equal(L.adaPeran('customer', 'krani'), false); assert.equal(L.adaPeran(undefined, 'krani'), false);
+});
+test('jendela 3 bulan: mundur bulan kalender (WIB), tanggal dipotong ke akhir bulan, rentang lama maks 1 tahun', () => {
+  assert.equal(L.awalJendela(new Date('2026-12-22T03:00:00Z')), '2026-09-22');
+  assert.equal(L.awalJendela(new Date('2026-12-22T18:00:00Z')), '2026-09-23'); // 01:00 WIB hari berikutnya
+  assert.equal(L.awalJendela(new Date('2026-05-31T03:00:00Z')), '2026-02-28');
+  assert.equal(L.awalJendela(new Date('2028-05-31T03:00:00Z')), '2028-02-29');
+  assert.equal(L.awalJendela(new Date('2026-02-10T03:00:00Z')), '2025-11-10'); // lintas tahun
+  const s = new Date('2026-12-22T03:00:00Z');
+  assert.equal(L.awalSetahun(s), '2025-12-22');
+  assert.deepEqual(L.gabungRentang(undefined, { dari: '2026-01-01', sampai: '2026-02-01' }), { dari: '2026-01-01', sampai: '2026-02-01' });
+  assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-02-01' }, { dari: '2025-12-30', sampai: '2026-01-15' }), { dari: '2025-12-30', sampai: '2026-02-01' });
+  assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-01-31' }, { dari: '2026-02-01', sampai: '2026-02-05' }), { dari: '2026-01-01', sampai: '2026-02-05' }); // bersambung
+  assert.deepEqual(L.gabungRentang({ dari: '2026-01-01', sampai: '2026-01-31' }, { dari: '2026-05-01', sampai: '2026-05-05' }), { dari: '2026-05-01', sampai: '2026-05-05' }); // terpisah
+});
+test('lolosJendela: di depo selalu lolos; keluar/ditagih hanya bila tglKeluar >= awal; lainnya tidak', () => {
+  const awal = '2026-09-22';
+  assert.equal(L.lolosJendela({ status: 'plan' }, awal), false); // rencana masuk tidak dibagikan assert.equal(L.lolosJendela({ status: 'in', tglMasuk: '2020-01-01' }, awal), true);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2026-09-22' }, awal), true); assert.equal(L.lolosJendela({ status: 'inv', tglKeluar: '2026-12-01' }, awal), true);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '2026-09-21' }, awal), false); assert.equal(L.lolosJendela({ status: 'inv', tglKeluar: '2025-01-01' }, awal), false);
+  assert.equal(L.lolosJendela({ status: 'out', tglKeluar: '' }, awal), false); assert.equal(L.lolosJendela({ status: 'out' }, awal), false); assert.equal(L.lolosJendela({ status: 'batal' }, awal), false);
+  const rt = { dari: '2026-01-01', sampai: '2026-02-01' };
+  for (const [tgl, y] of [['2025-12-31', false], ['2026-01-01', true], ['2026-02-01', true], ['2026-02-02', false]]) assert.equal(L.lolosJendela({ status: 'out', tglKeluar: tgl }, '2026-09-22', rt), y, tgl);
+});
+const fk = (nomor, tglMasuk) => ({ id: nomor, data: () => ({ nomor, tglMasuk }) });
+test('gabungPortal: urut tanggal masuk terbaru; saat dipotong yang di depo didahulukan; terpotong bila kueri penuh atau melebihi batas', () => {
+  const depo = [fk('ABCU0000001', '2025-01-01'), fk('ABCU0000002', '2026-12-01')], keluar = [fk('ABCU0000003', '2026-12-10'), fk('ABCU0000004', '2026-12-05')];
+  let g = L.gabungPortal(depo, keluar);
+  assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000003', 'ABCU0000004', 'ABCU0000002', 'ABCU0000001']); assert.equal(g.terpotong, false);
+  g = L.gabungPortal(depo, keluar, { batas: 3 }); // depo lama tetap ada, keluar terbaru ikut tetapi kuota habis dari yang keluar
+  assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000003', 'ABCU0000002', 'ABCU0000001']); assert.equal(g.terpotong, true);
+  g = L.gabungPortal(depo, keluar, { batas: 2 }); assert.deepEqual(g.daftar.map((s) => s.id), ['ABCU0000002', 'ABCU0000001']); // semua yang di depo menang atas yang keluar
+  assert.equal(L.gabungPortal(depo, [], { kueriPenuh: true }).terpotong, true); assert.equal(L.gabungPortal([], []).terpotong, false);
+  const banyak = Array.from({ length: 501 }, (_, i) => fk(`ABCU${String(i).padStart(7, '0')}`, '2026-01-01'));
+  g = L.gabungPortal(banyak.slice(0, 3), banyak.slice(3)); assert.equal(g.daftar.length, 500); assert.equal(g.terpotong, true);
+  for (const s of banyak.slice(0, 3)) assert.ok(g.daftar.includes(s));
+});
+test('batasHariCustomer: bilangan bulat 1-365, selain itu 14', () => {
+  for (const [d, h] of [[{ batasHari: 30 }, 30], [{ batasHari: 1 }, 1], [{ batasHari: 365 }, 365], [{}, 14], [null, 14], [{ batasHari: 0 }, 14], [{ batasHari: 366 }, 14], [{ batasHari: 7.5 }, 14], [{ batasHari: '30' }, 14], [{ batasHari: -3 }, 14]]) assert.equal(L.batasHariCustomer(d), h, JSON.stringify(d));
+});
+test('permintaan data, putus, foto banyak: validasi masukan', () => {
+  const sk = new Date('2026-12-22T03:00:00Z');
+  const ok = { dari: '2026-01-01', sampai: '2026-02-01', nama: ' Budi Contoh ', kontak: 'budi@contoh.test', alasan: 'Perlu untuk audit' };
+  assert.deepEqual(L.validasiDataMinta(ok, sk), { ...ok, nama: 'Budi Contoh' });
+  assert.equal(L.validasiDataMinta({ ...ok, dari: '2025-12-22', sampai: '2026-12-22' }, sk).dari, '2025-12-22');
+  for (const b of [{ dari: '2025-12-21' }, { sampai: '2026-12-23' }, { dari: '2026-03-01' }, { dari: undefined }, { dari: '2026-02-30' }, { nama: 'B' }, { nama: 'x'.repeat(81) }, { kontak: 'ab' }, { kontak: 'x'.repeat(121) }, { alasan: 'x' }]) assert.throws(() => L.validasiDataMinta({ ...ok, ...b }, sk), undefined, JSON.stringify(b));
+  gagal(() => L.validasiDataMinta(null));
+  assert.deepEqual(L.validasiPutus({ id: 'pd1', setuju: true }), { id: 'pd1', setuju: true });
+  assert.deepEqual(L.validasiPutus({ id: 'pd1', setuju: false, alasan: ' Data belum perlu ' }), { id: 'pd1', setuju: false, alasan: 'Data belum perlu' });
+  gagal(() => L.validasiPutus({ id: 'pd1', setuju: false })); gagal(() => L.validasiPutus({ id: 'pd1', setuju: false, alasan: 'x'.repeat(201) })); gagal(() => L.validasiPutus({ id: 'pd1', setuju: 'ya' })); gagal(() => L.validasiPutus({ id: '../x', setuju: true }));
+  assert.deepEqual(L.validasiFotoBanyak({ ids: ['a1', 'a1', 'b2'] }), ['a1', 'b2']);
+  assert.equal(L.validasiFotoBanyak({ ids: Array.from({ length: 20 }, (_, i) => `c${i}`) }).length, 20);
+  gagal(() => L.validasiFotoBanyak({ ids: Array.from({ length: 21 }, (_, i) => `c${i}`) })); gagal(() => L.validasiFotoBanyak({ ids: [] })); gagal(() => L.validasiFotoBanyak({ ids: 'a' })); gagal(() => L.validasiFotoBanyak({ ids: ['a/b'] })); gagal(() => L.validasiFotoBanyak({}));
+});
+test('penerima report: satu customer atau grup, 1-5 email, 2-20 kode, bahasa; penanda perangkat, samaran email, jenis perangkat', () => {
+  const c = { tipe: 'customer', customerId: 'C1', email: ['PIC@Contoh.test', 'pic@contoh.test'], bahasa: 'id' };
+  const v = L.validasiPenerima(c);
+  assert.deepEqual([v.tipe, v.customerIds, v.email, v.bahasa], ['customer', ['C1'], ['pic@contoh.test'], 'id']);
+  const g = { tipe: 'grup', nama: 'Grup Contoh', customerIds: ['C1', 'C2', 'C2'], email: ['a@contoh.test'], bahasa: 'en' };
+  assert.deepEqual(L.validasiPenerima(g).customerIds, ['C1', 'C2']);
+  for (const b of [{ ...c, email: [] }, { ...c, email: ['x'] }, { ...c, email: Array.from({ length: 6 }, (_, i) => `u${i}@contoh.test`) }, { ...c, customerId: '../x' }, { ...c, tipe: 'semua' },
+    { ...g, customerIds: ['C1'] }, { ...g, customerIds: Array.from({ length: 21 }, (_, i) => `C${i}`) }, { ...g, nama: '' }, { ...g, customerIds: undefined }]) gagal(() => L.validasiPenerima(b));
+  assert.equal(L.validasiPenerima({ ...c, bahasa: 'fr' }).bahasa, 'id');
+  assert.equal(L.perangkatSah('a'.repeat(43)), true);
+  for (const x of ['', 'a'.repeat(31), 'a'.repeat(65), 'a'.repeat(31) + '!', null, 5]) assert.equal(L.perangkatSah(x), false);
+  assert.equal(L.samarkanEmail('budi@contoh.test').includes('budi@'), false); assert.equal(L.samarkanEmail('budi@contoh.test'), 'b***@c***.test');
+  assert.equal(typeof L.jenisPerangkat('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'), 'string'); assert.equal(typeof L.jenisPerangkat(undefined), 'string');
+  assert.deepEqual([L.MAKS_HARI_TAUTAN, L.MAKS_PERANGKAT, L.SIMPAN_AKSES_HARI], [7, 2, 30]);
 });

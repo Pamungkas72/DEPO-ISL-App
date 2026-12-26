@@ -1,31 +1,13 @@
 // Fungsi callable halaman Kontainer. Kontrak: docs/kesepakatan/model-data-kontainer.md; logika murni: logika-kontainer.js
-import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { HttpsError } from "firebase-functions/v2/https";
 import { createHash } from "node:crypto";
-import { getStorage } from "firebase-admin/storage";
 import { sha256 } from "./logika.js";
-import { db, opsi, ipKlien, batasi, FieldValue, Timestamp } from "./umum.js";
+import { db, fn, bucket, tidakAda, sekarang, FieldValue, Timestamp } from "./umum.js";
 import {
-  GalatInput, RANK, MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
-  validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiTautan,
-  buatToken, tokenSah, validasiKomentar, bentukPublik, validasiJadwal, idSah, alasan, bersih,
+  MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
+  validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
 } from "./logika-kontainer.js";
 
-const sekarang = () => FieldValue.serverTimestamp();
-const galat = (e) => (e instanceof GalatInput ? new HttpsError("invalid-argument", e.message) : e);
-const tidakAda = () => new HttpsError("not-found", "tidak ditemukan");
-
-// Pegawai: sesi, akun aktif, peran minimal, batas laju per akun per fungsi.
-async function pegawai(req, min, kunci, maks) {
-  if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
-  const uid = req.auth.uid, s = await db.doc(`users/${uid}`).get(), u = s.exists ? s.data() : null;
-  if (!u || u.aktif !== true || (RANK[u.role] || 0) < RANK[min]) throw new HttpsError("permission-denied", "tidak diizinkan");
-  await batasi(`k:${kunci}:${uid}`, maks, 60_000);
-  return { uid, peran: u.role, nama: String(u.nama || "").slice(0, 80) };
-}
-const fn = (min, kunci, maks, isi) => onCall(opsi, async (req) => {
-  const p = await pegawai(req, min, kunci, maks);
-  try { return await isi(req.data || {}, p); } catch (e) { throw galat(e); }
-});
 const catat = (tx, id, jenis, p, data = {}) => tx.create(db.collection(`containers/${id}/riwayat`).doc(), {
   jenis, teks: `riwayat.${jenis}`, data, oleh: p.uid, olehNama: p.nama, waktu: sekarang(),
 });
@@ -185,10 +167,6 @@ export const kontainerVerifikasiBeda = fn("head", "verifikasi", 30, async (data,
 });
 
 // ---------- foto dan dokumen ----------
-function bucket() {
-  const proj = process.env.GCLOUD_PROJECT || "demo-depo-isl";
-  try { return getStorage().bucket(); } catch { return getStorage().bucket(`${proj}.appspot.com`); }
-}
 export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => {
   const id = idSah(data.id), v = validasiLampiran(data, id);
   const awal = await db.doc(`containers/${id}`).get();
@@ -232,6 +210,7 @@ export const kontainerLaporanKrani = fn("krani", "lapkrani", 30, async (data, p)
   await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, data.id);
     if (d.status === "batal") throw new HttpsError("failed-precondition", "kontainer dibatalkan");
+    if (d.status !== "in") throw new HttpsError("failed-precondition", "laporan hanya untuk kontainer yang masih di depo");
     tx.update(ref, { lapKrani: { ...v, at: Timestamp.now(), oleh: p.uid, olehNama: p.nama, buka: true }, ...(v.rusak ? { dmg: true } : {}), diubahAt: sekarang() });
     catat(tx, ref.id, "lapkrani", p, { kurang: v.kurang, rusak: v.rusak });
   });
@@ -241,7 +220,7 @@ export const kontainerTandaiLaporan = fn("admin", "lapselesai", 60, async (data,
   await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, data.id);
     if (!d.lapKrani || d.lapKrani.buka !== true) throw new HttpsError("failed-precondition", "tidak ada laporan Krani yang terbuka");
-    tx.update(ref, { lapKrani: { ...d.lapKrani, buka: false, selesaiOleh: p.uid, selesaiAt: Timestamp.now() }, diubahAt: sekarang() });
+    tx.update(ref, { lapKrani: { ...d.lapKrani, buka: false, selesaiOleh: p.uid, selesaiOlehNama: p.nama, selesaiAt: Timestamp.now() }, diubahAt: sekarang() });
     catat(tx, ref.id, "lapselesai", p, {});
   });
   return { ok: true };
@@ -322,107 +301,6 @@ export const beritaAcaraBuat = fn("admin", "ba", 20, async (data, p) => {
   });
   return { ok: true, id: ref.id };
 });
-
-// ---------- tautan customer ----------
-export const tautanBuat = fn("admin", "tautanbuat", 20, async (data, p) => {
-  const v = validasiTautan(data);
-  const c = await db.doc(`customers/${v.customerId}`).get();
-  if (!c.exists) throw new HttpsError("not-found", "customer tidak ditemukan");
-  if (v.ids) for (const s of await db.getAll(...v.ids.map((i) => db.doc(`containers/${i}`)))) {
-    if (!s.exists || s.data().dihapus || s.data().customerId !== v.customerId) throw new HttpsError("invalid-argument", "ada kontainer yang bukan milik customer ini");
-  }
-  const token = buatToken(), id = sha256(token), kedaluwarsa = Date.now() + v.hari * 86400_000;
-  await db.doc(`tautan/${id}`).set({
-    customerId: v.customerId, ...(v.ids ? { ids: v.ids } : {}), kedaluwarsa: Timestamp.fromMillis(kedaluwarsa), dibuatOleh: p.uid, dibuatAt: sekarang(),
-    dicabut: false, hapusPada: Timestamp.fromMillis(kedaluwarsa + 86400_000),
-  });
-  return { ok: true, token, id, kedaluwarsa };
-});
-export const tautanCabut = fn("admin", "tautancabut", 30, async (data, p) => {
-  const hid = tokenSah(data.token) ? sha256(data.token) : data.id; // boleh dengan token asli atau id (hash) dari tautanBuat
-  if (typeof hid !== "string" || !/^[0-9a-f]{64}$/.test(hid)) throw new HttpsError("invalid-argument", "token atau id tidak sah");
-  const ref = db.doc(`tautan/${hid}`);
-  await db.runTransaction(async (tx) => { const s = await tx.get(ref); if (!s.exists) throw tidakAda(); tx.update(ref, { dicabut: true, dicabutOleh: p.uid, dicabutAt: sekarang() }); });
-  return { ok: true };
-});
-
-// Fungsi publik: token salah, kedaluwarsa, dicabut, atau kontainer bukan milik tautan selalu dijawab not-found yang sama.
-async function bukaTautan(token) {
-  if (!tokenSah(token)) throw tidakAda();
-  const s = await db.doc(`tautan/${sha256(token)}`).get();
-  if (!s.exists) throw tidakAda();
-  const d = s.data();
-  if (d.dicabut === true || d.kedaluwarsa.toMillis() <= Date.now()) throw tidakAda();
-  return { ...d, kunci: s.id };
-}
-async function kontainerTautan(t, id) {
-  if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(id) || (t.ids && !t.ids.includes(id))) throw tidakAda();
-  const s = await db.doc(`containers/${id}`).get();
-  if (!s.exists || s.data().dihapus || s.data().status === "batal" || s.data().customerId !== t.customerId) throw tidakAda();
-  return s;
-}
-const publik = async (req, isi) => {
-  const d = req.data || {};
-  if (!tokenSah(d.token)) throw tidakAda();
-  try { return await isi(d); } catch (e) { throw galat(e); }
-};
-
-export const tautanBaca = onCall(opsi, (req) => publik(req, async (d) => {
-  await batasi(`tb:${ipKlien(req)}`, 60, 60_000);
-  const t = await bukaTautan(d.token);
-  const [cs, cust] = await Promise.all([
-    t.ids ? db.getAll(...t.ids.map((i) => db.doc(`containers/${i}`))) : db.collection("containers").where("customerId", "==", t.customerId).limit(1000).get().then((q) => q.docs),
-    db.doc(`customers/${t.customerId}`).get(),
-  ]);
-  const semua = cs.filter((s) => s.exists && !s.data().dihapus && s.data().status !== "batal" && s.data().customerId === t.customerId)
-    .sort((a, b) => (b.data().tglMasuk || "").localeCompare(a.data().tglMasuk || "") || a.data().nomor.localeCompare(b.data().nomor));
-  const hasil = { ok: true, customer: { nama: String(cust.exists && cust.data().nama || "") }, kedaluwarsa: t.kedaluwarsa.toMillis(), kontainer: semua.slice(0, 500).map((s) => bentukPublik(s.id, s.data())), terpotong: semua.length > 500 };
-  if (d.id !== undefined) { // rincian satu kontainer: daftar foto, dokumen, komentar (tanpa kontak pengomentar)
-    const s = await kontainerTautan(t, d.id);
-    const [f, o, k] = await Promise.all(["photos", "docs", "komentar"].map((c) => s.ref.collection(c).orderBy("waktu").limit(100).get()));
-    hasil.rincian = {
-      id: s.id,
-      foto: f.docs.filter((x) => !x.data().dibatalkan).map((x) => ({ path: x.data().path, arah: x.data().arah, sisi: x.data().sisi, urut: x.data().urut })),
-      dokumen: o.docs.map((x) => ({ path: x.data().path, judul: x.data().judul, tipe: x.data().tipe })),
-      komentar: k.docs.map((x) => ({ nama: x.data().nama, teks: x.data().teks, selesai: x.data().selesai === true, waktu: x.data().waktu && x.data().waktu.toMillis() })),
-    };
-  }
-  return hasil;
-}));
-
-export const tautanKomentar = onCall(opsi, (req) => publik(req, async (d) => {
-  const v = validasiKomentar(d); idSah(d.id);
-  await batasi(`tk:${ipKlien(req)}`, 10, 600_000);
-  await batasi(`tk:${sha256(d.token)}`, 30, 3600_000);
-  const t = await bukaTautan(d.token), s = await kontainerTautan(t, d.id);
-  if ((await s.ref.collection("komentar").count().get()).data().count >= 100) throw new HttpsError("resource-exhausted", "terlalu banyak komentar");
-  const b = db.batch();
-  b.update(s.ref, { nKomentarBuka: FieldValue.increment(1), diubahAt: sekarang() });
-  b.create(s.ref.collection("komentar").doc(), { ...v, waktu: sekarang(), selesai: false, selesaiOleh: null });
-  b.create(s.ref.collection("riwayat").doc(), { jenis: "komentar", teks: "riwayat.komentar", data: { nama: v.nama }, oleh: `tautan:${t.customerId}`, olehNama: v.nama, waktu: sekarang() });
-  await b.commit();
-  return { ok: true };
-}));
-
-export const tautanFoto = onCall(opsi, (req) => publik(req, async (d) => {
-  await batasi(`tf:${ipKlien(req)}`, 120, 60_000);
-  const t = await bukaTautan(d.token), s = await kontainerTautan(t, d.id);
-  const m = typeof d.path === "string" && /^containers\/([A-Za-z0-9_-]{1,64})\/(photos|docs)\/[A-Za-z0-9_-]{8,64}\.[a-z]{3,4}$/.exec(d.path);
-  if (!m || m[1] !== s.id) throw tidakAda();
-  const l = await s.ref.collection(m[2]).doc(idLampiran(d.path, sha256)).get();
-  if (!l.exists || l.data().dibatalkan || l.data().path !== d.path) throw tidakAda();
-  const x = l.data(), ext = d.path.split(".").pop();
-  const nama = (m[2] === "photos" ? `${s.data().nomor}_${x.arah}_${x.sisi}_${x.urut}.${ext}` : `${s.data().nomor}_${String(x.judul).replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 40)}.${ext}`);
-  const kedaluwarsa = Date.now() + 5 * 60_000;
-  let url;
-  try { [url] = await bucket().file(d.path).getSignedUrl({ action: "read", expires: kedaluwarsa, responseDisposition: `attachment; filename="${nama}"` }); }
-  catch (e) {
-    // Emulator tidak punya kunci penanda tangan; di produksi kegagalan ini berarti izin IAM belum diberikan (docs/keamanan/tugas-pemilik.md).
-    if (!process.env.FIREBASE_STORAGE_EMULATOR_HOST) throw new HttpsError("internal", "tautan unduhan gagal dibuat");
-    url = `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}/v0/b/${bucket().name}/o/${encodeURIComponent(d.path)}?alt=media`;
-  }
-  return { ok: true, url, kedaluwarsa, nama };
-}));
 
 export const komentarSelesai = fn("admin", "komselesai", 60, async (data, p) => {
   const ref = db.doc(`containers/${idSah(data.id)}/komentar/${idSah(data.komentarId, "komentarId")}`);

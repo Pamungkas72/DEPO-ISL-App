@@ -1,6 +1,6 @@
 # Pekerjaan terbuka DEPO ISL (daftar induk)
 
-**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **22 Des 2026, 18.10 WIB**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **26 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
 ## Cara memakai
 - **Pemilik:** buka sesi baru di repo ini, lalu tulis "lanjutkan" atau sebut nomor (mis. "kerjakan B2").
@@ -23,7 +23,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## A. Sedang berjalan (belum digabung ke `main`)
 | No | Pekerjaan | Status | Lokasi | Langkah berikut |
 |---|---|---|---|---|
-| A1 | **Portal customer tanpa login + halaman Tautan berbagi (admin) + layar HP Krani untuk melapor** | 🔨 Disepakati 22 Des. **Prototipe selesai**, dokumen sudah di-push; **kode belum di-push** (22 Des 18.04 WIB: masih dibangun sesi lain) | Branch `claude/awesome-maxwell-puc30y`: `docs/kesepakatan/portal-customer.md`, `laporan-krani.md`, `docs/prototipe/portal-customer.html` | Lihat dulu apakah kode sudah di-push. Bila belum, bangun ulang dari dua dokumen itu. **Branch dibuat dari `main` lama:** gabungkan `main` terbaru dulu agar PR #19–#27 tidak hilang (konflik di 17 berkas, mis. `functions/kontainer.js`, `kontainer.js`, `beranda.js`); hapus `repo.png` (tangkapan layar nyasar). Lalu uji, `peninjau`, PR |
+| A1 | **Portal customer tanpa login, Tautan berbagi, layar Krani melapor** | 🔨 Prototipe **dinyatakan fix** (26 Des); revisi sudah di kode dan diuji; sedang ditinjau untuk digabung | Branch `claude/brave-bell-ep58zs` (memuat PR #29 dan #31; #30 tidak dipakai karena isinya sudah ada di #31): `portal-customer.md` §8-9 | Gabungkan → tugas pemilik: App Check, lalu "Deploy fungsi" (`tugas-pemilik.md`). Setelah itu halaman Kontainer |
 | A2 | **Absen DEPO** (layar absen, klien API, pengirim jadwal) | 🔨 Kode selesai, sakelar `ABSEN_AKTIF=false` | [PR #16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16), branch `claude/stoic-albattani-x9gjox`, `progres-absen-depo.md` di branch itu | Konflik dengan `main` di 6 berkas (`firebase.json`, `functions/index.js`, `kamus.js`, 3 dokumen). Selaraskan (lihat catatan A2), uji ulang, tinjau. Menyentuh aturan akses |
 | A3 | **Beranda: Top Customer tampil sebanyak yang muat (maks 10)** | 🔨 Selesai di branch, belum ada PR | Branch `claude/clever-hopper-y9nru7` (1 commit) | Konflik dengan `main` (`beranda.js`, `beranda.css`) karena beranda kini memakai data asli: terapkan ulang di atas `main`. Keputusan C1 |
 
@@ -33,6 +33,8 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 - Zona tanpa geometri: cukup jarak dan nama zona dari `DI_LUAR_ZONA`.
 - Kontrak terbaru ada di repo ISL HUB, `kontrak-fungsi-absen-depo.md` bagian "Penyelarasan": salin ke sini.
 - Di ISL HUB masih terbuka: halaman HRD setengah jadi, tinjauan keamanan, uji alur HTTP penuh. Belum rilis, jadi absen DEPO belum boleh dinyalakan.
+
+**A4. Pelindung biaya tautan publik** (23 Des 2026): 🔨 selesai di branch `claude/eager-planck-szv1wv`, di atas [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29) (belum digabung). Acuan `pelindung-biaya-tautan.md`. Langkah berikut: gabungkan #29 lalu PR ini; 👤 App Check sebelum deploy fungsi (`docs/keamanan/tugas-pemilik.md`).
 
 ## B. Belum dibangun (urutan keputusan pemilik, 22 Des)
 | No | Pekerjaan | Status | Acuan | Langkah berikut |
@@ -59,6 +61,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## C. Keputusan yang ditunggu dari pemilik
 | No | Pertanyaan | Rekomendasi |
 |---|---|---|
+| C11 | Hapus massal (**diputuskan 26 Des**: `halaman-kontainer.md`, bagian Hapus massal). Tersisa: ajuan hapus per kontainer oleh Admin Depo tetap ada? Berapa lama bisa dipulihkan? | Tetap ada (diteruskan ke Admin Pusat atau Owner); 30 hari |
 | C1 | Top Customer: apakah "Customer lain" ikut dihitung dalam 10 baris? | Tidak ikut |
 | C2 | IR/bon: apakah forwarder, B/L, dan seal tampil di bon? Siapa pemberi tabel kode kerusakan standar? Lembar bertanda tangan dipindai atau difoto, dan disimpan berapa lama? | Belum ada |
 | C3 | Urutan halaman Dokumen, Hapus, Akun, Tarif | Customer/Tarif dulu, karena batas hari per customer menunggunya |

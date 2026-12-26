@@ -4,6 +4,8 @@ import { bahasa, setBahasa } from "./bahasa.js";
 import { kShell, kIsi, kPre, kPost, pasangKontainer, ST, shiftTxt, istirahat, avt, dataKontainer, kSaring, kBuka, kBeritaAcara, pastikanArsip, vcnt, late, pesanGalat, toast } from "./kontainer.js";
 import { hariIni, jamKini, api, normNomor } from "./kontainer-data.js";
 import { sah, masuk, keluar, bulanIni, perHari, stokHarian, umur, geser, isoDari, msDari, rentangTanggal, diRentang, kelompok, slotDari, kegiatanKini } from "./beranda-hitung.js";
+import { tautanHtml, resetTautan, tautanPre, tautanPost } from "./tautan.js";
+import { laporHtml, resetLapor, laporPre, laporPost } from "./krani-laporan.js";
 let KELUAR = () => {};
 
 const S={name:'',greet:false,rkr:'month',rkp:false,lang:bahasa(),theme:'',role:'head',email:'',page:'home',rg:'14',cust:null,pop:false,rm:false,shp:false,shd:null,shc:{mode:'y',y:0},rerr:false,draft:null,share:'year',tbl:false,slot:{b:0,i:10},hov:999};
@@ -161,13 +163,14 @@ const tutupPop=()=>{S.pop=S.rm=S.shp=S.rkp=S.rerr=false};
 function greetKey(){const h=+jamKini().slice(0,2);if(istirahat())return 'gr.istirahat';return h>=5&&h<11?'gr.pagi':h>=11&&h<15?'gr.siang':h>=15&&h<18?'gr.sore':'gr.malam'}
 function greetHtml(){if(!S.greet||!D.siap)return '';const{mine}=alerts();return `<section class="pn greet" id="greet" role="status">${avt(44)}<div style="flex:1;min-width:0"><div class="gt">${esc(t(greetKey(),{n:S.name}))}</div><div class="sub">${t('role.'+S.role)} · <span class="shiftlbl">${shiftTxt()}</span> · ${mine?t('gr.todo',{n:mine}):t('gr.done')}</div></div></section>`}
 function startGreet(){S.greet=true;clearTimeout(S.gt);S.gt=setTimeout(()=>{S.greet=false;const e=document.getElementById('greet');if(e){e.classList.add('gx');setTimeout(()=>e.remove(),450)}},30000)}
-function pageHtml(){if(S.page==='home')return homeHtml();if(S.page==='acc')return accHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
+function pageHtml(){if(S.page==='home')return homeHtml();if(S.page==='acc')return accHtml();if(S.page==='link')return tautanHtml();if(S.page==='lapor')return laporHtml();return `<div class="pn empty"><p>${t('pg.soon',{p:t('nav.'+S.page)})}</p><button class="bt p" data-act="page" data-v="home">${t('pg.back')}</button></div>`}
 // dariData: pembaruan Firestore tidak boleh menutup dialog, pemilih tanggal, atau kotak cari yang sedang dipakai
 function render(dariData){if(dariData===true){if(S.page!=='cont'&&document.querySelector('.rgp'))return}else closeModal();
 if(S.page==='home'&&S.lastPage!=='home')startGreet();S.lastPage=S.page;segarkan();
 const gs=document.getElementById('gs'),q=gs&&{v:gs.value,f:document.activeElement===gs};
-const keep=kPre(),f=document.getElementById('frame');f.className='frame '+ST.screen;
-f.innerHTML=kShell(S.page==='cont'?kIsi():pageHtml());kPost(keep);
+const keep=kPre(),k2=[tautanPre(),laporPre()],f=document.getElementById('frame');f.className='frame '+ST.screen;
+if(S.page!=='link')resetTautan();if(S.page!=='lapor')resetLapor();
+f.innerHTML=kShell(S.page==='cont'?kIsi():pageHtml());kPost(keep);tautanPost(k2[0]);laporPost(k2[1]);
 const g2=document.getElementById('gs');if(q&&g2){g2.value=q.v;if(q.f)g2.focus()}
 fitRank()}
 // Top Customer: tampilkan sebanyak yang muat di kartu (maks 10), baris Lainnya selalu di akhir
