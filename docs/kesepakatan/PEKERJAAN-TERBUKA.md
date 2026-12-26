@@ -1,6 +1,6 @@
 # Pekerjaan terbuka DEPO ISL (daftar induk)
 
-**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **22 Des 2026, 18.10 WIB**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **26 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
 ## Cara memakai
 - **Pemilik:** buka sesi baru di repo ini, lalu tulis "lanjutkan" atau sebut nomor (mis. "kerjakan B2").
@@ -42,7 +42,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 | B3 | **Pusat laporan** (jadwal email Resend), **Excel E2**, **PDF P2** | ✅ Desain dipilih (Pusat laporan desain L); server jadwal belum cocok | `halaman-kontainer.md`, `laporan-excel-pdf-customer.md`, `jawaban-pemilik-kontainer.md` #9–#11 | Setelah B1. Butuh D5 |
 | B4 | **Customer/Tarif** (batas hari per customer), **Dokumen**, **Hapus**, **Akun** | ❓ Belum ada prototipe | `halaman-kontainer.md`; untuk akun customer **wajib baca** `aturan-akun-customer-konsignee.md` | Urutan belum dibahas (C3), lalu prototipe |
 | B5 | **Menu akun**: profil, ganti kata sandi, notifikasi, pengaturan (termasuk jam istirahat, jam Shift 2, nama panggilan), bantuan | ❓ Belum ada prototipe | `halaman-kontainer.md`, `beranda-depo.md`, `sapaan-beranda.md` | Prototipe |
-| B6 | **Penerimaan oleh Krani** (3 langkah) | ✏️ Draf 2b; gaya B3 baru di beranda, belum di langkah 1–3; persetujuan akhir belum ada | `krani-penerimaan.html`, `desain-tampilan-krani.md`, `progres-prototipe-krani.md` | Terapkan B3, minta persetujuan, tulis `penerimaan-krani.md` |
+| B6 | **Penerimaan oleh Krani** (3 langkah) | ✏️ Draf 3 (26 Des): kontainer masuk saja, gaya B3 lengkap; menunggu persetujuan pemilik | `krani-penerimaan.html`, `desain-tampilan-krani.md`, `progres-prototipe-krani.md` | Minta persetujuan, tulis `penerimaan-krani.md`. Pemeriksaan keluar dibahas terpisah |
 | B7 | **Jadwal shift krani + login perangkat depo** | ✅ Disepakati 17 Des. Penyimpanan dan pengirim jadwal ada di A2; layar penyusun jadwal belum | `jadwal-shift-krani.md`, `jadwal-shift-krani.html` | Setelah A2 |
 | B8 | **Peta penumpukan sesuai denah HLC** | ✏️ Menunggu denah final | `serah-terima-denah-depo-hlc.md` | Pemilik menyelesaikan gambar (D6), lalu peta digambar ulang |
 | B9 | **Meja admin depo**, tampilan **Kepala Depo**, **gate-out**, **customer** (permintaan keluar, estimasi tagihan) | ❓ Baru rancangan teks; sebagian mungkin sudah terwakili halaman Kontainer | `docs/rancangan-peran-dan-dokumen-penerimaan.md`, `progres-depo-isl.md` §4 | Pilah dulu mana yang masih perlu |

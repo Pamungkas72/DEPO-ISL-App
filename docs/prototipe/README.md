@@ -8,7 +8,7 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 ## Daftar
 | Berkas | Isi | Status |
 |---|---|---|
-| `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
+| `krani-penerimaan.html` | Penerimaan oleh Krani (kontainer masuk), 3 langkah dengan gaya B3; rencana masuk dan Konfirmasi tiba, Tanpa seal, foto dokumen sopir, IR masuk | Draf 3 (26 Des 2026), menunggu persetujuan pemilik |
 | `portal-customer.html` | Portal customer tanpa login (tautan bertoken): kartu angka, grafik, filter, detail dengan foto/dokumen/kondisi + halaman Tautan aktif untuk Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
 | `krani-laporan.html` | Layar HP Krani untuk laporan Krani (foto/dokumen/seal kurang, kerusakan) + tindak lanjut Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
 | `beranda-depo.html` | Beranda sistem depo untuk owner, admin pusat, kepala depo, admin depo (desain 2C, palet Navy Oranye): kartu angka, peta penumpukan, peringatan menurut peran, customer terbanyak, tren 14 hari. Acuan: `docs/kesepakatan/beranda-depo.md` | Draf 1 (20 Des 2026), menunggu revisi Ega per halaman |
@@ -21,6 +21,13 @@ Tangkapan layar ada di `tangkapan/`.
 - **Desain baru penuh**, dengan **tur pengenalan singkat** saat pertama dipakai.
 - Acuan visual: **tema ISL HUB** (navy, oranye aksen, Inter).
 - Aturan antarmuka: HP dan desktop, terang dan gelap, ID dan English, tombol berawalan kata kerja, label selalu terlihat, sasaran sentuh minimal 44 px, tanpa angka biaya untuk krani.
+
+## Perubahan draf 3 (keputusan pemilik, 26 Des 2026)
+- Cakupan yang disepakati sekarang: **kontainer masuk saja**; pemeriksaan keluar (IR keluar) dibahas terpisah.
+- Seal **wajib**; boleh "Tanpa seal" dengan alasan.
+- Krani **hanya mengunggah** foto dokumen dari sopir (opsional, maks 5); tidak melihat dokumen yang diunggah admin.
+- Diselaraskan dengan keputusan 21 Des: rencana masuk dan Konfirmasi tiba, IR masuk (menggantikan "checklist"), 7 kode kerusakan utama + kode lain.
+- Gaya B3 di langkah 1-3: foto dengan bidikan besar dan pilihan 6 sisi.
 
 ## Perubahan draf 2 (keputusan Ega, 17 Des 2026)
 1. **3 langkah**: foto dan kondisi digabung. Konsep seperti BAST di ISL Hub: bila ada kerusakan, foto kerusakan menjadi lampiran Berita Acara yang **disusun admin depo** dari temuan krani.
