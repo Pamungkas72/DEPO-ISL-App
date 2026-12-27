@@ -6,6 +6,32 @@
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <script src="js/tema.js"></script>
+<!-- Unduh semua modul sekaligus, bukan bergiliran: login jauh lebih cepat (dijaga tests/tampilan/pramuat.test.mjs) -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+<link rel="preload" href="/__/firebase/init.json" as="fetch" crossorigin="anonymous" />
+<link rel="modulepreload" href="js/app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js" />
+<link rel="modulepreload" href="js/firebase.js" />
+<link rel="modulepreload" href="js/bahasa.js" />
+<link rel="modulepreload" href="js/konfigurasi.js" />
+<link rel="modulepreload" href="js/beranda.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js" />
+<link rel="modulepreload" href="js/kamus.js" />
+<link rel="modulepreload" href="js/kontainer.js" />
+<link rel="modulepreload" href="js/kontainer-data.js" />
+<link rel="modulepreload" href="js/beranda-hitung.js" />
+<link rel="modulepreload" href="js/tautan.js" />
+<link rel="modulepreload" href="js/krani-laporan.js" />
+<link rel="modulepreload" href="js/kamus-kontainer.js" />
+<link rel="modulepreload" href="js/kamus-kontainer-baru.js" />
+<link rel="modulepreload" href="js/kamus-lihat.js" />
+<link rel="modulepreload" href="js/kamus-tautan.js" />
+<link rel="modulepreload" href="js/unggah.js" />
+<link rel="modulepreload" href="js/cetak.js" />
 <script src="js/versi.js"></script>
 <title>DEPO ISL</title>
 <link rel="stylesheet" href="css/style.css" />
