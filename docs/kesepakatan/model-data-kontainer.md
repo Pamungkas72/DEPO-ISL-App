@@ -46,7 +46,7 @@ Status: **dibangun 22 Des 2026** atas "Sepakat, bangun" pemilik. Acuan bersama k
 | `perluDilengkapi` | bool | catatan baru dari Krani: belum ada customer/ukuran/isi/arah; tidak bisa dikeluarkan |
 
 Subkoleksi:
-- `riwayat/{id}`: `{ jenis, teks (kunci kamus), data, oleh, waktu }`; jenis: `masuk, rencana, tiba, bonmuat, ba, keluar, batalkeluar, batalkan, ubah, verifikasi, foto, dokumen, ajuhapus, hapus, tolakhapus, lapkrani, lapselesai, komentar, komentarselesai, kc, kegiatan` (dua terakhir tambahan 22 Des 2026). Tiap baris juga memuat `olehNama` (nama pegawai, disalin server supaya klien tidak perlu membaca `users`). Dibaca Krani ke atas (customer tidak), ditulis server.
+- `riwayat/{id}`: `{ jenis, teks (kunci kamus), data, oleh, waktu }`; jenis: `masuk, rencana, tiba, bonmuat, ba, keluar, batalkeluar, batalkan, ubah, verifikasi, foto, dokumen, ajuhapus, hapus, tolakhapus, lapkrani, lapselesai, komentar, komentarselesai, kc, kegiatan` (dua terakhir tambahan 22 Des 2026), `periksa, periksakunci` (27 Des 2026). Tiap baris juga memuat `olehNama` (nama pegawai, disalin server supaya klien tidak perlu membaca `users`). Dibaca Krani ke atas (customer tidak), ditulis server.
 - `photos/{id}`: `{ path, arah:'masuk'|'keluar', sisi:'depan|belakang|kiri|kanan|atas|bawah|tambahan', nama, ukuran, sha256, diambilPada, oleh, peran (krani|admin), waktu, dibatalkan? }`. Maks 10 per arah.
 - `docs/{id}`: `{ path, judul, nama, tipe, ukuran, oleh, waktu }`. Berkas PDF/JPG/PNG maks 4 MB. Judul maks 80.
 - `pribadi/kontak`: `{ hp, hp2, diubahAt }`; baca Admin Depo ke atas, tulis fungsi. Nomor HP tidak pernah masuk `riwayat`.
@@ -65,6 +65,8 @@ Subkoleksi:
 |---|---|---|
 | `kontainerCatatMasuk` | admin | `{ bersama, items[] }` banyak kontainer sekaligus (maks 30); `bersama.status` `in` (bawaan) atau `plan`; `bersama.customerId` atau `customerNama` (nama dicocokkan tanpa beda huruf besar/kecil, bila belum ada dibuat `customers` `{nama, jenis:'forwarder'}`); `bersama.nopol` = `nopolMasuk`; seal wajib bila `in`; tolak nomor yang sudah `in`/`plan` (`already-exists`); tulis `riwayat`; isi `viewerIds`; kembalikan `{ ok, ids }` berurutan sama dengan `items` |
 | `kontainerKonfirmasiTiba` | krani | `{ id, temuan? }` `plan`→`in`, jam masuk dari server; `temuan` (maks 300) ditambahkan ke `catatan` dengan pemisah " \| " |
+| `kontainerPeriksaSimpan` | krani | `{ id?, nomor, seal, lapangan, nopol?, sopir?, hp?, lokasi? }` pakai catatan `plan`/`in` yang ada atau buat baru (`plan`, `perluDilengkapi`); beda dengan Admin ke `beda`; telepon ke `pribadi/kontak` |
+| `kontainerPeriksaKunci` | krani | `{ id, temuan? }` wajib foto masuk 6 sisi (4 sisi + truk depan + truk samping) dan foto tiap temuan; terbit IR; `plan`→`in` |
 | `kontainerKeluar` | admin | `{ ids[], nopolKeluar, sopir?, tujuan?, petugas?, tglKeluar?, jamKeluar? }` hanya `in`; `out`; buat `bonMuat.nomor` `BM-yymm-nnnn` (satu bon maks 2 kontainer, `ids` dipasangkan berurutan); kembalikan `{ ok, bon:[{ nomor, ids[] }] }` |
 | `kontainerBatalKeluar` | admin | `{ id, alasan }` `out`→`in`, bukan `inv` |
 | `kontainerBatalkan` | head | `{ id, alasan(>=5) }` hanya `in`/`plan` → `batal` |
