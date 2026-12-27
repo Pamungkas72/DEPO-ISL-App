@@ -9,7 +9,7 @@ const SISI = ["depan", "belakang", "kiri", "kanan", "trukDepan", "trukSamping"];
 const RUSAK = ["depan", "belakang", "kiri", "kanan", "atap", "lantai", "pintu"];
 const KODE = ["B", "M", "Br", "S", "H", "C", "D"], KODE_LAIN = ["T", "L", "F", "O"];
 const LAPANGAN = ["HLC", "Pasoso", "Karem"], MAKS_FOTO = 10;
-const kosong = () => ({ view: "home", step: 1, q: "", fid: null, f: { lapangan: "HLC", nomor: "", seal: "", nopol: "", sopir: "", hp: "", lokasi: "" }, ph: {}, lama: 0, cur: 0, hasil: "lulus", temuan: [], form: null, err: "", sibuk: false, maju: "", ir: "" });
+const kosong = () => ({ view: "home", step: 1, q: "", fid: null, dipilih: false, yatim: 0, f: { lapangan: "HLC", nomor: "", seal: "", nopol: "", sopir: "", hp: "", lokasi: "" }, ph: {}, lama: 0, cur: 0, hasil: "lulus", temuan: [], form: null, err: "", sibuk: false, maju: "", ir: "" });
 let S = kosong(), pemilik = "";
 const C = { baris: () => [], render() {}, ke() {} };
 export function pasangTerima(c) { Object.assign(C, c); pasangEvent(); }
@@ -33,7 +33,7 @@ const isian = (v) => (v === "–" ? "" : balik(v));
 // ---------- tampilan ----------
 const adaSisi = (s) => !!S.ph[s];
 const jmlSisi = () => SISI.filter(adaSisi).length;
-const jmlFoto = () => S.lama + SISI.filter((s) => S.ph[s] && !S.ph[s].ada).length + [...S.temuan, ...(S.form ? [S.form] : [])].reduce((a, x) => a + x.foto.length, 0);
+const jmlFoto = () => S.lama + S.yatim + SISI.filter((s) => S.ph[s] && !S.ph[s].ada).length + [...S.temuan, ...(S.form ? [S.form] : [])].reduce((a, x) => a + x.foto.length, 0);
 const tombol = (a, v, teks, cls = "", on = null, extra = "") => `<button type="button" class="bt ${cls}" data-tr="${a}" data-v="${E(v)}"${on === null ? "" : ` aria-pressed="${on}"`} ${extra}>${teks}</button>`;
 const isi = (id, label, wajib, extra = "") => `<label class="tr-f" for="tr-${id}"><span>${t(label)}${wajib ? " *" : ""} <small>(${t(wajib ? "tr.wajib" : "tr.opsi")})</small></span><input id="tr-${id}" data-isi="${id}" value="${E(S.f[id])}" autocomplete="off" ${extra}></label>`;
 const pesanNomor = () => { const k = cekNomor(S.f.nomor); return k === "kosong" ? "" : `<span class="${k === "sah" ? "tr-ok" : "err"}">${t("tr.no." + k)}</span>`; };
@@ -53,7 +53,7 @@ const kepala = () => `<div class="tr-prog" aria-hidden="true">${[1, 2, 3].map((i
 
 function langkah1() {
   return `<div class="pn tr-pn"><p class="sub">${t("tr.s1.p")}</p><label class="tr-f" for="tr-lapangan">${t("tr.lapangan")} *<select id="tr-lapangan" data-isi="lapangan">${LAPANGAN.map((x) => `<option${S.f.lapangan === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
-${isi("nomor", "tr.nomor", true, `class="mono"${S.fid ? " readonly" : ""} maxlength="14"`)}<div id="tr-nomsg">${pesanNomor()}</div>${isi("seal", "tr.seal", true, 'maxlength="40"')}${isi("nopol", "tr.nopol", false, 'maxlength="12"')}${isi("sopir", "tr.sopir", false, 'maxlength="80"')}${isi("hp", "tr.hp", false, 'type="tel" inputmode="tel" maxlength="20"')}${isi("lokasi", "tr.lokasi", false, 'maxlength="40"')}<p class="sub">${t("tr.adminisi")}</p></div>`;
+${isi("nomor", "tr.nomor", true, `class="mono"${S.dipilih ? " readonly" : ""} maxlength="14"`)}<div id="tr-nomsg">${pesanNomor()}</div>${isi("seal", "tr.seal", true, 'maxlength="40"')}${isi("nopol", "tr.nopol", false, 'maxlength="12"')}${isi("sopir", "tr.sopir", false, 'maxlength="80"')}${isi("hp", "tr.hp", false, 'type="tel" inputmode="tel" maxlength="20"')}${isi("lokasi", "tr.lokasi", false, 'maxlength="40"')}<p class="sub">${t("tr.adminisi")}</p></div>`;
 }
 function temuanForm() {
   const F = S.form, kb = (k) => tombol("kode", k, `<small>${k}</small> ${t("k.kr." + k)}`, "tr-kode", F.kode === k);
@@ -61,7 +61,7 @@ function temuanForm() {
 <b>${t("tr.sisirusak")}</b><div class="tr-chips">${RUSAK.map((s) => tombol("sisi", s, t("k.ss." + s), "tr-chip", F.sisi === s)).join("")}</div>
 <label class="tr-f" for="tr-ket">${t("tr.ket")}<textarea id="tr-ket" data-catat="1" maxlength="200" rows="2">${E(F.ket)}</textarea></label>
 <b>${t("tr.fototemuan")}</b><div class="tr-thumbs">${F.foto.map((p) => `<img alt="" src="${p.url}">`).join("")}</div>
-${tombol("fototemuan", "", "📷 " + t("tr.ambiltemuan"), "", null, F.foto.length >= 4 || jmlFoto() >= MAKS_FOTO ? "disabled" : "")}
+${tombol("fototemuan", "", "📷 " + t("tr.ambiltemuan"), "", null, F.foto.length >= 4 || jmlFoto() >= MAKS_FOTO ? "disabled" : "")}${jmlFoto() >= MAKS_FOTO ? `<p class="err">${t("tr.e.penuh")}</p>` : ""}
 <div class="tr-row">${tombol("batalform", "", t("tr.batal"))}${tombol("simpantemuan", "", t("tr.simpantemuan"), "p")}</div></div>`;
 }
 function langkah2() {
@@ -87,15 +87,26 @@ const bebaskan = () => { [...Object.values(S.ph), ...S.temuan.flatMap((x) => x.f
 function mulaiBaru() { bebaskan(); S = kosong(); }
 async function pilih(fid) {
   const r = C.baris().find((x) => x.fid === fid); if (!r) return;
-  mulaiBaru(); S.view = "form"; S.fid = fid;
+  mulaiBaru(); S.view = "form"; S.fid = fid; S.dipilih = true;
   Object.assign(S.f, { nomor: normNo(r.no), seal: isian(r.seal), nopol: isian(r.pl), sopir: isian(r.drv), lokasi: isian(r.pos) });
   C.render();
-  // foto yang sudah ada (diunggah Admin atau percobaan sebelumnya) tidak perlu diambil ulang
+  await muatFoto(fid);
+}
+// foto yang sudah ada (diunggah Admin atau percobaan sebelumnya) tidak perlu diambil ulang
+async function muatFoto(fid) {
   const d = await muatDetail(fid, { adminUp: false });
   if (S.fid !== fid) return;
   const masuk = d.photos.filter((p) => p.arah === "masuk" && !p.dibatalkan);
   masuk.forEach((p) => { if (SISI.includes(p.sisi) && !S.ph[p.sisi]) S.ph[p.sisi] = { ada: true, lid: p.id }; });
   S.lama = masuk.length; C.render();
+}
+// "catat baru" untuk nomor yang ternyata sudah tercatat: pakai catatan itu beserta fotonya
+function cocokkan() {
+  const r = C.baris().find((x) => normNo(x.no) === normNo(S.f.nomor) && !x.gone && (x.st === "plan" || x.st === "in"));
+  if (!r) return "";
+  if (r.ir) return t("tr.e.sudah");
+  S.fid = r.fid; muatFoto(r.fid).catch((e) => console.error("penerimaan", e.message));
+  return "";
 }
 function ambil(isiFoto) {
   const i = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp" });
@@ -127,7 +138,8 @@ async function kunci() {
     for (const [sisi, p] of antre) {
       K.maju = t("tr.unggah", { n: ++n, m: antre.length }); C.render();
       p.u = p.u || await unggahFoto(storage, K.fid, p.file, { arah: "masuk", sisi }); // unggahan yang sudah berhasil tidak diulang
-      p.lid = (await api.kontainerLampiran({ id: K.fid, jenis: "foto", path: p.u.path, sha256: p.u.sha256, nama: (p.u.nama || "").slice(0, 120) || undefined, arah: "masuk", sisi, diambilPada: p.u.diambilPada || undefined })).id;
+      try { p.lid = (await api.kontainerLampiran({ id: K.fid, jenis: "foto", path: p.u.path, sha256: p.u.sha256, nama: (p.u.nama || "").slice(0, 120) || undefined, arah: "masuk", sisi, diambilPada: p.u.diambilPada || undefined })).id; }
+      catch (e) { if (e.kode !== "already-exists" || !e.idBerkas) throw e; p.lid = e.idBerkas; } // jawaban sebelumnya hilang di jalan
     }
     K.ir = (await api.kontainerPeriksaKunci({ id: K.fid, temuan: temuan.map((x) => ({ kode: x.kode, sisi: x.sisi, ket: x.ket.trim(), foto: x.foto.map((p) => p.lid) })) })).nomor;
     K.view = "done";
@@ -140,9 +152,12 @@ function klik(a, v) {
   if (a === "baru") { mulaiBaru(); S.view = "form"; }
   else if (a === "pilih") return pilih(v);
   else if (a === "kembali") { if (S.step === 1) mulaiBaru(); else S.step--; S.err = ""; }
-  else if (a === "lanjut") { S.err = periksaLangkah(); if (!S.err) S.step++; }
+  else if (a === "lanjut") { S.err = periksaLangkah() || (S.step === 1 && !S.fid ? cocokkan() : ""); if (!S.err) S.step++; }
   else if (a === "cur") S.cur = +v;
-  else if (a === "foto") { const k = S; return ambil((p) => { if (k.ph[v]) URL.revokeObjectURL(k.ph[v].url); else if (jmlFoto() >= MAKS_FOTO) return; k.ph[v] = p; const n = SISI.findIndex((s) => !k.ph[s]); if (n >= 0) k.cur = n; }); }
+  else if (a === "foto") { const k = S; return ambil((p) => { const lama = k.ph[v];
+    if ((!lama || lama.lid) && jmlFoto() >= MAKS_FOTO) { k.err = t("tr.e.penuh"); return; }
+    if (lama) { URL.revokeObjectURL(lama.url); if (lama.lid) k.yatim++; } // foto yang sudah terkirim tetap dihitung server
+    k.ph[v] = p; const n = SISI.findIndex((s) => !k.ph[s]); if (n >= 0) k.cur = n; }); }
   else if (a === "hasil") { S.hasil = v; S.form = null; S.err = ""; }
   else if (a === "tambah") S.form = { kode: "", sisi: "", ket: "", foto: [] };
   else if (a === "kode") S.form.kode = v;
@@ -150,7 +165,7 @@ function klik(a, v) {
   else if (a === "fototemuan") { const F = S.form; return ambil((p) => F.foto.push(p)); }
   else if (a === "batalform") { S.form = null; S.err = ""; }
   else if (a === "simpantemuan") { if (!S.form.kode || !S.form.sisi || !S.form.foto.length) S.err = t("tr.e.form"); else { S.temuan.push(S.form); S.form = null; S.err = ""; } }
-  else if (a === "hapus") S.temuan.splice(+v, 1);
+  else if (a === "hapus") { const [x] = S.temuan.splice(+v, 1); S.yatim += x.foto.filter((p) => p.lid).length; }
   else if (a === "kunci") return kunci();
   else if (a === "lagi") mulaiBaru();
   C.render();
@@ -170,6 +185,8 @@ function pasangEvent() {
     const x = e.target;
     if (x.dataset.isi) {
       S.f[x.dataset.isi] = x.value;
+      // nomor dikoreksi: catatan dan unggahan milik nomor lama tidak boleh ikut
+      if (x.dataset.isi === "nomor" && S.fid && !S.dipilih) { S.fid = null; S.lama = 0; S.yatim = 0; for (const s of SISI) if (S.ph[s]?.ada) delete S.ph[s]; [...Object.values(S.ph), ...S.temuan.flatMap((y) => y.foto)].forEach((p) => { delete p.u; delete p.lid; }); }
       if (S.err) { S.err = ""; const a = document.querySelector(".tr .err[role=alert]"); if (a) a.textContent = ""; }
       if (x.dataset.isi === "nomor") { const m = document.getElementById("tr-nomsg"); if (m) m.innerHTML = pesanNomor(); }
     } else if (x.dataset.cari) { S.q = x.value; const l = document.getElementById("tr-lst"); if (l) l.innerHTML = daftar(); }

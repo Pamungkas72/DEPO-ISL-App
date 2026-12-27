@@ -476,13 +476,14 @@ async function foto(id, sisi, u) {
 
 test('penerimaan krani: catat baru, foto wajib, temuan, IR; tanpa customer tidak bisa keluar; Admin melengkapi', async () => {
   const k = await daftar('krani'), a = await daftar('admin');
-  for (const u of [cust, undefined, await daftar('krani', false)]) assert.ok((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001' }, u)).galat);
-  for (const buruk of [{ seal: '' }, { lapangan: 'Lain' }, { nomor: 'ABC' }]) assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001', ...buruk }, k)).galat, 'INVALID_ARGUMENT');
-  const { id } = ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001' }, k));
+  for (const u of [cust, undefined, await daftar('krani', false)]) assert.ok((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000000' }, u)).galat);
+  for (const buruk of [{ seal: '' }, { lapangan: 'Lain' }, { nomor: 'ABC' }]) assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000000', ...buruk }, k)).galat, 'INVALID_ARGUMENT');
+  const { id } = ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000000' }, k));
   let d = await baca(id);
   assert.equal(d.status, 'plan'); assert.equal(d.perluDilengkapi, true); assert.deepEqual(d.viewerIds, []); assert.equal(d.customerId, '');
   assert.equal(JSON.stringify(d).includes('081200000009'), false);
-  assert.equal(ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001' }, k)).id, id); // ulang: tidak ganda
+  assert.equal(ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000000' }, k)).id, id); // ulang: tidak ganda
+  assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001' }, k)).galat, 'INVALID_ARGUMENT'); // digit pemeriksa salah
   for (const s of SISI_WAJIB.slice(0, 5)) await foto(id, s, k);
   assert.equal((await panggil('kontainerPeriksaKunci', { id }, k)).galat, 'FAILED_PRECONDITION');
   await foto(id, 'trukSamping', k);
@@ -494,7 +495,7 @@ test('penerimaan krani: catat baru, foto wajib, temuan, IR; tanpa customer tidak
   d = await baca(id);
   assert.equal(d.status, 'in'); assert.equal(d.ir.nomor, r.nomor); assert.equal(d.dmg, true); assert.equal(d.temuan[0].kode, 'D'); assert.ok(d.masukAt instanceof Timestamp);
   assert.equal((await panggil('kontainerPeriksaKunci', { id }, k)).galat, 'ALREADY_EXISTS');
-  assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000001' }, k)).galat, 'ALREADY_EXISTS');
+  assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU1000000' }, k)).galat, 'ALREADY_EXISTS');
   assert.equal((await panggil('kontainerKeluar', { ids: [id], nopolKeluar: 'B 1 ABC' }, a)).galat, 'FAILED_PRECONDITION');
   ok(await panggil('kontainerUbah', { id, patch: { customerNama: 'PT Contoh Satu', ukuran: 20, isi: 'FCL', arah: 'imp' } }, a));
   d = await baca(id);
@@ -504,13 +505,17 @@ test('penerimaan krani: catat baru, foto wajib, temuan, IR; tanpa customer tidak
 
 test('penerimaan krani atas catatan Admin: beda disimpan, seal ikut Admin, nopol ikut Krani', async () => {
   const k = await daftar('krani'), a = await daftar('admin');
-  const id = await masuk(a, 'KRNU2000002', {}, { status: 'plan' });
-  assert.equal(ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU2000002' }, k)).id, id);
+  const id = await masuk(a, 'KRNU2000005', {}, { status: 'plan' });
+  assert.equal(ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU2000005' }, k)).id, id);
   const d = await baca(id);
   assert.equal(d.seal, 'SL0001'); assert.equal(d.nopolMasuk, 'B 9 KRN'); assert.equal(d.periksa.seal, 'SLK001');
   assert.match(d.beda.catatan, /Seal: admin SL0001, krani SLK001/);
   assert.equal(JSON.stringify(d).includes('081200000009'), false);
   const kontak = (await db.doc(`containers/${id}/pribadi/kontak`).get()).data();
   assert.equal(kontak.hp, '081200000009'); assert.equal(kontak.hpAdmin, '081234567890');
-  assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, id, nomor: 'KRNU2000003' }, k)).galat, 'FAILED_PRECONDITION');
+  ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nopol: 'B 10 KRN', nomor: 'KRNU2000005' }, k)); // simpan ulang: nilai Admin tetap tercatat
+  const d2 = await baca(id);
+  assert.match(d2.beda.catatan, /Nopol[^;]*admin B1234XYZ|Nopol[^;]*admin B 1234 XYZ/i); assert.match(d2.beda.catatan, /Seal: admin SL0001/);
+  assert.equal((await db.doc(`containers/${id}/pribadi/kontak`).get()).data().hpAdmin, '081234567890');
+  assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, id, nomor: 'ABCU1000031' }, k)).galat, 'FAILED_PRECONDITION');
 });

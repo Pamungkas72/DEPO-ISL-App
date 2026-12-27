@@ -6,7 +6,7 @@ import { db, fn, bucket, tidakAda, sekarang, FieldValue, Timestamp } from "./umu
 import {
   MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
   validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
-  validasiPeriksa, validasiKunci, SISI_WAJIB, ADMIN_MENANG, KRANI_MENANG,
+  validasiPeriksa, cekDigit, validasiKunci, SISI_WAJIB, ADMIN_MENANG, KRANI_MENANG,
 } from "./logika-kontainer.js";
 
 const catat = (tx, id, jenis, p, data = {}) => tx.create(db.collection(`containers/${id}/riwayat`).doc(), {
@@ -190,6 +190,7 @@ export const kontainerPeriksaSimpan = fn("krani", "periksa", 30, async (data, p)
     const kontakRef = ref.collection("pribadi").doc("kontak"), kontak = d ? (await tx.get(kontakRef)).data() : null;
     const periksa = { nomor: v.nomor, lapangan: v.lapangan, seal: v.seal, nopolMasuk: v.nopolMasuk, sopir: v.sopir, lokasi: v.lokasi };
     if (!d) {
+      if (!cekDigit(v.nomor)) throw new HttpsError("invalid-argument", "digit pemeriksa tidak cocok");
       tx.create(ref, {
         ...periksa, ukuran: null, tipe: "", isi: "", arah: "", dg: false, cnSama: false, srepo: false, consignee: "", doNo: "", bl: "", aju: "", tps: "", barang: "",
         catatan: "", trucking: "", ctRusakJenis: [], kc: 0, tujuan: "", petugas: "", nopolKeluar: "", tglKeluar: "", jamKeluar: "", tglMasuk: "", jamMasuk: "",
@@ -198,16 +199,18 @@ export const kontainerPeriksaSimpan = fn("krani", "periksa", 30, async (data, p)
       });
       if (v.hp) tulisKontak(tx, ref.id, { hp: v.hp });
     } else {
-      const ubah = { periksa, lapangan: v.lapangan, diubahAt: sekarang() }, beda = [];
+      // nilai Admin dibekukan sekali, supaya simpan ulang tetap membandingkan dengan isian Admin, bukan isian Krani sebelumnya
+      const asli = d.periksa?.asli || Object.fromEntries([...ADMIN_MENANG, ...KRANI_MENANG].map((k) => [k, d.perluDilengkapi ? "" : d[k] || ""]));
+      const ubah = { periksa: { ...periksa, asli }, lapangan: v.lapangan, diubahAt: sekarang() }, beda = [];
       // Isian Krani yang kosong tidak menimpa; nilai Admin yang kosong diisi Krani.
       for (const k of [...ADMIN_MENANG, ...KRANI_MENANG]) {
-        const lama = d.perluDilengkapi ? "" : d[k] || "", baru = v[k];
+        const lama = asli[k], baru = v[k];
         if (!baru) continue;
         if (lama && lama.toUpperCase() !== baru.toUpperCase()) beda.push(`${LABEL_BEDA[k]}: admin ${lama}, krani ${baru}`);
         if (!lama || KRANI_MENANG.includes(k)) ubah[k] = baru;
       }
       if (v.hp) { // nomor telepon tidak ditulis di dokumen utama (terbaca Krani lain)
-        const lama = kontak?.hp || "";
+        const lama = d.perluDilengkapi ? "" : kontak?.hpAdmin || (d.periksa ? "" : kontak?.hp) || "";
         if (lama && lama !== v.hp) beda.push(LABEL_BEDA.hp);
         tulisKontak(tx, ref.id, lama && lama !== v.hp ? { hp: v.hp, hpAdmin: lama } : { hp: v.hp });
       }
@@ -255,7 +258,7 @@ export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => 
   const lid = idLampiran(v.path, sha256), peran = p.peran === "krani" ? "krani" : "admin";
   const urut = await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, id), lref = ref.collection(v.jenis === "foto" ? "photos" : "docs").doc(lid), ls = await tx.get(lref);
-    if (ls.exists) throw new HttpsError("already-exists", "berkas sudah terdaftar");
+    if (ls.exists) throw new HttpsError("already-exists", "berkas sudah terdaftar", { id: lid }); // coba-ulang klien memakai id ini
     let n = 0;
     if (v.jenis === "foto") {
       const k = v.arah === "masuk" ? "nFotoMasuk" : "nFotoKeluar";

@@ -27,7 +27,7 @@ export function keBaris(fid, d, cuNama) {
     perlu: d.perluDilengkapi ? 1 : 0, lap_: E(d.lapangan || ""), ir: d.ir ? E(d.ir.nomor) : "", temuan: (d.temuan || []).map((x) => ({ kode: E(x.kode), sisi: E(x.sisi), ket: E(x.ket || "") })), diperiksa: !!d.ir,
     sz: d.ukuran || 20, tp: E(d.tipe || "DRY"), ei: d.arah || "imp", cs: d.isi || "FCL", dg: d.dg ? 1 : 0,
     st: d.status || "in", din: d.tglMasuk || "", tin: d.jamMasuk || "", dout: d.tglKeluar || "", tout: d.jamKeluar || "",
-    days: lamaHari(d), dmg: d.dmg ? 1 : 0, diff: d.beda ? 1 : 0, bedaInfo: d.beda || null,
+    days: lamaHari(d), dmg: d.dmg ? 1 : 0, diff: d.beda ? 1 : 0, bedaInfo: d.beda ? { catatan: E(d.beda.catatan || "") } : null,
     seal: E(d.seal || "–"), do: E(d.doNo || "–"), bl: E(d.bl || "–"), cn: E(d.consignee || ""), cnSama: !!d.cnSama,
     aju: E(d.aju || ""), tps: E(d.tps || ""), note: E(d.catatan || ""), pos: E(d.lokasi || ""),
     drv: E(d.sopir || ""), pl: E(d.nopolMasuk || ""), plo: E(d.nopolKeluar || ""),
@@ -103,6 +103,6 @@ let fn;
 async function panggil(nama, data) {
   fn = fn || (await mulai()).fungsi;
   try { return (await httpsCallable(fn, nama)(data || {})).data; }
-  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; x.alasan = e && e.details && e.details.alasan; throw x; }
+  catch (e) { const k = (e && e.code || "").replace("functions/", ""); const x = new Error(k || "galat"); x.kode = k; x.pesan = e && e.message; x.alasan = e && e.details && e.details.alasan; x.idBerkas = e && e.details && e.details.id; throw x; }
 }
 export const api = Object.fromEntries(["kontainerCatatMasuk", "kontainerKonfirmasiTiba", "kontainerPeriksaSimpan", "kontainerPeriksaKunci", "kontainerKeluar", "kontainerBatalKeluar", "kontainerBatalkan", "kontainerUbah", "kontainerVerifikasiBeda", "kontainerLampiran", "kontainerLaporanKrani", "kontainerTandaiLaporan", "kontainerAjuHapus", "kontainerHapus", "kontainerPutusHapus", "kegiatanBuat", "kegiatanUbah", "beritaAcaraBuat", "tautanBuat", "komentarSelesai", "tautanCabut", "tautanDaftar", "tautanAkses", "tautanSaklarBuka", "penerimaSimpan", "penerimaHapus", "laporanKirim", "tautanDataPutus", "jadwalLaporanSimpan", "jadwalLaporanHapus"].map((n) => [n, (d) => panggil(n, d)]));

@@ -228,6 +228,16 @@ export function validasiBeritaAcara(data) {
 export const LAPANGAN = ["HLC", "Pasoso", "Karem"], KODE_RUSAK = ["B", "M", "Br", "S", "H", "C", "D", "T", "L", "F", "O"];
 export const SISI_RUSAK = ["depan", "belakang", "kiri", "kanan", "atap", "lantai", "pintu"], SISI_WAJIB = ["depan", "belakang", "kiri", "kanan", "trukDepan", "trukSamping"];
 export const ADMIN_MENANG = ["seal"], KRANI_MENANG = ["nopolMasuk", "sopir", "lokasi"];
+/** Digit pemeriksa ISO 6346; hanya dipaksakan pada catatan baru supaya data lama tidak ikut tertolak. */
+export function cekDigit(nomor) {
+  let x = 0;
+  for (let i = 0, v = 10; i < 10; i++) {
+    let n = +nomor[i];
+    if (i < 4) for (n = 10, v = 0; v < nomor.charCodeAt(i) - 65; v++) if (++n % 11 === 0) n++;
+    x += n * 2 ** i;
+  }
+  return x % 11 % 10 === +nomor[10];
+}
 export function validasiPeriksa(data) {
   if (!data || typeof data !== "object") tolak("isian tidak sah");
   const h = { id: data.id ? idSah(data.id) : null, nomor: SKEMA.nomor(data.nomor), seal: bersih(data.seal, { min: 1, maks: 40, nama: "seal" }),
