@@ -25,7 +25,7 @@ test("kamus tautan: teks English tanpa kata Indonesia", () => {
 test("tautan.js: setiap kunci t('tl.*') yang dipakai ada di kamus id dan en", () => {
   const dipakai = new Set([...JS.matchAll(/\bt\(\s*"([a-zA-Z0-9_.]+)"/g)].map((m) => m[1]));
   for (const k of dipakai) if (!k.endsWith(".")) assert.ok(k in KAMUS.id && k in KAMUS.en, k); // awalan kunci dinamis diperiksa di bawah
-  for (const k of ["tl.f.aktif", "tl.f.lewat", "tl.f.dicabut", "tl.f.all", "tl.req.menunggu", "tl.req.disetujui", "tl.req.ditolak", "tl.per.6", "tl.per.12", "tl.per.all", "k.r.2", "k.r.3", "k.r.4", "k.nav.link"]) assert.ok(k in KAMUS.id && k in KAMUS.en, k);
+  for (const k of ["tl.f.aktif", "tl.f.lewat", "tl.f.dicabut", "tl.f.all", "tl.req.menunggu", "tl.req.disetujui", "tl.req.ditolak", "tl.url.tahun", "tl.url.bulan", "k.r.2", "k.r.3", "k.r.4", "k.nav.link"]) assert.ok(k in KAMUS.id && k in KAMUS.en, k);
 });
 test("tautan.js: tanpa atribut on*, skema berbahaya, eval, atau tulis Firestore dari klien; teks dari server di-escape", () => {
   assert.doesNotMatch(JS, /\son(click|change|input|submit|load|error|keydown)\s*=/i);
@@ -57,8 +57,8 @@ const tautan = () => [
   T({ id: id("e"), label: "PT Contoh Beta Dengan Nama Perusahaan Yang Sangat Panjang Sekali Sampai Terpotong", dibuatAt: kini - H, kedaluwarsa: kini + 6.5 * H, status: "aktif" }),
 ];
 const permintaan = () => [
-  { id: "r1", tautanId: id("a"), customerNama: "PT Contoh Alfa", periode: "6", nama: "Pemohon Contoh", kontak: "0800-0000-0000", alasan: "Audit request.", status: "menunggu", dibuatAt: kini - 3600e3 },
-  { id: "r2", tautanId: id("c"), customerNama: "PT Contoh Beta", periode: "all", nama: "Pemohon Dua", kontak: "dua@contoh.test", alasan: "Yearly check.", status: "ditolak", dibuatAt: kini - 5 * H, diputusOlehNama: "Kepala Contoh", alasanTolak: "Use the last 3 months." },
+  { id: "r1", tautanId: id("a"), customerNama: "PT Contoh Alfa", dari: "2026-06-01", sampai: "2026-09-01", nama: "Pemohon Contoh", kontak: "0800-0000-0000", alasan: "Audit request.", status: "menunggu", dibuatAt: kini - 3600e3 },
+  { id: "r2", tautanId: id("c"), customerNama: "PT Contoh Beta", dari: "2025-12-22", sampai: "2026-03-01", nama: "Pemohon Dua", kontak: "dua@contoh.test", alasan: "Yearly check.", status: "ditolak", dibuatAt: kini - 5 * H, diputusOlehNama: "Kepala Contoh", alasanTolak: "Use the last 3 months." },
 ];
 const penerima = () => [
   { id: "c_cu1", tipe: "customer", label: "PT Contoh Alfa", customerIds: ["cu1"], email: ["alfa@contoh.test"], bahasa: "id" },
@@ -137,7 +137,8 @@ test("peramban: penerima - kirim report, buat tautan, simpan grup dengan validas
   await page.click("[data-tl=kirim] >> nth=0"); assert.match(await page.locator("#tl-md .dlg").innerText(), /Tautan lama langsung mati/);
   await page.click("#tl-md [data-tl=kirimok]"); await page.waitForSelector("#toast:not([hidden])");
   assert.deepEqual(panggilan.find((x) => x[0] === "laporanKirim"), ["laporanKirim", { penerimaId: "c_cu1" }]);
-  await page.click("[data-tl=buat] >> nth=1"); await page.waitForSelector("#tl-url");
+  await page.click("[data-tl=buat] >> nth=1"); await page.check("#tl-th"); await page.click("#tl-md [data-tl=buatok]"); await page.waitForSelector("#tl-url");
+  assert.equal(panggilan.find((x) => x[0] === "tautanBuat")[1].setahun, true); assert.match(await page.locator("#tl-md .dlg").innerText(), /1 tahun terakhir/);
   assert.match(await page.inputValue("#tl-url"), /\/lihat#t{43}$/); await page.click("#tl-md [data-tl=dx]");
   await page.click("[data-tl=ubah][data-v='']");
   await page.selectOption("#tl-ft", "grup"); await page.fill("#tl-fn", "Grup Baru"); await page.fill("#tl-fe", "bukan-email");
@@ -236,7 +237,7 @@ test("peramban English: halaman dan dialog tanpa teks Indonesia tersisa", opsi, 
   await page.click("[data-tl=tab][data-v=p]"); await periksa("penerima");
   for (const a of ["kirim", "hapus"]) { await page.click(`[data-tl=${a}] >> nth=0`); await periksa(a); await page.click("#tl-md [data-tl=dx]"); }
   await page.click("[data-tl=ubah][data-v='']"); await periksa("form"); await page.selectOption("#tl-ft", "grup"); await page.click("#tl-md [data-tl=fmok]"); await periksa("form grup"); await page.click("#tl-md [data-tl=dx]");
-  await page.click("[data-tl=buat] >> nth=0"); await page.waitForSelector("#tl-url"); await periksa("url"); await page.click("#tl-md [data-tl=dx]");
+  await page.click("[data-tl=buat] >> nth=0"); await periksa("buat"); await page.click("#tl-md [data-tl=buatok]"); await page.waitForSelector("#tl-url"); await periksa("url"); await page.click("#tl-md [data-tl=dx]");
   await page.click("[data-tl=tab][data-v=a]"); await page.waitForSelector(".tl-tb"); await periksa("akses");
   await page.click("[data-tl=tab][data-v=r]"); await periksa("permintaan"); await page.click("[data-tl=rtolak]"); await page.click("#tl-md [data-tl=rjok]"); await periksa("tolak");
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en"); await ctx.close();

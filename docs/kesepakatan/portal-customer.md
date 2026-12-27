@@ -4,6 +4,8 @@ Status: **disetujui pemilik (Ega), 22 Des 2026** ("silakan bangun semuanya"). Ac
 
 > **22 Des 2026:** jenis tautan, perangkat, kode verifikasi, masa berlaku, dan penghapusan "Perpanjang" kini diatur `tautan-berbagi.md`.
 
+> **Bagian 1-4 memuat rancangan awal.** Perpanjangan tautan dan pilihan periode 6 bulan / 1 tahun / semua sudah diganti: masa tautan di `tautan-berbagi.md`, data lama di §8 (isian `dari`, `sampai`).
+
 ## 1. Ringkasan
 1. Customer **tidak punya akun**; membuka `lihat` lewat tautan bertoken (token di fragmen `#`, dibuang dari bilah alamat). Server sudah ada: `tautanBuat`, `tautanBaca`, `tautanFoto`, `tautanKomentar`, `tautanCabut`.
 2. Portal menampilkan: kartu angka (KPI), grafik Kontainer In/Out (Hari/Minggu/Bulan, batang bisa diketuk untuk menyaring), daftar kontainer (cari, filter, rentang tanggal, pilih, unduh), rincian dengan foto/dokumen (pratinjau di halaman, bukan hanya unduh), koreksi data, tema terang/gelap, ID/EN.
@@ -57,3 +59,16 @@ Semua fungsi admin: sesi, akun aktif, peran minimal, batas laju (pola `fn()` di 
 
 ## 7. Uji wajib
 Fungsi (jendela 3 bulan, permintaan, perpanjang, ZIP, kebocoran lintas customer), Rules (koleksi baru tertutup), tampilan (`tests/tampilan/lihat.test.mjs`: bahasa English tanpa sisa Indonesia, kontrak login tetap lulus), HP dan desktop, tema.
+
+## 8. Batas data lama (keputusan pemilik, 26 Des 2026; sudah dibangun)
+Mengganti pilihan periode 6 bulan / 1 tahun / semua di §1.4 dan §2.
+- Keluar **3 bulan terakhir**: tanpa izin. Lebih lama: perlu persetujuan admin depo.
+- Customer memilih **rentang tanggal**, paling jauh **1 tahun ke belakang**. Tidak ada pilihan "semua data".
+- Akses diberikan lewat **tautan yang sama**, atau bila tautan sudah mati, **tautan baru** yang sudah memuat data 1 tahun.
+- Alasan: menekan biaya Firebase. Server hanya membaca 3 bulan terakhir ditambah rentang yang disetujui; dua rentang yang bertumpuk atau bersambung digabung; bila terpisah, yang terbaru menggantikan (tidak ada bulan yang terbuka tanpa persetujuan).
+
+## 9. Revisi tampilan (disepakati lewat prototipe draf 24, 26 Des 2026)
+- Daftar bernomor urut; di tabel, kotak centang muncul saat disorot atau setelah judul dicentang.
+- HP: geser kanan = Unduh ZIP, geser kiri = Foto dan Koreksi (hanya membuka tombol); tekan lama = mode pilih dengan Pilih semua.
+- Filter importir: kotak cari dan daftar yang bisa digulir.
+- Admin: saat membuat tautan bisa mencentang "data sampai 1 tahun".

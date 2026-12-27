@@ -92,7 +92,7 @@ test('saklar darurat: mati melewati ambang, aplikasi internal tetap jalan, dibuk
   const r = await t.buka();
   assert.equal(r.galat, 'UNAVAILABLE'); assert.equal(r.alasan, 'saklar');
   assert.equal((await hari().get()).data().mati, true);
-  for (const nama of PUBLIK) assert.equal((await panggil(nama, { token: t.token, perangkat: dev('a'), id: 'x', ids: ['x'], periode: '6', nama: 'Budi Contoh', kontak: 'b@contoh.test', alasan: 'audit', teks: 'cek seal' })).alasan, 'saklar', nama);
+  for (const nama of PUBLIK) assert.equal((await panggil(nama, { token: t.token, perangkat: dev('a'), id: 'x', ids: ['x'], dari: new Date().toISOString().slice(0, 10), sampai: new Date().toISOString().slice(0, 10), nama: 'Budi Contoh', kontak: 'b@contoh.test', alasan: 'audit', teks: 'cek seal' })).alasan, 'saklar', nama);
   const d = ok(await panggil('tautanDaftar', {}, admin));
   assert.deepEqual(d.saklar, { mati: true, n: 2, ambang: 2 });
   assert.equal((await panggil('tautanSaklarBuka', {}, admin)).galat, 'PERMISSION_DENIED');

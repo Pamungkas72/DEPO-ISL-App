@@ -1,6 +1,24 @@
 # Pekerjaan terbuka DEPO ISL (daftar induk)
 
-**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **23 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+**Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **27 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
+
+## Serah terima 27 Des 2026 (mulai dari sini)
+**Selesai:** portal customer tanpa login + Tautan berbagi + layar Krani melapor sudah **digabung ke `main`** ([PR #33](https://github.com/Pamungkas72/DEPO-ISL-App/pull/33)). Aturan, indeks, dan Hosting sudah ter-deploy (hijau). Uji saat digabung: fungsi 81, tampilan 138, aturan 39.
+
+**Belum jalan di produksi:** Cloud Functions **belum** di-deploy. Sampai itu selesai, halaman **Tautan berbagi galat** dan tautan customer baru tidak bisa dibuat. Sisanya, urut:
+1. 👤 Buat kunci reCAPTCHA Enterprise dan daftarkan App Check (`docs/keamanan/tugas-pemilik.md`, bagian "App Check halaman tautan").
+2. Sesi Claude: isi kunci situs (publik) di `public/js/konfigurasi.js` → `KUNCI_APPCHECK`, PR, gabungkan, tunggu Hosting ter-deploy.
+3. 👤 Pastikan indeks Firestore berstatus aktif dan kuota CPU Cloud Run cukup, lalu jalankan workflow **Deploy fungsi** (perlu persetujuan environment `deploy-fungsi`).
+4. 👤 Hapus fungsi lama `tautanPerpanjang`; buka satu tautan asli dari HP; uji geser dan tekan lama di HP asli (baru diuji dengan peramban tiruan).
+
+**Bereskan:** [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29), [#30](https://github.com/Pamungkas72/DEPO-ISL-App/pull/30), [#31](https://github.com/Pamungkas72/DEPO-ISL-App/pull/31) masih terbuka karena penggabungan squash. Isinya sudah di `main` (#30 digantikan #31): **tutup, jangan digabung**. [PR #32](https://github.com/Pamungkas72/DEPO-ISL-App/pull/32) (alat bantu Claude Code) dan [#16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16) (absen) di luar pekerjaan ini.
+
+**Berikutnya (urutan pemilik):** halaman Kontainer. Pertanyaan yang masih terbuka: C11 (hapus massal), C2 (IR/bon), C3 (urutan Dokumen, Hapus, Akun, Tarif). Hapus massal sudah diputuskan dan ada prototipenya (`docs/prototipe/portal-customer.html` bagian 3), belum dibangun.
+
+## Percepatan login (27 Des 2026)
+- **Selesai di branch `claude/clever-turing-ezj0sv`, sudah dibuatkan PR (digabung bila CI hijau):** modul login dan aplikasi diunduh serentak (modulepreload); pemeriksaan profil ganda di serah-terima dihapus. Uji tampilan 140 lulus. Belum diukur di produksi.
+- ❓ **Pemanasan fungsi dari portal** (gratis, repo ISL HUB): saat chip DEPO aktif, panggil `buatKodeMasuk` dan `tukarKodeMasuk` dengan data kosong agar instans sudah hidup ketika Masuk ditekan.
+- ❓ **`minInstances: 1`** untuk dua fungsi itu: paling konsisten, tetapi ada biaya bulanan; deploy fungsi masih tertahan App Check (lihat Serah terima).
 
 ## Cara memakai
 - **Pemilik:** buka sesi baru di repo ini, lalu tulis "lanjutkan" atau sebut nomor (mis. "kerjakan B2").
@@ -23,7 +41,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## A. Sedang berjalan (belum digabung ke `main`)
 | No | Pekerjaan | Status | Lokasi | Langkah berikut |
 |---|---|---|---|---|
-| A1 | **Portal customer tanpa login, Tautan berbagi (2 jenis, kode, 2 perangkat, 7 hari, catatan akses), layar Krani melapor** | 🔨 Kode dan uji selesai di satu branch; menunggu PR/gabung | Branch `claude/dreamy-goodall-xr9uw0` (memuat `claude/awesome-maxwell-puc30y`): `tautan-berbagi.md`, `portal-customer.md` | Gabungkan PR, deploy (`tugas-pemilik.md`), pilih penyedia email (#38), ubah portal ISL HUB (hapus "Daftar akun") |
+| A1 | **Portal customer tanpa login, Tautan berbagi, layar Krani melapor** | 👤 Di `main`; fungsi belum di-deploy | `portal-customer.md` §8-9, `tautan-berbagi.md` | Lihat "Serah terima" di atas |
 | A2 | **Absen DEPO** (layar absen, klien API, pengirim jadwal) | 🔨 Kode selesai, sakelar `ABSEN_AKTIF=false` | [PR #16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16), branch `claude/stoic-albattani-x9gjox`, `progres-absen-depo.md` di branch itu | Konflik dengan `main` di 6 berkas (`firebase.json`, `functions/index.js`, `kamus.js`, 3 dokumen). Selaraskan (lihat catatan A2), uji ulang, tinjau. Menyentuh aturan akses |
 | A3 | **Beranda: Top Customer tampil sebanyak yang muat (maks 10)** | 🔨 Selesai di branch, belum ada PR | Branch `claude/clever-hopper-y9nru7` (1 commit) | Konflik dengan `main` (`beranda.js`, `beranda.css`) karena beranda kini memakai data asli: terapkan ulang di atas `main`. Keputusan C1 |
 
@@ -34,7 +52,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 - Kontrak terbaru ada di repo ISL HUB, `kontrak-fungsi-absen-depo.md` bagian "Penyelarasan": salin ke sini.
 - Di ISL HUB masih terbuka: halaman HRD setengah jadi, tinjauan keamanan, uji alur HTTP penuh. Belum rilis, jadi absen DEPO belum boleh dinyalakan.
 
-**A4. Pelindung biaya tautan publik** (23 Des 2026): 🔨 selesai di branch `claude/eager-planck-szv1wv`, di atas [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29) (belum digabung). Acuan `pelindung-biaya-tautan.md`. Langkah berikut: gabungkan #29 lalu PR ini; 👤 App Check sebelum deploy fungsi (`docs/keamanan/tugas-pemilik.md`).
+**A4. Pelindung biaya tautan publik:** ✅ di `main` lewat PR #33; 👤 App Check sebelum deploy fungsi.
 
 ## B. Belum dibangun (urutan keputusan pemilik, 22 Des)
 | No | Pekerjaan | Status | Acuan | Langkah berikut |
@@ -61,6 +79,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## C. Keputusan yang ditunggu dari pemilik
 | No | Pertanyaan | Rekomendasi |
 |---|---|---|
+| C11 | Hapus massal (**diputuskan 26 Des**: `halaman-kontainer.md`, bagian Hapus massal). Tersisa: ajuan hapus per kontainer oleh Admin Depo tetap ada? Berapa lama bisa dipulihkan? | Tetap ada (diteruskan ke Admin Pusat atau Owner); 30 hari |
 | C1 | Top Customer: apakah "Customer lain" ikut dihitung dalam 10 baris? | Tidak ikut |
 | C2 | IR/bon: apakah forwarder, B/L, dan seal tampil di bon? Siapa pemberi tabel kode kerusakan standar? Lembar bertanda tangan dipindai atau difoto, dan disimpan berapa lama? | Belum ada |
 | C3 | Urutan halaman Dokumen, Hapus, Akun, Tarif | Customer/Tarif dulu, karena batas hari per customer menunggunya |
@@ -92,4 +111,4 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## F. Sudah tayang (jangan dibangun ulang)
 Login satu portal, Beranda, dan halaman Kontainer v1 tayang di https://depo-isl-1.web.app (PR #27, 22 Des); menurut sesi deploy, 27 fungsi menjawab, tetapi alur dengan akun asli belum diuji (D1). Rincian: `progres-halaman-kontainer.md`, `progres-depo-isl.md`.
 
-Temuan keamanan terbuka di `main`: 1 tinggi, 2 sedang, 7 rendah (`docs/keamanan/temuan-terbuka.md`).
+Temuan keamanan terbuka di `main` (27 Des): 1 tinggi, 2 sedang, 14 rendah (`docs/keamanan/temuan-terbuka.md`).

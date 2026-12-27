@@ -16,20 +16,24 @@ export function pill(k) {
 const dipilih = (id) => S.pk.includes(id);
 const kotak = (k) => tombol("pk", { class: "pk", "data-v": k.id, "aria-pressed": String(dipilih(k.id)), "aria-label": t("lihat.pilih.satu", { nomor: k.nomor }) }, dipilih(k.id) ? ikon("ok") : null);
 
-function kartu(k) {
+function kartu(k, i) {
   const bhs = bahasa(), mode = S.sm;
   const r3 = h("span", "r3", h("span", "", t("lihat.f.masuk") + " " + fmtIso(k.masuk, bhs)), h("span", "", t("lihat.hari", { n: k.hari })),
     h("span", "", ikon("cam"), String(k.nFoto)), h("span", "", ikon("doc"), String(k.nDokumen)), k.kondisi ? h("span", "kond", ikon("al")) : null);
-  return h("div", "cdw", mode ? kotak(k) : null,
-    h("button", { type: "button", class: "cd" + (mode && dipilih(k.id) ? " pilih" : ""), "data-a": mode ? "pk" : "open", "data-v": k.id, "data-kartu": k.id },
-      h("span", "r1", h("b", "", k.nomor), pill(k)),
-      h("span", "r2 el", [ukTipe(k), labelArah(k.arah), k.pemilik, k.barang].filter(Boolean).join(" · ")), r3));
+  const sw = !mode && S.sw && S.sw.id === k.id ? S.sw.s : null;
+  const aksi = (a, ik, kunci) => tombol(a, { "data-v": k.id }, ikon(ik), t(kunci));
+  return h("div", "cdw", mode ? kotak(k) : null, h("div", "swp",
+    sw === "kanan" ? h("div", "swa l", aksi("swzip", "dl", "lihat.geser.zip")) : null,
+    sw === "kiri" ? h("div", "swa r", aksi("ofoto", "cam", "lihat.geser.foto"), aksi("swkor", "doc", "lihat.geser.kor")) : null,
+    h("button", { type: "button", class: "cd" + (mode && dipilih(k.id) ? " pilih" : "") + (sw ? " geser-" + sw : ""), "data-a": mode ? "pk" : "open", "data-v": k.id, "data-kartu": k.id },
+      h("span", "r1", h("span", "", mode ? null : h("span", "nr", i + 1 + ". "), h("b", "", k.nomor)), pill(k)),
+      h("span", "r2 el", [ukTipe(k), labelArah(k.arah), k.pemilik, k.barang].filter(Boolean).join(" · ")), r3)));
 }
-function baris(k) {
+function baris(k, i) {
   const bhs = bahasa();
   const berkas = (aksi, ik, n, kunci) => tombol(aksi, { class: "lk2", "data-v": k.id, "aria-label": t(kunci, { nomor: k.nomor }) }, ikon(ik), String(n));
   return h("tr", { class: "k", "data-a": "open", "data-v": k.id },
-    h("td", "", kotak(k)), h("td", "m", k.nomor), h("td", "ell", k.pemilik || "—"), h("td", "", ukTipe(k)), h("td", "", labelArah(k.arah)), h("td", "ell", k.barang || "—"),
+    h("td", "", S.pk.length ? kotak(k) : h("span", "no", h("span", "nr", String(i + 1)), kotak(k))), h("td", "m", k.nomor), h("td", "ell", k.pemilik || "—"), h("td", "", ukTipe(k)), h("td", "", labelArah(k.arah)), h("td", "ell", k.barang || "—"),
     h("td", "", fmtIso(k.masuk, bhs)), h("td", "", fmtIso(k.keluar, bhs)), h("td", "", t("lihat.hari", { n: k.hari })), h("td", "", pill(k)),
     h("td", "", berkas("ofoto", "cam", k.nFoto, "lihat.foto.aria"), berkas("odok", "doc", k.nDokumen, "lihat.dok.aria")));
 }
@@ -41,7 +45,10 @@ function tabel(L, V) {
 }
 export function bilahPilih() {
   const n = S.pk.length;
-  return h("div", "selbar", h("b", "", t("lihat.pilih.n", { n })), tombol("zip2", "bt p s", ikon("dl"), t("lihat.zip.tombol", { n })), tombol("pkx", "bt s", t("lihat.pilih.batal")));
+  const L = S.sm ? tersaring() : [], al = L.length > 0 && L.every((k) => dipilih(k.id));
+  return h("div", "selbar", h("b", "", t("lihat.pilih.n", { n })),
+    S.sm ? tombol("pkall", "bt s", al ? t("lihat.pilih.kosongkan") : t("lihat.pilih.semuaN", { n: L.length })) : null,
+    tombol("zip2", { class: "bt p s", disabled: !n }, ikon("dl"), t("lihat.zip.tombol", { n })), tombol("pkx", "bt s", t("lihat.pilih.batal")));
 }
 
 export function isiDaftar() {

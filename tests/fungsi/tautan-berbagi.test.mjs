@@ -76,7 +76,7 @@ test('2 perangkat per tautan: perangkat ke-3 ditolak di semua aksi; dua perangka
   ok(await buka(t, dev('a'))); ok(await buka(t, dev('b')));
   assert.equal((await buka(t, dev('c'))).alasan, 'batas-perangkat');
   assert.equal((await buka(t, dev('c'), { id: K.a })).alasan, 'batas-perangkat');
-  for (const [nama, lain] of [['tautanKomentar', { id: K.a, nama: 'Budi Contoh', kontak: 'b@contoh.test', teks: 'cek seal' }], ['tautanFotoBanyak', { ids: [K.a] }], ['tautanDataMinta', { periode: '6', nama: 'Budi Contoh', kontak: 'b@contoh.test', alasan: 'audit' }]]) {
+  for (const [nama, lain] of [['tautanKomentar', { id: K.a, nama: 'Budi Contoh', kontak: 'b@contoh.test', teks: 'cek seal' }], ['tautanFotoBanyak', { ids: [K.a] }], ['tautanDataMinta', { dari: new Date().toISOString().slice(0, 10), sampai: new Date().toISOString().slice(0, 10), nama: 'Budi Contoh', kontak: 'b@contoh.test', alasan: 'audit' }]]) {
     assert.equal((await panggil(nama, { token: t.token, perangkat: dev('c'), ...lain })).alasan, 'batas-perangkat', nama);
   }
   ok(await buka(t, dev('a'))); ok(await buka(t, dev('b'), { id: K.a }));

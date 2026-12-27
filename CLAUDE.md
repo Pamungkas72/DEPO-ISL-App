@@ -94,6 +94,14 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 - Jangan pernah melewatkan, mematikan, atau mengarantina tes agar CI hijau.
 - Bila batas pemakaian hampir tercapai: commit + push kerja yang selesai, dan catat progres (selesai, belum, langkah berikut, keputusan baru) di `docs/kesepakatan/progres-<fitur>.md`. Sesi berikutnya membacanya lebih dulu.
 
+## Pekerjaan lama di latar belakang (keputusan pemilik, 27 Des 2026)
+Supaya pemilik tidak menunggu untuk memberi perintah baru.
+- Perintah yang diperkirakan **lebih dari 1 menit** (uji, instalasi, menunggu CI atau deploy) dijalankan **di latar belakang**. Jangan menunggu dengan `sleep` di latar depan.
+- Sesudah memulai: satu baris ke pemilik (apa yang berjalan), lanjutkan pekerjaan lain yang tidak bergantung pada hasilnya, atau akhiri giliran.
+- Menunggu PR: berlangganan kejadiannya, jangan polling.
+- Hasil belum datang berarti **belum selesai**: jangan menggabung, deploy, atau melaporkan sukses sebelum hasilnya terbaca.
+- Pekerjaan paralel tidak boleh mengubah berkas yang sama.
+
 ## Sub-agent
 - Definisi di `.claude/agents/`: `pencari` (cari dan ringkas, Haiku, hanya baca), `penulis-tes` (tulis dan uji kode, Sonnet), `peninjau` (tinjau sebelum PR, Opus, hanya baca).
 - Mulai dari model termurah yang cukup; naik (Haiku → Sonnet → Opus) hanya bila terbukti perlu. Edit kecil dan pertanyaan singkat dikerjakan langsung tanpa sub-agent. Bagian independen boleh paralel (paling banyak 4 pembangun, satu kelompok berkas per pembangun). Laporan sub-agent diperiksa sebelum dipakai.
