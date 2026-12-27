@@ -11,7 +11,7 @@
 3. 👤 Pastikan indeks Firestore berstatus aktif dan kuota CPU Cloud Run cukup, lalu jalankan workflow **Deploy fungsi** (perlu persetujuan environment `deploy-fungsi`).
 4. 👤 Hapus fungsi lama `tautanPerpanjang`; buka satu tautan asli dari HP; uji geser dan tekan lama di HP asli (baru diuji dengan peramban tiruan).
 
-**Bereskan:** [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29), [#30](https://github.com/Pamungkas72/DEPO-ISL-App/pull/30), [#31](https://github.com/Pamungkas72/DEPO-ISL-App/pull/31) masih terbuka karena penggabungan squash. Isinya sudah di `main` (#30 digantikan #31): **tutup, jangan digabung**. [PR #32](https://github.com/Pamungkas72/DEPO-ISL-App/pull/32) (alat bantu Claude Code) dan [#16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16) (absen) di luar pekerjaan ini.
+**Bereskan:** [PR #29](https://github.com/Pamungkas72/DEPO-ISL-App/pull/29), [#30](https://github.com/Pamungkas72/DEPO-ISL-App/pull/30), [#31](https://github.com/Pamungkas72/DEPO-ISL-App/pull/31) masih terbuka karena penggabungan squash. Isinya sudah di `main` (#30 digantikan #31): #29 dan #30 ditutup tanpa digabung (27 Des); #31 kini hanya membawa sisa dari #30 (tinggi kartu HP, temuan #23). [PR #32](https://github.com/Pamungkas72/DEPO-ISL-App/pull/32) (alat bantu Claude Code) dan [#16](https://github.com/Pamungkas72/DEPO-ISL-App/pull/16) (absen) di luar pekerjaan ini.
 
 **Berikutnya (urutan pemilik):** halaman Kontainer. Pertanyaan yang masih terbuka: C11 (hapus massal), C2 (IR/bon), C3 (urutan Dokumen, Hapus, Akun, Tarif). Hapus massal sudah diputuskan dan ada prototipenya (`docs/prototipe/portal-customer.html` bagian 3), belum dibangun.
 
@@ -111,4 +111,4 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 ## F. Sudah tayang (jangan dibangun ulang)
 Login satu portal, Beranda, dan halaman Kontainer v1 tayang di https://depo-isl-1.web.app (PR #27, 22 Des); menurut sesi deploy, 27 fungsi menjawab, tetapi alur dengan akun asli belum diuji (D1). Rincian: `progres-halaman-kontainer.md`, `progres-depo-isl.md`.
 
-Temuan keamanan terbuka di `main` (27 Des): 1 tinggi, 2 sedang, 14 rendah (`docs/keamanan/temuan-terbuka.md`).
+Temuan keamanan terbuka di `main` (27 Des): 1 tinggi, 2 sedang, 15 rendah (`docs/keamanan/temuan-terbuka.md`).
