@@ -519,3 +519,25 @@ test('penerimaan krani atas catatan Admin: beda disimpan, seal ikut Admin, nopol
   assert.equal((await db.doc(`containers/${id}/pribadi/kontak`).get()).data().hpAdmin, '081234567890');
   assert.equal((await panggil('kontainerPeriksaSimpan', { ...FISIK, id, nomor: 'ABCU1000031' }, k)).galat, 'FAILED_PRECONDITION');
 });
+
+test('penerimaan krani simpan ulang: telepon Admin tetap, beda hilang bila dibetulkan, koreksi sesudah Admin melengkapi tidak palsu', async () => {
+  const k = await daftar('krani'), a = await daftar('admin'), simpan = async (tambah) => ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, ...tambah }, k)).id;
+  const kontak = async (id) => (await db.doc(`containers/${id}/pribadi/kontak`).get()).data();
+  const id = await masuk(a, 'KRNU3000000', {}, { status: 'plan' });
+  const sama = { nomor: 'KRNU3000000', seal: 'SL0001', nopol: 'B 1234 XYZ', sopir: 'Sopir Contoh' };
+  await simpan({ ...sama, hp: '' });
+  assert.equal((await baca(id)).beda, null);
+  await simpan({ ...sama, seal: 'SLSALAH' });
+  assert.match((await baca(id)).beda.catatan, /Seal/); assert.match((await baca(id)).beda.catatan, /Telepon/);
+  assert.equal((await kontak(id)).hpAdmin, '081234567890');
+  await simpan({ ...sama, hp: '081234567890' });
+  assert.equal((await baca(id)).beda, null);
+  const baru = await simpan({ nomor: 'KRNU4000004' });
+  ok(await panggil('kontainerUbah', { id: baru, patch: { customerNama: 'PT Contoh Satu', ukuran: 20, isi: 'FCL', arah: 'imp' } }, a));
+  await simpan({ nomor: 'KRNU4000004', seal: 'SLK002', nopol: 'B 11 KRN' });
+  const d = await baca(baru);
+  assert.equal(d.beda, null); assert.equal(d.seal, 'SLK002'); assert.equal(d.nopolMasuk.replace(/ /g, ''), 'B11KRN');
+  ok(await panggil('kontainerUbah', { id: baru, patch: { seal: 'SLADMIN' } }, a));
+  await simpan({ nomor: 'KRNU4000004', seal: 'SLK003', nopol: 'B 11 KRN' });
+  assert.equal((await baca(baru)).seal, 'SLADMIN'); assert.match((await baca(baru)).beda.catatan, /admin SLADMIN, krani SLK003/);
+});

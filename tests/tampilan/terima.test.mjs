@@ -47,3 +47,18 @@ for (const [nama, o] of [["HP id", { lebar: 390, tinggi: 844 }], ["desktop en", 
     assert.deepEqual(galat, []); await ctx.close();
   });
 }
+
+test("peramban: kunci gagal, nomor diketik ulang, kunci lagi: foto tidak diunggah dua kali", opsi, async () => {
+  let gagal = true;
+  const { page, panggilan, ctx } = await peramban.sesi({ role: "krani", uid: "u-krani2", kontainer: kontainer(), lebar: 390, tinggi: 844, fungsi: async (n) => { if (n === "kontainerPeriksaKunci" && gagal) { gagal = false; throw new Error("putus"); } return fungsi(n); } });
+  await page.waitForSelector(".tr-hero");
+  PNG = await page.screenshot({ clip: { x: 0, y: 0, width: 64, height: 48 } });
+  await page.click(".tr-hero"); await page.fill("#tr-nomor", "DEMU1234560"); await page.fill("#tr-seal", "SL1"); await page.click("[data-tr=lanjut]");
+  for (let i = 0; i < 6; i++) await ambil(page, ".tr-vf");
+  await page.click("[data-tr=lanjut]"); await page.click("[data-tr=kunci]"); await page.waitForSelector(".tr .err:not(:empty)");
+  await page.click("[data-tr=kembali]"); await page.click("[data-tr=kembali]");
+  await page.fill("#tr-nomor", "DEMU123456"); await page.fill("#tr-nomor", "DEMU1234560");
+  await page.click("[data-tr=lanjut]"); await page.click("[data-tr=lanjut]"); await page.click("[data-tr=kunci]"); await page.waitForSelector(".tr-done");
+  assert.equal(panggilan.filter((x) => x[0] === "kontainerLampiran").length, 6);
+  await ctx.close();
+});

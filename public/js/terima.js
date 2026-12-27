@@ -9,7 +9,7 @@ const SISI = ["depan", "belakang", "kiri", "kanan", "trukDepan", "trukSamping"];
 const RUSAK = ["depan", "belakang", "kiri", "kanan", "atap", "lantai", "pintu"];
 const KODE = ["B", "M", "Br", "S", "H", "C", "D"], KODE_LAIN = ["T", "L", "F", "O"];
 const LAPANGAN = ["HLC", "Pasoso", "Karem"], MAKS_FOTO = 10;
-const kosong = () => ({ view: "home", step: 1, q: "", fid: null, dipilih: false, yatim: 0, f: { lapangan: "HLC", nomor: "", seal: "", nopol: "", sopir: "", hp: "", lokasi: "" }, ph: {}, lama: 0, cur: 0, hasil: "lulus", temuan: [], form: null, err: "", sibuk: false, maju: "", ir: "" });
+const kosong = () => ({ view: "home", step: 1, q: "", fid: null, fidNomor: "", dipilih: false, yatim: 0, f: { lapangan: "HLC", nomor: "", seal: "", nopol: "", sopir: "", hp: "", lokasi: "" }, ph: {}, lama: 0, cur: 0, hasil: "lulus", temuan: [], form: null, err: "", sibuk: false, maju: "", ir: "" });
 let S = kosong(), pemilik = "";
 const C = { baris: () => [], render() {}, ke() {} };
 export function pasangTerima(c) { Object.assign(C, c); pasangEvent(); }
@@ -100,17 +100,24 @@ async function muatFoto(fid) {
   masuk.forEach((p) => { if (SISI.includes(p.sisi) && !S.ph[p.sisi]) S.ph[p.sisi] = { ada: true, lid: p.id }; });
   S.lama = masuk.length; C.render();
 }
+// nomor di "catat baru" diganti sesudah tersimpan: catatan dan unggahan milik nomor lama tidak boleh ikut
+function lepasNomorLama() {
+  if (!S.fid || S.dipilih || normNo(S.f.nomor) === S.fidNomor) return;
+  S.fid = null; S.lama = 0; S.yatim = 0;
+  for (const s of SISI) if (S.ph[s]?.ada) delete S.ph[s];
+  [...Object.values(S.ph), ...S.temuan.flatMap((y) => y.foto)].forEach((p) => { delete p.u; delete p.lid; });
+}
 // "catat baru" untuk nomor yang ternyata sudah tercatat: pakai catatan itu beserta fotonya
 function cocokkan() {
   const r = C.baris().find((x) => normNo(x.no) === normNo(S.f.nomor) && !x.gone && (x.st === "plan" || x.st === "in"));
   if (!r) return "";
   if (r.ir) return t("tr.e.sudah");
-  S.fid = r.fid; muatFoto(r.fid).catch((e) => console.error("penerimaan", e.message));
+  S.fid = r.fid; S.fidNomor = normNo(r.no); muatFoto(r.fid).catch((e) => console.error("penerimaan", e.message));
   return "";
 }
 function ambil(isiFoto) {
   const i = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp" });
-  i.onchange = () => { const file = i.files[0]; if (file) { isiFoto({ file, url: URL.createObjectURL(file) }); S.err = ""; C.render(); } };
+  i.onchange = () => { const file = i.files[0]; if (file) { S.err = ""; isiFoto({ file, url: URL.createObjectURL(file) }); C.render(); } };
   i.click();
 }
 function periksaLangkah() {
@@ -131,6 +138,7 @@ async function kunci() {
   try {
     const f = K.f;
     K.fid = (await api.kontainerPeriksaSimpan({ ...(K.fid ? { id: K.fid } : {}), nomor: normNo(f.nomor), seal: f.seal.trim(), lapangan: f.lapangan, nopol: f.nopol.trim().toUpperCase(), sopir: f.sopir.trim(), hp: f.hp.trim(), lokasi: f.lokasi.trim().toUpperCase() })).id;
+    K.fidNomor = normNo(f.nomor);
     const { storage } = await mulai();
     const temuan = K.hasil === "rusak" ? K.temuan : [];
     const antre = [...SISI.map((s) => [s, K.ph[s]]), ...temuan.flatMap((x) => x.foto.map((p) => ["tambahan", p]))].filter(([, p]) => !p.lid);
@@ -152,10 +160,14 @@ function klik(a, v) {
   if (a === "baru") { mulaiBaru(); S.view = "form"; }
   else if (a === "pilih") return pilih(v);
   else if (a === "kembali") { if (S.step === 1) mulaiBaru(); else S.step--; S.err = ""; }
-  else if (a === "lanjut") { S.err = periksaLangkah() || (S.step === 1 && !S.fid ? cocokkan() : ""); if (!S.err) S.step++; }
+  else if (a === "lanjut") {
+    S.err = periksaLangkah();
+    if (!S.err && S.step === 1) { lepasNomorLama(); if (!S.fid) S.err = cocokkan(); }
+    if (!S.err) S.step++;
+  }
   else if (a === "cur") S.cur = +v;
   else if (a === "foto") { const k = S; return ambil((p) => { const lama = k.ph[v];
-    if ((!lama || lama.lid) && jmlFoto() >= MAKS_FOTO) { k.err = t("tr.e.penuh"); return; }
+    if ((!lama || lama.lid) && jmlFoto() >= MAKS_FOTO) { URL.revokeObjectURL(p.url); k.err = t("tr.e.penuh"); return; }
     if (lama) { URL.revokeObjectURL(lama.url); if (lama.lid) k.yatim++; } // foto yang sudah terkirim tetap dihitung server
     k.ph[v] = p; const n = SISI.findIndex((s) => !k.ph[s]); if (n >= 0) k.cur = n; }); }
   else if (a === "hasil") { S.hasil = v; S.form = null; S.err = ""; }
@@ -185,8 +197,6 @@ function pasangEvent() {
     const x = e.target;
     if (x.dataset.isi) {
       S.f[x.dataset.isi] = x.value;
-      // nomor dikoreksi: catatan dan unggahan milik nomor lama tidak boleh ikut
-      if (x.dataset.isi === "nomor" && S.fid && !S.dipilih) { S.fid = null; S.lama = 0; S.yatim = 0; for (const s of SISI) if (S.ph[s]?.ada) delete S.ph[s]; [...Object.values(S.ph), ...S.temuan.flatMap((y) => y.foto)].forEach((p) => { delete p.u; delete p.lid; }); }
       if (S.err) { S.err = ""; const a = document.querySelector(".tr .err[role=alert]"); if (a) a.textContent = ""; }
       if (x.dataset.isi === "nomor") { const m = document.getElementById("tr-nomsg"); if (m) m.innerHTML = pesanNomor(); }
     } else if (x.dataset.cari) { S.q = x.value; const l = document.getElementById("tr-lst"); if (l) l.innerHTML = daftar(); }
