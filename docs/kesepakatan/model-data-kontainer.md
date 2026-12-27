@@ -39,6 +39,11 @@ Status: **dibangun 22 Des 2026** atas "Sepakat, bangun" pemilik. Acuan bersama k
 | `bonMuat` | map/null | `{ nomor, at }` untuk karcis keluar |
 | `viewerIds` | string[] | `[customerId]`; hanya server |
 | `ctRusakJenis` | string[] | kode kerusakan (opsional) |
+| `lapangan` | string | `HLC`/`Pasoso`/`Karem`, diisi Krani saat penerimaan |
+| `periksa` | map/null | data fisik yang dicatat Krani `{ at, oleh, olehNama, nomor, seal, lapangan, nopolMasuk, sopir, lokasi }` |
+| `ir` | map/null | `{ nomor: 'IR-yymm-0001', at, oleh, olehNama }`; terbit sekali saat dikunci |
+| `temuan` | array | `{ kode, sisi, ket, foto: [id foto] }` maks 10 |
+| `perluDilengkapi` | bool | catatan baru dari Krani: belum ada customer/ukuran/isi/arah; tidak bisa dikeluarkan |
 
 Subkoleksi:
 - `riwayat/{id}`: `{ jenis, teks (kunci kamus), data, oleh, waktu }`; jenis: `masuk, rencana, tiba, bonmuat, ba, keluar, batalkeluar, batalkan, ubah, verifikasi, foto, dokumen, ajuhapus, hapus, tolakhapus, lapkrani, lapselesai, komentar, komentarselesai, kc, kegiatan` (dua terakhir tambahan 22 Des 2026). Tiap baris juga memuat `olehNama` (nama pegawai, disalin server supaya klien tidak perlu membaca `users`). Dibaca Krani ke atas (customer tidak), ditulis server.

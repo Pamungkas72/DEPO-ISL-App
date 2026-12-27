@@ -73,7 +73,7 @@ export const SKEMA = {
 };
 export const PRIBADI = ["hp", "hp2"]; // disimpan di containers/{id}/pribadi/kontak, bukan di dokumen utama
 const BOLEH_MASUK = Object.keys(SKEMA).filter((k) => k !== "kc");
-const BOLEH_UBAH = Object.keys(SKEMA).filter((k) => k !== "customerNama"); // nomor boleh dikoreksi (salah input); status/viewerIds/hitungan tidak ada di daftar
+const BOLEH_UBAH = Object.keys(SKEMA); // customerNama diubah fungsi menjadi customerId; nomor boleh dikoreksi (salah input); status/viewerIds/hitungan tidak ada di daftar
 
 export function bersihkan(sumber, boleh) {
   if (sumber == null) return {};
@@ -222,6 +222,28 @@ export function validasiKegiatan(data, baru) {
 export const URUT_KEGIATAN = { queue: 0, run: 1, done: 2 };
 export function validasiBeritaAcara(data) {
   return { jenis: bersih(data && data.jenis, { min: 1, maks: 8, nama: "jenis kerusakan" }), ket: bersih(data && data.ket, { min: 3, maks: 300, nama: "keterangan" }) };
+}
+
+// ---------- penerimaan krani (docs/kesepakatan/penerimaan-krani.md) ----------
+export const LAPANGAN = ["HLC", "Pasoso", "Karem"], KODE_RUSAK = ["B", "M", "Br", "S", "H", "C", "D", "T", "L", "F", "O"];
+export const SISI_RUSAK = ["depan", "belakang", "kiri", "kanan", "atap", "lantai", "pintu"], SISI_WAJIB = ["depan", "belakang", "kiri", "kanan", "trukDepan", "trukSamping"];
+export const ADMIN_MENANG = ["seal"], KRANI_MENANG = ["nopolMasuk", "sopir", "lokasi"];
+export function validasiPeriksa(data) {
+  if (!data || typeof data !== "object") tolak("isian tidak sah");
+  const h = { id: data.id ? idSah(data.id) : null, nomor: SKEMA.nomor(data.nomor), seal: bersih(data.seal, { min: 1, maks: 40, nama: "seal" }),
+    lapangan: LAPANGAN.includes(data.lapangan) ? data.lapangan : tolak("lapangan tidak sah"),
+    nopolMasuk: SKEMA.nopolMasuk(data.nopol), sopir: SKEMA.sopir(data.sopir), lokasi: SKEMA.lokasi(data.lokasi), hp: SKEMA.hp(data.hp) };
+  return h;
+}
+export function validasiKunci(data) {
+  if (!data || typeof data !== "object") tolak("isian tidak sah");
+  const t = data.temuan === undefined ? [] : data.temuan;
+  if (!Array.isArray(t) || t.length > 10) tolak("temuan maksimal 10");
+  return { id: idSah(data.id), temuan: t.map((x) => {
+    if (!x || !KODE_RUSAK.includes(x.kode) || !SISI_RUSAK.includes(x.sisi)) tolak("kode atau sisi temuan tidak sah");
+    if (!Array.isArray(x.foto) || x.foto.length < 1 || x.foto.length > 4) tolak("foto temuan wajib (1-4)");
+    return { kode: x.kode, sisi: x.sisi, ket: bersih(x.ket, { maks: 200, nama: "keterangan" }), foto: [...new Set(x.foto.map((f) => idSah(f, "foto")))] };
+  }) };
 }
 
 // ---------- tautan customer ----------
