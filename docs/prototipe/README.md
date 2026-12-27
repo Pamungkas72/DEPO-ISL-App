@@ -79,3 +79,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 - `cetak-ir.html`: alur dan lembar A5 cetak IR masuk (menunggu persetujuan).
 - `cetak-ir-varian.html`: tiga varian lembar IR halaman 1 (menunggu pilihan pemilik).
 - `cetak-ir-varian-2.html`: varian D (3D), E (matriks hitam-putih), F (bukti foto).
+- `cetak-ir-c.html`: varian C terpilih, keadaan tanpa kerusakan dan halaman 2.
