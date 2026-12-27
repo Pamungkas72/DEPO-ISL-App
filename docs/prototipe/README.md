@@ -75,3 +75,5 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo-usulan-laporan-excel-pdf.html` | 3 desain laporan Excel customer (data mentah siap impor, dasbor dulu, per pemilik B/L; grafik garis volume, tanda impor >14 hari, isu kondisi) dan 3 desain PDF formal A4 berkop ISL (klasik, per pemilik, visual); panel pilihan kolom Excel. | Menunggu pilihan Ega (21 Des 2026) |
 | `kontainer-depo-usulan-karcis-stripping-stuffing.html` | Karcis Stripping dan Stuffing A5 landscape (bingkai U; TTD petugas ISL, buruh, pemilik barang; jenis kegiatan CTT, C2C, Behandle, Rework) dan contoh formulir jadwal untuk Admin Depo (desktop dan HP). | Menunggu keputusan Ega (21 Des 2026) |
 | `kontainer-depo-laporan-excel-pdf-terpilih.html` | Desain terpilih: Excel E2 (sheet data dikelompokkan per pemilik B/L) dan PDF P2 (A4), dengan aturan periode. | Dipilih Ega 21 Des 2026: `docs/kesepakatan/laporan-excel-pdf-customer.md` |
+
+- `cetak-ir.html`: alur dan lembar A5 cetak IR masuk (menunggu persetujuan).
