@@ -19,6 +19,8 @@ Status: **desain dipilih pemilik (Ega), 21 Des 2026**. Belum dibangun. Prototipe
 | Dokumen | Jika | Maka |
 |---|---|---|
 | PDF | Selalu | Awal periode = **tanggal masuk kontainer terlama yang masih di depo** (walau masuk Maret dan belum keluar sampai Desember); akhir = **tanggal cetak hari itu**. |
+| Excel | Ada permintaan data disetujui (portal) | Awal periode = awal jendela yang disetujui. |
+| Excel (portal) | Selain itu | Awal = max(awal jendela 3 bulan, min(1 Januari, masuk terlama yang masih di depo)); keputusan 22 Des 2026 agar tidak bentrok dengan aturan 3 bulan. |
 | Excel | Selalu | Awal periode = **1 Januari tahun berjalan**; akhir = hari ini. Memuat semua kontainer yang masih di depo dan yang keluar dalam periode. |
 | Excel | Ada kontainer di depo yang masuk **tahun lalu** | Awal periode **mundur** ke tanggal masuk kontainer itu; kontainer tetap masuk daftar. |
 | Excel | Kontainer tahun lalu itu sudah keluar | Dihitung di periode tahun berjalan (keluar tahun ini); awal periode kembali ke 1 Januari. |

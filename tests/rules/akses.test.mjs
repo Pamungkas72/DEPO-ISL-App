@@ -26,32 +26,19 @@ before(async () => {
 after(async () => { await env.cleanup(); });
 const db = (uid) => env.authenticatedContext(uid).firestore();
 
-test('importir pemilik membaca kontainer miliknya (semua pembawa)', async () => {
-  await assertSucceeds(getDoc(doc(db('imp1'), 'containers', 'ct_1')));
-  await assertSucceeds(getDoc(doc(db('imp1'), 'containers', 'ct_2')));
-});
-test('importir TIDAK membaca estimasi tagihan yang ditanggung forwarder', async () => {
-  await assertFails(getDoc(doc(db('imp1'), 'estimasiTagihan', 'et_1')));
-});
-test('forwarder penanggung membaca estimasi miliknya', async () => {
-  await assertSucceeds(getDoc(doc(db('fwdA'), 'estimasiTagihan', 'et_1')));
-});
-test('forwarder B tidak melihat kontainer yang dibawa forwarder A', async () => {
-  await assertFails(getDoc(doc(db('fwdB'), 'containers', 'ct_1')));
-  await assertSucceeds(getDoc(doc(db('fwdB'), 'containers', 'ct_2')));
-});
-test('forwarder B tidak membaca estimasi forwarder A', async () => {
-  await assertFails(getDoc(doc(db('fwdB'), 'estimasiTagihan', 'et_1')));
-});
-test('kueri daftar kontainer customer hanya lewat viewerIds', async () => {
-  const q = query(collection(db('fwdA'), 'containers'), where('viewerIds', 'array-contains', 'FWD_A'));
-  await assertSucceeds(getDocs(q));
-  await assertFails(getDocs(collection(db('fwdA'), 'containers')));
+// Diubah 22 Des 2026 (keputusan pemilik): tidak ada login customer. Akses dari luar hanya lewat tautan berbagi (fungsi server).
+test('akun berperan customer yang masih aktif tidak membaca apa pun', async () => {
+  for (const u of ['fwdA', 'fwdB', 'imp1']) {
+    for (const d of [['containers', 'ct_1'], ['containers', 'ct_2'], ['estimasiTagihan', 'et_1'], ['customers', 'FWD_A'], ['users', u]]) await assertFails(getDoc(doc(db(u), ...d)));
+    await assertFails(getDocs(query(collection(db(u), 'containers'), where('viewerIds', 'array-contains', 'FWD_A'))));
+    await assertFails(getDocs(collection(db(u), 'containers')));
+    await assertFails(setDoc(doc(db(u), 'estimasiTagihan', 'et_1', 'tanggapan', 't'), { oleh: u }));
+  }
 });
 test('krani tidak membaca estimasi tagihan', async () => {
   await assertFails(getDoc(doc(db('krani1'), 'estimasiTagihan', 'et_1')));
 });
-test('admin dan head membaca estimasi; customer tidak menulis estimasi', async () => {
+test('admin dan head membaca estimasi; akun customer tidak menulis estimasi', async () => {
   await assertSucceeds(getDoc(doc(db('admin1'), 'estimasiTagihan', 'et_1')));
   await assertFails(setDoc(doc(db('fwdA'), 'estimasiTagihan', 'x'), { penanggungId: 'FWD_A' }));
 });

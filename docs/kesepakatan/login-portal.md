@@ -7,7 +7,7 @@ Disepakati Ega pada 17 Des 2026 (pop-up "Sepakat, bangun tahap 1"). Bila perlu m
 - Chip modul lain (**Modul 3, 4, 5**) ditampilkan sebagai "segera hadir" (kosong, hanya keterangan) untuk modul yang dibuat kemudian; chip ini juga ada di portal ISL HUB.
 - Satu chip **DEPO ISL** menaungi semua lokasi depo. Saat ini hanya **Lapangan HLC** (absen terpusat di sana); kantor operasi lain mungkin menyusul. Data diberi penanda `depoId` (nilai awal `hlc`); pembatasan akun per lokasi dibangun saat lokasi kedua ada. Tidak ada pilihan lokasi di layar login.
 - Pengguna: Pemilik, Admin Pusat, Kepala Depo, Admin Depo, Krani (staf), dan customer. Satu form untuk semua; sesudah login diarahkan sesuai peran.
-- Customer boleh **meminta akun** dari halaman login; akun aktif hanya setelah **Admin Pusat atau Kepala Depo** menyetujui dan menautkannya ke data customer/forwarder.
+- **Dicabut 22 Des 2026** (tidak ada login customer, `tautan-berbagi.md`). Dulu: customer boleh **meminta akun** dari halaman login; akun aktif hanya setelah **Admin Pusat atau Kepala Depo** menyetujui dan menautkannya ke data customer/forwarder.
 
 ## Cara kerja lintas aplikasi
 Aplikasi depo (proyek Firebase `depo-isl-1`) dan ISL HUB dua proyek dan dua alamat web: sesi login tidak terbawa. Serah-terima aman:

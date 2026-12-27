@@ -16,7 +16,7 @@ Keputusan pemilik, 18 Des 2026. **Berlaku untuk repo `ISL-HUB-App` dan `DEPO-ISL
 | 2 | Email, username, atau nomor telepon | satu kolom teks (`id="email"`) |
 | 3 | Password | dengan ikon mata (tampil/sembunyi) |
 | 4 | Tombol **Masuk** | satu tombol utama, status "Memeriksa…" |
-| 5 | Tautan "Belum punya akun? Daftar akun" | membuka form minta akun di kartu yang sama |
+| 5 | ~~Tautan "Belum punya akun? Daftar akun"~~ | **Dihapus 22 Des 2026** (keputusan pemilik: tidak ada login customer, lihat `tautan-berbagi.md`). Sudah di DEPO; **ISL HUB belum** (chip DEPO masih menampilkannya sampai diubah) |
 | 6 | Tautan "Lupa kata sandi?" | |
 | 7 | Tombol "Absen hari ini" | `id="btn-absen"` di bawah isian, tersembunyi bawaan; muncul hanya bila absensi aktif untuk modul itu. Setelah Masuk membuka layar absen, bukan beranda. **Sudah jalan di ISL HUB; di DEPO dibangun** sesuai `login-sidik-jari-absen-depo.md` |
 Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak ini.
@@ -59,7 +59,6 @@ Bidang baru (mis. kode verifikasi) hanya boleh ditambah lewat perubahan kontrak 
     "masuk.email": ["Email, username, atau nomor telepon", "Email, username, or phone number"],
     "masuk.sandi": ["Password", "Password"],
     "masuk.tombol": ["Masuk", "Sign in"],
-    "masuk.minta_tautan": ["Belum punya akun? Daftar akun", "No account yet? Register an account"],
     "masuk.lupa_tautan": ["Lupa kata sandi?", "Forgot password?"]
   }
 }

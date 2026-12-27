@@ -227,16 +227,30 @@ export function validasiBeritaAcara(data) {
 // ---------- tautan customer ----------
 export const buatToken = () => randomBytes(32).toString("base64url"); // 43 karakter
 export const tokenSah = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{43}$/.test(t);
-export const MAKS_HARI_TAUTAN = 7;
-export function validasiTautan(data) {
-  const hari = data && data.hari;
-  if (!Number.isInteger(hari) || hari < 1 || hari > MAKS_HARI_TAUTAN) tolak("hari harus 1-7");
-  const h = { customerId: idSah(data.customerId, "customerId"), hari };
-  if (data.ids !== undefined && data.ids !== null) {
-    if (!Array.isArray(data.ids) || data.ids.length < 1 || data.ids.length > 200) tolak("ids harus 1-200 kontainer");
-    h.ids = [...new Set(data.ids.map((x) => idSah(x)))];
+export const MAKS_HARI_TAUTAN = 7, MAKS_PERANGKAT = 2, SIMPAN_AKSES_HARI = 30;
+export const perangkatSah = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{32,64}$/.test(t);
+const emailSah = (e) => { const t = bersih(e, { maks: 120, nama: "email" }).toLowerCase(); return EMAIL.test(t) ? t : tolak("email penerima tidak sah"); };
+// Penerima report: satu kode customer (tanpa kode verifikasi) atau grup forwarder berisi beberapa kode customer (dengan kode).
+export function validasiPenerima(data) {
+  const d = data || {}, tipe = ["customer", "grup"].includes(d.tipe) ? d.tipe : tolak("tipe harus customer atau grup");
+  if (!Array.isArray(d.email) || d.email.length < 1 || d.email.length > 5) tolak("email penerima 1-5");
+  const h = { tipe, email: [...new Set(d.email.map(emailSah))], bahasa: d.bahasa === "en" ? "en" : "id" };
+  if (tipe === "customer") h.customerIds = [idSah(d.customerId, "customerId")];
+  else {
+    h.nama = bersih(d.nama, { min: 2, maks: 60, nama: "nama grup" });
+    if (!Array.isArray(d.customerIds)) tolak("pilih kode customer");
+    h.customerIds = [...new Set(d.customerIds.map((x) => idSah(x, "customerId")))].sort();
+    if (h.customerIds.length < 2 || h.customerIds.length > 20) tolak("grup berisi 2-20 customer");
   }
+  if (d.id !== undefined && d.id !== null && d.id !== "") h.id = idSah(d.id);
   return h;
+}
+export const samarkanEmail = (e) => { const [a, b = ""] = String(e).split("@"), i = b.lastIndexOf("."); return `${a.slice(0, 1)}***@${b.slice(0, 1)}***${i > 0 ? b.slice(i) : ""}`; };
+export function jenisPerangkat(ua) {
+  const u = String(ua || ""), cari = (l) => (l.find(([r]) => r.test(u)) || [])[1];
+  const os = cari([[/iPad/, "iPad"], [/iPhone/, "iPhone"], [/Android/, "Android"], [/Windows/, "Windows"], [/Mac OS X|Macintosh/, "Mac"], [/Linux/, "Linux"]]);
+  const br = cari([[/Edg\//, "Edge"], [/OPR\//, "Opera"], [/SamsungBrowser/, "Samsung Internet"], [/Firefox\//, "Firefox"], [/Chrome\/|CriOS/, "Chrome"], [/Safari\//, "Safari"]]);
+  return [os, br].filter(Boolean).join(" · ") || "?";
 }
 export function validasiKomentar(data) {
   const nama = bersih(data && data.nama, { min: 2, maks: 80, nama: "nama" });
@@ -251,6 +265,50 @@ export function bentukPublik(id, d) {
   const o = { id };
   for (const k of KOLOM_PUBLIK) o[k] = d[k] === undefined ? null : d[k];
   return o;
+}
+
+// ---------- jendela 3 bulan portal customer (docs/kesepakatan/portal-customer.md) ----------
+const dua = (n) => String(n).padStart(2, "0");
+// Mundur `bulan` bulan kalender dari tanggal YYYY-MM-DD; hari dipotong ke akhir bulan tujuan (31 Mei - 3 bulan = 28/29 Feb).
+export function mundurBulan(tglIso, bulan) {
+  const [y, m, d] = tglIso.split("-").map(Number), idx = y * 12 + (m - 1) - bulan, ny = Math.floor(idx / 12), nm = idx % 12;
+  return `${String(ny).padStart(4, "0")}-${dua(nm + 1)}-${dua(Math.min(d, new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate()))}`;
+}
+export const awalJendela = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 3);
+// Data lama: customer memilih rentang tanggal, paling jauh 1 tahun ke belakang (keputusan 26 Des 2026).
+export const awalSetahun = (sekarang = new Date()) => mundurBulan(wib(sekarang).tgl, 12);
+// Digabung hanya bila bertumpuk atau bersambung, supaya tidak ada bulan yang terbuka tanpa disetujui; bila terpisah, yang terbaru menggantikan.
+const besok = (tgl) => new Date(Date.parse(tgl + "T00:00:00Z") + 86400_000).toISOString().slice(0, 10);
+export const gabungRentang = (a, b) => (!a || b.dari > besok(a.sampai) || a.dari > besok(b.sampai) ? b : { dari: a.dari < b.dari ? a.dari : b.dari, sampai: a.sampai > b.sampai ? a.sampai : b.sampai });
+// Di depo (in) selalu lolos; rencana masuk tidak dibagikan; yang sudah keluar hanya bila tanggal keluarnya sejak awal jendela atau di dalam rentang yang disetujui.
+export function lolosJendela(d, awal, rentang) {
+  if (d.status === "in") return true;
+  return (d.status === "out" || d.status === "inv") && typeof d.tglKeluar === "string" && d.tglKeluar !== "" && (d.tglKeluar >= awal || (!!rentang && d.tglKeluar >= rentang.dari && d.tglKeluar <= rentang.sampai));
+}
+// Gabung kontainer di depo dan yang keluar dalam jendela (masing-masing `{id, data()}` yang sudah lolos saringan): bila lebih dari `batas`, yang di depo didahulukan.
+// `terpotong` juga benar bila salah satu kueri sampai ke batasnya (`kueriPenuh`), karena sisanya tidak terbaca.
+export const BATAS_PORTAL = 500, BATAS_KUERI_PORTAL = 1000;
+export function gabungPortal(depo, keluar, { kueriPenuh = false, batas = BATAS_PORTAL } = {}) {
+  const urut = (a, b) => (b.data().tglMasuk || "").localeCompare(a.data().tglMasuk || "") || a.data().nomor.localeCompare(b.data().nomor);
+  const semua = [...depo].sort(urut).concat([...keluar].sort(urut));
+  return { daftar: semua.slice(0, batas).sort(urut), terpotong: kueriPenuh || semua.length > batas };
+}
+// Batas hari lewat tinggal impor per customer: bilangan bulat 1-365, selain itu 14.
+export const batasHariCustomer = (d) => (d && Number.isInteger(d.batasHari) && d.batasHari >= 1 && d.batasHari <= 365 ? d.batasHari : 14);
+export function validasiDataMinta(data, sekarang = new Date()) {
+  const { dari, sampai } = data || {};
+  if (!tglSah(dari) || !tglSah(sampai) || dari > sampai || dari < awalSetahun(sekarang) || sampai > wib(sekarang).tgl) tolak("rentang tanggal harus di dalam 1 tahun terakhir");
+  return { dari, sampai, nama: bersih(data.nama, { min: 2, maks: 80, nama: "nama" }), kontak: bersih(data.kontak, { min: 3, maks: 120, nama: "kontak" }), alasan: bersih(data.alasan, { min: 2, maks: 300, nama: "alasan" }) };
+}
+export function validasiPutus(data) {
+  const d = data || {}, setuju = bool(d.setuju, "setuju"), v = { id: idSah(d.id), setuju };
+  if (!setuju) v.alasan = bersih(d.alasan, { min: 1, maks: 200, nama: "alasan penolakan" });
+  return v;
+}
+export function validasiFotoBanyak(data) {
+  const ids = data && data.ids;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20) tolak("ids harus 1-20 kontainer");
+  return [...new Set(ids.map((x) => idSah(x)))];
 }
 
 // ---------- jadwal laporan ----------
@@ -280,8 +338,6 @@ export function validasiJadwal(data) {
   h.lampiran = [...new Set(lamp)];
   if (!Array.isArray(data.penerima) || data.penerima.length > 5) tolak("penerima maksimal 5");
   h.penerima = [...new Set(data.penerima.map((e) => { const t = bersih(e, { maks: 120, nama: "email" }).toLowerCase(); return EMAIL.test(t) ? t : tolak("email penerima tidak sah"); }))];
-  const masa = data.masaTautan === undefined ? 7 : data.masaTautan;
-  if (!Number.isInteger(masa) || masa < 1 || masa > MAKS_HARI_TAUTAN) tolak("masaTautan harus 1-7 hari");
-  h.masaTautan = masa;
+  h.masaTautan = MAKS_HARI_TAUTAN; // masa tautan tetap 7 hari
   return h;
 }

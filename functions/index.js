@@ -1,11 +1,12 @@
-// Fungsi server DEPO ISL: serah-terima login dari portal, permintaan akun customer, dan halaman Kontainer (kontainer.js).
+// Fungsi server DEPO ISL: serah-terima login dari portal, halaman Kontainer (kontainer.js), dan tautan berbagi customer (tautan.js).
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
-import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah, validasiPermintaan } from "./logika.js";
+import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah } from "./logika.js";
 import { db, opsi, ipKlien, batasi, aktif } from "./umum.js";
 
 export * from "./kontainer.js";
+export * from "./tautan.js";
 
 export const buatKodeMasuk = onCall(opsi, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
@@ -34,17 +35,5 @@ export const tukarKodeMasuk = onCall(opsi, async (req) => {
   return { token: await getAuth().createCustomToken(uid) };
 });
 
-export const mintaAkun = onCall(opsi, async (req) => {
-  const v = validasiPermintaan(req.data);
-  if (!v) throw new HttpsError("invalid-argument", "isian tidak valid");
-  await batasi(`minta:${ipKlien(req)}`, 5, 3600_000);
-  await batasi("minta:global", 200, 3600_000); // batas keseluruhan: banjir permintaan dari banyak alamat
-  const ref = db.collection("permintaanAkun").doc(sha256(v.email));
-  // Permintaan ganda atau yang sudah diputuskan tidak menimpa apa pun dan dijawab sama (tanpa membocorkan status).
-  await db.runTransaction(async (tx) => {
-    const s = await tx.get(ref);
-    if (s.exists && ["menunggu", "disetujui"].includes(s.data().status)) return;
-    tx.set(ref, { ...v, status: "menunggu", waktu: FieldValue.serverTimestamp() });
-  });
-  return { ok: true };
-});
+// Permintaan akun customer dimatikan (tidak ada login customer, 22 Des 2026). Fungsi dipertahankan agar versi lama yang sudah ter-deploy tertimpa.
+export const mintaAkun = onCall(opsi, async () => { throw new HttpsError("failed-precondition", "pendaftaran akun customer ditutup"); });

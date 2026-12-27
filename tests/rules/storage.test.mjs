@@ -34,9 +34,9 @@ test('foto >= 1 MB ditolak', async () => {
 test('tipe selain JPEG/WebP ditolak', async () => {
   await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/c.png'), jpg(1000), { contentType: 'image/png' }));
 });
-test('customer tidak mengunggah; hanya membaca bila ada di viewerIds', async () => {
+test('customer tidak mengunggah dan tidak membaca, sekalipun ada di viewerIds', async () => {
   await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/photos/d.jpg'), jpg(1000), meta));
-  await assertSucceeds(getBytes(ref(st('fwdA'), 'containers/ct_1/photos/a.jpg')));
+  await assertFails(getBytes(ref(st('fwdA'), 'containers/ct_1/photos/a.jpg')));
   await assertFails(getBytes(ref(st('fwdB'), 'containers/ct_1/photos/a.jpg')));
 });
 test('foto tidak dapat ditimpa', async () => {

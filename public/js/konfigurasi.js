@@ -6,3 +6,5 @@ export const EMULATOR = { auth: [ "127.0.0.1", 9099 ], firestore: [ "127.0.0.1",
 // Aktif sejak 18 Des 2026 (chip DEPO ISL di portal ISL HUB sudah diuji pemilik). Halaman login DEPO dan tombol Keluar mengarah ke portal (#depo).
 export const LOGIN_DI_PORTAL = true;
 export const ALAMAT_MASUK = () => (LOGIN_DI_PORTAL && ALAMAT_ISL_HUB ? ALAMAT_ISL_HUB + "#depo" : "index.html");
+// App Check halaman tautan: kunci situs reCAPTCHA Enterprise (publik, bukan rahasia). Diisi pemilik; langkahnya di docs/keamanan/tugas-pemilik.md.
+export const KUNCI_APPCHECK = "";

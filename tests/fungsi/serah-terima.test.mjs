@@ -47,16 +47,14 @@ test('kode kedaluwarsa, salah bentuk, dan akun dinonaktifkan sesudah kode terbit
   await db.doc(`users/${u.uid}`).update({ aktif: false });
   assert.equal((await panggil('tukarKodeMasuk', { kode: hasil.kode })).galat, 'PERMISSION_DENIED');
 });
-test('mintaAkun: tersimpan menunggu; ganda tidak menimpa dan dijawab sama; isian buruk ditolak', async () => {
-  const d = { nama: 'Budi Contoh', email: 'Budi@Contoh.test', perusahaan: 'PT Contoh', wa: '0812-3456-789' };
-  assert.equal((await panggil('mintaAkun', d)).hasil.ok, true);
-  const s = await db.doc(`permintaanAkun/${sha256('budi@contoh.test')}`).get();
-  assert.equal(s.data().status, 'menunggu'); assert.equal(s.data().wa, '08123456789');
-  const ganda = await panggil('mintaAkun', { ...d, nama: 'Nama Palsu' });
-  assert.equal(ganda.hasil.ok, true);
-  assert.equal((await db.doc(`permintaanAkun/${sha256('budi@contoh.test')}`).get()).data().nama, 'Budi Contoh');
-  await db.doc(`permintaanAkun/${sha256('budi@contoh.test')}`).update({ status: 'disetujui' });
-  await panggil('mintaAkun', { ...d, nama: 'Nama Palsu 2' });
-  assert.equal((await db.doc(`permintaanAkun/${sha256('budi@contoh.test')}`).get()).data().status, 'disetujui');
-  assert.equal((await panggil('mintaAkun', { ...d, email: 'x' })).galat, 'INVALID_ARGUMENT');
+// Diubah 22 Des 2026 (keputusan pemilik): tidak ada login customer, pendaftaran akun ditutup.
+test('mintaAkun: ditutup dan tidak menyimpan apa pun', async () => {
+  const d = { nama: 'Budi Contoh', email: 'budi@contoh.test', perusahaan: 'PT Contoh', wa: '0812-3456-789' };
+  assert.equal((await panggil('mintaAkun', d)).galat, 'FAILED_PRECONDITION');
+  assert.equal((await db.doc(`permintaanAkun/${sha256('budi@contoh.test')}`).get()).exists, false);
+});
+test('akun berperan customer tidak mendapat kode masuk', async () => {
+  const u = await daftar('cust@contoh.test');
+  await db.doc(`users/${u.uid}`).update({ role: 'customer' });
+  assert.equal((await panggil('buatKodeMasuk', {}, u.token)).galat, 'PERMISSION_DENIED');
 });
