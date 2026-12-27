@@ -7,6 +7,25 @@
 <meta name="referrer" content="no-referrer" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <script src="js/tema.js"></script>
+<!-- Unduh semua modul sekaligus, bukan bergiliran: login jauh lebih cepat (dijaga tests/tampilan/pramuat.test.mjs) -->
+<link rel="preconnect" href="https://asia-southeast2-depo-isl-1.cloudfunctions.net" crossorigin />
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+<link rel="preload" href="/__/firebase/init.json" as="fetch" crossorigin="anonymous" />
+<link rel="modulepreload" href="js/serah-terima.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js" />
+<link rel="modulepreload" href="js/firebase.js" />
+<link rel="modulepreload" href="js/bahasa.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js" />
+<link rel="modulepreload" href="js/konfigurasi.js" />
+<link rel="modulepreload" href="js/kamus.js" />
+<link rel="modulepreload" href="js/kamus-kontainer.js" />
+<link rel="modulepreload" href="js/kamus-kontainer-baru.js" />
+<link rel="modulepreload" href="js/kamus-lihat.js" />
+<link rel="modulepreload" href="js/kamus-tautan.js" />
 <title>DEPO ISL — Masuk</title>
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/tema-gelap.css" />

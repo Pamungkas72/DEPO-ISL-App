@@ -48,6 +48,7 @@ export async function bukaPeramban() {
     await ctx.exposeFunction("__kol", async () => kontainer); // daftar kontainer terkini (fungsi tiruan boleh mengubahnya)
     await ctx.route("https://www.gstatic.com/firebasejs/**", (r) => r.fulfill({ contentType: "text/javascript", body: SDK[r.request().url().split("/").pop()] || "" }));
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: "" }));
+    await ctx.route("**/__/firebase/init.json", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => galat.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error") galat.push("console: " + m.text()); });
