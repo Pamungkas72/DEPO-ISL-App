@@ -235,7 +235,7 @@ test('lampiran foto: berkas harus ada, ukuran/tipe/hash diperiksa, tanpa ganda, 
   await unggah(`containers/${id}/photos/tipe00001.jpg`, kecil, 'image/png');
   assert.equal((await panggil('kontainerLampiran', foto('tipe00001'), krani)).galat, 'INVALID_ARGUMENT'); // bukan JPEG/WebP
   // batas 10 per arah: sudah 1, tambah 9 lagi; ke-11 ditolak; arah keluar terpisah
-  for (let i = 2; i <= 10; i++) { await unggah(`containers/${id}/photos/foto${String(i).padStart(4, '0')}.jpg`, Buffer.alloc(100, i), 'image/jpeg'); ok(await panggil('kontainerLampiran', foto(`foto${String(i).padStart(4, '0')}`, 'tambahan'), admin)); }
+  for (let i = 2; i <= 10; i++) { await unggah(`containers/${id}/photos/foto${String(i).padStart(4, '0')}.jpg`, Buffer.alloc(100, i), 'image/jpeg'); ok(await panggil('kontainerLampiran', foto(`foto${String(i).padStart(4, '0')}`, 'tambahan'), krani)); }
   await unggah(`containers/${id}/photos/foto0011.jpg`, Buffer.alloc(100, 11), 'image/jpeg');
   const lebih = await panggil('kontainerLampiran', foto('foto0011', 'tambahan'), admin);
   assert.equal(lebih.galat, 'FAILED_PRECONDITION'); assert.match(lebih.pesan, /10/);
@@ -540,4 +540,18 @@ test('penerimaan krani simpan ulang: telepon Admin tetap, beda hilang bila dibet
   ok(await panggil('kontainerUbah', { id: baru, patch: { seal: 'SLADMIN' } }, a));
   await simpan({ nomor: 'KRNU4000004', seal: 'SLK003', nopol: 'B 11 KRN' });
   assert.equal((await baca(baru)).seal, 'SLADMIN'); assert.match((await baca(baru)).beda.catatan, /admin SLADMIN, krani SLK003/);
+});
+
+test('foto masuk: Admin maks 4 sebelum IR; foto pemeriksaan Krani tidak terkena, temuan di luar batas 10', async () => {
+  const a = await daftar('admin'), k = await daftar('krani'), id = await masuk(a, 'KRNU5000009', {}, { status: 'plan' });
+  const kirim = async (nama, u, tambah = {}) => { const path = `containers/${id}/photos/${nama}.jpg`; await unggah(path, Buffer.from(nama), 'image/jpeg'); return panggil('kontainerLampiran', { id, jenis: 'foto', arah: 'masuk', sisi: 'tambahan', path, ...tambah }, u); };
+  for (let i = 1; i <= 4; i++) ok(await kirim(`fotoadmin${i}`, a));
+  assert.equal((await kirim('fotoadmin5', a)).galat, 'FAILED_PRECONDITION');
+  assert.equal((await kirim('fotoadmin6', a, { periksa: true })).galat, 'FAILED_PRECONDITION'); // belum ada pemeriksaan
+  ok(await panggil('kontainerPeriksaSimpan', { ...FISIK, nomor: 'KRNU5000009' }, k));
+  for (let i = 1; i <= 6; i++) ok(await kirim(`fotokrani${i}`, k, { periksa: true }));
+  assert.equal((await kirim('fotokrani7', k, { periksa: true })).galat, 'FAILED_PRECONDITION'); // 10 foto biasa penuh
+  ok(await kirim('fototemuan1', k, { periksa: true, temuan: true }));
+  const d = await baca(id);
+  assert.equal(d.nFotoMasuk, 11); assert.equal(d.nFotoTemuan, 1);
 });

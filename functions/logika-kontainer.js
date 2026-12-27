@@ -9,6 +9,7 @@ const tolak = (m) => { throw new GalatInput(m); };
 export const RANK = { krani: 1, admin: 2, head: 3, admin_pusat: 4, owner: 4 };
 export const adaPeran = (role, min) => (RANK[role] || 0) >= RANK[min];
 
+export const MAKS_FOTO_ADMIN = 4; // foto masuk dari Admin sebelum IR; sisanya jatah Krani
 export const MAKS_MASUK = 30, MAKS_FOTO = 10, MAKS_DOK = 30, MAKS_KELUAR = 30;
 export const BATAS_FOTO = 1024 * 1024, BATAS_DOK = 4 * 1024 * 1024;
 export const SISI = ["depan", "belakang", "kiri", "kanan", "atas", "bawah", "trukDepan", "trukSamping", "tambahan"];

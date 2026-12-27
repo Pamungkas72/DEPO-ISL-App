@@ -32,7 +32,7 @@ export function keBaris(fid, d, cuNama) {
     aju: E(d.aju || ""), tps: E(d.tps || ""), note: E(d.catatan || ""), pos: E(d.lokasi || ""),
     drv: E(d.sopir || ""), pl: E(d.nopolMasuk || ""), plo: E(d.nopolKeluar || ""),
     tk: E(d.trucking || ""), br: E(d.barang || ""), sr: d.srepo ? 1 : 0,
-    ph: d.nFotoMasuk || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
+    ph: d.nFotoMasuk || 0, pt: d.nFotoTemuan || 0, po: d.nFotoKeluar || 0, nd: d.nDokumen || 0,
     docs: Array.from({ length: d.nDokumen || 0 }, () => ({ lazy: 1 })), hx: [], cc: [], kc: d.kc || 0, bon: d.bonMuat ? d.bonMuat.nomor : "",
     lap: lap ? { at: waktuStr(lap.at), kurang: lap.kurang || [], rusak: lap.rusak ? 1 : 0, open: lap.buka ? 1 : 0, catatan: E(lap.catatan || ""), mine: !!UID && lap.oleh === UID, by: E(lap.olehNama || ""), selesaiOlehNama: E(lap.selesaiOlehNama || "") } : null,
     del: hapus ? { reason: E(hapus.alasan), by: E(hapus.olehNama || "–"), at: waktuStr(hapus.at) } : null,

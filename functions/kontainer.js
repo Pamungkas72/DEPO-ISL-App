@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { sha256 } from "./logika.js";
 import { db, fn, bucket, tidakAda, sekarang, FieldValue, Timestamp } from "./umum.js";
 import {
-  MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
+  MAKS_FOTO, MAKS_FOTO_ADMIN, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
   validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
   validasiPeriksa, cekDigit, validasiKunci, SISI_WAJIB, ADMIN_MENANG, KRANI_MENANG,
 } from "./logika-kontainer.js";
@@ -267,10 +267,17 @@ export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => 
     let n = 0;
     if (v.jenis === "foto") {
       const k = v.arah === "masuk" ? "nFotoMasuk" : "nFotoKeluar";
+      // foto pemeriksaan Krani (sebelum IR) tidak kena batas Admin; foto temuannya dihitung terpisah dari batas 10 per arah
+      const periksa = data.periksa === true && v.arah === "masuk" && !!d.periksa && !d.ir, temuan = periksa && data.temuan === true;
+      if (v.arah === "masuk" && !d.ir && !periksa && peran === "admin") {
+        const q = await tx.get(ref.collection("photos").where("arah", "==", "masuk"));
+        if (q.docs.filter((x) => x.data().peran === "admin" && !x.data().periksa && !x.data().dibatalkan).length >= MAKS_FOTO_ADMIN) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO_ADMIN} foto masuk dari Admin sebelum IR`, { alasan: "kuota-admin" });
+      }
+      const nTemuan = v.arah === "masuk" ? d.nFotoTemuan || 0 : 0;
       n = (d[k] || 0) + 1;
-      if (n > MAKS_FOTO) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO} foto per arah`);
-      tx.create(lref, { path: v.path, arah: v.arah, sisi: v.sisi, nama: v.nama, ukuran: Number(meta.size), tipe: meta.contentType, sha256: hash, diambilPada: v.diambilPada ? Timestamp.fromDate(v.diambilPada) : null, urut: n, oleh: p.uid, olehNama: p.nama, peran, waktu: sekarang() });
-      tx.update(ref, { [k]: FieldValue.increment(1), diubahAt: sekarang() });
+      if (temuan ? nTemuan + 1 > MAKS_FOTO : n - nTemuan > MAKS_FOTO) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO} foto per arah`);
+      tx.create(lref, { path: v.path, arah: v.arah, sisi: v.sisi, nama: v.nama, ukuran: Number(meta.size), tipe: meta.contentType, sha256: hash, diambilPada: v.diambilPada ? Timestamp.fromDate(v.diambilPada) : null, urut: n, oleh: p.uid, olehNama: p.nama, peran, ...(periksa ? { periksa: true } : {}), ...(temuan ? { temuan: true } : {}), waktu: sekarang() });
+      tx.update(ref, { [k]: FieldValue.increment(1), ...(temuan ? { nFotoTemuan: FieldValue.increment(1) } : {}), diubahAt: sekarang() });
       catat(tx, id, "foto", p, { arah: v.arah, sisi: v.sisi, urut: n });
     } else {
       n = (d.nDokumen || 0) + 1;

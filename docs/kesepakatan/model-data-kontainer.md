@@ -47,7 +47,7 @@ Status: **dibangun 22 Des 2026** atas "Sepakat, bangun" pemilik. Acuan bersama k
 
 Subkoleksi:
 - `riwayat/{id}`: `{ jenis, teks (kunci kamus), data, oleh, waktu }`; jenis: `masuk, rencana, tiba, bonmuat, ba, keluar, batalkeluar, batalkan, ubah, verifikasi, foto, dokumen, ajuhapus, hapus, tolakhapus, lapkrani, lapselesai, komentar, komentarselesai, kc, kegiatan` (dua terakhir tambahan 22 Des 2026), `periksa, periksakunci` (27 Des 2026). Tiap baris juga memuat `olehNama` (nama pegawai, disalin server supaya klien tidak perlu membaca `users`). Dibaca Krani ke atas (customer tidak), ditulis server.
-- `photos/{id}`: `{ path, arah:'masuk'|'keluar', sisi:'depan|belakang|kiri|kanan|atas|bawah|tambahan', nama, ukuran, sha256, diambilPada, oleh, peran (krani|admin), waktu, dibatalkan? }`. Maks 10 per arah.
+- `photos/{id}`: `{ path, arah:'masuk'|'keluar', sisi:'depan|belakang|kiri|kanan|atas|bawah|tambahan', nama, ukuran, sha256, diambilPada, oleh, peran (krani|admin), waktu, dibatalkan? }`. Maks 10 per arah; foto temuan Krani (`temuan: true`) dihitung terpisah di `nFotoTemuan`; Admin maks 4 foto masuk sebelum IR.
 - `docs/{id}`: `{ path, judul, nama, tipe, ukuran, oleh, waktu }`. Berkas PDF/JPG/PNG maks 4 MB. Judul maks 80.
 - `pribadi/kontak`: `{ hp, hp2, diubahAt }`; baca Admin Depo ke atas, tulis fungsi. Nomor HP tidak pernah masuk `riwayat`.
 - `komentar/{id}`: `{ nama, kontak, teks, waktu, selesai, selesaiOleh }` dari customer lewat tautan; hanya server menulis.
