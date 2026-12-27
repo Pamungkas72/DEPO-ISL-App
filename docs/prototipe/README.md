@@ -77,3 +77,4 @@ Beranda memakai gaya B3 (header navy melengkung, kartu Target bergambar kontaine
 | `kontainer-depo-laporan-excel-pdf-terpilih.html` | Desain terpilih: Excel E2 (sheet data dikelompokkan per pemilik B/L) dan PDF P2 (A4), dengan aturan periode. | Dipilih Ega 21 Des 2026: `docs/kesepakatan/laporan-excel-pdf-customer.md` |
 
 - `cetak-ir.html`: alur dan lembar A5 cetak IR masuk (menunggu persetujuan).
+- `cetak-ir-varian.html`: tiga varian lembar IR halaman 1 (menunggu pilihan pemilik).

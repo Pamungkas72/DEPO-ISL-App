@@ -5,7 +5,7 @@
 ## Serah terima 27 Des 2026, penerimaan Krani → cetak IR (mulai dari sini)
 - **Penerimaan Krani** selesai di branch `claude/charming-bell-v7afct`, [PR #36](https://github.com/Pamungkas72/DEPO-ISL-App/pull/36): CI hijau, **ditahan atas keputusan pemilik** sampai Cloud Functions siap di-deploy (jangan digabung otomatis).
 - 👤 Sebelum digabung: App Check (`docs/keamanan/tugas-pemilik.md`), gabung, langsung **Deploy fungsi**, uji di HP asli dengan kamera.
-- **Cetak IR, tahap 2–3 (27 Des):** prototipe `docs/prototipe/cetak-ir.html` di branch `claude/zealous-tesla-nymqf4` (di atas PR #36). Sudah diputuskan: IR masuk saja, A5 landscape, cetak oleh Admin dan Krani, checklist dicentang tangan. Pemilik minta revisi: **menunggu komentarnya di kanvas** https://claude.ai/artifact/RkUAazCWe9txMvFTwinxXu (privat per akun), belum ada kode.
+- **Cetak IR, tahap 2–3 (27 Des):** prototipe `docs/prototipe/cetak-ir.html` di branch `claude/zealous-tesla-nymqf4` (di atas PR #36). Sudah diputuskan: IR masuk saja, A5 landscape, cetak oleh Admin dan Krani, checklist dicentang tangan. Pemilik minta revisi: **menunggu komentar dan pilihan varian A/B/C di kanvas** (`cetak-ir-varian.html`) https://claude.ai/artifact/RkUAazCWe9txMvFTwinxXu (privat per akun), belum ada kode.
 - **Berikutnya (dipilih pemilik): cetak IR** (bagian B1, `ir-bon-denah-kontainer.md`). Kodenya butuh field `ir`, `periksa`, `temuan` dari PR #36: bila PR belum digabung, mulai branch dari `claude/charming-bell-v7afct`. Fitur baru: sepakati dulu (sifat dokumen formal/operasional, isi, A4/A5), baru bangun.
 - Diketahui: 10 foto temuan terunggah lalu aplikasi ditutup sebelum IR → kontainer tidak bisa dikunci sebagai rusak.
 
