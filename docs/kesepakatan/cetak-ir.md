@@ -25,15 +25,17 @@ Kaki: "PT Indo Sukses Logistik · IR No. <nomor> · Hal x/n".
 - Daftar komponen per tipe: usulan, perlu dicek Krani.
 - Uji cetak di printer depo (kaki berada ±3 mm dari tepi kertas).
 
-## IR Gate Out (arah dari pemilik 27 Des 2026; BELUM dibangun, rancangan perlu disetujui)
-- IR Gate In = pemeriksaan detail (yang sudah ada).
-- IR Gate Out bukan pemeriksaan ulang: Krani hanya memverifikasi apakah kondisi saat keluar berbeda dari saat masuk.
-- Tidak ada perbedaan: langsung dicetak ulang sebagai IR Gate Out, isi pemeriksaan sama dengan Gate In.
-- Ada temuan: dilampirkan pada IR Gate Out sehingga perubahan terlihat; IR Gate In tidak berubah.
-- Untuk dipastikan saat merancang: aturan lama di `ir-bon-denah-kontainer.md` (nomor turunan `/K`, Berita Acara, kunci bon) masih berlaku atau tidak. Rekomendasi: tetap berlaku.
+## IR Gate Out (keputusan pemilik 27 Des 2026; **baru prototipe disetujui, kode BELUM dibangun**)
+Prototipe: `docs/prototipe/ir-gate-out.html`.
 
-### Usulan konsep Gate Out (dari Claude, diminta pemilik; BELUM disetujui)
-1. Krani memindai QR lembar Gate In (atau mencari nomor), lalu melihat temuan dan foto Gate In.
-2. Cek seal, lalu pilih **Sama** atau **Ada perbedaan**. Perbedaan: temuan baru, atau temuan lama yang memburuk (foto wajib).
-3. Lembar `IR-…/K` memakai tampilan yang sama, judul "(GATE OUT)", hasil tercetak jelas; tiap perbedaan menampilkan foto Gate In di samping foto Gate Out. TTD: Krani, driver, Admin Depo/Security.
-4. "Ada perbedaan": Berita Acara wajib dan bon terkunci sampai Kepala Depo memutuskan (aturan 21 Des).
+| Jika | Maka |
+|---|---|
+| Kontainer ber-IR Gate In akan keluar | Krani membuka lewat QR lembar Gate In atau daftar, mengecek seal dan nopol; bukan pemeriksaan ulang |
+| Setiap Gate Out, juga hasil "Sama" | wajib 2 foto: (a) pintu, terlihat nomor kontainer dan seal; (b) truk, terlihat nopol |
+| Tidak ada perbedaan | lembar tertulis **SAMA**, langsung bisa dicetak |
+| Ada perbedaan (kerusakan baru, memburuk, seal berbeda, komponen hilang) | lembar tertulis **ADA PERBEDAAN**; foto temuan wajib, di luar 2 foto itu; foto Gate In dan Gate Out berdampingan |
+| Seal berbeda | pilihan "Sama" terkunci |
+| Temuan lama | ditandai "sudah ada saat Gate In"; bisa ditandai "memburuk" |
+| Ada perbedaan | Berita Acara wajib, bon terkunci sampai Kepala Depo menangani (setujui lepas dengan catatan, atau tagihan/klaim) |
+
+Lembar: nomor `IR-…/K`, A5 landscape; TTD Krani, driver, Admin Depo atau Security. IR Gate In tidak berubah.

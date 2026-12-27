@@ -18,7 +18,7 @@ Status: **disepakati pemilik (Ega), 21 Des 2026**. Belum dibangun; acuan untuk t
 - Tiap temuan punya **nomor (D1, D2…)**, kode kerusakan, sisi/komponen, dan **minimal 1 foto temuan (wajib)**; tanpa foto tidak bisa disimpan.
 - **IR masuk dengan kerusakan:** kotak foto kecil berisi foto temuan bernomor sama dengan denah. **Tanpa kerusakan:** 6 sisi standar. Foto 6 sisi tetap tersimpan digital.
 - Denah juga **dicoret tangan** saat cetak (lingkari/coret) sebelum TTD; lembar bertanda tangan dipindai/difoto dan dilampirkan ke IR, dan ke Berita Acara bila ada kerusakan.
-- **Foto saat keluar:** cukup foto perbedaan bila ada (tidak 6 sisi).
+- **Foto saat keluar** (koreksi pemilik 27 Des 2026): selalu 2 foto (pintu dengan nomor kontainer dan seal; truk dengan nopol), juga bila hasilnya "Sama"; foto perbedaan tetap wajib di luar itu (tidak 6 sisi). Rincian: `cetak-ir.md`.
 
 ## 3. Kode kerusakan
 - Aplikasi Krani menampilkan **7 kode utama**: Bengkok (B), Hilang (M), Pecah (Br), Tergores (S), Berlubang (H), Terpotong (C), Penyok (D). Kode lain (Robek T, Bocor L, Ringsek F, Menggelembung O) **tetap tersedia** sebagai opsi tambahan.
