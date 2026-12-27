@@ -80,7 +80,7 @@ function formulir() {
   const isiL = S.step === 1 ? langkah1() : S.step === 2 ? langkah2() : `<div class="pn tr-pn"><h3>${t("tr.tinjau")}</h3><p class="sub">${t("tr.tinjau.p")}</p>${ringkas()}</div>`;
   return `<div class="tr">${kepala()}${isiL}<div class="err" role="alert">${E(S.err)}</div>${S.sibuk ? `<div class="sub" role="status">${E(S.maju)}</div>` : ""}<div class="tr-bar">${tombol("kembali", "", S.step === 1 ? t("tr.batal") : t("tr.kembali"), "", null, S.sibuk ? "disabled" : "")}${S.step < 3 ? tombol("lanjut", "", t("tr.lanjut"), "p") : tombol("kunci", "", "🔒 " + t("tr.kunci"), "p", null, S.sibuk ? "disabled" : "")}</div></div>`;
 }
-const selesai = () => `<div class="tr"><div class="pn tr-pn tr-done"><h2>${t("tr.selesai")}</h2><p class="sub">${t("tr.selesai.p")}</p><b class="mono">${E(S.ir)}</b><p class="mono">${E(S.f.nomor)}</p></div>${tombol("lagi", "", t("tr.lagi"), "p")}</div>`;
+const selesai = () => `<div class="tr"><div class="pn tr-pn tr-done"><h2>${t("tr.selesai")}</h2><p class="sub">${t("tr.selesai.p")}</p><b class="mono">${E(S.ir)}</b><p class="mono">${E(S.f.nomor)}</p></div>${tombol("cetakir", "", t("k.a.cir"), "p")}${S.err ? `<p class="err">${S.err}</p>` : ""}${tombol("lagi", "", t("tr.lagi"), "p")}</div>`;
 export const terimaHtml = () => (S.view === "form" ? formulir() : S.view === "done" ? selesai() : beranda());
 
 // ---------- aksi ----------
@@ -156,6 +156,12 @@ async function kunci() {
   K.sibuk = false; if (S === K) C.render();
 }
 
+async function cetakHasil(K) {
+  K.err = "";
+  try { const [{ cetakIR }, { LOGO }] = await Promise.all([import("./cetak-ir.js"), import("./kontainer.js")]); await cetakIR(K.fid, { logo: LOGO }); }
+  catch (e) { console.warn("cetak-ir", e && (e.code || e.message)); K.err = t("k.e.cir"); C.render(); }
+}
+
 function klik(a, v) {
   if (S.sibuk) return;
   if (a === "baru") { mulaiBaru(); S.view = "form"; }
@@ -180,6 +186,7 @@ function klik(a, v) {
   else if (a === "simpantemuan") { if (!S.form.kode || !S.form.sisi || !S.form.foto.length) S.err = t("tr.e.form"); else { S.temuan.push(S.form); S.form = null; S.err = ""; } }
   else if (a === "hapus") { const [x] = S.temuan.splice(+v, 1); S.yatimT += x.foto.filter((p) => p.lid).length; }
   else if (a === "kunci") return kunci();
+  else if (a === "cetakir") return cetakHasil(S);
   else if (a === "lagi") mulaiBaru();
   C.render();
 }

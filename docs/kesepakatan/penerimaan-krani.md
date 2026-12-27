@@ -27,7 +27,7 @@ Status: **disetujui pemilik, 27 Des 2026** ("Sepakat, bangun"). Prototipe draf 3
 ## 3. Belum termasuk
 Video bukti, cetak IR A4/A5, IR keluar, karcis, koreksi IR oleh Kepala Depo di layar, draf tersimpan di HP, tur pengenalan, pemindaian nomor lewat kamera.
 
-## 4. Foto temuan di cetak IR (disetujui pemilik, 27 Des 2026; belum dibangun)
+## 4. Foto temuan di cetak IR (disetujui pemilik, 27 Des 2026; dibangun, lihat cetak-ir.md)
 Acuan gambar: `docs/prototipe/cetak-ir-c.html`. Berlaku setelah pemilik menyetujui pembangunan cetak IR.
 
 | Jika | Maka |

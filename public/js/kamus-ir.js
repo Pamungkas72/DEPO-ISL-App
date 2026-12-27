@@ -1,0 +1,31 @@
+// Teks lembar cetak IR (docs/kesepakatan/cetak-ir.md). Daftar komponen dipisah "|".
+export const KAMUS_IR = {
+  id: {
+    "cir.judul": "IR · PEMERIKSAAN FISIK KONTAINER (MASUK)", "cir.no": "No.", "cir.tipe": "Tipe", "cir.seal": "Seal", "cir.lokasi": "Lokasi", "cir.masuk": "Masuk", "cir.nopol": "No. Polisi", "cir.sopir": "Sopir", "cir.periksa": "Pemeriksa",
+    "cir.ntemuan": "{n} TEMUAN", "cir.denah": "DENAH: LINGKARI BAGIAN RUSAK", "cir.temuan": "TEMUAN KERUSAKAN", "cir.lanjut": "TEMUAN LANJUTAN ({no})", "cir.foto6": "FOTO 6 SISI (TIDAK ADA KERUSAKAN)", "cir.tanpafoto": "Tidak ada foto",
+    "cir.s.depan": "Depan", "cir.s.belakang": "Belakang / pintu", "cir.s.kiri": "Kiri", "cir.s.kanan": "Kanan", "cir.s.trukDepan": "Truk depan", "cir.s.trukSamping": "Truk samping",
+    "cir.d.kiri": "KIRI", "cir.d.kanan": "KANAN", "cir.d.atap": "ATAP", "cir.d.lantai": "LANTAI", "cir.d.depan": "DEPAN", "cir.d.belakang": "BELAKANG / PINTU", "cir.d.depanRF": "DEPAN (MESIN)", "cir.d.atas": "ATAS (MANHOLE)", "cir.d.bawah": "BAWAH (KATUP)", "cir.d.blkg": "BELAKANG", "cir.d.dek": "ATAS (DEK)", "cir.d.bwh": "BAWAH", "cir.d.ddepan": "DINDING DEPAN", "cir.d.dblkg": "DINDING BELAKANG",
+    "cir.komponen": "Komponen", "cir.baik": "Baik", "cir.rusak": "Rusak",
+    "cir.k.dry": "Dinding kiri|Dinding kanan|Atap|Lantai|Dinding depan|Pintu dan engsel|Kunci pintu|Karet pintu|Corner casting|Bersih, tidak bau",
+    "cir.k.rf": "Dinding kiri|Dinding kanan|Atap|Lantai T-floor dan drain|Pintu, kunci, karet|Unit pendingin|Panel dan layar suhu|Kabel dan steker|Corner casting|Bersih, tidak bau",
+    "cir.k.tk": "Tangki (shell) dan jaket|Manhole dan tutup|Katup atas (airline)|Katup bawah (discharge)|Safety valve|Gauge dan termometer|Rangka dan tiang sudut|Walkway dan tangga|Corner casting|Plat data / tes berkala",
+    "cir.k.fr": "Lantai dek|Dinding ujung depan|Dinding ujung belakang|Tiang sudut|Engsel dan pengunci lipat|Cincin lashing|Rel samping bawah|Kantong forklift|Corner casting|Bersih",
+    "cir.kode": "KODE KERUSAKAN", "cir.ttemuan": "Temuan",
+    "cir.ttd.krani": "Krani (pemeriksa)", "cir.ttd.driver": "Driver", "cir.ttd.admin": "Admin Depo / Kepala Depo", "cir.nama": "Nama: ………………", "cir.kaki": "PT Indo Sukses Logistik · IR No. {no} · Hal {x}/{n}",
+    "k.a.cir": "🖨 Cetak IR", "k.to.cir": "Menyiapkan cetakan IR…", "k.e.cir": "Cetakan IR gagal disiapkan. Periksa koneksi lalu coba lagi.",
+  },
+  en: {
+    "cir.judul": "IR · CONTAINER PHYSICAL INSPECTION (GATE IN)", "cir.no": "No.", "cir.tipe": "Type", "cir.seal": "Seal", "cir.lokasi": "Location", "cir.masuk": "Gate in", "cir.nopol": "Truck plate", "cir.sopir": "Driver", "cir.periksa": "Inspector",
+    "cir.ntemuan": "{n} FINDINGS", "cir.denah": "DIAGRAM: CIRCLE DAMAGED AREAS", "cir.temuan": "DAMAGE FINDINGS", "cir.lanjut": "FINDINGS CONTINUED ({no})", "cir.foto6": "6-SIDE PHOTOS (NO DAMAGE)", "cir.tanpafoto": "No photo",
+    "cir.s.depan": "Front", "cir.s.belakang": "Rear / door", "cir.s.kiri": "Left", "cir.s.kanan": "Right", "cir.s.trukDepan": "Truck front", "cir.s.trukSamping": "Truck side",
+    "cir.d.kiri": "LEFT", "cir.d.kanan": "RIGHT", "cir.d.atap": "ROOF", "cir.d.lantai": "FLOOR", "cir.d.depan": "FRONT", "cir.d.belakang": "REAR / DOOR", "cir.d.depanRF": "FRONT (REEFER UNIT)", "cir.d.atas": "TOP (MANHOLE)", "cir.d.bawah": "BOTTOM (VALVE)", "cir.d.blkg": "REAR", "cir.d.dek": "TOP (DECK)", "cir.d.bwh": "BOTTOM", "cir.d.ddepan": "FRONT END WALL", "cir.d.dblkg": "REAR END WALL",
+    "cir.komponen": "Component", "cir.baik": "OK", "cir.rusak": "Damaged",
+    "cir.k.dry": "Left side wall|Right side wall|Roof|Floor|Front wall|Doors and hinges|Door locking bars|Door gaskets|Corner castings|Clean, no odour",
+    "cir.k.rf": "Left side wall|Right side wall|Roof|T-floor and drains|Doors, locks, gaskets|Refrigeration unit|Control panel and display|Cable and plug|Corner castings|Clean, no odour",
+    "cir.k.tk": "Tank shell and cladding|Manhole and cover|Top valve (airline)|Bottom valve (discharge)|Safety valve|Gauges and thermometer|Frame and corner posts|Walkway and ladder|Corner castings|Data plate / periodic test",
+    "cir.k.fr": "Deck floor|Front end wall|Rear end wall|Corner posts|Folding hinges and locks|Lashing rings|Bottom side rails|Forklift pockets|Corner castings|Clean",
+    "cir.kode": "DAMAGE CODES", "cir.ttemuan": "Found",
+    "cir.ttd.krani": "Clerk (inspector)", "cir.ttd.driver": "Driver", "cir.ttd.admin": "Depot Admin / Head", "cir.nama": "Name: ………………", "cir.kaki": "PT Indo Sukses Logistik · IR No. {no} · Page {x}/{n}",
+    "k.a.cir": "🖨 Print IR", "k.to.cir": "Preparing the IR printout…", "k.e.cir": "Could not prepare the IR printout. Check your connection and try again.",
+  },
+};

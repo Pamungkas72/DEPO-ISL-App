@@ -6,6 +6,9 @@ import { t, terapkan, pasangSakelar } from "./bahasa.js";
 import { ALAMAT_MASUK } from "./konfigurasi.js";
 import { bisaBeranda, mulaiBeranda } from "./beranda.js";
 
+// Tautan QR lembar IR (#k=id kontainer): disimpan dulu karena pintu login membuang hash
+const qr = /^#k=([A-Za-z0-9_-]{1,64})$/.exec(location.hash);
+if (qr) { try { sessionStorage.setItem("depo-buka", qr[1]); } catch (e) { /* abaikan */ } history.replaceState(null, "", location.pathname); }
 terapkan(); pasangSakelar();
 const halo = document.getElementById("halo"), peran = document.getElementById("peran"), akun = document.getElementById("akun");
 let surel = "";

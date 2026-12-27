@@ -1,6 +1,6 @@
 // Data halaman Kontainer: pendengar Firestore, adaptor dokumen → baris tampilan, dan pembungkus fungsi server.
 // Klien hanya MEMBACA containers; semua perubahan lewat callable (docs/kesepakatan/model-data-kontainer.md).
-import { collection, query, where, orderBy, limit, startAfter, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { collection, doc, getDoc, query, where, orderBy, limit, startAfter, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { mulai } from "./firebase.js";
 
@@ -97,6 +97,15 @@ export async function muatDetail(fid, { adminUp }) {
   return { photos: photos.map(es), docs: docs.map(es), riwayat: riwayat.map(es), komentar: komentar.map(es), kontak: kt ? es(kt) : null };
 }
 export const tglWaktu = waktuStr;
+
+// Data mentah untuk cetak IR (teks di-escape oleh pembuat lembar, bukan di sini).
+export async function muatIR(fid) {
+  const { db } = await mulai();
+  const [s, p] = await Promise.all([getDoc(doc(db, "containers", fid)), getDocs(collection(db, "containers", fid, "photos"))]);
+  const x = s.data();
+  if (!x || !x.ir) throw new Error("tanpa-ir");
+  return { d: { nomor: x.nomor, ukuran: x.ukuran, tipe: x.tipe, seal: x.seal, lokasi: [x.lapangan, x.lokasi].filter(Boolean).join(" · "), sopir: x.sopir, nopol: x.nopolMasuk, tglMasuk: x.tglMasuk, jamMasuk: x.jamMasuk, temuan: x.temuan || [], ir: { nomor: x.ir.nomor, waktu: waktuStr(x.ir.at), oleh: x.ir.olehNama } }, photos: p.docs.map((f) => ({ id: f.id, ...f.data() })) };
+}
 
 // ---- fungsi server ----
 let fn;

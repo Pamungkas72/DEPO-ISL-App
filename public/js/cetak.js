@@ -9,18 +9,21 @@ function pasang() {
   if (!st) { st = document.createElement("style"); st.id = "pgcetak"; document.head.appendChild(st); }
   return { el, st };
 }
-function cetak(html, { ukuran, judul, kaki, margin }) {
+function cetak(html, { ukuran, judul, kaki, margin, selesai }) {
   const { el, st } = pasang();
   el.innerHTML = html;
   const bersihKaki = (x) => String(x).replace(/["\\\n]/g, "");
   const isiKaki = kaki ? `"${bersihKaki(kaki.awal)}" counter(page) "/" counter(pages)` : `"PT Indo Sukses Logistik · ${bersihKaki(judul)} · " counter(page) "/" counter(pages)`;
   st.textContent = `@page{size:${ukuran};margin:${margin || (ukuran.startsWith("A4") ? "14mm 12mm 16mm" : "0")};${ukuran.startsWith("A4") ? `@bottom-center{content:${isiKaki};font:8pt sans-serif;color:#555}` : ""}}`;
-  const bersih = () => { document.body.classList.remove("mencetak"); el.innerHTML = ""; window.removeEventListener("afterprint", bersih); };
+  const bersih = () => { document.body.classList.remove("mencetak"); el.innerHTML = ""; window.removeEventListener("afterprint", bersih); selesai && selesai(); };
   window.addEventListener("afterprint", bersih);
   document.body.classList.add("mencetak");
-  // beri waktu gambar (logo) tergambar sebelum dialog cetak
-  setTimeout(() => window.print(), 80);
+  // tunggu gambar (logo, foto) selesai didekode supaya tidak tercetak kosong
+  return Promise.all([...el.querySelectorAll("img")].map((i) => (i.decode ? i.decode().catch(() => {}) : null))).then(() => { setTimeout(() => window.print(), 80); });
 }
+
+/** Lembar A5 landscape tanpa margin peramban (IR); `selesai` dipanggil sesudah dialog cetak ditutup. */
+export const cetakHalaman = (html, { judul, selesai }) => cetak(html, { ukuran: "A5 landscape", judul, selesai });
 
 const ttd = (judul) => `<div class="tt"><div class="tk"></div><div>${esc(judul)}</div></div>`;
 const baris = (k, v) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v || "–")}</b></div>`;
