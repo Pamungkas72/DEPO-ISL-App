@@ -1,7 +1,7 @@
 // Teks lembar cetak IR (docs/kesepakatan/cetak-ir.md). Daftar komponen dipisah "|".
 export const KAMUS_IR = {
   id: {
-    "cir.judul": "IR · PEMERIKSAAN FISIK KONTAINER (MASUK)", "cir.no": "No.", "cir.tipe": "Tipe", "cir.seal": "Seal", "cir.lokasi": "Lokasi", "cir.masuk": "Masuk", "cir.nopol": "No. Polisi", "cir.sopir": "Sopir", "cir.periksa": "Pemeriksa",
+    "cir.judul": "IR · PEMERIKSAAN FISIK KONTAINER (GET IN)", "cir.no": "No.", "cir.tipe": "Tipe", "cir.seal": "Seal", "cir.lokasi": "Lokasi", "cir.masuk": "Get In", "cir.nopol": "No. Polisi", "cir.sopir": "Sopir", "cir.periksa": "Pemeriksa",
     "cir.ntemuan": "{n} TEMUAN", "cir.denah": "DENAH: LINGKARI BAGIAN RUSAK", "cir.temuan": "TEMUAN KERUSAKAN", "cir.lanjut": "TEMUAN LANJUTAN ({no})", "cir.foto6": "FOTO 6 SISI (TIDAK ADA KERUSAKAN)", "cir.tanpafoto": "Tidak ada foto",
     "cir.s.depan": "Depan", "cir.s.belakang": "Belakang / pintu", "cir.s.kiri": "Kiri", "cir.s.kanan": "Kanan", "cir.s.trukDepan": "Truk depan", "cir.s.trukSamping": "Truk samping",
     "cir.d.kiri": "KIRI", "cir.d.kanan": "KANAN", "cir.d.atap": "ATAP", "cir.d.lantai": "LANTAI", "cir.d.depan": "DEPAN", "cir.d.belakang": "BELAKANG / PINTU", "cir.d.depanRF": "DEPAN (MESIN)", "cir.d.atas": "ATAS (MANHOLE)", "cir.d.bawah": "BAWAH (KATUP)", "cir.d.blkg": "BELAKANG", "cir.d.dek": "ATAS (DEK)", "cir.d.bwh": "BAWAH", "cir.d.ddepan": "DINDING DEPAN", "cir.d.dblkg": "DINDING BELAKANG",
@@ -15,7 +15,7 @@ export const KAMUS_IR = {
     "k.a.cir": "🖨 Cetak IR", "k.to.cir": "Menyiapkan cetakan IR…", "k.e.cir": "Cetakan IR gagal disiapkan. Periksa koneksi lalu coba lagi.",
   },
   en: {
-    "cir.judul": "IR · CONTAINER PHYSICAL INSPECTION (GATE IN)", "cir.no": "No.", "cir.tipe": "Type", "cir.seal": "Seal", "cir.lokasi": "Location", "cir.masuk": "Gate in", "cir.nopol": "Truck plate", "cir.sopir": "Driver", "cir.periksa": "Inspector",
+    "cir.judul": "IR · CONTAINER PHYSICAL INSPECTION (GET IN)", "cir.no": "No.", "cir.tipe": "Type", "cir.seal": "Seal", "cir.lokasi": "Location", "cir.masuk": "Get In", "cir.nopol": "Truck plate", "cir.sopir": "Driver", "cir.periksa": "Inspector",
     "cir.ntemuan": "{n} FINDINGS", "cir.denah": "DIAGRAM: CIRCLE DAMAGED AREAS", "cir.temuan": "DAMAGE FINDINGS", "cir.lanjut": "FINDINGS CONTINUED ({no})", "cir.foto6": "6-SIDE PHOTOS (NO DAMAGE)", "cir.tanpafoto": "No photo",
     "cir.s.depan": "Front", "cir.s.belakang": "Rear / door", "cir.s.kiri": "Left", "cir.s.kanan": "Right", "cir.s.trukDepan": "Truck front", "cir.s.trukSamping": "Truck side",
     "cir.d.kiri": "LEFT", "cir.d.kanan": "RIGHT", "cir.d.atap": "ROOF", "cir.d.lantai": "FLOOR", "cir.d.depan": "FRONT", "cir.d.belakang": "REAR / DOOR", "cir.d.depanRF": "FRONT (REEFER UNIT)", "cir.d.atas": "TOP (MANHOLE)", "cir.d.bawah": "BOTTOM (VALVE)", "cir.d.blkg": "REAR", "cir.d.dek": "TOP (DECK)", "cir.d.bwh": "BOTTOM", "cir.d.ddepan": "FRONT END WALL", "cir.d.dblkg": "REAR END WALL",
