@@ -2,7 +2,13 @@
 
 **Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **27 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
-## Serah terima 27 Des 2026 (mulai dari sini)
+## Serah terima 27 Des 2026, penerimaan Krani → cetak IR (mulai dari sini)
+- **Penerimaan Krani** selesai di branch `claude/charming-bell-v7afct`, [PR #36](https://github.com/Pamungkas72/DEPO-ISL-App/pull/36): CI hijau, **ditahan atas keputusan pemilik** sampai Cloud Functions siap di-deploy (jangan digabung otomatis).
+- 👤 Sebelum digabung: App Check (`docs/keamanan/tugas-pemilik.md`), gabung, langsung **Deploy fungsi**, uji di HP asli dengan kamera.
+- **Berikutnya (dipilih pemilik): cetak IR** (bagian B1, `ir-bon-denah-kontainer.md`). Kodenya butuh field `ir`, `periksa`, `temuan` dari PR #36: bila PR belum digabung, mulai branch dari `claude/charming-bell-v7afct`. Fitur baru: sepakati dulu (sifat dokumen formal/operasional, isi, A4/A5), baru bangun.
+- Diketahui: 10 foto temuan terunggah lalu aplikasi ditutup sebelum IR → kontainer tidak bisa dikunci sebagai rusak.
+
+## Serah terima 27 Des 2026, portal customer
 **Selesai:** portal customer tanpa login + Tautan berbagi + layar Krani melapor sudah **digabung ke `main`** ([PR #33](https://github.com/Pamungkas72/DEPO-ISL-App/pull/33)). Aturan, indeks, dan Hosting sudah ter-deploy (hijau). Uji saat digabung: fungsi 81, tampilan 138, aturan 39.
 
 **Belum jalan di produksi:** Cloud Functions **belum** di-deploy. Sampai itu selesai, halaman **Tautan berbagi galat** dan tautan customer baru tidak bisa dibuat. Sisanya, urut:
@@ -62,7 +68,7 @@ Sesi baru **merekomendasikan pekerjaan pertama yang belum selesai** di tabel ini
 | B3 | **Pusat laporan** (jadwal email Resend), **Excel E2**, **PDF P2** | ✅ Desain dipilih (Pusat laporan desain L); server jadwal belum cocok | `halaman-kontainer.md`, `laporan-excel-pdf-customer.md`, `jawaban-pemilik-kontainer.md` #9–#11 | Setelah B1. Butuh D5 |
 | B4 | **Customer/Tarif** (batas hari per customer), **Dokumen**, **Hapus**, **Akun** | ❓ Belum ada prototipe | `halaman-kontainer.md`; untuk akun customer **wajib baca** `aturan-akun-customer-konsignee.md` | Urutan belum dibahas (C3), lalu prototipe |
 | B5 | **Menu akun**: profil, ganti kata sandi, notifikasi, pengaturan (termasuk jam istirahat, jam Shift 2, nama panggilan), bantuan | ❓ Belum ada prototipe | `halaman-kontainer.md`, `beranda-depo.md`, `sapaan-beranda.md` | Prototipe |
-| B6 | **Penerimaan oleh Krani** (3 langkah) | ✏️ Draf 2b; gaya B3 baru di beranda, belum di langkah 1–3; persetujuan akhir belum ada | `krani-penerimaan.html`, `desain-tampilan-krani.md`, `progres-prototipe-krani.md` | Terapkan B3, minta persetujuan, tulis `penerimaan-krani.md` |
+| B6 | **Penerimaan oleh Krani** (3 langkah) | 🔨 [PR #36](https://github.com/Pamungkas72/DEPO-ISL-App/pull/36) terbuka (27 Des); digabung setelah Cloud Functions siap di-deploy (keputusan pemilik) | `penerimaan-krani.md`, `krani-penerimaan.html` | 👤 App Check + deploy fungsi; uji di HP asli. Berikutnya: **cetak IR** (bagian B1) |
 | B7 | **Jadwal shift krani + login perangkat depo** | ✅ Disepakati 17 Des. Penyimpanan dan pengirim jadwal ada di A2; layar penyusun jadwal belum | `jadwal-shift-krani.md`, `jadwal-shift-krani.html` | Setelah A2 |
 | B8 | **Peta penumpukan sesuai denah HLC** | ✏️ Menunggu denah final | `serah-terima-denah-depo-hlc.md` | Pemilik menyelesaikan gambar (D6), lalu peta digambar ulang |
 | B9 | **Meja admin depo**, tampilan **Kepala Depo**, **gate-out**, **customer** (permintaan keluar, estimasi tagihan) | ❓ Baru rancangan teks; sebagian mungkin sudah terwakili halaman Kontainer | `docs/rancangan-peran-dan-dokumen-penerimaan.md`, `progres-depo-isl.md` §4 | Pilah dulu mana yang masih perlu |

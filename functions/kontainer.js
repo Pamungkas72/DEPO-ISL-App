@@ -4,8 +4,9 @@ import { createHash } from "node:crypto";
 import { sha256 } from "./logika.js";
 import { db, fn, bucket, tidakAda, sekarang, FieldValue, Timestamp } from "./umum.js";
 import {
-  MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
+  MAKS_FOTO, MAKS_FOTO_ADMIN, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
   validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
+  validasiPeriksa, cekDigit, validasiKunci, SISI_WAJIB, ADMIN_MENANG, KRANI_MENANG,
 } from "./logika-kontainer.js";
 
 const catat = (tx, id, jenis, p, data = {}) => tx.create(db.collection(`containers/${id}/riwayat`).doc(), {
@@ -83,6 +84,7 @@ export const kontainerKeluar = fn("admin", "keluar", 20, async (data, p) => {
     snaps.forEach((s) => {
       if (!s.exists || s.data().dihapus) throw tidakAda();
       if (s.data().status !== "in") throw new HttpsError("failed-precondition", `${s.data().nomor} tidak berstatus di depo`);
+      if (s.data().perluDilengkapi) throw new HttpsError("failed-precondition", `${s.data().nomor} belum dilengkapi Admin (customer, ukuran, isi, arah)`);
       if (s.data().beda) throw new HttpsError("failed-precondition", `${s.data().nomor} menunggu verifikasi beda data oleh Kepala Depo`);
       if (s.data().tglMasuk && v.tglKeluar < s.data().tglMasuk) throw new HttpsError("invalid-argument", `tglKeluar sebelum tglMasuk ${s.data().nomor}`);
     });
@@ -134,6 +136,8 @@ export const kontainerBatalkan = fn("head", "batalkan", 30, async (data, p) => {
 // ---------- ubah dan verifikasi ----------
 export const kontainerUbah = fn("admin", "ubah", 60, async (data, p) => {
   const v = validasiUbah(data), pribadi = {};
+  if (v.patch.customerNama && !v.patch.customerId) v.patch.customerId = await customerDariNama(v.patch.customerNama, p);
+  delete v.patch.customerNama;
   for (const k of ["hp", "hp2"]) if (v.patch[k] !== undefined) pribadi[k] = v.patch[k];
   if (v.patch.customerId && !(await db.doc(`customers/${v.patch.customerId}`).get()).exists) throw new HttpsError("not-found", "customer tidak ditemukan");
   const berubah = await db.runTransaction(async (tx) => {
@@ -145,6 +149,8 @@ export const kontainerUbah = fn("admin", "ubah", 60, async (data, p) => {
     const { baru, diff } = terapkanUbah(d, v.patch);
     for (const k of ["hp", "hp2"]) delete baru[k];
     if (baru.customerId) baru.viewerIds = [baru.customerId];
+    const g = { ...d, ...baru };
+    if (d.perluDilengkapi && g.customerId && g.ukuran && g.isi && g.arah) baru.perluDilengkapi = false;
     if (v.beda !== undefined) { baru.beda = { catatan: v.beda, at: Timestamp.now() }; diff.beda = { ke: v.beda }; }
     if (!Object.keys(diff).length) return false;
     if (Object.keys(baru).length) tx.update(ref, { ...baru, diubahAt: sekarang() });
@@ -166,6 +172,80 @@ export const kontainerVerifikasiBeda = fn("head", "verifikasi", 30, async (data,
   return { ok: true };
 });
 
+// ---------- penerimaan krani: simpan data fisik, unggah foto (kontainerLampiran), lalu kunci ----------
+const LABEL_BEDA = { seal: "Seal", nopolMasuk: "Nopol", sopir: "Sopir", lokasi: "Lokasi", hp: "Telepon sopir" };
+export const kontainerPeriksaSimpan = fn("krani", "periksa", 30, async (data, p) => {
+  const v = validasiPeriksa(data);
+  return db.runTransaction(async (tx) => {
+    let ref, d = null;
+    if (v.id) ({ ref, d } = await muat(tx, v.id));
+    else {
+      const q = await tx.get(db.collection("containers").where("nomor", "==", v.nomor)); // nomor yang sama dipakai, tidak digandakan
+      const ada = q.docs.find((x) => ["in", "plan"].includes(x.data().status) && !x.data().dihapus);
+      if (ada) { ref = ada.ref; d = ada.data(); } else ref = db.collection("containers").doc();
+    }
+    if (d && !["in", "plan"].includes(d.status)) throw new HttpsError("failed-precondition", "kontainer tidak sedang masuk");
+    if (d && d.ir) throw new HttpsError("already-exists", "sudah diperiksa", { nomor: d.ir.nomor });
+    if (d && d.nomor !== v.nomor) throw new HttpsError("failed-precondition", "nomor berbeda dengan catatan yang dipilih");
+    const kontakRef = ref.collection("pribadi").doc("kontak"), kontak = d ? (await tx.get(kontakRef)).data() : null;
+    const periksa = { nomor: v.nomor, lapangan: v.lapangan, seal: v.seal, nopolMasuk: v.nopolMasuk, sopir: v.sopir, lokasi: v.lokasi };
+    const BANDING = [...ADMIN_MENANG, ...KRANI_MENANG];
+    if (!d) {
+      if (!cekDigit(v.nomor)) throw new HttpsError("invalid-argument", "digit pemeriksa tidak cocok");
+      tx.create(ref, {
+        ...periksa, ukuran: null, tipe: "", isi: "", arah: "", dg: false, cnSama: false, srepo: false, consignee: "", doNo: "", bl: "", aju: "", tps: "", barang: "",
+        catatan: "", trucking: "", ctRusakJenis: [], kc: 0, tujuan: "", petugas: "", nopolKeluar: "", tglKeluar: "", jamKeluar: "", tglMasuk: "", jamMasuk: "",
+        customerId: "", viewerIds: [], status: "plan", perluDilengkapi: true, dmg: false, beda: null, nFotoMasuk: 0, nFotoKeluar: 0, nDokumen: 0, nKomentarBuka: 0,
+        periksa: { ...periksa, asli: Object.fromEntries(BANDING.map((k) => [k, ""])), hasil: Object.fromEntries(BANDING.map((k) => [k, v[k]])) },
+        lapKrani: null, ajuanHapus: null, dihapus: null, bonMuat: null, masukAt: null, keluarAt: null, dibuatOleh: p.uid, dibuatAt: sekarang(), diubahAt: sekarang(),
+      });
+      if (v.hp) tulisKontak(tx, ref.id, { hp: v.hp, hpKrani: v.hp, hpAdmin: "" });
+    } else {
+      const ubah = { lapangan: v.lapangan, diubahAt: sekarang() }, beda = [], asli = {}, hasil = {};
+      // Nilai yang berbeda dari hasil simpanan Krani terakhir berarti isian Admin; itu yang dibandingkan, bukan isian Krani sendiri.
+      // Isian Krani yang kosong tidak menimpa; nilai Admin yang kosong diisi Krani.
+      for (const k of BANDING) {
+        const kini = d[k] || "", baru = v[k];
+        const lama = d.periksa && kini === d.periksa.hasil?.[k] ? d.periksa.asli?.[k] || "" : kini;
+        if (baru && lama && lama.toUpperCase() !== baru.toUpperCase()) beda.push(`${LABEL_BEDA[k]}: admin ${lama}, krani ${baru}`);
+        if (baru && (!lama || KRANI_MENANG.includes(k))) ubah[k] = baru;
+        asli[k] = lama; hasil[k] = ubah[k] ?? kini;
+      }
+      ubah.periksa = { ...periksa, asli, hasil };
+      // nomor telepon tidak ditulis di dokumen utama (terbaca Krani lain); nilai Admin dibekukan walau Krani belum mengisinya
+      const hpKini = kontak?.hp || "", hpAdmin = hpKini === (kontak?.hpKrani || "") ? kontak?.hpAdmin || "" : hpKini, hp = v.hp || hpKini;
+      if (hp) tulisKontak(tx, ref.id, { hp, hpKrani: hp, hpAdmin });
+      if (hpAdmin && hp !== hpAdmin) beda.push(LABEL_BEDA.hp);
+      // beda buatan Krani dihitung ulang tiap simpan; catatan beda yang ditulis Admin tetap dipertahankan
+      const manual = d.beda?.sumber === "krani" ? d.beda.sebelum || "" : d.beda?.catatan || "";
+      ubah.beda = beda.length ? { catatan: [manual, ...beda].filter(Boolean).join("; ").slice(0, 300), at: Timestamp.now(), sumber: "krani", sebelum: manual }
+        : manual ? { catatan: manual, at: d.beda.at || Timestamp.now() } : null;
+      tx.update(ref, ubah);
+    }
+    catat(tx, ref.id, "periksa", p, { nomor: v.nomor });
+    return { ok: true, id: ref.id };
+  });
+});
+
+export const kontainerPeriksaKunci = fn("krani", "periksakunci", 30, async (data, p) => {
+  const v = validasiKunci(data), n = wib();
+  return db.runTransaction(async (tx) => {
+    const { ref, d } = await muat(tx, v.id);
+    if (d.ir) throw new HttpsError("already-exists", "sudah diperiksa", { nomor: d.ir.nomor });
+    if (!d.periksa || !["in", "plan"].includes(d.status)) throw new HttpsError("failed-precondition", "data fisik belum diisi");
+    const foto = (await tx.get(ref.collection("photos"))).docs.filter((x) => x.data().arah === "masuk" && !x.data().dibatalkan);
+    if (SISI_WAJIB.some((s) => !foto.some((x) => x.data().sisi === s))) throw new HttpsError("failed-precondition", "foto 6 sisi belum lengkap", { alasan: "foto" });
+    if (v.temuan.some((t) => t.foto.some((f) => !foto.some((x) => x.id === f)))) throw new HttpsError("failed-precondition", "foto temuan tidak ditemukan", { alasan: "foto" });
+    const ctr = db.doc(`penghitung/ir-${n.yymm}`), c = ((await tx.get(ctr)).data()?.n || 0) + 1, nomor = `IR-${n.yymm}-${String(c).padStart(4, "0")}`;
+    const ubah = { ir: { nomor, at: Timestamp.now(), oleh: p.uid, olehNama: p.nama }, temuan: v.temuan, ...(v.temuan.length ? { dmg: true } : {}), diubahAt: sekarang() };
+    if (d.status === "plan") Object.assign(ubah, { status: "in", tglMasuk: n.tgl, jamMasuk: n.jam, masukAt: Timestamp.now() });
+    tx.set(ctr, { n: c });
+    tx.update(ref, ubah);
+    catat(tx, ref.id, "periksakunci", p, { nomor: d.nomor, ir: nomor, temuan: v.temuan.length });
+    return { ok: true, nomor };
+  });
+});
+
 // ---------- foto dan dokumen ----------
 export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => {
   const id = idSah(data.id), v = validasiLampiran(data, id);
@@ -183,14 +263,21 @@ export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => 
   const lid = idLampiran(v.path, sha256), peran = p.peran === "krani" ? "krani" : "admin";
   const urut = await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, id), lref = ref.collection(v.jenis === "foto" ? "photos" : "docs").doc(lid), ls = await tx.get(lref);
-    if (ls.exists) throw new HttpsError("already-exists", "berkas sudah terdaftar");
+    if (ls.exists) throw new HttpsError("already-exists", "berkas sudah terdaftar", { id: lid }); // coba-ulang klien memakai id ini
     let n = 0;
     if (v.jenis === "foto") {
       const k = v.arah === "masuk" ? "nFotoMasuk" : "nFotoKeluar";
+      // foto pemeriksaan Krani (sebelum IR) tidak kena batas Admin; foto temuannya dihitung terpisah dari batas 10 per arah
+      const periksa = data.periksa === true && v.arah === "masuk" && !!d.periksa && !d.ir, temuan = periksa && data.temuan === true;
+      if (v.arah === "masuk" && !d.ir && !periksa && peran === "admin") {
+        const q = await tx.get(ref.collection("photos").where("arah", "==", "masuk"));
+        if (q.docs.filter((x) => x.data().peran === "admin" && !x.data().periksa && !x.data().dibatalkan).length >= MAKS_FOTO_ADMIN) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO_ADMIN} foto masuk dari Admin sebelum IR`, { alasan: "kuota-admin" });
+      }
+      const nTemuan = v.arah === "masuk" ? d.nFotoTemuan || 0 : 0;
       n = (d[k] || 0) + 1;
-      if (n > MAKS_FOTO) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO} foto per arah`);
-      tx.create(lref, { path: v.path, arah: v.arah, sisi: v.sisi, nama: v.nama, ukuran: Number(meta.size), tipe: meta.contentType, sha256: hash, diambilPada: v.diambilPada ? Timestamp.fromDate(v.diambilPada) : null, urut: n, oleh: p.uid, olehNama: p.nama, peran, waktu: sekarang() });
-      tx.update(ref, { [k]: FieldValue.increment(1), diubahAt: sekarang() });
+      if (temuan ? nTemuan + 1 > MAKS_FOTO : n - nTemuan > MAKS_FOTO) throw new HttpsError("failed-precondition", `maksimal ${MAKS_FOTO} foto per arah`);
+      tx.create(lref, { path: v.path, arah: v.arah, sisi: v.sisi, nama: v.nama, ukuran: Number(meta.size), tipe: meta.contentType, sha256: hash, diambilPada: v.diambilPada ? Timestamp.fromDate(v.diambilPada) : null, urut: n, oleh: p.uid, olehNama: p.nama, peran, ...(periksa ? { periksa: true } : {}), ...(temuan ? { temuan: true } : {}), waktu: sekarang() });
+      tx.update(ref, { [k]: FieldValue.increment(1), ...(temuan ? { nFotoTemuan: FieldValue.increment(1) } : {}), diubahAt: sekarang() });
       catat(tx, id, "foto", p, { arah: v.arah, sisi: v.sisi, urut: n });
     } else {
       n = (d.nDokumen || 0) + 1;

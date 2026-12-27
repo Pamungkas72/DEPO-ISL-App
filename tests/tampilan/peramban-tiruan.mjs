@@ -12,7 +12,7 @@ const SDK = {
   "firebase-app.js": "export const initializeApp=()=>({});",
   "firebase-auth.js": `export const getAuth=()=>({currentUser:{uid:window.__TIRU.uid,email:window.__TIRU.email}}),connectAuthEmulator=()=>{};
 export const onAuthStateChanged=(a,cb)=>{setTimeout(()=>cb(a.currentUser),0);return()=>{}};export const signOut=async()=>{};`,
-  "firebase-storage.js": "export const getStorage=()=>({}),connectStorageEmulator=()=>{};",
+  "firebase-storage.js": "export const getStorage=()=>({}),connectStorageEmulator=()=>{},ref=(s,p)=>p,uploadBytesResumable=()=>({on:(e,a,b,c)=>setTimeout(c,0),cancel(){}});",
   "firebase-functions.js": `export const getFunctions=()=>({}),connectFunctionsEmulator=()=>{};
 export const httpsCallable=(f,n)=>async(d)=>{const r=await window.__fn(n,d||{});if(r&&r.__galat){const e=new Error(r.__galat);e.code='functions/'+r.__galat;throw e}window.__TIRU.col.containers=await window.__kol();window.__siar&&window.__siar();return{data:r}};`,
   "firebase-firestore.js": `export const getFirestore=()=>({}),connectFirestoreEmulator=()=>{};
