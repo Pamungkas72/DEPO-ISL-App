@@ -8,7 +8,7 @@ Buka berkas `.html` di peramban (tanpa server). Bilah atas prototipe: layar **HP
 ## Daftar
 | Berkas | Isi | Status |
 |---|---|---|
-| `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 2 (revisi atas komentar Ega, 17 Des 2026) |
+| `krani-penerimaan.html` | Penerimaan oleh krani, 3 langkah: data fisik, foto & kondisi, tinjau dan kunci; penggabungan dengan catatan admin loket | Draf 3 (27 Des 2026), menunggu persetujuan |
 | `portal-customer.html` | Portal customer tanpa login (tautan, kode verifikasi, 2 perangkat) + halaman Tautan berbagi untuk Admin | Draf 24 (26 Des 2026): data lama maks 1 tahun, cari importir, usulan hapus massal pegawai (bagian 3, penyetuju disepakati 26 Des), geser dan tekan lama di HP, nomor urut di daftar, kotak centang muncul saat judul dicentang; dinyatakan fix 26 Des |
 | `krani-laporan.html` | Layar HP Krani untuk laporan Krani (foto/dokumen/seal kurang, kerusakan) + tindak lanjut Admin | Draf 1, menunggu komentar Ega (22 Des 2026) |
 | `beranda-depo.html` | Beranda sistem depo untuk owner, admin pusat, kepala depo, admin depo (desain 2C, palet Navy Oranye): kartu angka, peta penumpukan, peringatan menurut peran, customer terbanyak, tren 14 hari. Acuan: `docs/kesepakatan/beranda-depo.md` | Draf 1 (20 Des 2026), dinyatakan fix 26 Des per halaman |
@@ -45,6 +45,12 @@ Tangkapan layar ada di `tangkapan/`.
 - Lokasi penumpukan (blok/baris/tier): **krani mengisi, opsional**; bila kosong admin yang isi.
 - Nomor polisi: **satu kolom**.
 - Ukuran dan jenis kontainer: diisi admin (belum ada keberatan; konfirmasi saat meninjau draf 2).
+
+## Draf 3 (keputusan pemilik, 27 Des 2026)
+- **Krani boleh mencatat kontainer baru** bila belum diinput admin; bila sudah, pilih dari daftar (ada pencarian nomor kontainer atau nopol).
+- **Kerusakan:** 7 kode utama + "Kode lain", sisi dipilih lewat tombol, foto temuan wajib.
+- **Video ditunda** (bagian video di bawah tetap sebagai acuan).
+- Langkah 1-3 memakai gaya B3: kartu nomor kontainer, bidikan foto besar, geser antar sisi. Dokumen hasil disebut **IR masuk** (sesuai `ir-bon-denah-kontainer.md`).
 
 ## Video bukti kerusakan (keputusan Ega, 17 Des 2026)
 Opsional per kerusakan: maks. 30 detik, 2 video per kerusakan, 4 per kontainer. Empat jalur: (1) rekam atau pilih dari galeri, dikecilkan di HP ke 720p ±1 Mbps; (2) gagal di HP, berkas asli dikirim dan dikecilkan server (Cloud Function, batas sementara 100 MB, hasil maks. 15 MB); (3) lebih dari 30 detik dipotong ke 30 detik pertama; (4) cadangan terakhir: tautan Google Drive, ditandai "tautan luar, belum terverifikasi", hanya drive.google.com, tidak dikirim otomatis ke customer; admin depo memindahkannya ke sistem. Masa simpan usulan 12 bulan setelah BA selesai. Di prototipe, pengecilan hanya simulasi. Perlu uji di HP krani asli (Android/iPhone belum dijawab). Tangkapan: `tangkapan/13-video-kerusakan-hp.png`.

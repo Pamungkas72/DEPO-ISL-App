@@ -73,3 +73,21 @@ Pemilik (`owner`) > Admin Pusat (`admin_pusat`) > Kepala Depo (`head`) > Admin D
 - Ega menyetujui "Sepakat, bangun" untuk `docs/kesepakatan/jadwal-shift-krani.md` (24 aturan).
 - Belum dibangun: aplikasi belum ada di repo. Langkah berikut: kerangka app (Firebase Auth/Firestore/Functions), lalu modul jadwal, login PIN+selfie, absensi (cek IP depo di Cloud Function), tes aturan akses.
 - Prototipe absensi (tombol Mulai/Selesai shift) belum ditambahkan ke `jadwal-shift-krani.html`.
+
+## Pembaruan 27 Des 2026 (draf 3)
+- Keputusan: Krani boleh catat baru; kerusakan = kode + sisi + foto; video menyusul; desain B3 diterapkan ke langkah 1-3.
+- Keadaan aplikasi: server baru punya `kontainerKonfirmasiTiba` (rencana masuk → di depo, teks temuan) dan `kontainerLampiran`. Belum ada jalur Krani untuk mencatat baru, data temuan berkode, atau penguncian IR.
+- Menunggu: tanggapan atas draf 3 dan tabel logika, lalu persetujuan dan `penerimaan-krani.md`. Kode aplikasi belum diubah.
+
+### Tabel logika (usulan)
+| Jika | Maka |
+|---|---|
+| Kontainer sudah diinput admin (rencana masuk) | Krani memilih dari daftar, memeriksa; setelah dikunci status Di depo, jam masuk dari server |
+| Belum diinput admin | Krani mencatat baru; wajib nomor, seal, lapangan; status Di depo; tandai "perlu dilengkapi admin" |
+| Catatan baru Krani tanpa customer | Tidak terlihat customer mana pun sampai admin mengisi customer |
+| Nomor sudah Di depo atau Rencana | Tidak boleh catat ganda; dibuka catatan yang ada |
+| Isian Krani berbeda dari admin | Kedua nilai disimpan; nomor/seal ikut admin, nopol/sopir/telepon/lokasi ikut Krani; Kepala Depo memverifikasi |
+| Foto sisi kurang dari 6 | Tombol Kunci nonaktif |
+| Ada kerusakan | Minimal 1 temuan: kode + sisi + foto; kontainer bertanda rusak |
+| Sudah dikunci | Krani tidak bisa mengubah; koreksi oleh Kepala Depo dengan alasan |
+| Krani | Tidak melihat biaya, dokumen impor, atau data customer lain |
