@@ -2,7 +2,13 @@
 
 **Satu pintu untuk melanjutkan dari sesi atau akun mana pun.** Diperbarui: **27 Des 2026**. Rincian ada di dokumen yang ditautkan; bila berbeda, dokumen yang lebih baru menang. Repo publik: tanpa data nyata, nama orang, atau rahasia.
 
-## Serah terima 27 Des 2026 (mulai dari sini)
+## Serah terima 27 Des 2026, penerimaan Krani → cetak IR (mulai dari sini)
+- **Penerimaan Krani** selesai di branch `claude/charming-bell-v7afct`, [PR #36](https://github.com/Pamungkas72/DEPO-ISL-App/pull/36): CI hijau, **ditahan atas keputusan pemilik** sampai Cloud Functions siap di-deploy (jangan digabung otomatis).
+- 👤 Sebelum digabung: App Check (`docs/keamanan/tugas-pemilik.md`), gabung, langsung **Deploy fungsi**, uji di HP asli dengan kamera.
+- **Berikutnya (dipilih pemilik): cetak IR** (bagian B1, `ir-bon-denah-kontainer.md`). Kodenya butuh field `ir`, `periksa`, `temuan` dari PR #36: bila PR belum digabung, mulai branch dari `claude/charming-bell-v7afct`. Fitur baru: sepakati dulu (sifat dokumen formal/operasional, isi, A4/A5), baru bangun.
+- Diketahui: 10 foto temuan terunggah lalu aplikasi ditutup sebelum IR → kontainer tidak bisa dikunci sebagai rusak.
+
+## Serah terima 27 Des 2026, portal customer
 **Selesai:** portal customer tanpa login + Tautan berbagi + layar Krani melapor sudah **digabung ke `main`** ([PR #33](https://github.com/Pamungkas72/DEPO-ISL-App/pull/33)). Aturan, indeks, dan Hosting sudah ter-deploy (hijau). Uji saat digabung: fungsi 81, tampilan 138, aturan 39.
 
 **Belum jalan di produksi:** Cloud Functions **belum** di-deploy. Sampai itu selesai, halaman **Tautan berbagi galat** dan tautan customer baru tidak bisa dibuat. Sisanya, urut:
