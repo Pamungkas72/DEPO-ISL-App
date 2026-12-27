@@ -16,7 +16,7 @@
 **Berikutnya (urutan pemilik):** halaman Kontainer. Pertanyaan yang masih terbuka: C11 (hapus massal), C2 (IR/bon), C3 (urutan Dokumen, Hapus, Akun, Tarif). Hapus massal sudah diputuskan dan ada prototipenya (`docs/prototipe/portal-customer.html` bagian 3), belum dibangun.
 
 ## Percepatan login (27 Des 2026)
-- **Selesai di branch `claude/clever-turing-ezj0sv`, belum ada PR:** modul login dan aplikasi diunduh serentak (modulepreload); pemeriksaan profil ganda di serah-terima dihapus. Uji tampilan 140 lulus. Belum diukur di produksi.
+- **Selesai di branch `claude/clever-turing-ezj0sv`, sudah dibuatkan PR (digabung bila CI hijau):** modul login dan aplikasi diunduh serentak (modulepreload); pemeriksaan profil ganda di serah-terima dihapus. Uji tampilan 140 lulus. Belum diukur di produksi.
 - ❓ **Pemanasan fungsi dari portal** (gratis, repo ISL HUB): saat chip DEPO aktif, panggil `buatKodeMasuk` dan `tukarKodeMasuk` dengan data kosong agar instans sudah hidup ketika Masuk ditekan.
 - ❓ **`minInstances: 1`** untuk dua fungsi itu: paling konsisten, tetapi ada biaya bulanan; deploy fungsi masih tertahan App Check (lihat Serah terima).
 
