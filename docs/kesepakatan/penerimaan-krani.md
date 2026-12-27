@@ -19,6 +19,7 @@ Status: **disetujui pemilik, 27 Des 2026** ("Sepakat, bangun"). Prototipe draf 3
 | Foto sisi kurang dari 6 | Tidak bisa dikunci (server memeriksa) |
 | Ada kerusakan | Minimal 1 temuan: kode, sisi, foto; kontainer bertanda rusak |
 | Sudah dikunci | Tidak bisa diperiksa ulang oleh Krani |
+| Keluar tanpa IR (diinput Admin, belum diperiksa Krani) | Boleh, dialog keluar memberi peringatan (keputusan 27 Des) |
 | Krani | Tidak melihat biaya, dokumen impor, atau kontak di luar yang ia isi |
 
 ## 3. Belum termasuk
