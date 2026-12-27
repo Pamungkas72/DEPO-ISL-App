@@ -259,6 +259,7 @@ test("peramban: tanda banyak percobaan dan saklar darurat; Admin Depo tanpa tomb
     assert.match(await a.page.locator("#tl-al").innerText(), /Banyak percobaan: 73 \(22 Des\)/);
     assert.match(await a.page.locator(".tl-saklar").innerText(), /melewati 3000 panggilan[\s\S]*Kepala Depo/);
     assert.equal(await a.page.locator("[data-tl=skbuka]").count(), 0);
+    if (hp) { await a.page.click("[data-tl=f][data-v=all]"); assert.equal((await a.page.$$eval(".tl-card", (e) => new Set(e.map((x) => Math.round(x.getBoundingClientRect().height))).size)), 1, "tanda tidak boleh meninggikan kartu"); }
     const h = await buka({ role: "head", uid: "u4", fungsi: fungsi(), lebar, bahasa: "en" });
     await keTautan(h.page, hp);
     assert.match(await h.page.locator("#tl-al").innerText(), /Many attempts: 73 \(22 Dec\)/);

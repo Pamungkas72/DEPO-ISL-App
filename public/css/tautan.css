@@ -31,6 +31,7 @@ body.beranda-aktif .tl-seg small{opacity:.8;margin-left:2px}
 body.beranda-aktif .tl-cards{display:flex;flex-direction:column;gap:8px}
 body.beranda-aktif .tl-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
 body.beranda-aktif .tl-r{display:flex;gap:8px;justify-content:space-between;align-items:center}
+body.beranda-aktif .tl-jn{min-height:24px}
 body.beranda-aktif .tl-card.mut{opacity:.65}
 body.beranda-aktif .tl-mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--bd);padding-top:8px}
 body.beranda-aktif .tl-mg>div{display:flex;flex-direction:column;font-size:13px;font-weight:700;min-width:0}
