@@ -62,7 +62,7 @@ function temuanForm() {
 <b>${t("tr.sisirusak")}</b><div class="tr-chips">${RUSAK.map((s) => tombol("sisi", s, t("k.ss." + s), "tr-chip", F.sisi === s)).join("")}</div>
 <label class="tr-f" for="tr-ket">${t("tr.ket")}<textarea id="tr-ket" data-catat="1" maxlength="200" rows="2">${E(F.ket)}</textarea></label>
 <b>${t("tr.fototemuan")}</b><div class="tr-thumbs">${F.foto.map((p) => `<img alt="" src="${p.url}">`).join("")}</div>
-${tombol("fototemuan", "", "📷 " + t("tr.ambiltemuan"), "", null, F.foto.length >= 4 || jmlTemuan() >= MAKS_FOTO ? "disabled" : "")}${jmlTemuan() >= MAKS_FOTO ? `<p class="err">${t("tr.e.penuh")}</p>` : ""}
+${tombol("fototemuan", "", "📷 " + t("tr.ambiltemuan"), "", null, F.foto.length >= 4 || jmlTemuan() >= MAKS_FOTO ? "disabled" : "")}${jmlTemuan() >= MAKS_FOTO ? `<p class="err">${t("tr.e.penuhtemuan")}</p>` : ""}
 <div class="tr-row">${tombol("batalform", "", t("tr.batal"))}${tombol("simpantemuan", "", t("tr.simpantemuan"), "p")}</div></div>`;
 }
 function langkah2() {

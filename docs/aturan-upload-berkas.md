@@ -19,7 +19,7 @@ Disalin dari aturan ISL Hub (foto dikecilkan otomatis agar penyimpanan tidak mem
 | Maksimum | **10 foto** per arah (masuk dan keluar masing-masing): 6 standar + 4 tambahan (mis. kerusakan, seal, plat, detail). Foto temuan Krani dihitung terpisah (tidak masuk batas 10); Admin maksimal 4 foto masuk sebelum IR (keputusan 27 Des) |
 | Kurang dari 6 | Boleh disimpan, tetapi UI menampilkan daftar sisi yang belum ada dan meminta alasan singkat (usulan: tersimpan di dokumen sebagai `alasanFotoKurang`) |
 | Lebih dari 10 | Ditolak di UI **dan** di server |
-| Penegakan server | `photos.in.size() <= 10` dan `photos.out.size() <= 10` di Firestore Rules; Storage Rules membatasi ukuran dan tipe per file (Storage Rules tidak bisa menghitung jumlah berkas, jadi hitungannya dijaga di dokumen) |
+| Penegakan server | Fungsi `kontainerLampiran` (penulisan dari klien ditutup): 10 per arah, foto temuan Krani terpisah, Admin 4 foto masuk sebelum IR; Storage Rules membatasi ukuran dan tipe per file (Storage Rules tidak bisa menghitung jumlah berkas, jadi hitungannya dijaga di dokumen) |
 
 Tiap foto diberi label sisi (`depan`, `belakang`, `kiri`, `kanan`, `trukDepan`, `trukSamping`, `tambahan`) di dokumen.
 
