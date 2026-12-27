@@ -26,3 +26,14 @@ Status: **disetujui pemilik, 27 Des 2026** ("Sepakat, bangun"). Prototipe draf 3
 
 ## 3. Belum termasuk
 Video bukti, cetak IR A4/A5, IR keluar, karcis, koreksi IR oleh Kepala Depo di layar, draf tersimpan di HP, tur pengenalan, pemindaian nomor lewat kamera.
+
+## 4. Foto temuan di cetak IR (usulan lewat komentar kanvas, 27 Des 2026; belum dibangun)
+Acuan gambar: `docs/prototipe/cetak-ir-c.html`. Berlaku setelah pemilik menyetujui pembangunan cetak IR.
+
+| Jika | Maka |
+|---|---|
+| Halaman 1 | Foto pertama temuan D1 dan D2 |
+| Krani punya foto temuan lebih banyak (temuan D3 ke atas, atau foto ke-2 dst.) | Halaman lanjutan, **6 foto per halaman** (3 × 2), urut nomor temuan; setiap foto berlabel nomor, kode, sisi |
+| Lebih dari 6 foto lanjutan | Tambah halaman; tidak ada foto yang dibuang |
+
+Batas Krani tidak berubah: 1–4 foto per temuan, paling banyak 10 temuan.
