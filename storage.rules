@@ -3,7 +3,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function profil() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
-    function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function staf() { return request.auth != null && request.time.toMillis() < (request.auth.token.auth_time + 86400) * 1000 && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
     // Unggahan hanya ke kontainer yang benar-benar ada (tidak bisa menimbun berkas di folder karangan).
     function adaKontainer(id) { return firestore.exists(/databases/(default)/documents/containers/$(id)); }
     function gambarValid() {

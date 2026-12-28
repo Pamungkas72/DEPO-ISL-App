@@ -22,7 +22,7 @@ before(async () => {
   });
 });
 after(async () => { await env.cleanup(); });
-const st = (uid) => env.authenticatedContext(uid).storage();
+const st = (uid) => env.authenticatedContext(uid, { auth_time: Math.floor(Date.now() / 1000) }).storage();
 const meta = { contentType: 'image/jpeg' };
 
 test('krani mengunggah foto < 1 MB JPEG', async () => {
@@ -46,4 +46,12 @@ test('owner membaca foto; semua orang tidak dapat menghapus foto', async () => {
   await assertSucceeds(getBytes(ref(st('pemilik1'), 'containers/ct_1/photos/foto-uji-a.jpg')));
   const { deleteObject } = await import('firebase/storage');
   await assertFails(deleteObject(ref(st('pemilik1'), 'containers/ct_1/photos/foto-uji-a.jpg')));
+});
+test('sesi lebih dari 24 jam ditolak di Storage dan Firestore; sesi 23 jam masih boleh', async () => {
+  const umur = (jam) => env.authenticatedContext('pemilik1', { auth_time: Math.floor(Date.now() / 1000) - jam * 3600 });
+  await assertSucceeds(getBytes(ref(umur(23).storage(), 'containers/ct_1/photos/foto-uji-a.jpg')));
+  await assertFails(getBytes(ref(umur(25).storage(), 'containers/ct_1/photos/foto-uji-a.jpg')));
+  const { doc, getDoc } = await import('firebase/firestore');
+  await assertSucceeds(getDoc(doc(umur(23).firestore(), 'users', 'pemilik1')));
+  await assertFails(getDoc(doc(umur(25).firestore(), 'users', 'pemilik1')));
 });

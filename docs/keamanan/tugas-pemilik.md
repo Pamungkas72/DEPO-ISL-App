@@ -74,7 +74,7 @@ Urut dari yang paling penting. Nama menu bisa sedikit berbeda. Sesudah T1-T3, **
 - Cek pencabutan token (tidak bisa diuji di emulator): https://console.cloud.google.com/storage → bucket → `containers/…/photos/` → klik berkas uji → **Metadata** tidak boleh memuat `firebaseStorageDownloadTokens`.
 
 ### Keputusan yang ditunggu
-- [ ] Batas umur sesi 24 jam seperti ISL HUB (`temuan-terbuka.md` #24)? Saran: ya.
-- [ ] Daftar temuan dipindah ke tempat privat (#27)? Saran: ya, sisakan ringkasan jumlah di repo ini.
-- [ ] Izinkan skrip sekali jalan untuk mencabut token unduh berkas lama (#28)? Saran: ya.
+- [x] Batas sesi pegawai 24 jam: disetujui dan dibangun 28 Des (`docs/kesepakatan/sesi-24-jam.md`).
+- [ ] **Cabut token unduh berkas lama** (sesudah digabung): GitHub → Actions → **Skrip data produksi** → Run workflow → `cabut-token`, centang *terapkan* kosong (uji) → lihat jumlah di anotasi → jalankan lagi dengan *terapkan*. Bila gagal izin, beri akun layanan skrip (`GCP_SA_DATA`) peran *Storage Object Admin* pada bucket.
+- [x] Daftar temuan dipindah ke repo privat `DEPO-ISL-Legacy` (folder `keamanan-depo/`) pada 28 Des.
 

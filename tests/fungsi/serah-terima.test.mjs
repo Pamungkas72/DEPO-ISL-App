@@ -58,3 +58,11 @@ test('akun berperan customer tidak mendapat kode masuk', async () => {
   await db.doc(`users/${u.uid}`).update({ role: 'customer' });
   assert.equal((await panggil('buatKodeMasuk', {}, u.token)).galat, 'PERMISSION_DENIED');
 });
+test('sesi hasil serah-terima tidak bisa membuat kode baru (batas 24 jam tidak bisa diperpanjang)', async () => {
+  const u = await daftar('rantai@contoh.test');
+  const { hasil } = await panggil('buatKodeMasuk', {}, u.token);
+  const { hasil: tukar } = await panggil('tukarKodeMasuk', { kode: hasil.kode });
+  const r = await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=demo`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: tukar.token, returnSecureToken: true }) }).then((x) => x.json());
+  assert.ok(r.idToken);
+  assert.equal((await panggil('buatKodeMasuk', {}, r.idToken)).galat, 'UNAUTHENTICATED');
+});

@@ -9,7 +9,7 @@ service cloud.firestore {
     function profil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     // Tidak ada login customer (keputusan pemilik 22 Des 2026): akun berperan customer diperlakukan seperti tidak aktif.
     // Akses dari luar hanya lewat tautan berbagi (fungsi server, Admin SDK).
-    function aktif() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    function aktif() { return masuk() && request.time.toMillis() < (request.auth.token.auth_time + 86400) * 1000 && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
     function peran() { return profil().role; }
     // Tingkat: owner > admin_pusat > head (kepala depo) > admin (admin depo) > krani.
     function staf() { return aktif() && peran() in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }

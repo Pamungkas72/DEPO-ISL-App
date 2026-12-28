@@ -24,7 +24,7 @@ before(async () => {
   });
 });
 after(async () => { await env.cleanup(); });
-const db = (uid) => env.authenticatedContext(uid).firestore();
+const db = (uid) => env.authenticatedContext(uid, { auth_time: Math.floor(Date.now() / 1000) }).firestore();
 
 // Diubah 22 Des 2026 (keputusan pemilik): tidak ada login customer. Akses dari luar hanya lewat tautan berbagi (fungsi server).
 test('akun berperan customer yang masih aktif tidak membaca apa pun', async () => {

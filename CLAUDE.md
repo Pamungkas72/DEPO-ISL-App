@@ -21,7 +21,7 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 - **Jangan pernah menulis** ke repo, issue, PR, komentar, atau berkas `.md`: data customer (nama, alamat, PIC, harga/tarif nyata), nomor kontainer atau nomor dokumen nyata, password atau hash, token, isi `.env` / `config.json`, kunci akun layanan, atau contoh baris dari database lama.
 - Cukup **struktur dan nama kolom**, angka agregat, dan data tiruan yang jelas fiktif (mis. `ABCD1234567`, "PT Contoh").
 - Kunci API web Firebase memang publik, tetapi rahasia lain (akun layanan, kata sandi database lama, kunci JWT lama) tidak boleh ada. Bila menemukan rahasia di berkas atau riwayat: **hentikan, laporkan ke pemilik**, jangan menyalinnya.
-- Berkas dari repo privat legacy (`DEPO-ISL-Legacy`) dibaca saja; jangan menyalin isinya mentah ke repo ini.
+- Berkas dari repo privat legacy (`DEPO-ISL-Legacy`) dibaca saja; jangan menyalin isinya mentah ke repo ini. **Satu pengecualian** (keputusan pemilik 28 Des 2026): folder `keamanan-depo/` di sana boleh ditulis; berkas lain di repo itu tidak boleh diubah.
 
 ## Efisiensi token
 1. **Jangan membuat data contoh baru** bila sudah ada. Pakai data tiruan yang ada; tambah hanya bila tampilan yang diuji tidak bisa dicapai.
@@ -69,7 +69,7 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 2. **Patch:** `npm audit` dan versi SDK/vendor.
 3. **Uji aturan** untuk akun menunggu/nonaktif, peran lain, dan **customer lain**.
 4. **Header/CSP hosting** tetap utuh. Target: skrip tanpa `unsafe-inline`, tanpa atribut `on*`.
-- Temuan yang belum diperbaiki dicatat di `docs/keamanan/temuan-terbuka.md` (urut risiko). Tugas keamanan yang hanya bisa dilakukan pemilik dicatat di `docs/keamanan/tugas-pemilik.md`.
+- Temuan yang belum diperbaiki dicatat (urut risiko) **hanya di repo privat** `Pamungkas72/DEPO-ISL-Legacy`, berkas `keamanan-depo/temuan-terbuka.md` (pasang dengan `add_repo`); jangan menulis rinciannya di repo publik ini. Tugas keamanan yang hanya bisa dilakukan pemilik dicatat di `docs/keamanan/tugas-pemilik.md`.
 - Laporan akhir sesi menyertakan satu baris: jumlah temuan terbuka per tingkat.
 - Panduan repo publik dan rahasia: `SECURITY.md`.
 

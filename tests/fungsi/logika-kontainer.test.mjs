@@ -208,3 +208,23 @@ test('isi berkas diperiksa dari byte awal, bukan dari contentType', () => {
   for (const t of ['<html><script>', 'MZ\x90\x00', '', '%PDF-1.4']) assert.notEqual(L.cekIsi('foto', b(t)), null);
   assert.notEqual(L.cekIsi('dokumen', b('PK\x03\x04')), null);
 });
+
+test('sesi: habis sesudah 24 jam; kode serah-terima hanya untuk login password yang baru', async () => {
+  const { sesiHabis, baruMasukPassword } = await import('../../functions/logika.js');
+  const kini = 2_000_000_000_000, t = (detikLalu, p = 'password') => ({ auth_time: kini / 1000 - detikLalu, firebase: { sign_in_provider: p } });
+  assert.equal(sesiHabis(t(86399), kini), false);
+  for (const x of [t(86400), {}, undefined]) assert.equal(sesiHabis(x, kini), true);
+  assert.equal(baruMasukPassword(t(5), kini), true);
+  for (const x of [t(601), t(5, 'custom'), undefined]) assert.equal(baruMasukPassword(x, kini), false);
+});
+
+test('cabut token lama: mode uji tidak menulis, terapkan hanya berkas bertoken, semua halaman', async () => {
+  const { cabutSemua } = await import('../../scripts/produksi/_token.mjs');
+  const ditulis = [];
+  const f = (n, token) => ({ metadata: { metadata: token ? { firebaseStorageDownloadTokens: 'x' } : {} }, setMetadata: async () => ditulis.push(n) });
+  const bucket = { getFiles: async (q) => (q.halaman ? [[f('b', true)], null] : [[f('a', true), f('c', false)], { ...q, halaman: 2 }]) };
+  assert.deepEqual(await cabutSemua(bucket, false), { diperiksa: 3, bertoken: 2, dicabut: 0, gagal: 0 });
+  assert.equal(ditulis.length, 0);
+  assert.deepEqual(await cabutSemua(bucket, true), { diperiksa: 3, bertoken: 2, dicabut: 2, gagal: 0 });
+  assert.deepEqual(ditulis, ['a', 'b']);
+});

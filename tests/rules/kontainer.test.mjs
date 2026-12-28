@@ -31,8 +31,8 @@ before(async () => {
   });
 });
 after(async () => { await env.cleanup(); });
-const db = (uid) => env.authenticatedContext(uid).firestore();
-const st = (uid) => env.authenticatedContext(uid).storage();
+const db = (uid) => env.authenticatedContext(uid, { auth_time: Math.floor(Date.now() / 1000) }).firestore();
+const st = (uid) => env.authenticatedContext(uid, { auth_time: Math.floor(Date.now() / 1000) }).storage();
 const ct = (u, ...p) => doc(db(u), 'containers', 'ct_1', ...p);
 
 // ---------- Firestore ----------

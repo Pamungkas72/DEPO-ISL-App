@@ -2,7 +2,7 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { Timestamp } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
-import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah } from "./logika.js";
+import { sha256, buatKode, KODE_TTL_MS, kodeBentukSah, baruMasukPassword } from "./logika.js";
 import { db, opsi, ipKlien, batasi, aktif } from "./umum.js";
 
 export * from "./kontainer.js";
@@ -10,6 +10,7 @@ export * from "./tautan.js";
 
 export const buatKodeMasuk = onCall(opsi, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
+  if (!baruMasukPassword(req.auth.token)) throw new HttpsError("unauthenticated", "masuk ulang");
   const uid = req.auth.uid;
   if (!(await aktif(uid))) throw new HttpsError("permission-denied", "akun tidak aktif");
   await batasi(`buat:${uid}`, 10, 60_000);

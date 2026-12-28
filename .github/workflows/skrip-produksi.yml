@@ -9,7 +9,7 @@ on:
       skrip:
         description: Skrip di scripts/produksi
         type: choice
-        options: [seed-master, buat-akun-awal]
+        options: [seed-master, buat-akun-awal, cabut-token]
         required: true
       terapkan:
         description: Terapkan ke produksi (kosong = hanya mode uji, tidak menulis)
@@ -50,7 +50,7 @@ jobs:
           AKUN_AWAL: ${{ secrets.AKUN_AWAL }}
           GCLOUD_PROJECT: depo-isl-1
         run: |
-          case "$SKRIP" in seed-master|buat-akun-awal) ;; *) echo "Skrip tidak dikenal"; exit 1;; esac
+          case "$SKRIP" in seed-master|buat-akun-awal|cabut-token) ;; *) echo "Skrip tidak dikenal"; exit 1;; esac
           set -o pipefail
           if [ "$TERAPKAN" = "true" ]; then node "scripts/produksi/$SKRIP.mjs" --terapkan 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; else node "scripts/produksi/$SKRIP.mjs" 2>&1 | tee "$RUNNER_TEMP/hasil.txt"; fi
 

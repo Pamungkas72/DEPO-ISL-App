@@ -22,11 +22,18 @@ const { auth, db } = await mulai();
 // replace (bukan href): halaman terlindung keluar dari riwayat, jadi tombol kembali tidak membukanya lagi
 const kePintu = () => { halo.textContent = peran.textContent = akun.textContent = ""; location.replace(ALAMAT_MASUK()); };
 document.getElementById("keluar").addEventListener("click", async () => { try { await signOut(auth); } finally { kePintu(); } });
+// Sesi berakhir 24 jam sesudah masuk. Rules dan fungsi yang menegakkan; ini hanya mengembalikan halaman yang terbuka ke pintu.
+let habisPada = Infinity, jamSesi;
+const cekSesi = async () => { if (Date.now() < habisPada) return false; try { await signOut(auth); } finally { kePintu(); } return true; };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cekSesi(); });
 // halaman yang dipulihkan dari cache tombol kembali (bfcache) diperiksa ulang ke server
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 onAuthStateChanged(auth, async (user) => {
   if (!user) { kePintu(); return; }
   try {
+    habisPada = ((await user.getIdTokenResult()).claims.auth_time + 86400) * 1000;
+    if (await cekSesi()) return;
+    clearTimeout(jamSesi); jamSesi = setTimeout(cekSesi, habisPada - Date.now());
     const s = await getDoc(doc(db, "users", user.uid));
     if (!s.exists() || s.data().aktif !== true) throw new Error("nonaktif");
     profil = s.data(); surel = user.email || "";

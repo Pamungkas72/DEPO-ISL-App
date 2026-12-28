@@ -5,7 +5,7 @@ import { getStorage } from "firebase-admin/storage";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
-import { sha256 } from "./logika.js";
+import { sha256, sesiHabis } from "./logika.js";
 import { GalatInput, RANK } from "./logika-kontainer.js";
 import { ASAL_PORTAL } from "./konfigurasi.js";
 
@@ -60,7 +60,7 @@ export function bucket() {
 }
 // Pegawai: sesi, akun aktif, peran minimal, batas laju per akun per fungsi.
 async function pegawai(req, min, kunci, maks) {
-  if (!req.auth) throw new HttpsError("unauthenticated", "perlu masuk");
+  if (!req.auth || sesiHabis(req.auth.token)) throw new HttpsError("unauthenticated", "perlu masuk");
   const uid = req.auth.uid, s = await db.doc(`users/${uid}`).get(), u = s.exists ? s.data() : null;
   if (!u || u.aktif !== true || (RANK[u.role] || 0) < RANK[min]) throw new HttpsError("permission-denied", "tidak diizinkan");
   await batasi(`k:${kunci}:${uid}`, maks, 60_000);

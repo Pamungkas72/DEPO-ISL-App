@@ -17,9 +17,10 @@
 
 ## Penguatan keamanan (28 Des 2026)
 - **PR #38** (pemilik meminta gabung 28 Des; digabung bila CI hijau, Rules dan Hosting ter-deploy otomatis): klien tidak lagi menulis Firestore, Storage diperketat, isi berkas diperiksa dan token unduh dicabut, CSP dipersempit, Action dikunci SHA, aturan untuk agen AI (`docs/keamanan/aturan-keamanan.md`). Uji: aturan 38, fungsi 83, tampilan 146 lulus.
-- 👤 Tutorial T1-T7 dan 3 keputusan: `docs/keamanan/tugas-pemilik.md`.
+- 👤 Tutorial T1-T7: `docs/keamanan/tugas-pemilik.md`.
+- 28 Des (lanjutan): sesi pegawai 24 jam, skrip `cabut-token`, dan pemindahan daftar temuan ke repo privat ada di branch ini, belum di `main`. Skrip dijalankan pemilik sesudah gabung.
 - ISL HUB dikerjakan sesi terpisah.
-- Temuan terbuka di branch ini: 1 tinggi, 3 sedang, 20 rendah (angka lain di berkas ini masih angka `main`).
+- Temuan terbuka di branch ini: 1 tinggi, 2 sedang, 19 rendah (angka lain di berkas ini masih angka lama).
 
 ## Percepatan login (27 Des 2026)
 - **Selesai di branch `claude/clever-turing-ezj0sv`, sudah dibuatkan PR (digabung bila CI hijau):** modul login dan aplikasi diunduh serentak (modulepreload); pemeriksaan profil ganda di serah-terima dihapus. Uji tampilan 140 lulus. Belum diukur di produksi.

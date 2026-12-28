@@ -10,7 +10,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 
 const SDK = {
   "firebase-app.js": "export const initializeApp=()=>({});",
-  "firebase-auth.js": `export const getAuth=()=>({currentUser:{uid:window.__TIRU.uid,email:window.__TIRU.email}}),connectAuthEmulator=()=>{};
+  "firebase-auth.js": `export const getAuth=()=>({currentUser:{uid:window.__TIRU.uid,email:window.__TIRU.email,getIdTokenResult:async()=>({claims:{auth_time:Date.now()/1000}})}}),connectAuthEmulator=()=>{};
 export const onAuthStateChanged=(a,cb)=>{setTimeout(()=>cb(a.currentUser),0);return()=>{}};export const signOut=async()=>{};`,
   "firebase-storage.js": "export const getStorage=()=>({}),connectStorageEmulator=()=>{};",
   "firebase-functions.js": `export const getFunctions=()=>({}),connectFunctionsEmulator=()=>{};

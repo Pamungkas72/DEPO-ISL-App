@@ -22,3 +22,9 @@ export function validasiPermintaan(d) {
   if (!EMAIL.test(email) || email.length > 120 || !wa) return null;
   return { nama, perusahaan, email, wa };
 }
+
+// Sesi pegawai berakhir 24 jam sesudah masuk (keputusan pemilik 28 Des 2026). Rules memakai angka yang sama.
+export const BATAS_SESI_DETIK = 24 * 3600;
+export const sesiHabis = (token, kiniMs = Date.now()) => !(kiniMs < (Number(token && token.auth_time) + BATAS_SESI_DETIK) * 1000);
+// Kode serah-terima melahirkan sesi baru, jadi hanya boleh diminta tepat sesudah masuk dengan password; tanpa ini batas 24 jam bisa diperpanjang terus.
+export const baruMasukPassword = (token, kiniMs = Date.now()) => !!token && !!token.firebase && token.firebase.sign_in_provider === "password" && kiniMs < (Number(token.auth_time) + 600) * 1000;
