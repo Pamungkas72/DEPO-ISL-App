@@ -5,7 +5,7 @@ import { sha256 } from "./logika.js";
 import { db, fn, bucket, tidakAda, sekarang, FieldValue, Timestamp } from "./umum.js";
 import {
   MAKS_FOTO, MAKS_DOK, validasiMasuk, validasiUbah, terapkanUbah, validasiKeluar, kelompokBon, formatBon, wib, stempelWib,
-  validasiLampiran, cekBerkas, idLampiran, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
+  validasiLampiran, cekBerkas, cekIsi, idLampiran, cabutToken, validasiLaporanKrani, validasiKegiatan, URUT_KEGIATAN, validasiBeritaAcara, validasiJadwal, idSah, alasan, bersih,
 } from "./logika-kontainer.js";
 
 const catat = (tx, id, jenis, p, data = {}) => tx.create(db.collection(`containers/${id}/riwayat`).doc(), {
@@ -179,9 +179,10 @@ export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => 
   const g = cekBerkas(v.jenis, meta);
   if (g) throw new HttpsError("invalid-argument", g);
   const [isi] = await file.download(), hash = createHash("sha256").update(isi).digest("hex");
+  const salah = cekIsi(v.jenis, isi);
+  if (salah) throw new HttpsError("invalid-argument", salah);
   if (v.sha256 && v.sha256 !== hash) throw new HttpsError("invalid-argument", "sha256 tidak cocok dengan berkas");
-  // SDK klien membuat token unduh permanen yang melewati Rules; dicabut supaya berkas hanya terbuka lewat akun atau tautan bertanda tangan.
-  await file.setMetadata({ metadata: { firebaseStorageDownloadTokens: null } });
+  await cabutToken(file);
   const lid = idLampiran(v.path, sha256), peran = p.peran === "krani" ? "krani" : "admin";
   const urut = await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, id), lref = ref.collection(v.jenis === "foto" ? "photos" : "docs").doc(lid), ls = await tx.get(lref);

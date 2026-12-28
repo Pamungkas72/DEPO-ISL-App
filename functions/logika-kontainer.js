@@ -199,6 +199,14 @@ export function cekBerkas(jenis, meta) {
   if (jenis === "foto") return ukuran >= BATAS_FOTO ? "foto harus kurang dari 1 MB" : !["image/jpeg", "image/webp"].includes(tipe) ? "foto harus JPEG atau WebP" : null;
   return ukuran > BATAS_DOK ? "dokumen maksimal 4 MB" : !["application/pdf", "image/jpeg", "image/png"].includes(tipe) ? "dokumen harus PDF, JPEG, atau PNG" : null;
 }
+// contentType hanya pengakuan pengunggah; byte awal isinya diperiksa juga supaya berkas sembarang tidak sampai ke customer.
+export function cekIsi(jenis, b) {
+  const s = (a, z) => b.subarray(a, z).toString("latin1");
+  const gambar = s(0, 3) === "\xff\xd8\xff" || (s(0, 4) === "RIFF" && s(8, 12) === "WEBP");
+  return gambar || (jenis === "dokumen" && (s(0, 8) === "\x89PNG\r\n\x1a\n" || s(0, 5) === "%PDF-")) ? null : "isi berkas tidak sesuai jenisnya";
+}
+// SDK klien menempelkan token unduh permanen; dicabut saat pendaftaran (masih bisa dibuat lagi oleh pegawai, temuan #29).
+export const cabutToken = (file) => file.setMetadata({ metadata: { firebaseStorageDownloadTokens: null } });
 export const idLampiran = (path, sha) => sha(path).slice(0, 32); // id tetap dari path: unggahan ganda ditolak atomik
 
 // ---------- laporan krani, kegiatan, berita acara ----------

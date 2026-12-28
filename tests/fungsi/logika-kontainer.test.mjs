@@ -194,3 +194,17 @@ test('penerima report: satu customer atau grup, 1-5 email, 2-20 kode, bahasa; pe
   assert.equal(typeof L.jenisPerangkat('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'), 'string'); assert.equal(typeof L.jenisPerangkat(undefined), 'string');
   assert.deepEqual([L.MAKS_HARI_TAUTAN, L.MAKS_PERANGKAT, L.SIMPAN_AKSES_HARI], [7, 2, 30]);
 });
+
+// Emulator Storage menyimpan token terpisah dan mengabaikan penghapusan, jadi yang diperiksa adalah perintah ke Storage.
+test('token unduh permanen dicabut dengan mengosongkan metadata-nya', async () => {
+  const perintah = [];
+  await L.cabutToken({ setMetadata: async (m) => perintah.push(m) });
+  assert.deepEqual(perintah, [{ metadata: { firebaseStorageDownloadTokens: null } }]);
+});
+test('isi berkas diperiksa dari byte awal, bukan dari contentType', () => {
+  const b = (t) => Buffer.from(t, 'latin1');
+  for (const t of ['\xff\xd8\xff\xe0', 'RIFF0000WEBP']) assert.equal(L.cekIsi('foto', b(t)), null);
+  for (const t of ['\x89PNG\r\n\x1a\n', '%PDF-1.4', '\xff\xd8\xff\xe1']) assert.equal(L.cekIsi('dokumen', b(t)), null);
+  for (const t of ['<html><script>', 'MZ\x90\x00', '', '%PDF-1.4']) assert.notEqual(L.cekIsi('foto', b(t)), null);
+  assert.notEqual(L.cekIsi('dokumen', b('PK\x03\x04')), null);
+});

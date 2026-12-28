@@ -13,8 +13,8 @@ Disusun 28 Des 2026. Pagar otomatisnya: `tests/tampilan/keamanan.test.mjs` dan `
 | Menulis langsung ke database, melewati aplikasi | SDK/REST dengan token pegawai | **Klien tidak menulis Firestore sama sekali** | — |
 | Mengintip data customer lain | ID ditebak, field ditambah | Peran + status aktif di Rules dan fungsi; tautan bertoken 256 bit | Temuan #16 |
 | Injeksi (XSS, rumus Excel, header email) | Isian nama, komentar, alasan | Escape HTML, CSP, sel CSV diberi `'`, validasi server | Isian baru yang lupa di-escape |
-| Berkas berbahaya / penimbunan berkas | Unggah ke Storage | Tipe, ukuran, nama, kontainer harus ada, tanpa timpa/hapus | Temuan #25 |
-| Tautan berkas bocor dan hidup selamanya | Token unduh Storage | Dicabut saat berkas didaftarkan; unduhan luar pakai URL 5 menit | Temuan #25, #28 |
+| Berkas berbahaya / penimbunan berkas | Unggah ke Storage | Tipe dan byte awal isi, ukuran, nama, kontainer harus ada, tanpa timpa/hapus | Temuan #25 |
+| Tautan berkas bocor dan hidup selamanya | Token unduh Storage | Dicabut saat berkas didaftarkan; unduhan luar pakai URL 5 menit | Temuan #25, #28, #29 |
 | Menguras kuota dan biaya | Banjir panggilan fungsi publik | App Check, batas laju, `maxInstances`, saklar harian | Temuan #4, #19, #20 |
 | Membajak CI/deploy | Action pihak ketiga diubah, paket npm jahat | Action dikunci SHA, Dependabot, CODEOWNERS, persetujuan environment | Temuan #26 |
 | Menyuruh agen AI berbuat jahat (prompt injection) | Teks di issue, PR, komentar, halaman web, paket | Bagian 3 | Tidak bisa dijamin mesin: perlu tinjauan |

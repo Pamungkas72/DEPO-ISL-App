@@ -72,7 +72,7 @@ test('kontainer terkunci/damages pun tidak dapat ditulis klien, termasuk Head', 
   await assertFails(updateDoc(doc(db('krani1'), 'containers', 'ct_1'), { damages: [] }));
   await assertFails(updateDoc(doc(db('head1'), 'containers', 'ct_1'), { damages: [1] }));
 });
-test('tingkat: owner dan admin_pusat melihat semua; kontrak hanya ditulis admin_pusat/owner', async () => {
+test('tingkat: owner dan admin_pusat melihat semua; tidak ada peran yang menulis master dari klien', async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const d = ctx.firestore();
     await setDoc(doc(d, 'users', 'owner1'), { role: 'owner', entitasId: null, aktif: true });

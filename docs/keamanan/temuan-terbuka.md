@@ -32,3 +32,4 @@ Catat temuan yang belum diperbaiki di sini: tingkat (tinggi/sedang/rendah), loka
 | 26 | Rendah | Workflow deploy menjalankan uji dan skrip instalasi npm di job yang sama dengan `id-token: write`. Perbaikan: pisahkan job uji (tanpa token) dari job deploy. | Terbuka |
 | 27 | Rendah | Berkas ini terbaca publik dan menunjukkan celah yang belum ditutup. | Terbuka (menunggu keputusan pemilik) |
 | 28 | Rendah | Berkas yang sudah diunggah sebelum 28 Des 2026 masih punya token unduh permanen. Perlu skrip produksi sekali jalan (persetujuan pemilik). Pencabutan untuk unggahan baru berlaku sesudah "Deploy fungsi". | Terbuka |
+| 29 | Rendah | Pegawai yang boleh membaca berkas dapat membuat token unduh permanen baru (mis. `getDownloadURL`) sesudah token lama dicabut; tautan itu melewati Rules sampai tokennya dihapus. Perilaku di produksi belum diuji. Perbaikan penuh: baca berkas hanya lewat fungsi. | Terbuka |

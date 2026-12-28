@@ -211,8 +211,10 @@ test('ajuan hapus lalu diputus Kepala Depo: tolak, ajukan lagi, setuju (soft del
   assert.equal((await panggil('kontainerAjuHapus', { id: id3, alasan: 'Dobel dengan catatan lain' }, a)).galat, 'FAILED_PRECONDITION');
 });
 
-// Meniru SDK klien, yang menempelkan token unduh permanen pada tiap unggahan.
-async function unggah(path, isi, contentType) { await bucket.file(path).save(isi, { resumable: false, metadata: { contentType, metadata: { firebaseStorageDownloadTokens: 'token-contoh' } } }); return createHash('sha256').update(isi).digest('hex'); }
+const KEPALA = { 'image/jpeg': '\xff\xd8\xff', 'image/png': '\x89PNG\r\n\x1a\n', 'application/pdf': '%PDF-' };
+// Isi tiruan diberi byte awal sesuai jenisnya (server memeriksanya).
+const berkepala = (isi, tipe) => { if (KEPALA[tipe]) isi.write(KEPALA[tipe], 'latin1'); return isi; };
+async function unggah(path, isi, contentType) { berkepala(isi, contentType); await bucket.file(path).save(isi, { contentType, resumable: false }); return createHash('sha256').update(isi).digest('hex'); }
 test('lampiran foto: berkas harus ada, ukuran/tipe/hash diperiksa, tanpa ganda, maks 10 per arah', async () => {
   const id = await masuk(admin, 'ABCU8000017'), kecil = Buffer.alloc(2000, 7);
   const foto = (f, sisi = 'depan', arah = 'masuk', lebih = {}) => ({ id, jenis: 'foto', arah, sisi, path: `containers/${id}/photos/${f}.jpg`, ...lebih });
@@ -220,7 +222,6 @@ test('lampiran foto: berkas harus ada, ukuran/tipe/hash diperiksa, tanpa ganda, 
   const h1 = await unggah(`containers/${id}/photos/foto0001.jpg`, kecil, 'image/jpeg');
   const r = ok(await panggil('kontainerLampiran', foto('foto0001', 'depan', 'masuk', { sha256: h1, nama: 'depan.jpg', diambilPada: '2026-12-20T03:00:00Z' }), krani));
   assert.equal(r.sha256, h1); assert.equal(r.urut, 1);
-  assert.doesNotMatch(JSON.stringify((await bucket.file(`containers/${id}/photos/foto0001.jpg`).getMetadata())[0]), /token-contoh/, 'token unduh permanen harus dicabut');
   const f = (await db.doc(`containers/${id}/photos/${r.id}`).get()).data();
   assert.equal(f.peran, 'krani'); assert.equal(f.oleh, krani.uid); assert.equal(f.ukuran, 2000); assert.equal(f.sisi, 'depan'); assert.ok(f.diambilPada); assert.equal(f.sha256, h1);
   assert.equal((await baca(id)).nFotoMasuk, 1);
