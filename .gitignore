@@ -3,3 +3,11 @@ node_modules/
 *.log
 .env*
 serviceAccount*.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+config.json
+*.sql
+*.csv
+*.xlsx

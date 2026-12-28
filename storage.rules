@@ -4,6 +4,8 @@ service firebase.storage {
   match /b/{bucket}/o {
     function profil() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
     function staf() { return request.auth != null && profil().aktif == true && profil().role in ['krani', 'admin', 'head', 'admin_pusat', 'owner']; }
+    // Unggahan hanya ke kontainer yang benar-benar ada (tidak bisa menimbun berkas di folder karangan).
+    function adaKontainer(id) { return firestore.exists(/databases/(default)/documents/containers/$(id)); }
     function gambarValid() {
       return request.resource.size < 1024 * 1024
         && request.resource.contentType in ['image/jpeg', 'image/webp'];
@@ -15,12 +17,12 @@ service firebase.storage {
 
     match /containers/{id}/photos/{file} {
       allow read: if staf();
-      allow create: if staf() && gambarValid() && resource == null;
+      allow create: if staf() && file.matches('[A-Za-z0-9_-]{8,64}[.](jpg|jpeg|webp)') && gambarValid() && resource == null && adaKontainer(id);
       allow update, delete: if false;
     }
     match /containers/{id}/docs/{file} {
       allow read: if staf();
-      allow create: if staf() && dokumenValid() && resource == null;
+      allow create: if staf() && file.matches('[A-Za-z0-9_-]{8,64}[.](pdf|jpg|jpeg|png)') && dokumenValid() && resource == null && adaKontainer(id);
       allow update, delete: if false;
     }
 

@@ -26,24 +26,24 @@ const st = (uid) => env.authenticatedContext(uid).storage();
 const meta = { contentType: 'image/jpeg' };
 
 test('krani mengunggah foto < 1 MB JPEG', async () => {
-  await assertSucceeds(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/a.jpg'), jpg(900 * 1024), meta));
+  await assertSucceeds(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/foto-uji-a.jpg'), jpg(900 * 1024), meta));
 });
 test('foto >= 1 MB ditolak', async () => {
-  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/b.jpg'), jpg(1024 * 1024 + 1), meta));
+  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/foto-uji-b.jpg'), jpg(1024 * 1024 + 1), meta));
 });
 test('tipe selain JPEG/WebP ditolak', async () => {
-  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/c.png'), jpg(1000), { contentType: 'image/png' }));
+  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/foto-uji-c.png'), jpg(1000), { contentType: 'image/png' }));
 });
 test('customer tidak mengunggah dan tidak membaca, sekalipun ada di viewerIds', async () => {
-  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/photos/d.jpg'), jpg(1000), meta));
-  await assertFails(getBytes(ref(st('fwdA'), 'containers/ct_1/photos/a.jpg')));
-  await assertFails(getBytes(ref(st('fwdB'), 'containers/ct_1/photos/a.jpg')));
+  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/photos/foto-uji-d.jpg'), jpg(1000), meta));
+  await assertFails(getBytes(ref(st('fwdA'), 'containers/ct_1/photos/foto-uji-a.jpg')));
+  await assertFails(getBytes(ref(st('fwdB'), 'containers/ct_1/photos/foto-uji-a.jpg')));
 });
 test('foto tidak dapat ditimpa', async () => {
-  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/a.jpg'), jpg(1000), meta));
+  await assertFails(uploadBytes(ref(st('krani1'), 'containers/ct_1/photos/foto-uji-a.jpg'), jpg(1000), meta));
 });
 test('owner membaca foto; semua orang tidak dapat menghapus foto', async () => {
-  await assertSucceeds(getBytes(ref(st('pemilik1'), 'containers/ct_1/photos/a.jpg')));
+  await assertSucceeds(getBytes(ref(st('pemilik1'), 'containers/ct_1/photos/foto-uji-a.jpg')));
   const { deleteObject } = await import('firebase/storage');
-  await assertFails(deleteObject(ref(st('pemilik1'), 'containers/ct_1/photos/a.jpg')));
+  await assertFails(deleteObject(ref(st('pemilik1'), 'containers/ct_1/photos/foto-uji-a.jpg')));
 });

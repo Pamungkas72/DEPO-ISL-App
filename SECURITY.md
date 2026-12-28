@@ -6,6 +6,7 @@ Jangan membuka issue publik untuk celah keamanan. Kirim lewat **Security > Repor
 ## Yang perlu diketahui
 - DEPO ISL adalah sistem PT Indo Sukses Logistik yang dipakai **pegawai dan customer**. Data bisnis dan data customer ada di Firebase (Firestore dan Storage), **bukan di repositori ini**.
 - Repositori ini **publik**. Tidak boleh ada di sini: data customer, nomor kontainer/dokumen nyata, password atau hash, token, isi `.env`, kunci akun layanan, atau contoh baris dari database lama.
+- Aturan untuk setiap perubahan (orang atau agen AI): `docs/keamanan/aturan-keamanan.md`.
 - Akses data diatur oleh Firestore Rules dan Storage Rules (peran pegawai; customer hanya data miliknya). Kunci API web Firebase memang publik dan bukan rahasia.
 - Rahasia CI hanya ada di GitHub Secrets, tidak di berkas, issue, atau PR.
 - Kontribusi dari luar hanya lewat pull request yang ditinjau pemilik. Pemeriksaan CI untuk PR dari fork berjalan tanpa akses rahasia.

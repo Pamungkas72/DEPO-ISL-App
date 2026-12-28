@@ -180,6 +180,8 @@ export const kontainerLampiran = fn("krani", "lampiran", 90, async (data, p) => 
   if (g) throw new HttpsError("invalid-argument", g);
   const [isi] = await file.download(), hash = createHash("sha256").update(isi).digest("hex");
   if (v.sha256 && v.sha256 !== hash) throw new HttpsError("invalid-argument", "sha256 tidak cocok dengan berkas");
+  // SDK klien membuat token unduh permanen yang melewati Rules; dicabut supaya berkas hanya terbuka lewat akun atau tautan bertanda tangan.
+  await file.setMetadata({ metadata: { firebaseStorageDownloadTokens: null } });
   const lid = idLampiran(v.path, sha256), peran = p.peran === "krani" ? "krani" : "admin";
   const urut = await db.runTransaction(async (tx) => {
     const { ref, d } = await muat(tx, id), lref = ref.collection(v.jenis === "foto" ? "photos" : "docs").doc(lid), ls = await tx.get(lref);
