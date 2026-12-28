@@ -42,7 +42,10 @@ async function panggil(nama, data, u) {
 }
 const ok = (r) => { assert.equal(r.galat, undefined, `${r.galat}: ${r.pesan}`); assert.equal(r.hasil.ok, true); return r.hasil; };
 const bersihLaju = () => { gantiIp(); return db.recursiveDelete(db.collection('batasLaju')); }; // batas laju per alamat dipakai bersama semua uji
-const unggah = (path, isi, contentType) => bucket.file(path).save(isi, { contentType, resumable: false });
+const KEPALA = { 'image/jpeg': '\xff\xd8\xff', 'image/png': '\x89PNG\r\n\x1a\n', 'application/pdf': '%PDF-' };
+// Isi tiruan diberi byte awal sesuai jenisnya (server memeriksanya).
+const berkepala = (isi, tipe) => { if (KEPALA[tipe]) isi.write(KEPALA[tipe], 'latin1'); return isi; };
+const unggah = (path, isi, contentType) => bucket.file(path).save(berkepala(isi, contentType), { contentType, resumable: false });
 const BERSAMA = { customerId: 'CUST_P1', consignee: 'PT Contoh Penerima', ukuran: 20, isi: 'FCL', arah: 'imp', seal: 'SL0001', nopolMasuk: 'B 1234 XYZ' };
 const hariIni = () => wib().tgl, bulanLalu = (b) => mundurBulan(hariIni(), b);
 

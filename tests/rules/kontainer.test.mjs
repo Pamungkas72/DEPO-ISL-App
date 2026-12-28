@@ -120,27 +120,22 @@ test('permintaanData tertutup total: tanpa login, customer (pemilik tautan), sta
     await assertFails(deleteDoc(doc(d, 'permintaanData', 'pd1')));
   }
 });
-test('tampilan tersimpan: hanya pemilik akun aktif; nama wajib dan <= 60', async () => {
+test('tampilan tersimpan: hanya pemilik akun aktif membaca; tidak ada tulis dari klien', async () => {
   const t = (u, id = 'i1') => doc(db(u), 'tampilanTersimpan', 'krani1', 'item', id);
-  await assertSucceeds(setDoc(t('krani1'), { nama: 'Di depo > 14 hari', isi: { status: 'in' } }));
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'tampilanTersimpan', 'krani1', 'item', 'i1'), { nama: 'Contoh' }); });
   await assertSucceeds(getDoc(t('krani1')));
-  await assertSucceeds(updateDoc(t('krani1'), { nama: 'Ganti nama' }));
-  await assertFails(getDoc(t('admin1'))); await assertFails(setDoc(t('admin1', 'i2'), { nama: 'x' }));
+  await assertFails(getDoc(t('admin1')));
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'tampilanTersimpan', 'krani1', 'item', 'i1')));
-  await assertFails(setDoc(t('krani1', 'i3'), { isi: {} }));
-  await assertFails(setDoc(t('krani1', 'i6'), { nama: 'x', lain: 'bebas' })); // hanya nama, isi, diubah
-  await assertFails(setDoc(t('krani1', 'i4'), { nama: 'x'.repeat(61) }));
-  await assertFails(setDoc(t('krani1', 'i5'), { nama: '' }));
-  await assertFails(setDoc(doc(db('fwdA'), 'tampilanTersimpan', 'fwdA', 'item', 'c1'), { nama: 'Milik customer' }));
-  await assertFails(setDoc(doc(db('nonaktif'), 'tampilanTersimpan', 'nonaktif', 'item', 'z'), { nama: 'x' }));
-  await assertSucceeds(deleteDoc(t('krani1')));
+  await assertFails(setDoc(t('krani1', 'i2'), { nama: 'x' }));
+  await assertFails(updateDoc(t('krani1'), { nama: 'Ganti' }));
+  await assertFails(deleteDoc(t('krani1')));
 });
 
 // ---------- Storage ----------
 const bytes = (n) => new Uint8Array(n);
 const MB = 1024 * 1024;
 test('dokumen: PDF/JPEG/PNG sampai 4 MB oleh staf aktif; di atasnya dan tipe lain ditolak', async () => {
-  const d = (u, f, n, tipe) => uploadBytes(ref(st(u), `containers/ct_1/docs/${f}`), bytes(n), { contentType: tipe });
+  const d = (u, f, n, tipe) => uploadBytes(ref(st(u), `containers/ct_1/docs/dokumen-${f}`), bytes(n), { contentType: tipe });
   await assertSucceeds(d('krani1', 'a.pdf', 3 * MB, 'application/pdf'));
   await assertSucceeds(d('admin1', 'b.png', 1000, 'image/png'));
   await assertSucceeds(d('krani1', 'c.jpg', 4 * MB, 'image/jpeg'));
@@ -150,21 +145,21 @@ test('dokumen: PDF/JPEG/PNG sampai 4 MB oleh staf aktif; di atasnya dan tipe lai
   await assertFails(d('krani1', 'g.xlsx', 1000, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
 });
 test('dokumen: tidak dapat ditimpa atau dihapus', async () => {
-  await assertFails(uploadBytes(ref(st('admin1'), 'containers/ct_1/docs/a.pdf'), bytes(1000), { contentType: 'application/pdf' }));
-  await assertFails(deleteObject(ref(st('owner1'), 'containers/ct_1/docs/a.pdf')));
+  await assertFails(uploadBytes(ref(st('admin1'), 'containers/ct_1/docs/dokumen-a.pdf'), bytes(1000), { contentType: 'application/pdf' }));
+  await assertFails(deleteObject(ref(st('owner1'), 'containers/ct_1/docs/dokumen-a.pdf')));
 });
 test('dokumen dan foto: customer tidak mengunggah; akun nonaktif/menunggu dan tanpa login ditolak', async () => {
   const pdf = { contentType: 'application/pdf' }, jpg = { contentType: 'image/jpeg' };
-  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/docs/h.pdf'), bytes(10), pdf));
-  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/photos/h.jpg'), bytes(10), jpg));
+  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/docs/berkas-h.pdf'), bytes(10), pdf));
+  await assertFails(uploadBytes(ref(st('fwdA'), 'containers/ct_1/photos/berkas-h.jpg'), bytes(10), jpg));
   for (const u of ['nonaktif', 'menunggu']) {
-    await assertFails(uploadBytes(ref(st(u), 'containers/ct_1/docs/i.pdf'), bytes(10), pdf));
-    await assertFails(uploadBytes(ref(st(u), 'containers/ct_1/photos/i.jpg'), bytes(10), jpg));
+    await assertFails(uploadBytes(ref(st(u), 'containers/ct_1/docs/berkas-i.pdf'), bytes(10), pdf));
+    await assertFails(uploadBytes(ref(st(u), 'containers/ct_1/photos/berkas-i.jpg'), bytes(10), jpg));
   }
-  await assertFails(uploadBytes(ref(env.unauthenticatedContext().storage(), 'containers/ct_1/docs/j.pdf'), bytes(10), pdf));
+  await assertFails(uploadBytes(ref(env.unauthenticatedContext().storage(), 'containers/ct_1/docs/berkas-j.pdf'), bytes(10), pdf));
 });
 test('foto: JPEG/WebP kurang dari 1 MB saja; PNG dan >= 1 MB ditolak', async () => {
-  const f = (n, tipe, nama) => uploadBytes(ref(st('krani1'), `containers/ct_1/photos/${nama}`), bytes(n), { contentType: tipe });
+  const f = (n, tipe, nama) => uploadBytes(ref(st('krani1'), `containers/ct_1/photos/gambar-${nama}`), bytes(n), { contentType: tipe });
   await assertSucceeds(f(MB - 1, 'image/jpeg', 'p1.jpg'));
   await assertSucceeds(f(500 * 1024, 'image/webp', 'p2.webp'));
   await assertFails(f(MB, 'image/jpeg', 'p3.jpg'));
@@ -172,7 +167,7 @@ test('foto: JPEG/WebP kurang dari 1 MB saja; PNG dan >= 1 MB ditolak', async () 
   await assertFails(f(1000, 'application/pdf', 'p5.pdf'));
 });
 test('baca berkas: staf aktif saja; akun customer (pemilik sekalipun), nonaktif, dan tanpa login ditolak', async () => {
-  for (const p of ['docs/a.pdf', 'photos/p1.jpg']) {
+  for (const p of ['docs/dokumen-a.pdf', 'photos/gambar-p1.jpg']) {
     for (const u of ['krani1', 'admin1', 'owner1']) await assertSucceeds(getBytes(ref(st(u), `containers/ct_1/${p}`)));
     for (const u of ['fwdA', 'fwdB', 'custNonaktif', 'nonaktif', 'menunggu']) await assertFails(getBytes(ref(st(u), `containers/ct_1/${p}`)));
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), `containers/ct_1/${p}`)));
@@ -181,4 +176,13 @@ test('baca berkas: staf aktif saja; akun customer (pemilik sekalipun), nonaktif,
 test('path di luar containers/{id}/photos|docs ditutup', async () => {
   await assertFails(uploadBytes(ref(st('owner1'), 'containers/ct_1/lain/x.pdf'), bytes(10), { contentType: 'application/pdf' }));
   await assertFails(uploadBytes(ref(st('owner1'), 'bebas/x.pdf'), bytes(10), { contentType: 'application/pdf' }));
+});
+test('unggahan: nama berkas karangan dan kontainer yang tidak ada ditolak', async () => {
+  const unggah = (path) => uploadBytes(ref(st('owner1'), path), bytes(10), { contentType: path.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg' });
+  await assertFails(unggah('containers/tidak_ada/photos/gambar-01.jpg'));
+  await assertFails(unggah('containers/tidak_ada/docs/dokumen-01.pdf'));
+  await assertFails(unggah('containers/ct_1/photos/gambar-02.html'));
+  await assertFails(unggah('containers/ct_1/docs/a.pdf'));
+  await assertFails(unggah('containers/ct_1/docs/nama dengan spasi.pdf'));
+  await assertSucceeds(unggah('containers/ct_1/photos/0f8b6c2e-1a2b-4c3d-9e8f-001122334455.jpg'));
 });

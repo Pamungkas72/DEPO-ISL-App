@@ -15,6 +15,12 @@
 
 **Berikutnya (urutan pemilik):** halaman Kontainer. Pertanyaan yang masih terbuka: C11 (hapus massal), C2 (IR/bon), C3 (urutan Dokumen, Hapus, Akun, Tarif). Hapus massal sudah diputuskan dan ada prototipenya (`docs/prototipe/portal-customer.html` bagian 3), belum dibangun.
 
+## Penguatan keamanan (28 Des 2026)
+- **PR #38** (pemilik meminta gabung 28 Des; digabung bila CI hijau, Rules dan Hosting ter-deploy otomatis): klien tidak lagi menulis Firestore, Storage diperketat, isi berkas diperiksa dan token unduh dicabut, CSP dipersempit, Action dikunci SHA, aturan untuk agen AI (`docs/keamanan/aturan-keamanan.md`). Uji: aturan 38, fungsi 83, tampilan 146 lulus.
+- 👤 Tutorial T1-T7 dan 3 keputusan: `docs/keamanan/tugas-pemilik.md`.
+- ISL HUB dikerjakan sesi terpisah.
+- Temuan terbuka di branch ini: 1 tinggi, 3 sedang, 20 rendah (angka lain di berkas ini masih angka `main`).
+
 ## Percepatan login (27 Des 2026)
 - **Selesai di branch `claude/clever-turing-ezj0sv`, sudah dibuatkan PR (digabung bila CI hijau):** modul login dan aplikasi diunduh serentak (modulepreload); pemeriksaan profil ganda di serah-terima dihapus. Uji tampilan 140 lulus. Belum diukur di produksi.
 - ❓ **Pemanasan fungsi dari portal** (gratis, repo ISL HUB): saat chip DEPO aktif, panggil `buatKodeMasuk` dan `tukarKodeMasuk` dengan data kosong agar instans sudah hidup ketika Masuk ditekan.

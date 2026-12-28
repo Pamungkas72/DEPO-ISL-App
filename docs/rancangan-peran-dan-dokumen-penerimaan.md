@@ -49,7 +49,7 @@ Catatan lain:
 - Yang dapat diajukan hapus: akun dan master data; kontainer salah input (tanpa foto); foto (alat bukti); estimasi tagihan dan dokumen terbit.
 - **Pengaju: semua peran staf kecuali customer.** Dokumen `ajuanHapus/{id}`: `target`, `jenis`, `alasan` (min. 10 karakter), `pengaju`, `status` (`menunggu` → `disetujui`/`ditolak`), `waktu` server. Pengaju hanya melihat ajuannya sendiri; Head ke atas melihat semua.
 - **Hanya Owner** mengubah status (menyetujui/menolak, dengan `diputuskanOleh`, `diputuskanPada`, `catatan`).
-- **Notifikasi Owner: lonceng di aplikasi** (`notifikasi/{uid}/pesan/{id}`, hanya field `dibaca` yang dapat diubah pemiliknya) **+ email langsung tiap ajuan** (Cloud Function).
+- **Notifikasi Owner: lonceng di aplikasi** (`notifikasi/{uid}/pesan/{id}`; sejak 28 Des 2026 klien hanya membaca, tanda dibaca kelak lewat fungsi) **+ email langsung tiap ajuan** (Cloud Function).
 - Setiap penghapusan yang disetujui dicatat (siapa mengajukan, siapa menyetujui, alasan) dan tidak dapat diubah.
 
 Pemetaan dari peran lama: `krani`→krani; `admin`→admin; `verify`→**admin**; `master`/`superadmin`→head; `customer`→customer; `invoice`→**dihapus** (finance tidak lagi memakai; estimasi tagihan dikelola Head dan dibaca Admin/customer).

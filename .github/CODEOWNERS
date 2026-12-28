@@ -3,3 +3,11 @@
 /scripts/ @Pamungkas72
 /firestore.rules @Pamungkas72
 /storage.rules @Pamungkas72
+# Jalur yang mengubah akses, deploy, atau perilaku agen AI.
+/functions/ @Pamungkas72
+/firebase.json @Pamungkas72
+/.github/ @Pamungkas72
+/.claude/ @Pamungkas72
+/CLAUDE.md @Pamungkas72
+/AGENTS.md @Pamungkas72
+/SECURITY.md @Pamungkas72

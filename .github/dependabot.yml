@@ -1,0 +1,10 @@
+# Pembaruan keamanan dependensi dan action (usulan lewat PR; tidak digabung otomatis tanpa uji).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/functions"]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
