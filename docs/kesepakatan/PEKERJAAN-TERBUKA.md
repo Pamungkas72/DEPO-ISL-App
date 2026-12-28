@@ -15,6 +15,12 @@
 
 **Berikutnya (urutan pemilik):** halaman Kontainer. Pertanyaan yang masih terbuka: C11 (hapus massal), C2 (IR/bon), C3 (urutan Dokumen, Hapus, Akun, Tarif). Hapus massal sudah diputuskan dan ada prototipenya (`docs/prototipe/portal-customer.html` bagian 3), belum dibangun.
 
+## Titik lanjut (berhenti 28 Des, dilanjutkan besok)
+1. **Branch `claude/eager-planck-szv1wv` belum di `main`, belum ada PR:** sesi 24 jam, skrip `cabut-token`, daftar temuan pindah ke repo privat. Uji lulus (aturan 39, fungsi 86, tampilan 146). **Tinjauan `peninjau` terhenti, ulangi sebelum PR.**
+2. **Repo privat `DEPO-ISL-Legacy`:** `keamanan-depo/temuan-terbuka.md` baru ada di branch `claude/eager-planck-szv1wv` sana, belum di `main`.
+3. **Bug karcis (laporan pemilik):** tombol cetak tidak merespons di HP (jendela dalam aplikasi). Belum dipastikan; pemilik diminta coba ⋮ → Buka di Chrome. Tombol formulir masuk salah label "cetak bon muat", belum dibetulkan.
+4. **Review prototipe 1:** empat `beranda-depo-usulan-*.html` sudah dikirim, menunggu putusan. Kelompok berikutnya: Kontainer, portal, Krani, ISL HUB (`docs/prototipe/STATUS.md`).
+
 ## Penguatan keamanan (28 Des 2026)
 - **PR #38** (pemilik meminta gabung 28 Des; digabung bila CI hijau, Rules dan Hosting ter-deploy otomatis): klien tidak lagi menulis Firestore, Storage diperketat, isi berkas diperiksa dan token unduh dicabut, CSP dipersempit, Action dikunci SHA, aturan untuk agen AI (`docs/keamanan/aturan-keamanan.md`). Uji: aturan 38, fungsi 83, tampilan 146 lulus.
 - 👤 Tutorial T1-T7: `docs/keamanan/tugas-pemilik.md`.
