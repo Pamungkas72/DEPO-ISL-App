@@ -111,6 +111,23 @@ Setiap tambahan kode atau fitur baru ditinjau sebelum PR (`/security-review` ata
 - Jangan pernah melewatkan, mematikan, atau mengarantina tes agar CI hijau.
 - Bila batas pemakaian hampir tercapai: commit + push kerja yang selesai, dan catat progres (selesai, belum, langkah berikut, keputusan baru) di `docs/kesepakatan/progres-<fitur>.md`. Sesi berikutnya membacanya lebih dulu.
 
+## Kualitas dan kebersihan perubahan kode (aturan pemilik, 28 Des 2026; berlaku di DEPO ISL dan ISL HUB, untuk semua agen AI)
+Wajib setiap kali mengubah kode, menjalankan perintah shell, atau memperbaiki bug.
+1. **Perintah gagal diperiksa dulu**: bila perintah (`sed`, skrip, tes, instalasi) mengeluarkan galat atau peringatan, periksa sebelum lanjut apakah ia meninggalkan perubahan setengah jadi, berkas sementara, atau baris rusak (`git status`, `git diff` berkas itu). Pulihkan atau perbaiki dulu; jangan menumpuk perintah baru di atasnya.
+2. **Audit diff sebelum menyatakan selesai**: jalankan `git status` dan `git diff origin/main...HEAD` (ditambah `git diff` untuk yang belum di-commit) supaya commit sebelumnya ikut terlihat. Pastikan:
+   - hanya berkas yang relevan dengan permintaan yang berubah; `git add` per berkas, bukan `git add -A`/`.`;
+   - tidak ada berkas sampah, log, tangkapan layar uji, patch sisa, atau kode duplikat/terkomentari yang ikut;
+   - perubahan utuh (pemanggil, tes, terjemahan ID/EN, aturan akses ikut diperbarui) dan tidak memutus fitur yang sudah jalan.
+   - Perubahan yang **bukan milik sesi ini** (kerja sesi lain, berkas pemilik) jangan dihapus atau dikembalikan: biarkan, keluarkan dari commit, dan laporkan ke pemilik.
+3. **Logika bisnis diuji di batasnya**: untuk jadwal, waktu, validasi isian, kuota, atau hak akses, cek dulu bahwa aturan baru tidak bentrok dengan aturan yang sudah ada (berkas ini, dokumen kesepakatan, aturan Firestore/Storage), lalu uji skenario batas:
+   - waktu memakai **WIB (Asia/Jakarta)**, bukan zona perangkat; uji jam server vs jam perangkat, tengah malam, pergantian hari/bulan, dan tepat di batas jam;
+   - isian kosong, nol, negatif, terlalu panjang, dan format salah;
+   - setiap peran yang relevan, termasuk akun menunggu/nonaktif, tanpa login, dan kelompok/customer lain.
+4. **Laporan akhir sesi ringkas**, digabung dengan pengingat yang sudah diwajibkan bagian lain (temuan keamanan, tugas pemilik, prototipe):
+   - berkas yang diubah (satu baris per berkas/kelompok);
+   - efek samping yang sudah dicek;
+   - hasil verifikasi dan tes **apa adanya**: yang lulus, gagal, atau tidak dijalankan beserta alasannya. Jangan menyebut selesai atau lulus bila belum terbukti.
+
 ## Pekerjaan lama di latar belakang (keputusan pemilik, 27 Des 2026)
 Supaya pemilik tidak menunggu untuk memberi perintah baru.
 - Perintah yang diperkirakan **lebih dari 1 menit** (uji, instalasi, menunggu CI atau deploy) dijalankan **di latar belakang**. Jangan menunggu dengan `sleep` di latar depan.
