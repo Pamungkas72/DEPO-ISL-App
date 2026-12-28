@@ -70,6 +70,8 @@ Urut dari yang paling penting. Nama menu bisa sedikit berbeda. Sesudah T1-T3, **
 
 ### T7. Sesudah perubahan keamanan ini digabung
 - Rules dan Hosting ter-deploy otomatis; fungsi belum. Ikuti bagian App Check di atas, lalu jalankan **Deploy fungsi**.
+- **Segera coba unggah satu foto dan satu dokumen.** Bila pendaftarannya gagal, akun layanan fungsi kurang izin `storage.objects.update`: beri peran *Storage Object Admin* pada bucket itu (Cloud Console → Cloud Storage → bucket → Permissions).
+- Cek pencabutan token (tidak bisa diuji di emulator): https://console.cloud.google.com/storage → bucket → `containers/…/photos/` → klik berkas uji → **Metadata** tidak boleh memuat `firebaseStorageDownloadTokens`.
 
 ### Keputusan yang ditunggu
 - [ ] Batas umur sesi 24 jam seperti ISL HUB (`temuan-terbuka.md` #24)? Saran: ya.
