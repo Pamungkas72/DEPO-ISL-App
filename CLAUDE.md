@@ -7,7 +7,7 @@ Disalin dari aturan repo ISL Hub (Pamungkas72/ISL-HUB-App) lalu disesuaikan untu
 ## Awal dan akhir sesi: pekerjaan terbuka (wajib)
 - **Awal sesi**, sebelum pekerjaan lain: baca `docs/kesepakatan/PEKERJAAN-TERBUKA.md`, jalankan `git fetch origin`, cocokkan dengan branch dan PR terbaru, lalu **ingatkan pemilik secara ringkas**: yang sedang berjalan, revisi/prototipe terbuka, keputusan yang ditunggu, dan **rekomendasi pekerjaan berikutnya menurut tabel "Peta jalan"** di berkas itu. Bila pemilik sudah memberi tugas jelas, cukup 3–5 baris lalu kerjakan tugasnya. Sub-agent tidak perlu melakukan ini.
 - **Akhir sesi** dan setiap kali status, keputusan, atau prototipe berubah: perbarui berkas itu di commit yang sama, lalu push. Pemilik berpindah akun, jadi yang tidak di-push dianggap hilang.
-- Prototipe selalu disimpan di `docs/prototipe/`; artefak claude.ai hanya salinan pratinjau (privat per akun).
+- Selama belum selesai, prototipe disimpan di `docs/prototipe/`; artefak claude.ai hanya salinan pratinjau (privat per akun). Sesudah selesai, dihapus (lihat "Siklus hidup prototipe").
 
 ## Tentang proyek
 - DEPO ISL: sistem depo kontainer PT Indo Sukses Logistik. Dipakai **pegawai dan customer**. Dikembangkan oleh karyawan internal.
@@ -52,6 +52,14 @@ Berlaku untuk **fitur, konsep, menu, atau logika baru** (bukan bug kecil yang je
 3. **Tabel logika**: contoh "jika … maka …" (siapa boleh, kapan muncul, angka dari mana, batas).
 4. **Persetujuan eksplisit** lewat pop-up ("Sepakat, bangun" di urutan pertama).
 5. **Dokumen kesepakatan** `docs/kesepakatan/<fitur>.md` sebagai acuan. Bila perlu menyimpang saat membangun, berhenti dan tanya.
+
+## Siklus hidup prototipe (aturan pemilik, 28 Des 2026; berlaku di DEPO ISL dan ISL HUB, untuk semua agen AI)
+- Revisi desain UI dan fungsi dikerjakan lewat **prototipe** (HTML atau kanvas) sampai pemilik setuju, baru dibangun di kode aplikasi.
+- Prototipe dianggap **selesai** bila fiturnya sudah dibangun, tergabung ke `main`, **dan pemilik sudah mencoba lalu menyatakan OK**. Belum ada pernyataan itu: jangan dihapus.
+- Setelah selesai, **hapus** prototipenya: berkas di `docs/prototipe/` **dan** artefak pratinjaunya di claude.ai, di commit yang sama dengan pembaruan catatan status. Bila penghapusan artefak butuh tindakan pemilik, sebutkan judulnya.
+- Yang dipertahankan: dokumen kesepakatan (`docs/kesepakatan/*.md`; ganti tautan ke prototipe dengan keterangan "dihapus, lihat riwayat Git"), alat uji, dan apa pun yang dipakai aplikasi atau tes.
+- Hanya prototipe proyek ini. Dokumen lain milik pemilik tidak disentuh.
+- Prototipe lama (sebelum 28 Des 2026): **buat daftarnya dulu** dan hapus hanya yang pemilik setujui.
 
 ## Bertanya bila ragu
 - Revisi yang bisa ditafsirkan berbeda: tanyakan dulu, jangan ubah kode berulang karena beda persepsi.
