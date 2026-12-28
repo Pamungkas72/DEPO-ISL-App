@@ -54,7 +54,7 @@ jobs:
           sed -i "s|^window.DEPO_VERSI = .*|window.DEPO_VERSI = { pr: \"$pr\", sha: \"$sha\", waktu: \"$waktu\" };|" public/js/versi.js
           grep -n "DEPO_VERSI =" public/js/versi.js
 
-      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SA_DEPLOY }}
